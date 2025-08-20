@@ -1,0 +1,86 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Financeiro
+@model Application.ViewModel.Anuidade.ConsultaAnuidadeViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <div class="form-group">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                    {
+                        <th>Cpf</th>
+                        <th>Nome</th>
+                    }
+                    <th>Tipo</th>
+                    <th>Exercício</th>
+                    <th>Valor</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Pesquisa)
+                {
+                    <tr>
+                        @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                        {
+                            <td>@item.Pessoa.CpfCnpj.FormatarIeCpfCnpj()</td>
+                            <td>@item.Pessoa.Nome</td>
+                        }
+                        <td>@item.TipoCriterioCobrancaID.Descricao()</td>
+                        <td align="center">@item.ExercicioString</td>
+                        <td align="right">@item.Saldo.ToString("C")</td>
+                        <td>@item.SituacaoValorID.Descricao()</td>
+                        <td>
+                            @if (new[]
+                            {
+                                        ETipoCriterioCobrancaAnuidade.Renegociação_Anuidade_PF________Nível_Superior,
+                                        ETipoCriterioCobrancaAnuidade.Renegociação_Anuidade_PF________Nível_Técnico,
+                                        ETipoCriterioCobrancaAnuidade.Renegociação_Anuidade_PJ
+                                    }.Contains(item.TipoCriterioCobrancaID) && item.Saldo == item.Valor && item.SituacaoValorID == ESituacaoTitulo.ATIVO && !item.Movimentos.Any())
+                            {
+                                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "CancelarRenegociacao", new
+                                {
+                                   id = item.TituloID,
+                                   Model.CpfCnpj,
+                                   Model.Exercicio,
+                                   Model.TipoCriterioCobrancaID,
+                                   Model.PaginaAtual
+
+                                }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja realmente cancelar a Renegociação?" })
+                            }
+
+                            @if (item.PodeImprimir)
+                            {
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), Model.PermissoesPagina, "Imprimir", new { id = item.TituloID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Anuidade" })
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @Html.HiddenFor(x => x.PaginaAtual)
+        @Html.Raw(Model.MensagemQuantidadeRegistro)
+        <nav>
+            <ul class="pagination">
+                @Html.Paginacao(Model.Paginacao, _ => Url.Action("Filtrar", "Anuidade", new { Model.CpfCnpj, Model.Exercicio, Model.TipoCriterioCobrancaID, paginaAtual = _ }), "", "Post")
+            </ul>
+        </nav>
+    </div>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

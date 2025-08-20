@@ -1,0 +1,48 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.Curriculo.Inserir.CurriculoViewModel
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="form-group">
+            &nbsp;
+            <div class="controls">
+                @Html.RawActionLink("Alterar Foto " + EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone(), "AlterarFoto", "Usuario",
+                    new
+                    {
+                        VoltarActionOrigem = "Inserir",
+                        VoltarControllerOrigem = "CurriculoProfissional"
+                    },
+                    new
+                    {
+                        data_toggle = "tooltip",
+                        data_placement = "top",
+                        title = "Clique aqui para alterar a foto do perfil",
+                        @class = "btn btn-info"
+                    })
+
+                @Html.RawActionLink("Editar dados Pessoais " + EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone(), "AtualizarMeusDados", "PessoaFisica",
+                    new
+                    {
+                        VoltarActionOrigem = "Inserir",
+                        VoltarControllerOrigem = "CurriculoProfissional"
+                    },
+                    new
+                    {
+                        data_toggle = "tooltip",
+                        data_placement = "top",
+                        title = "Clique aqui para editar seus dados pessoais como email, endereço ou telefone",
+                        @class = "btn btn-info"
+                    })
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("~/Views/Cadastro/Curriculo/Inserir/ProfissionalSistema/_FotoPerfil.cshtml", Model)
+@Html.Partial("~/Views/Cadastro/Curriculo/Visualizar/ProfissionalSistema/_DadosPessoais.cshtml", Model.ProfissionalSistema)
+@Html.Partial("~/Views/Cadastro/Curriculo/Inserir/ProfissionalSistema/_Enderecos.cshtml", Model)
+@Html.Partial("~/Views/Cadastro/Curriculo/Inserir/ProfissionalSistema/_Telefones.cshtml", Model)
+@Html.Partial("~/Views/Cadastro/Curriculo/Visualizar/ProfissionalSistema/_InformacoesCREA.cshtml", Model.ProfissionalSistema)
+@Html.Partial("~/Views/Cadastro/Curriculo/Visualizar/ProfissionalSistema/_DadosAcademicos.cshtml", Model.ProfissionalSistema)

@@ -1,0 +1,79 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Anuidade.Empresa.BaixaAnuidadeParcelaEmpresaViewModel
+<div id="baixa-manual-modal" class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Baixa Manual - Parcela Anuidade Empresa</h4>
+            </div>
+
+            @using (Ajax.BeginForm("BaixarAnuidade", "EmpresaSistema",null
+                  , new AjaxOptions
+                  {
+                      InsertionMode = InsertionMode.Replace,
+                      HttpMethod = "POST",
+                      OnComplete = "finalizarRequisicaoAjax",
+                      OnFailure = "error",
+                      OnSuccess = "finalizarBaixa",
+                      UpdateTargetId = "dvGridAnuidadeECrea"
+
+                  },
+                 new { id = "frmBaixarAnuidade" }))
+            {
+                @Html.HiddenFor(x => x.TituloID)
+                @Html.HiddenFor(x => x.EmpresaSistemaID)
+                @Html.HiddenFor(x=>x.NumeroParcela)
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.NumeroParcela, model => model.NumeroParcela)
+                                    <div class="controls">
+                                        <span id="nParcela"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.Exercicio, model => model.Exercicio)
+                                    <div class="controls">
+                                        <span id="Exercicio"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.DataPagamento, model => model.DataPagamento)
+                                    <div class="controls">
+                                        @Html.TextBoxFor(model => model.DataPagamento, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(x => x.DataPagamento, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.ValorPago, model => model.ValorPago)
+                                <div class="controls input-group">
+                                    <div class="input-group-addon" onclick="$('#ValorDesconto').focus();">R$</div>
+                                    @Html.TextBoxFor(model => model.ValorPago, new { @class = "form-control" })
+                                </div>
+                                @Html.ValidationMessageFor(x => x.ValorPago, "", new { @class = "text-danger" })
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

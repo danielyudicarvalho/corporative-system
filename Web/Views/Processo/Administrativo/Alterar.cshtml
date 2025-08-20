@@ -1,0 +1,113 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Processo.Administrativo;
+@using MVC.Helpers;
+@using Application.ViewModel.Processo.Administrativo.NovoAlterar;
+@model NovoAlterarProcessoAdministrativoViewModel
+
+<link rel="stylesheet" href="@Url.Content("~/Content/jqueryui-autocomplete-bootstrap/jqueryui-autocomplete-bootstrap.css")" type="text/css" media="all">
+<div class="page-header">
+    <h3>Alterar Processo Administrativo Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+</div>
+
+@using (Html.BeginForm("Alterar", "ProcessoAdministrativo", FormMethod.Post, new { role = "form" }))
+{
+    @Html.Action("ApresentarMensagem", "Home")
+    @Html.HiddenFor(model => model.ProcessoAdministrativoID)
+    @Html.HiddenFor(model => model.NaturezaProcessoAdministrativo)
+
+    <div class="row-fluid">
+        <div class="row">
+            @if (Model.NaturezaProcessoAdministrativo == ENaturezaProcessoAdministrativo.Físico)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo, model => model.NumeroProtocolo, new { @class = "control-label", @for = "NumeroProtocolo" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control", maxlength = 20 })
+                        @Html.ValidationMessageFor(x => x.NumeroProtocolo, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataGeracaoProtocolo, model => model.DataGeracaoProtocolo, new { @class = "control-label", @for = "DataGeracaoProtocolo" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataGeracaoProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.DataGeracaoProtocolo, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            }
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.AreaInteressadaID, model => model.AreaInteressadaID, new { @class = "control-label", @for = "AreaInteressadaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.AreaInteressadaID, new SelectList(Model.AreasInteressadas, "AreaID", "DescricaoComSigla", Model.AreaInteressadaID), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.AreaInteressadaID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ServicoID, model => model.ServicoID, new { @class = "control-label", @for = "ServicoID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.ServicoID, new SelectList(Model.Servicos, "ServicoID", "Descricao", Model.ServicoID), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.ServicoID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Assunto, model => model.Assunto, new { @class = "control-label", @for = "Assunto" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Assunto, new { @class = "form-control", maxlength = 200 })
+                    @Html.ValidationMessageFor(x => x.Assunto, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.NivelAcessoValorID, model => model.NivelAcessoValorID, new { @class = "control-label", @for = "NivelAcessoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.NivelAcessoValorID, model => model.NivelAcessoValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.NivelAcessoValorID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Interessados</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="col-md-12 form-group">
+                                    <button type="button" class="btn btn-info" data-toggle="modal" data-target="#modalInserirInteressado" title="Inserir Interessado">Inserir</button>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 form-group" id="divInteressados">
+                                    @if (Model.Interessados.Any())
+                                    {
+                                        @Html.Partial("~/Views/Processo/Administrativo/AlterarOuNovo/_Interessados.cshtml", Model.Interessados)
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Partial("~/Views/Processo/Administrativo/AlterarOuNovo/_ModalInserirInteressado.cshtml", new NovoProcessoAdmInteressadoViewModel())
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script type="text/javascript" src="@Url.Content("~/Scripts/jquery-ui-autocomplete-bootstrap.js")"></script>
+    <script type="text/javascript" src="@Url.Content("~/Scripts/jqueryui-autocomplete-bootstrap.js")"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Processo/Administrativo/AlterarOuInserir.js"))
+    @Scripts.Render("~/bundles/datepicker")
+    @Content.Calendario("DataGeracaoProtocolo", Url)
+}

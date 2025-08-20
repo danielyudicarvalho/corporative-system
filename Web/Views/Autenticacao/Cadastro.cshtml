@@ -1,0 +1,52 @@
+﻿
+@{
+    ViewBag.Title = "Login de Acesso";
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+}
+<div class="page-header alert alert-info">    
+    <h4>
+        Cadastre-se para ter acesso ao Portal de Serviços e realizar solicitações de
+        Registro, Visto, Certidões, Defesas e demais serviços digitais do Crea-MS.
+    </h4>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-body">
+                <h3>Pessoa Física</h3>
+                <br />
+                <span>Fazer o Cadastro no CREA-MS.</span>
+                <br />
+                <br />
+            </div>
+            <div class="panel-footer">@Html.ActionLink("Cadastrar", "InformarCpf", "PessoaFisicaExterno", null, new { @class = "btn btn-lg btn-primary btn-block" })</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-body">
+                <h3>Pessoa Física</h3>
+                <span>Fazer o Cadastro no CREA-MS utilizando o Cadastro Único do Governo Federal.</span>
+                <span>A conta gov.br é um meio de acesso digital do usuário aos serviços públicos digitais.</span>
+                <a target="_blank" href="https://www.gov.br/governodigital/pt-br/conta-gov-br/conta-gov-br/">Saiba como obter as credenciais de acesso.</a>
+            </div>
+            <div class="panel-footer">@Html.ActionLink("Cadastrar com gov.br", "LoginGovBr", "Autenticacao", new { cadastrarPeloGovBr = "1" }, new { @class = "btn btn-lg btn-primary btn-block" })</div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-body">
+                <h3>Represento uma Empresa</h3>
+                (Quero me registrar no CREA-MS)
+            </div>
+            <div class="panel-footer">@Html.ActionLink("Cadastro de Empresa", "Registro", "PessoaJuridicaExterno", null, new { @class = "btn btn-lg btn-warning btn-block" })</div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <br />
+        @Html.ActionLink("Voltar", "Login", "Autenticacao")
+    </div>
+</div>

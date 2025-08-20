@@ -1,0 +1,32 @@
+﻿@model  IEnumerable<Domain.Logic.Entities.Cadastro.PJ.Empresa.QuadroTecnico>
+@{
+    Layout = null;
+}
+
+@if (Model != null && Model.Any())
+{
+    using (Html.BeginFiltro("Responsáveis Técnicos", "primary", false, true))
+    {
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.OrderBy(quadro => quadro.ProfissionalSistema.Nome))
+                {
+                    <tr>
+                        <td>@item.ProfissionalSistema.Nome</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+else
+{
+    <div class="alert alert-warning">
+        Entrar em contato com o CREA-MS pelo telefone 08003681000 opção 1.
+    </div>
+}

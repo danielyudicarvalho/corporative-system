@@ -1,0 +1,46 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.DividaAtiva.ConsultaPublica.ConsultaPublicaDividaAtivaAdmViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.EhValido)
+{
+    if (Model.DividaAtiva != null)
+    {
+        <style>
+            .panel-group {
+                margin-bottom: 2px;
+            }
+        </style>
+        <br />
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(model => model.DividaAtiva.SituacaoValorID)
+                    <div class="controls">
+                        @Model.DividaAtiva.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <ul class="nav nav-tabs" role="tablist" id="tabDividaAtivaAdm">
+                        <li role="presentation" class="active"><a href="#historico" aria-controls="historico" role="tab" data-toggle="tab">Histórico</a></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div role="tabpanel" class="tab-pane active" id="historicos">
+                            @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Historico/_Historicos.cshtml", Model.DividaAtiva)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script type="text/javascript">
+            $(".btnTooltip").tooltip();
+            $("#historicos").find(".collapse").collapse("hide");
+        </script>
+    }
+    else
+    {
+        <strong> Não existe processo para esta consulta!</strong>
+    }
+}

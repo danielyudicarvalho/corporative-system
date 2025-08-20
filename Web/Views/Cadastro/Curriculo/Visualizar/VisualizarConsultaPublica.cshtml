@@ -1,0 +1,36 @@
+﻿@model Domain.Logic.Entities.Cadastro.Curriculo.Curriculo
+@{
+    Layout = "~/Views/Shared/_layoutexternopersonalizado.cshtml";
+}
+
+<script type="text/javascript">
+    nomeArquivoBanner = "curriculo/banner_curriculo_top.jpg";
+    nomeArquivoBannerMobile = "curriculo/banner_curriculo_top_mobile.jpg";
+</script>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (Model != null)
+{
+    @Html.Partial("~/Views/Cadastro/Curriculo/Visualizar/ProfissionalSistema/_ProfissionalSistema.cshtml", Model)
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Experiência Profissional:")
+            <div class="controls">
+                @Html.TextAreaFor(model => model.ExperienciaProfissional, new { @class = "form-control", rows = 6, @readonly = "readonly" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Apresentação aos possíveis interessados nesse currículo:")
+            <div class="controls">
+                @Html.TextAreaFor(model => model.ApresentacaoPossiveisInteressados, new { @class = "form-control", rows = 6, @readonly = "readonly" })
+            </div>
+        </div>
+    </div>
+    <div>@Html.Partial("~/Views/Cadastro/Curriculo/Visualizar/_Idiomas.cshtml", Model)</div>
+    <div>@Html.Partial("~/Views/Cadastro/Curriculo/Visualizar/_Cursos.cshtml", Model)</div>
+    <div>@Html.Partial("~/Views/Cadastro/Curriculo/Visualizar/_Urls.cshtml", Model)</div>
+}

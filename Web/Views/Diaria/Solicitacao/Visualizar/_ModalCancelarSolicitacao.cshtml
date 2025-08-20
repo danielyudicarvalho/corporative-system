@@ -1,0 +1,34 @@
+﻿@model Application.ViewModel.Diaria.Solicitacao.CancelarDiariaViewModel
+
+@using (Ajax.BeginForm("Cancelar", "DiariaSolicitacao", null, new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "finalizarFechandoModal('modalCancelarSolicitacao')", UpdateTargetId = "divDadosSolicitacaoDiaria" }, new { id = "formModalCancelarSolicitacao" }))
+{
+    @Html.HiddenFor(model => model.Codigo)
+
+    <div class="modal fade" id="modalCancelarSolicitacao" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Cancelar Situação Diária</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.JustificativaRejeicaoCorrecao, model => model.JustificativaRejeicaoCorrecao, new { @class = "control-label", @for = "Justificativa" })
+                                <div class="controls">
+                                    @Html.TextAreaFor(model => model.JustificativaRejeicaoCorrecao, new { @class = "form-control", rows = 4, cols = 4 })
+                                    @Html.ValidationMessageFor(model => model.JustificativaRejeicaoCorrecao, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

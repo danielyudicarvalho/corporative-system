@@ -1,0 +1,27 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.TermoConfissao.SolicitarAssinaturaDividaAtivaTermoConfissaoViewModel
+
+@if (Model.DividaAtivaTermoConfissaoID > 0 && Model.ColaboradorID.HasValue && Model.UsuarioPrimeiraTestemunhaID.HasValue && Model.UsuarioSegundaTestemunhaID.HasValue && (!Model.DevedorEhEmpresa || Model.UsuarioRepresentanteLegalID.HasValue))
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.DividaAtivaTermoConfissaoID)
+            <div class="controls">
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.fa__fa_file_pdf_o.MontarIcone(), "VisualizarTermoPdf", "DividaAtivaTermoConfissao", new { Model.DividaAtivaTermoConfissaoID, Model.ColaboradorID, UsuarioProcuradorEmpresaID = Model.UsuarioRepresentanteLegalID, Model.UsuarioPrimeiraTestemunhaID, Model.UsuarioSegundaTestemunhaID, Model.DevedorEhEmpresa }, new AjaxOptions
+                {
+                    HttpMethod = "GET",
+                    InsertionMode = InsertionMode.Replace,
+                    OnBegin = "iniciarRequisicaoAjax",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    UpdateTargetId = "divModal",
+                    OnFailure = "error"
+                }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "rigth", title = "Visualizar Termo de Confissão de Dívida Ativa" })
+            </div>
+        </div>
+    </div>
+    <script>
+        $("[data-toggle='tooltip']").tooltip();
+    </script>
+}

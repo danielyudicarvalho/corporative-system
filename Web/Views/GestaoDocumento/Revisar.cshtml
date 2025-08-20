@@ -1,0 +1,92 @@
+﻿@using Application.ViewModel.GestaoDocumento.Passo.PalavraChave;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.GestaoDocumento.AtualizarOuRevisarGeDocViewModel
+
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+<div class="page-header">
+    <h3>Revisar Documento</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Revisar", "GeDoc", FormMethod.Post, new { id = "formRevisarDocumento" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Codigo)
+    @Html.HiddenFor(model => model.SumarioAnexoOriginalArquivoID)
+    @Html.HiddenFor(model => model.SumarioAnexoVisualizacaoArquivoID)
+
+    <div class="row">
+        <div class="col-md-3 form-group">
+            @Html.LabelFor(model => model.DataProximaRevisao, model => model.DataProximaRevisao, new { @for = "DataProximaRevisao" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.DataProximaRevisao, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.DataProximaRevisao, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+
+    @Html.Partial("~/Views/GestaoDocumento/Novo/Passo/_Form.cshtml", Model)
+
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.Label("Download do Documento Original:")
+            <div class="controls">
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_DOWNLOAD.MontarIcone(), "DownloadArquivo", "Anexo", new { arquivoID = Model.SumarioAnexoOriginalArquivoID }, new { @class = "btn btn-info", title = "Download", data_toggle = "tooltip", data_placement = "top" })
+            </div>
+        </div>
+        <div class="col-md-6 form-group">
+            @Html.Label("Documento Para Visualização:")
+            <div class="controls">
+                @if (Model.SumarioAnexoVisualizacaoEhPdf)
+                {
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.fa__fa_file_pdf_o.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = Model.SumarioAnexoVisualizacaoArquivoID }, new AjaxOptions
+                    {
+                        HttpMethod = "GET",
+                        InsertionMode = InsertionMode.Replace,
+                        OnBegin = "iniciarRequisicaoAjax",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        UpdateTargetId = "divRelatorio"
+                    }, new { @class = "btn btn-info", title = "Visualizar Documento", data_toggle = "tooltip", data_placement = "left" })
+                }
+                else
+                {
+                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_DOWNLOAD.MontarIcone(), "DownloadArquivo", "Anexo", new { arquivoID = Model.SumarioAnexoOriginalArquivoID }, new { @class = "btn btn-info", title = "Download", data_toggle = "tooltip", data_placement = "top" })
+                }
+            </div>
+        </div>
+    </div>
+
+    @Html.Partial("~/Views/GestaoDocumento/Novo/Passo/PalavraChave/_PalavraChave.cshtml", new Passo3PalavraChaveGeDocViewModel { PalavrasChaves = Model.PalavrasChaves, Palavras = Model.Palavras })
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.RawActionLink("Cancelar", "Visualizar", "GeDoc", new { id = Model.Codigo }, new { @class = "btn btn-default" })
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Partial("~/Views/GestaoDocumento/Novo/Passo/PalavraChave/_ModalCadastrarPalavraChave.cshtml", new AdicionarPalavraChaveGeDocViewModel())
+
+@using (Ajax.BeginForm("AdicionarPalavraChave", "GeDoc", null, new AjaxOptions { HttpMethod = "POST", UpdateTargetId = "divPalavras", OnBegin = "iniciarRequisicaoAjax", OnSuccess = "onSuccessAdicionarPalavraChave", OnFailure = "onFailureAdicionarPalavraChave" }, new { id = "formAdicionarPalavra" }))
+{
+    @Html.HiddenFor(model => model.Codigo)
+    @Html.HiddenFor(model => model.GeDocPalavraChaveID)
+}
+
+<div id="divRelatorio"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    @Content.CalendarioComLimiteDataInicial("DataProximaRevisao", DateTime.Today, Url)
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/GestaoDocumento/Revisar.js"))
+}

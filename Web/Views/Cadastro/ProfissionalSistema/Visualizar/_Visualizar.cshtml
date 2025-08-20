@@ -1,0 +1,114 @@
+﻿@using Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+
+<style>
+    .panel-group.accordionfiltro {
+        margin-bottom: 0;
+    }
+</style>
+@Html.Action("ApresentarMensagem", "Home")
+@Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/_DadosProfissional.cshtml", Model)
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="@Model.AbaAtiva(EAbaVisualizarProfissionalSistema.Cadastro)"><a href="#home" aria-controls="home" role="tab" data-toggle="tab">Dados Cadastrais</a></li>
+            <li role="presentation"><a href="#titulo" aria-controls="titulo" role="tab" data-toggle="tab">Título</a></li>
+            <li role="presentation"><a href="#endereco" aria-controls="endereco" role="tab" data-toggle="tab">Endereço</a></li>
+            <li role="presentation"><a href="#telefone" aria-controls="telefone" role="tab" data-toggle="tab">Telefone</a></li>
+            <li role="presentation"><a href="#responsabilidade" aria-controls="responsabilidade" role="tab" data-toggle="tab">Responsabilidade Técnica</a></li>
+            <li role="presentation" class="@Model.AbaAtiva(EAbaVisualizarProfissionalSistema.Anuidade)"><a href="#anuidade" aria-controls="anuidade" role="tab" data-toggle="tab">Anuidade</a></li>
+            <li role="presentation"><a href="#historico" aria-controls="historico" role="tab" data-toggle="tab">Histórico</a></li>
+            <li role="presentation"><a href="#solicitacao" aria-controls="solicitacao" role="tab" data-toggle="tab">Solicitação</a></li>
+            <li role="presentation"><a href="#processos" aria-controls="processos" role="tab" data-toggle="tab">Processo</a></li>
+            <li role="presentation"><a href="#recuperacaoCredito" aria-controls="recuperacaoCredito" role="tab" data-toggle="tab">Recuperação de Crédito</a></li>
+            <li role="presentation" class="@Model.AbaAtiva(EAbaVisualizarProfissionalSistema.AnotacaoCurso)"><a href="#anotacaocurso" aria-controls="anotacaocurso" role="tab" data-toggle="tab">Anotação de Curso</a></li>
+            <li role="presentation"><a href="#renovacaoterco" aria-controls="renovacaoterco" role="tab" data-toggle="tab">Renovação do Terço</a></li>
+            <li role="presentation"><a href="#eleicao" aria-controls="eleicao" role="tab" data-toggle="tab">Eleições</a></li>
+            <li role="presentation"><a href="#atualizacaoCadastral" aria-controls="atualizacaoCadastral" role="tab" data-toggle="tab">Atualização Cadastral</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane @Model.AbaAtiva(EAbaVisualizarProfissionalSistema.Cadastro)" id="home">
+                @Html.Partial("~/Views/Cadastro/Pessoa/PessoaFisica/Visualizar/_DadosCadastrais.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="titulo">
+                <br />
+                <div class="form-group">
+                    @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/_Titulos.cshtml", Model)
+                </div>
+            </div>
+            <div role="tabpanel" class="tab-pane" id="endereco">
+                <br />
+                <div class="form-group">
+                    @Html.Partial("~/Views/Cadastro/Componentes/Endereco/_VisualizarEndereco.cshtml", Model.Enderecos)
+                </div>
+            </div>
+            <div role="tabpanel" class="tab-pane" id="telefone">
+                <br />
+                <div class="form-group">
+                    @Html.Partial("~/Views/Cadastro/Componentes/Telefone/_TelefoneVisualizar.cshtml", Model.Telefones)
+                </div>
+            </div>
+            <div role="tabpanel" class="tab-pane" id="responsabilidade">
+                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/_ResponsabilidadesTecnicas.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaAtiva(EAbaVisualizarProfissionalSistema.Anuidade)" id="anuidade">
+                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/Anuidade/_Anuidades.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="historico">
+                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/_Movimentos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="solicitacao">
+                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/_Solicitacoes.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="processos">
+                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/Processo/_Processos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="recuperacaoCredito">
+                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/_RecuperacaoCredito.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaAtiva(EAbaVisualizarProfissionalSistema.AnotacaoCurso)" id="anotacaocurso">
+                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/_Cursos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="renovacaoterco">
+                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/_RenovacaoTerco.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="eleicao">
+                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/Eleicao/_Eleicao.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="atualizacaoCadastral">
+                <br />
+                @Html.Partial("~/Views/Cadastro/Pessoa/_AtualizacaoCadastral.cshtml", Model.AtualizacoesCadastraisAtivas)
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.DataAtualizacaoProfissional.HasValue)
+{
+    <div class="row">
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacaoProfissional)
+                            <div class="controls">
+                                @Model.UsuarioAtualizacaoProfissional
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacaoProfissional)
+                            <div class="controls">
+                                @Model.DataAtualizacaoProfissional
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

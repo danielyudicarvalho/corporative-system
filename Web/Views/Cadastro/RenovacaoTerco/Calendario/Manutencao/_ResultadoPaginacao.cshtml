@@ -1,0 +1,71 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.RenovacaoTerco.Calendario.PesquisaCalendarioRenovacaoTercoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Calendarios.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Período</th>
+                <th>Exercício Quitação Anuidade</th>
+                <th>Data Limite Quitação Anuidade</th>
+                <th>Período Mandato</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var calendario in Model.Calendarios)
+            {
+                <tr>
+                    <td>@calendario.TipoOpcaoValorID.Descricao()</td>
+                    <td class="text-center">@calendario.DataInicio.DateToStr() <strong>até</strong> @calendario.DataFim.DateToStr()</td>
+                    <td class="text-center">@calendario.ExercicioQuitacaoAnuidade</td>
+                    <td class="text-center">@calendario.DataLimiteQuitacaoAnuidade.DateToStr()</td>
+                    <td class="text-center">
+                        @if (calendario.DataInicioMandato.HasValue)
+                        {
+                            <text>@calendario.DataInicioMandato.DateToStr() <strong>até</strong> @calendario.DataFimMandato.DateToStr()</text>
+                        }
+                    </td>
+                    <td>@calendario.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = calendario.CalendarioRenovacaoTercoID })
+
+                        @if (calendario.SituacaoValorID == ESituacaoCalendarioRenovacaoTerco.ATIVO)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, EOperacao.CANCELAR, new { id = calendario.CalendarioRenovacaoTercoID, Model.ExercicioQuitacaoAnuidade, Model.TipoOpcaoValorID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar o calendário " + calendario + "?" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Cancelar" })
+                            <text></text>
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = calendario.CalendarioRenovacaoTercoID })
+                            <text></text>
+
+                            if (calendario.TipoOpcaoValorID == ETipoRenovacaoTerco.OPÇÃO_DA_ENTIDADE_DE_CLASSE && Model.TemPermissao(EOperacao.LIBERAR))
+                            {
+                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_TASKS.MontarIcone(), "Associar", "EntidadeClasseCalendarioRenovacaoTerco", new { id = calendario.CalendarioRenovacaoTercoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Associar Entidade Classe" })
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaCalendarioRenovacaoTercoPaginacao", "CalendarioRenovacaoTerco", new { Model.ExercicioQuitacaoAnuidade, Model.TipoOpcaoValorID, paginaAtual = _ }), string.Empty, string.Empty)
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

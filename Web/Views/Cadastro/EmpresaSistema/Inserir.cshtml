@@ -1,0 +1,75 @@
+﻿@model  Application.ViewModel.Cadastro.EmpresaSistema.NovaEmpresaSistemaViewModel
+<div class="page-header">
+    <h3>Nova Empresa do Sistema</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Inserir", "EmpresaSistema", FormMethod.Post, new { id = "frmEmpresa" }))
+{
+    @Html.AntiForgeryToken()
+
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, new {@for = "CpfCnpj"})
+                        <div class="input-group">
+                            @Html.TextBoxFor(model => model.CpfCnpj, new {@class = "form-control", maxlength = "18"})
+                            <span class="input-group-btn">
+                                <button id="btnPesquiarProcesso" class="btn btn-default" type="button"><span class="glyphicon glyphicon-search"></span></button>
+                            </span>
+                        </div>
+                        @Html.ValidationMessageFor(model => model.CpfCnpj, "", new {@class = "text-danger"})
+                    </div>
+                </div>
+            </div>
+            <div id="dvResultado" class="row">
+
+
+            </div>
+        </div>
+        
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+
+        $(document).ready(function() {
+            $('#CpfCnpj').mask("99.999.999/9999-99");
+        });
+
+        $('#btnPesquiarProcesso').on("click", function() {
+
+            if ($("#CpfCnpj").val() == "") {
+                bootbox.alert("Informe o CNPJ!");
+                return;
+            }
+
+
+            $("#dvResultado").load('@Url.Action("ObterProcesso", "EmpresaSistema")',
+            {
+                cpf: $("#CpfCnpj").val()
+            }, function() {
+                retorno();
+            });
+
+        });
+
+        function retorno() {
+
+            var $form = $("#frmEmpresa");
+            $form.unbind();
+            $form.data("validator", null);
+            $.validator.unobtrusive.parse(document);
+            // Re add validation with changes
+            $form.validate($form.data("unobtrusiveValidation").options);
+
+        }
+
+
+    </script>
+
+}

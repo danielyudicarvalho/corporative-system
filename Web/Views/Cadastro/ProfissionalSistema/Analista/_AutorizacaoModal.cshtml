@@ -1,0 +1,35 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.AnalistaTecnico.InserirAutorizacaoAnalistaTecnicoViewModel
+
+@using (Ajax.BeginForm("InserirAutorizacao", "AnalistaTecnico", null, new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "fianlizarAutorizacao", UpdateTargetId = "dvAutorizacao" }, new { id = "frmAutorizacao" }))
+{
+    @Html.HiddenFor(x => x.PessoaID)
+
+    <div id="autorizacao-modal" class="modal fade">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Autorização <strong>@Model.Nome</strong></h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @Html.LabelFor(model => model.TipoAutorizacaoValorID, model => model.TipoAutorizacaoValorID, new { @for = "TipoAutorizacaoValorID" })
+                            <div class="controls">
+                                @Html.EnumDropDownListFor(model => model.TipoAutorizacaoValorID, model => model.TipoAutorizacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(x => x.TipoAutorizacaoValorID, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

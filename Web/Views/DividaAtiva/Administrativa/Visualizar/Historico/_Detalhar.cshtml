@@ -1,0 +1,183 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaHistoricoViewModel
+
+@switch (Model.AcaoValorID)
+{
+    case EAcaoDividaAtiva.Atualizar_Situação_Pagamento:
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.SituacaoPagamentoValorID)
+                <div class="controls">
+                    @Model.SituacaoPagamentoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDividaAtiva.Atualizar_o_Andamento:
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Descricao)
+                <div class="controls">
+                    @Model.Descricao
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDividaAtiva.Atualizar_Situação:
+        <div class="row">
+            <div class="col-md-@string.Format("{0}", string.IsNullOrWhiteSpace(Model.DescricaoProcessoMotivo) ? "12" : "6") form-group">
+                @Html.LabelFor(model => model.SituacaoValorID)
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.DescricaoProcessoMotivo))
+            {
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(model => model.DescricaoProcessoMotivo)
+                    <div class="controls">
+                        @Model.DescricaoProcessoMotivo
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Descricao))
+            {
+                <div class="col-md-12 form-group">
+                    @Html.Label("Justificativa:")
+                    <div class="controls">
+                        @Model.Descricao
+                    </div>
+                </div>
+            }
+        </div>
+        break;
+    case EAcaoDividaAtiva.Gerado:
+    case EAcaoDividaAtiva.Carta_de_Cobrança_Cancelada:
+    case EAcaoDividaAtiva.Notificação_de_Inscrição_Cancelada:
+    case EAcaoDividaAtiva.Termo_de_Inscrição_Gerado:
+    case EAcaoDividaAtiva.Termo_de_Inscrição_Cancelado:
+    case EAcaoDividaAtiva.CDA_Cancelada:
+    case EAcaoDividaAtiva.Protesto_Cancelado:
+    case EAcaoDividaAtiva.Enviado_Para_Protesto:
+    case EAcaoDividaAtiva.Retirado_do_CADIN:
+    case EAcaoDividaAtiva.Pagamento_Informado_Em_Cartório:
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.SituacaoValorID)
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDividaAtiva.Carta_de_Cobrança_Gerada:
+    case EAcaoDividaAtiva.Notificação_de_Inscrição_Gerada:
+    case EAcaoDividaAtiva.CDA_Gerada:
+    case EAcaoDividaAtiva.CADIN:
+    case EAcaoDividaAtiva.Protestado:
+    case EAcaoDividaAtiva.Termo_de_Confissão_de_Dívida_Gerado:
+        <div class="row">
+            @if (Model.SituacaoValorID.HasValue)
+            {
+                <div class="col-md-@string.Format("{0}", Model.ControlePagamento == null ? "12" : "6") form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID)
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+            }
+
+            @if (Model.ControlePagamento != null)
+            {
+                <div class="col-md-@string.Format("{0}", !Model.SituacaoValorID.HasValue ? "12" : "6") form-group">
+                    @Html.LabelFor(model => model.FaseValorID)
+                    <div class="controls">
+                        @Model.FaseValorID.Descricao()
+                    </div>
+                </div>
+            }
+        </div>
+        break;
+    case EAcaoDividaAtiva.Execução_Fiscal:
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.SituacaoValorID)
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.FaseValorID)
+                <div class="controls">
+                    @Model.FaseValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDividaAtiva.Alterar_Data_do_Termo_Inicial:
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.DataAnteriorTermoInicial)
+                <div class="controls">
+                    @Model.DataAnteriorTermoInicial.DateToStr()
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.DataTermoInicial)
+                <div class="controls">
+                    @Model.DataTermoInicial.DateToStr()
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                @Html.Label("Justificativa:")
+                <div class="controls">
+                    @Model.Descricao
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDividaAtiva.Revisão_da_decisão________Alteração_da_penalidade:
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.SituacaoAnteriorPenalidadeValorID)
+                <div class="controls">
+                    @Model.SituacaoAnteriorPenalidadeValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ValorAnteriorOriginal)
+                <div class="controls">
+                    @Model.ValorAnteriorOriginal.Value.ToString("C")
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ValorAnteriorDevido)
+                <div class="controls">
+                    @Model.ValorAnteriorDevido.Value.ToString("C")
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.SituacaoPenalidadeValorID)
+                <div class="controls">
+                    @Model.SituacaoPenalidadeValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ValorOriginal)
+                <div class="controls">
+                    @Model.ValorOriginal.Value.ToString("C")
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ValorDevido)
+                <div class="controls">
+                    @Model.ValorDevido.Value.ToString("C")
+                </div>
+            </div>
+        </div>
+        break;
+
+}

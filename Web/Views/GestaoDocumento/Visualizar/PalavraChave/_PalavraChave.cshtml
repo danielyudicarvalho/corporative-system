@@ -1,0 +1,44 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.GestaoDocumento.Visualizar.VisualizarGeDocViewModel
+
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.Palavras.Any())
+        {
+            var possuiPalavrasAtivas = Model.Palavras.Any(n => n.SituacaoValorID == ESituacaoGeDocPalavra.ATIVA);
+
+            <ul class="nav nav-tabs" role="tablist">
+                @if (possuiPalavrasAtivas)
+                {
+                    <li role="presentation" class="active"><a href="#palavrasativas" aria-controls="palavrasativas" role="tab" data-toggle="tab">Ativas</a></li>
+                }
+
+                @if (Model.Palavras.Any(n => n.SituacaoValorID == ESituacaoGeDocPalavra.CANCELADA))
+                {
+                    <li role="presentation" class="@string.Format("{0}", !possuiPalavrasAtivas ? "active" : string.Empty)"><a href="#palavrascanceladas" aria-controls="palavrascanceladas" role="tab" data-toggle="tab">Canceladas</a></li>
+                }
+            </ul>
+            <div class="tab-content">
+                @if (possuiPalavrasAtivas)
+                {
+                    <div role="tabpanel" class="tab-pane active" id="palavrasativas">
+                        @Html.Partial("~/Views/GestaoDocumento/Visualizar/PalavraChave/_Ativas.cshtml", Model)
+                    </div>
+                }
+
+                @if (Model.Palavras.Any(n => n.SituacaoValorID == ESituacaoGeDocPalavra.CANCELADA))
+                {
+                    <div role="tabpanel" class="tab-pane @string.Format("{0}", !possuiPalavrasAtivas ? "active" : string.Empty)" id="palavrascanceladas">
+                        @Html.Partial("~/Views/GestaoDocumento/Visualizar/PalavraChave/_Canceladas.cshtml", Model)
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <strong>Nenhuma palavra chave foi cadastrada!</strong>
+        }
+    </div>
+</div>

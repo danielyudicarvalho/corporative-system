@@ -1,0 +1,166 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@model Application.ViewModel.Processo.Atendimento.Manutencao.ConsultaProcessoAtendimentoViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <div class="form-group">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Nº Proc.</th>
+                    <th>CPF/CNPJ</th>
+                    <th>Nome</th>
+                    <th>Serviço</th>
+                    <th>Data Processo</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var processo in Model.Processos)
+                {
+                    var areasResponsaveisAtivas = processo.AreasResponsaveisAtivas.Where(x => x.UltimoHistorico != null);
+
+                    <tr>
+                        <td width="9%">@processo.NumeroProtocoloFormatado</td>
+                        <td>@processo.CpfCnpjInteressado.FormatarIeCpfCnpj()</td>
+                        <td width="20%">@processo.NomeInteressado</td>
+                        <td width="20%">@processo.DescricaoServico</td>
+                        <td>@processo.DataCadastro.ToShortDateString()</td>
+                        <td>@processo.SituacaoValorID.Descricao()</td>
+                        <td>
+                            @if (areasResponsaveisAtivas.Any())
+                            {
+                                <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoPorArea{0}", processo.ProcessoID)" title="Expandir Relatos" aria-expanded="false" aria-controls="@string.Format("trInformacaoPorArea{0}", processo.ProcessoID)">
+                                    <i class="glyphicon glyphicon-th-list"></i>
+                                </button>
+                            }
+                            
+                            @if (processo.SituacaoValorID != ESituacaoProcessoAtendimento.CANCELADO)
+                            {
+                                @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new {id = processo.ProcessoID})
+                            }
+
+                            @if (processo.PodeArquivar)
+                            {
+                                @Ajax.PermissaoAjaxActionLink(EIcone.fa__fa_archive.MontarIcone(), Model.PermissoesPagina, "Arquivar", new { id = processo.ProcessoID, Model.CpfCnpj, Model.NomeSolicitante, Model.NumeroProtocoloProcesso, Model.ServicoID, Model.ComRegistroAtestado, Model.SituacaoHistoricoRelatoValorIDUltimoRelato, Model.SituacaoValorID, Model.PessoaIDUltimoRelato, Model.AreaDiligenciaID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja realmente arquivar o processo n° " + processo.NumeroProtocoloFormatado + "?" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Arquivar Processo" })
+                            }
+
+                            @if (processo.PodeDesarquivar)
+                            {
+                                @Ajax.PermissaoAjaxActionLink(EIcone.fa__fa_folder_open.MontarIcone(), Model.PermissoesPagina, "Desarquivar", new { id = processo.ProcessoID, Model.CpfCnpj, Model.NomeSolicitante, Model.NumeroProtocoloProcesso, Model.ServicoID, Model.ComRegistroAtestado, Model.SituacaoHistoricoRelatoValorIDUltimoRelato, Model.SituacaoValorID, Model.PessoaIDUltimoRelato, Model.AreaDiligenciaID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja realmente desarquivar o processo n° " + processo.NumeroProtocoloFormatado + "?" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Desarquivar Processo" })
+                            }
+
+                            @if (processo.AreasResponsaveisAtivas.Any(a => a.PodeRelatar && a.UltimoHistorico.RelatorPessoaID == Model.UsuarioLogado.PessoaID))
+                            {
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone(), Model.PermissoesPagina, "Relatar", new { id = processo.ProcessoID }, null)
+                            }
+
+                            @if (processo.PodeDistribuir)
+                            {
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_RANDOM.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone(), Model.PermissoesPagina, "Distribuir", new { id = processo.ProcessoID }, null)
+                            }
+
+                            @if (processo.PodeTransferir)
+                            {
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_RETWEET.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone(), Model.PermissoesPagina, "TransferirDistribuicao", new { id = processo.ProcessoID }, null)
+                            }
+
+                            @if (processo.PodeResponderRelatoPlenario)
+                            {
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_HOME.MontarIcone(), Model.PermissoesPagina, "RespostaRelatoPlenario", new { id = processo.ProcessoID }, null)
+                            }
+
+                            @if (processo.PodeInserirArea)
+                            {
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_HOME.MontarIcone(), Model.PermissoesPagina, "InserirArea", new { id = processo.ProcessoID }, null)
+                            }
+
+                            @if (processo.PodeGerarAnuidade)
+                            {
+                                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), Model.PermissoesPagina, EOperacao.LIBERAR, new { id = processo.ProcessoID, Model.CpfCnpj, Model.NomeSolicitante, Model.NumeroProtocoloProcesso, Model.ServicoID, Model.ComRegistroAtestado, Model.CamaraIDAtual, Model.SituacaoHistoricoRelatoValorIDUltimoRelato, Model.SituacaoValorID, Model.PessoaIDUltimoRelato, Model.AreaDiligenciaID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "Get", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja gerar a anuidade para " + processo.NomeInteressado + "?" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Gera Anuidade" })
+                            }
+
+                            @if (processo.PodeGerarCAT)
+                            {
+                                @Ajax.PermissaoAjaxActionLink(EIcone.fa__fa_file_pdf_o.MontarIcone(), Model.PermissoesPagina, "GerarCAT", "Processo", new { id = processo.ProcessoID, Model.CpfCnpj, Model.NomeSolicitante, Model.NumeroProtocoloProcesso, Model.ServicoID, Model.ComRegistroAtestado, Model.CamaraIDAtual, Model.SituacaoHistoricoRelatoValorIDUltimoRelato, Model.SituacaoValorID, Model.PessoaIDUltimoRelato, Model.AreaDiligenciaID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja gerar o registro de atestado para " + processo.NomeInteressado + "?" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Gera CAT" })
+                            }
+                        </td>
+                    </tr>
+
+                    if (areasResponsaveisAtivas.Any())
+                    {
+                        <tr class="collapse" id="@string.Format("trInformacaoPorArea{0}", processo.ProcessoID)">
+                            <td colspan="7">
+                                @using (Html.BeginFiltro("Relatos", "default", false, true))
+                                {
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <td><strong>Câmara</strong></td>
+                                                <td><strong>Situação</strong></td>
+                                                <th><strong>Ações</strong></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var areaResponsavel in areasResponsaveisAtivas)
+                                            {
+                                                <tr>
+                                                    <td>@areaResponsavel.ObterDescricaoArea()</td>
+                                                    <td>
+                                                        @areaResponsavel.UltimoHistorico.SituacaoValorID.Descricao()
+                                                        @if (areaResponsavel.UltimoHistorico.SituacaoValorID == ESituacaoHistoricoRelato.Aguardando_Validação)
+                                                        {
+                                                            @(" - " + areaResponsavel.UltimoHistorico.ConselheiroAutorizador)
+                                                        }
+                                                    </td>
+                                                    <td align="center">
+                                                        @if (areaResponsavel.PodeAprovarAdReferendumPorUsuarioLogado(Model.UsuarioLogado))
+                                                        {
+                                                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone(), Model.PermissoesPagina, "AprovacaoAdReferendum", new { id = processo.ProcessoID, areaResponsavelProcessoID = areaResponsavel.AreaResponsavelProcessoID }, null)
+                                                        }
+
+                                                        @if (areaResponsavel.PodeResponderRelatoCamara)
+                                                        {
+                                                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone() + EIcone.GLYPHICON__GLYPHICON_HOME.MontarIcone(), Model.PermissoesPagina, "RespostaRelatoCamara", new { id = processo.ProcessoID, areaID = (int)areaResponsavel.AreaID, historicoRelatoID = areaResponsavel.UltimoHistorico.HistoricoRelatoID }, null)
+                                                        }
+
+                                                        @if (areaResponsavel.PodeTramitarArea)
+                                                        {
+                                                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_RETWEET.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_HOME.MontarIcone(), Model.PermissoesPagina, "TramitarArea", new { id = processo.ProcessoID, areaResponsavelProcessoID = areaResponsavel.AreaResponsavelProcessoID }, null)
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+        @Html.HiddenFor(x => x.PaginaAtual)
+        @Html.Raw(Model.MensagemQuantidadeRegistro)
+        <nav>
+            <ul class="pagination">
+                @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaProcessoPaginacao", "Processo", new { Model.CpfCnpj, Model.NomeSolicitante, Model.NumeroProtocoloProcesso, Model.ServicoID, Model.ComRegistroAtestado, Model.CamaraIDAtual, Model.SituacaoHistoricoRelatoValorIDUltimoRelato, Model.SituacaoValorID, Model.PessoaIDUltimoRelato, Model.AreaDiligenciaID, Model.ProfissionalSistemaConselheiroValidadorID, paginaAtual = _ }), string.Empty, "Post")
+            </ul>
+        </nav>
+    </div>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

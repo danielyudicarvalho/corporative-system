@@ -1,0 +1,142 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Anuidade.AnuidadeAutomaticaViewModel
+<div class="page-header">
+    <h3>Geração de Anuidade</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Ajax.BeginForm("GerarAnuidadeIndividual", "Anuidade", new { paginaAtual = 1 }, new AjaxOptions
+{
+    HttpMethod = "POST",
+    InsertionMode = InsertionMode.Replace,
+    LoadingElementId = "progress",
+    OnBegin = "verificarProcessamentoAnuidades"
+}, new { id = "formGerarAnuidadeIndividual" }))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-2">
+                @Html.LabelFor(model => model.Exercicio, new { @class = "control-label", @for = "Exercicio" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Exercicio, new { type = "number", Value = DateTime.Now.Year, @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Exercicio, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-10">
+                @Html.LabelFor(model => model.PessoaID, new { @class = "control-label", @for = "PessoaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.PessoaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.PessoaID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.Label(" ")
+                <div class="controls">
+                    <input type="submit" value="Gerar" class="btn btn-primary" />
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<link href="@Url.Content("~/Content/Componentes/ModalLarga.css")" rel="stylesheet" />
+<div id="resultadoAnuidades" style="display: none;">
+    @Html.Partial("~/Views/Anuidade/Gerar/_ProcessamentoAnuidades.cshtml")
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $("#PessoaID").select2({
+            language: "pt-BR",
+            
+            placeholder: "Selecione um profissional/empresa do sistema",
+            allowClear: true,
+            minimumInputLength: 3,
+            ajax: {
+                url: contentRoot + "Anuidade/Select2QueryEmpresasProfissionaisSistema",
+                dataType: 'json',
+                delay: 1500,
+                data: function (params) {
+                    return {
+                        q: params.term,
+                        page: params.page
+                    };
+                },
+                processResults: function (data, page) {
+                    return {
+                        results: data
+                    };
+                },
+                cache: true
+            }
+        });
+
+        function verificarProcessamentoAnuidades() {
+            $("#resultadoAnuidades").show("slow");
+            $("#formGerarAnuidadeIndividual").hide("slow");
+            $(".fa.fa-spinner.fa-pulse").show("slow");
+            $("#errosprocessamento").empty();
+            $.unblockUI();
+            window.naoBloquear = true;
+            var anuidadeAutomaticaHub = $.connection.anuidadeAutomaticaHub;
+
+            // Create a function that the hub can call to broadcast messages.
+            anuidadeAutomaticaHub.client.progressoEmpresasSemDebito = function (qtdEmpresas) {
+                $("#qtdregistrosempresassemdebito").text(Number(qtdEmpresas).formatMoney(0, ',', '.'));
+            };
+            anuidadeAutomaticaHub.client.progressoEmpresasComDebito = function (qtdEmpresas) {
+                $("#qtdregistrosempresascomdebito").text(Number(qtdEmpresas).formatMoney(0, ',', '.'));
+            };
+            anuidadeAutomaticaHub.client.progressoProfissionaisSemDebito = function (qtdProfissionais) {
+                $("#qtdregistrosprofissionaissemdebito").text(Number(qtdProfissionais).formatMoney(0, ',', '.'));
+            };
+            anuidadeAutomaticaHub.client.progressoProfissionaisComDebito = function (qtdProfissionais) {
+                $("#qtdregistrosprofissionaiscomdebito").text(Number(qtdProfissionais).formatMoney(0, ',', '.'));
+            };
+            anuidadeAutomaticaHub.client.processandoLista = function (total, processados, erros) {
+                if (!$("#processamentodalista").is(":visible")) $("#processamentodalista").show("slow");
+
+                var porcentagem = Math.ceil(Number((Number(processados) / Number(total)) * 100).toFixed(2));
+                $("#progressoprocessamento").css("width", porcentagem + "%");
+                $("#progressoprocessamento").html(porcentagem + "%");
+
+                if (processados < 1) processados = 0;
+
+                $("#qtdprocessandolista").empty().append(", total: <b>" + Number(total).formatMoney(0, ',', '.') + "</b> / processados: <b>" + Number(processados).formatMoney(0, ',', '.') + "</b> ");
+
+                if (verificaValor(erros)) escreverErros(erros);
+            };
+            anuidadeAutomaticaHub.client.finalizar = function (f) {
+                if (f) {
+                    window.naoBloquear = false;
+                    $("#formGerarAnuidadeIndividual").show("slow");
+                    $(".fa.fa-spinner.fa-pulse").hide("slow");
+                    $.connection.anuidadeAutomaticaHub.connection.stop();
+                }
+            };
+            anuidadeAutomaticaHub.client.erro = function (mensagem) {
+                if (verificaValor(mensagem)) {
+                    Mensagem({ texto: mensagem, tipo: "erro", dialog: false, okbutton: false });
+                    window.naoBloquear = false;
+                    $("#formGerarAnuidadeIndividual").show("slow");
+                    $("#resultadoAnuidades").hide("slow");
+                    $.connection.anuidadeAutomaticaHub.connection.stop();
+                }
+            };
+
+            $.connection.hub.start();
+            $.connection.hub.disconnected(function () { setTimeout(function () { $.connection.hub.start(); }, 1000); });
+        }
+        function escreverErros(erros) {
+            var divErros = $("#errosprocessamento");
+            divErros.prepend(erros);
+            divErros.scrollTop = 0;
+        }
+    </script>
+}

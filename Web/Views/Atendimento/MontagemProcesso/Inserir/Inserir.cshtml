@@ -1,0 +1,1007 @@
+﻿@using Application.ViewModel.Atendimento.MontagemProcesso;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@using MVC.Helpers;
+@model Application.ViewModel.Atendimento.MontagemProcesso.MontagemProcessoViewModel
+
+<link href="@Url.Content("~/Content/bootstrap-fileinput/css/fileinput.css")" rel="stylesheet" />
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Montagem de Processo</h3>
+    </div>
+</div>
+
+@Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+@Html.AntiForgeryToken()
+@Html.Action("ApresentarMensagem", "Home")
+@Html.Hidden("SolicitacaoID", Model.Solicitacao.SolicitacaoID)
+@Html.Hidden("ServicoID", Model.Solicitacao.ServicoID)
+
+@Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_CabecalhoSolicitacao.cshtml", Model.Solicitacao)
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <ul class="nav nav-tabs" itemscope>
+                <li role="presentation" class="active Aba"><a itemscope itemid="@((int)EAbaMontagemProcesso.Informações_Cadastrais)">Informações Cadastrais</a></li>
+                <li role="presentation" class="Aba"><a itemscope itemid="@((int)EAbaMontagemProcesso.Anexos_da_Solicitação)">Anexos da Solicitação</a></li>
+                <li role="presentation" class="Aba"><a itemscope itemid="@((int)EAbaMontagemProcesso.Anexos_Opcionais)">Anexos Opcionais</a></li>
+                <li role="presentation" class="Aba"><a itemscope itemid="@((int)EAbaMontagemProcesso.Informações_Complementares)">Informações Complementares</a></li>
+                <li role="presentation" class="Aba"><a itemscope itemid="@((int)EAbaMontagemProcesso.Instâncias)">Instâncias</a></li>
+            </ul>
+            <div role="presentation">
+                @using (Ajax.BeginForm("SalvarConteudoAba", "MontagemProcesso", new { }, new AjaxOptions
+                {
+                    HttpMethod = "POST",
+                    InsertionMode = InsertionMode.Replace,
+                    LoadingElementId = "progress",
+                    UpdateTargetId = "conteudo",
+                    OnComplete = "finalizarSalvarAba"
+                }))
+                {
+                    <div id="conteudo" class="col-lg-12">
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@using (Html.BeginForm("Inserir", "MontagemProcesso"))
+{
+    @Html.HiddenFor(x => x.ProcessoID)
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <input type="button" id="bntFinalizar" value="Finalizar" class="btn btn-primary" />
+                @Html.ActionLink("Voltar", "Index", "MontagemProcesso", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@if (new[] { EServicoPF.Baixa_de_ART, EServicoPF.Cancelamento_de_ART, EServicoPF.Cancelamento_de_ART_com_ressarcimento_do_valor_pago, EServicoPF.Registro_de_Atestado, EServicoPF.Registro_de_ART_a_Posteriori, EServicoPF.Baixa_de_ART_com_Registro_de_Atestado }.Contains((EServicoPF)Model.Solicitacao.ServicoID))
+{
+    @Html.HiddenFor(x => x.Solicitacao.Pessoa.CpfCnpj)
+    @Html.HiddenFor(x => x.Solicitacao.Pessoa.Nome)
+}
+
+<div id="modal"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/json2.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+
+    <script type="text/javascript">
+        var contentRoot = '@Url.Content("~/")';
+
+        $(document).ready(function() {
+            $("#conteudo").load(contentRoot + "MontagemProcesso/CarregarAba", { id: '@Model.Solicitacao.SolicitacaoID', abaDestino: '@((int) EAbaMontagemProcesso.Informações_Cadastrais)' }, function() {});
+        });
+
+        function finalizarSalvarAba() {
+            configurarAba($('#AbaAtual').val());
+            finalizarRequisicaoAjax();
+        }
+        $(document).on("click", "#bntFinalizar", function() {
+            // antes de seguir para o próximo passo, é validado se houve alteração no conteúdo da aba. Criado para evitar que o usuário perca informação alterada
+            // utiliza a mesma funcionalidade da alteração de Aba
+            var formFinalizar = $(this).parent().parent().parent().parent();
+            // verifica se teve alteração no conteúdo da aba
+            $.post(contentRoot + "MontagemProcesso/HouveAlteracaoAba", $("#form0").serialize()).success(function(data) {
+                if (data.HouveAlteracao) {
+                    // se houve alteração, pergunta para o usuário se quer descartar. se o usuário cancelar, o mesmo pode salvar as informações alteradas e não salvas anteriomente
+                    bootbox.dialog({
+                        message: "Alterações realizadas ainda não foram salvas. Deseja mesmo finalizar a montagem e descartar as alterações?",
+                        //title: "Custom title",
+                        buttons: {
+                            success: { label: "OK", className: "btn-primary", callback: function() { formFinalizar.submit(); } },
+                            cancel: { label: "Cancelar", className: "btn-default", callback: function() { return; } }
+                        }
+                    });
+                } else { // se não teve alteração, já finaliza a montagem e vai para a página de confirmação
+                    formFinalizar.submit();
+                }
+            });
+        });
+        $(document).on("click", ".Aba", function() {
+            var abaDestino = $(this);
+            var abaDestinoID = $(this).find('a').attr("itemid");
+
+            // se for a mesma aba não executa nada
+            if (abaDestinoID === $('#AbaAtual').val())
+                return;
+
+            // verifica se teve alteração no conteúdo da aba
+            $.post(contentRoot + "MontagemProcesso/HouveAlteracaoAba", $("#form0").serialize()).success(function(data) {
+                if (data.HouveAlteracao) {
+
+                    // se houve alteração, pergunta para o usuário se quer descartar. se o usuário cancelar, o mesmo pode salvar as informações alteradas e não salvas anteriomente
+                    bootbox.dialog({
+                        message: "Alterações realizadas ainda não foram salvas. Deseja mesmo mudar de aba e descartar as alterações?",
+                        //title: "Custom title",
+                        buttons: {
+                            success: {
+                                label: "OK",
+                                className: "btn-primary",
+                                callback: function() {
+                                    $("#conteudo").load(contentRoot + "MontagemProcesso/CarregarAba", { id: $('#ProcessoID').val(), abaDestino: abaDestinoID }, function() {
+                                        $('.Aba').removeClass("active");
+                                        abaDestino.addClass("active");
+                                        configurarAba(abaDestinoID);
+                                    });
+                                }
+                            },
+                            cancel: { label: "Cancelar", className: "btn-default", callback: function() { return; } }
+                        }
+                    });
+
+                } else { // se não teve alteração, já carrega a outra aba direto
+
+                    $("#conteudo").load(contentRoot + "MontagemProcesso/CarregarAba",
+                    { id: $('#ProcessoID').val(), abaDestino: abaDestinoID }, function() {
+                        $('.Aba').removeClass("active");
+                        abaDestino.addClass("active");
+                        configurarAba(abaDestinoID);
+                    });
+                }
+            });
+
+        });
+        $(document).on("click", ".btnDesfazerAlteracoes", function() {
+            $("#conteudo").load(contentRoot + "MontagemProcesso/CarregarAba", { id: $('#ProcessoID').val(), abaDestino: $('#AbaAtual').val() }, function() {
+                $(".btn").tooltip();
+                configurarAba($('#AbaAtual').val());
+            });
+        });
+
+        function configurarAba(abaID) {
+            switch (abaID) {
+                case '@((int) EAbaMontagemProcesso.Informações_Cadastrais)':
+                    break;
+                case '@((int) EAbaMontagemProcesso.Anexos_da_Solicitação)':
+                    configurarCamposAbaAnexosSolicitacao();
+                    break;
+                case '@((int) EAbaMontagemProcesso.Anexos_Opcionais)':
+                    configurarCamposAbaAnexosOpcionais();
+                    break;
+                case '@((int) EAbaMontagemProcesso.Informações_Complementares)':
+                    configurarCamposAbaInformacoesComplementares();
+                    break;
+                case '@((int) EAbaMontagemProcesso.Instâncias)':
+                    configurarCamposAbaInstancia();
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        //////////////////////////////////////////////////////////////////////////
+        // inicio - aba anexos solicitacao
+        //////////////////////////////////////////////////////////////////////////
+        function configurarCamposAbaAnexosSolicitacao() {
+            $(".btn").tooltip();
+            $(".componenteAnexo").treed({ openedClass: "glyphicon-folder-open", closedClass: "glyphicon-folder-close" });
+        }
+
+        //////////////////////////////////////////////////////////////////////////
+        // fim - aba anexos solicitacao
+        //////////////////////////////////////////////////////////////////////////
+
+        //////////////////////////////////////////////////////////////////////////
+        // inicio - aba anexos opcionais
+        //////////////////////////////////////////////////////////////////////////
+        function configurarCamposAbaAnexosOpcionais() {
+            $(".btn").tooltip();
+            carregaFileInputAnexoOpcional();
+            aplicarCSSModal();
+            $(".componenteAnexo").treed({ openedClass: "glyphicon-folder-open", closedClass: "glyphicon-folder-close" });
+        }
+
+        $(document).on("click", ".btnExcluirAnexoOpcional", function() {
+            var anexoProcessoID = this.id.replace('btnExcluirAnexoOpcional', "");
+
+            if (anexoProcessoID !== "") {
+
+                bootbox.dialog({
+                    message: "Deseja realmente excluir esse Anexo?",
+                    buttons: {
+                        success: {
+                            label: "OK",
+                            className: "btn-primary",
+                            callback: function() {
+                                $("#divAnexosOpcionais").load('@Url.Action("ExcluirAnexoOpcional", "MontagemProcesso")',
+                                {
+                                    processoID: $('#ProcessoID').val(),
+                                    anexoProcessoID: anexoProcessoID
+                                }, function(responseTxt, statusTxt) {
+                                    if (statusTxt === "success")
+                                        $(".btn").tooltip();
+                                     else if (statusTxt === "error")
+                                        bootbox.alert(responseTxt);
+                                });
+                            }
+                        },
+                        cancel: { label: "Cancelar", className: "btn-default", callback: function() { return; } }
+                    }
+                });
+            }
+        });
+
+        function carregaFileInputAnexoOpcional() {
+            $(".btn").tooltip();
+            $("#fileInputArquivoOpcional").fileinput({
+                language: "pt-BR",
+                uploadUrl: "/MontagemProcesso/UploadAnexoOpcional",
+                dropZoneEnabled: false,
+                resizeImage: false,
+                allowedFileExtensions: obterExtensoesAnexo(),
+                elErrorContainer: '#divAnexoOpcionalUploadMensagemErro',
+                uploadExtraData: function() {
+                    return { processoID: @Model.ProcessoID, descricao: $('#AnexoOpcionalViewModel_DescricaoAnexoOpcional').val() }
+                },
+                layoutTemplates: { progress: "" }
+            }).on('fileuploaded', function() {
+                $('#divFileInputArquivoOpcional').load('@Url.Action("CarregarFileInputAnexoOpcional", "MontagemProcesso")', null, function() {
+                    $('#AnexoOpcionalViewModel_DescricaoAnexoOpcional').val("");
+                    carregaFileInputAnexoOpcional();
+                    carregarAnexosOpcionais();
+                });
+            }).on('filebatchpreupload', function() {
+                if ($('#AnexoOpcionalViewModel_DescricaoAnexoOpcional').val() === "")
+                    return { message: 'Informe a Descrição do Anexo!' };
+            });
+        }
+
+        function carregarAnexosOpcionais() {
+            $('#divAnexosOpcionais').load(contentRoot + "MontagemProcesso/CarregarAnexosOpcionais", { processoID: '@Model.ProcessoID' }, function() { aplicarCSSModal(); });
+        }
+
+        //////////////////////////////////////////////////////////////////////////
+        // fim - aba anexos opcionais
+        //////////////////////////////////////////////////////////////////////////
+
+
+        //////////////////////////////////////////////////////////////////////////
+        // inicio - aba informacoes complementares
+        //////////////////////////////////////////////////////////////////////////
+        function configurarCamposAbaInformacoesComplementares() {
+            $("#conteudo").find("select").select2();
+            $(".btn").tooltip();
+
+            if ($("#MontagemPessoaFisicaViewModel_EhSecai").length) $("#MontagemPessoaFisicaViewModel_EhSecai").bootstrapSwitch();
+
+            $(".excluirResp").each(function() {
+                $(this).datepicker({ language: "pt-BR", format: 'dd/mm/yyyy', forceParse: false, autoclose: true });
+                $(this).removeAttr("data-val-date");
+                $(this).mask("99/99/9999");
+            });
+        }
+
+        $(document).on("click", "#btnnovainstituicao", function() {
+            window.open(contentRoot + "InstituicaoCampus/Inserir", "_target");
+        });
+
+        //Responsavel Técnico
+        $(document).on("click", ".btnExcluirResponsavelTecnicoProcessoPessoaJuridica", function() {
+            var indice = this.id.replace('btnExcluirResponsavelTecnicoProcessoPessoaJuridica', "");
+            if (indice !== "") {
+                $("#divInformacoesComplementaresResponsaveisTecnicos").load('@Url.Action("RemoverResponsavelTecnico", "MontagemProcesso")',
+                {
+                    gridr: getGridResponsaveisTecnicos,
+                    indice: indice,
+                    processoID: $('#ProcessoID').val()
+                }, function(responseTxt, statusTxt) {
+                    if (statusTxt === "success") {
+                        $(".btn").tooltip();
+                    } else if (statusTxt === "error")
+                        bootbox.alert(responseTxt);
+                });
+            }
+        });
+        $(document).on("click", "#btnAdicionarNovoResponsavelTecnicoExclusao", function() {
+            $('#modal').load('@Url.Action("CarregarModalInformacaoResponsavelTecnicoExclusao", "MontagemProcesso")',
+            {
+                ProcessoID: $('#SolicitacaoID').val()
+            }, function() {
+                $("input[name='ResponsavelIDExcluir'], #checkboxtodos").bootstrapSwitch();
+
+                $(document).on("switchChange.bootstrapSwitch", "input[name='ResponsavelIDExcluir']", function() {
+                    $("#checkboxtodos").bootstrapSwitch("state", $("input[name='ResponsavelIDExcluir']").bootstrapSwitch("state"), true);
+                });
+                $(document).on("switchChange.bootstrapSwitch", "#checkboxtodos", function(event, state) {
+                    $("input[name='ResponsavelIDExcluir']").bootstrapSwitch("state", state, true);
+                });
+                $('#informacoes-complementares-responsaveltecnicoexclusao-dialog-modal').modal('show');
+            });
+        });
+        $(document).on("click", "#btnSalvarModalResponsavelTecnicoExclusao", function() {
+            if ($("input[name='ResponsavelIDExcluir']:checked").length === 0) {
+                bootbox.alert('Informe ao menos um Responsável Técnico!');
+                return;
+            }
+
+            $("#divInformacoesComplementaresResponsaveisTecnicos").load('@Url.Action("AdicionarAlterarInformacaoResponsavelTecnicoExclusao", "MontagemProcesso")',
+            {
+                gridr: getGridResponsaveisTecnicos(),
+                r: getModalResponsavelTecnicoExclusao(),
+                processoID: $('#ProcessoID').val()
+            }, function(responseTxt, statusTxt) {
+                if (statusTxt === "success") {
+                    $(".btn").tooltip();
+                    $('#informacoes-complementares-responsaveltecnicoexclusao-dialog-modal').modal('hide');
+                } else if (statusTxt === "error") {
+                    bootbox.alert(responseTxt);
+                }
+            });
+        });
+        $(document).on("click", "#btnAdicionarNovoResponsavelTecnico", function() {
+            $('#modal').load('@Url.Action("CarregarModalInformacaoResponsavelTecnico", "MontagemProcesso")',
+            {
+                ServicoID: $('#ServicoID').val(),
+                ProcessoID: $('#SolicitacaoID').val()
+            }, function() {
+                configurarCamposModalResponsavelTecnico();
+                $('#informacoes-complementares-responsaveltecnico-dialog-modal').modal('show');
+            });
+        });
+        $(document).on("click", ".btnAlterarResponsavelTecnicoProcessoPessoaJuridica", function() {
+            var indice = this.id.replace('btnAlterarResponsavelTecnicoProcessoPessoaJuridica', "");
+            if (verificaValor(indice)) {
+                $('#modal').load('@Url.Action("CarregarModalInformacaoResponsavelTecnico", "MontagemProcesso")',
+                {
+                    IndiceResponsavelTecnicoProcessoPessoaJuridicaSelecionado: indice,
+                    ResponsavelTecnicoProcessoPessoaJuridicaID: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__ResponsavelTecnicoProcessoPessoaJuridicaID').val(),
+                    SolicitacaoPessoaJuridicaItemID: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__SolicitacaoPessoaJuridicaItemID').val(),
+                    ProfissionalSistemaID: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__ProfissionalSistemaID').val(),
+                    TituloProfissionalID: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__TituloProfissionalID').val(),
+                    CargaHorariaTrabalhoDiaria: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__CargaHorariaTrabalhoDiaria').val(),
+                    FormaContratacaoValorID: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__FormaContratacaoValorID').val(),
+                    ProlaboreRemuneracao: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__ProlaboreRemuneracao').val(),
+                    DataInicio: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__DataInicio').val(),
+                    CargoDesempenhoValorID: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__CargoDesempenhoValorID').val(),
+                    VinculoEmpregaticioValorID: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__VinculoEmpregaticioValorID').val(),
+                    NumeroArt: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__NumeroArt').val(),
+                    RequerExcepcionalidade: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__RequerExcepcionalidade').val(),
+                    SolicitacaoExcepcionalidadeID: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__SolicitacaoExcepcionalidadeID').val(),
+                    VincularSolicitacaoExcepcionalidade: $('#MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_' + indice + '__VincularSolicitacaoExcepcionalidade').val(),
+                    ServicoID: $('#ServicoID').val(),
+                    ProcessoID: $('#SolicitacaoID').val()
+                }, function() {
+                    configurarCamposModalResponsavelTecnico();
+                    $('#informacoes-complementares-responsaveltecnico-dialog-modal').modal('show');
+                });
+            }
+        });
+        $(document).on("click", "#btnSalvarModalResponsavelTecnico", function() {
+            if (!verificaValor($("#ProfissionalSistemaID").select2("val"))) {
+                bootbox.alert('Informe o Profissional!');
+                return;
+            } else if (!verificaValor($("#TituloProfissionalID").select2("val"))) {
+                bootbox.alert('Informe o Título!');
+                return;
+            } else if (!verificaValor($("#CargaHorariaTrabalhoDiaria").select2("val"))) {
+                bootbox.alert('Informe a Carga Horária de Trabalho Diária!');
+                return;
+            } else if ($("#FormaContratacaoValorID").length > 0 && !verificaValor($("#FormaContratacaoValorID").select2("val"))) {
+                bootbox.alert('Informe a Forma de Contratação!');
+                return;
+            } else if ($("#FormaContratacaoEmpresaEspecialValorID").length > 0 && !verificaValor($("#FormaContratacaoEmpresaEspecialValorID").select2("val"))) {
+                bootbox.alert('Informe a Forma de Contratação!');
+                return;
+            } else if (!verificaValor($("#CargoDesempenhoValorID").select2("val"))) {
+                bootbox.alert('Informe o Cargo que Desempenha!');
+                return;
+            } else if (!verificaValor($("#VinculoEmpregaticioValorID").select2("val"))) {
+                bootbox.alert('Informe o Vínculo Empregatício!');
+                return;
+            }
+
+            $("#NumeroArt").val($("input[name='NumeroArtPesquisa']:checked").val());
+            if (!verificaValor($("#NumeroArt").val()) && Number($("#ServicoID").val()) !== Number('@((int)EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços)')) {
+                bootbox.alert('Informe a ART!');
+                return;
+            }
+
+            $("#divInformacoesComplementaresResponsaveisTecnicos").load('@Url.Action("AdicionarAlterarInformacaoResponsavelTecnico", "MontagemProcesso")',
+            {
+                gridr: getGridResponsaveisTecnicos(),
+                r: getModalResponsavelTecnico(),
+                processoID: $('#ProcessoID').val()
+            }, function(responseTxt, statusTxt) {
+                if (statusTxt === "success") {
+                    $(".btn").tooltip();
+                    $('#informacoes-complementares-responsaveltecnico-dialog-modal').modal('hide');
+                } else if (statusTxt === "error") {
+                    bootbox.alert(responseTxt);
+                }
+            });
+        });
+        $(document).on("click", "#btnLimparPesquisaART", function() {
+            $("#resultadoPesquisa").empty();
+            $("#Numero").val("");
+        });
+
+        function configurarCamposModalResponsavelTecnico() {
+            var url = Number($("#TipoEmpresaValorID").val()) === '@((int)ETipoEmpresa.Empresa_Especial_no_Sistema_CREA__CONFEA)'
+                || (Number($("#ServicoID").val()) === '@((int)EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial)'
+                || Number($("#ServicoID").val()) === '@((int)EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial)') ?
+                contentRoot + "SolicitacaoPJ/Select2QueryProfissionalSistemaEmpresaEspecial" : contentRoot + "SolicitacaoPJ/Select2QueryProfissionalSistema";
+
+            $("#modalbdyinformacoesresponsaveltecnico").find("select").select2();
+            $("#ProfissionalSistemaID").select2({
+                language: "pt-BR",
+
+                placeholder: "Selecione o Profissional de Sistema",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: url,
+                    dataType: 'json',
+                    delay: 500,
+                    data: function(params) { return { q: params.term, page: params.page }; },
+                    processResults: function(data, page) { return { results: data }; },
+                    cache: true
+                }
+            });
+            $("#ProlaboreRemuneracao").maskMoney(window.configMaskMoney);
+            $("#ConstaComoResponsavelNaCertidao").bootstrapSwitch();
+
+            //////////////aqui
+            configurarCalendario($("#DataInicio"));
+            $(document).on("change", "#ProfissionalSistemaID", function() {
+                $("#TituloProfissionalID").select2("val", "");
+                if (verificaValor(this.value))
+                    MontaListaTitulosECarregarEnderecos(this.value, false);
+                else {
+                    var div = $(".divenderecoprofissional");
+                    div.empty();
+                    div.hide();
+                    $("#TituloProfissionalID").empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: [] });
+                }
+            });
+            $(document).on("change", "#TituloProfissionalID , #FormaContratacaoValorID, #FormaContratacaoEmpresaEspecialValorID, #CargaHorariaTrabalhoDiaria, #VinculoEmpregaticioValorID", function() {
+                //TFS 3115
+                //calcularRemuneracao();
+            });
+            $(document).on("click", "#btnPesquisarArt", function() {
+                PesquisarArt();
+            });
+            $(document).on("switchChange.bootstrapSwitch", "#VincularSolicitacaoExcepcionalidade", function(event, state) {
+                $("#resultadoPesquisaSolicitacaoExcepcionalidade").empty();
+
+                if (state)
+                    PesquisarSolicitacaoesExcepcionalidade();
+            });
+
+            if (verificaValor($("#ProfissionalSistemaID").val())) {
+                PesquisarArt($("#NumeroArt").val());
+                MontaListaTitulosECarregarEnderecos($("#ProfissionalSistemaID").val(), true);
+            }
+
+            if ($("#VincularSolicitacaoExcepcionalidade").length > 0) {
+                $("#VincularSolicitacaoExcepcionalidade").bootstrapSwitch();
+                if ($("#VincularSolicitacaoExcepcionalidade").bootstrapSwitch("state"))
+                    PesquisarSolicitacaoesExcepcionalidade();
+            }
+
+            function MontaListaTitulosECarregarEnderecos(profissionalid, edicao) {
+                if (verificaValor(profissionalid)) {
+                    var url = Number($("#TipoEmpresaValorID").val()) === '@((int)ETipoEmpresa.Empresa_Especial_no_Sistema_CREA__CONFEA)'
+                        || (Number($("#ServicoID").val()) === '@((int)EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial)'
+                        || Number($("#ServicoID").val()) === '@((int)EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial)') ?
+                        contentRoot + "SolicitacaoPJ/TitulosProfissionalEmpresaEspecial" : contentRoot + "SolicitacaoPJ/TitulosProfissional";
+
+                    $.get(url, { profissionalID: profissionalid, tituloProfissionalID: $("#TituloProfissionalID").val() }).success(function(data) {
+                        $("#TituloProfissionalID").empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data });
+                        if (!edicao) {
+                            $("#TituloProfissionalID").select2("val", $("#TituloProfissionalID").val());
+                            if (data.length === 1)
+                                $("#TituloProfissionalID").select2("val", data[0].id);
+                        }
+                    });
+                    $(".divenderecoprofissional").load(contentRoot + "SolicitacaoPJ/ObterEnderecoProfissional", { id: profissionalid }, function() { $(".divenderecoprofissional").show("slow"); });
+                } else {
+                    $(".divenderecoprofissional").empty().hide("slow");
+                    $("#TituloProfissionalID").empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: [] });
+                }
+            }
+
+            function PesquisarArt(numeroArt) {
+                var numero = verificaValor(numeroArt) ? numeroArt : $("#Numero").val();
+                $("#resultadoPesquisa").load(contentRoot + "MontagemProcesso/PesquisaArtCargoFuncao",
+                    {
+                        ContratanteID: $("#EmpresaSolicitanteID").val(),
+                        ProfissionalID: $("#ProfissionalSistemaID").val(),
+                        Numero: numero
+                    }, function() {});
+            }
+            function PesquisarSolicitacaoesExcepcionalidade() {
+                $("#resultadoPesquisaSolicitacaoExcepcionalidade").load(contentRoot + "SolicitacaoPJ/ObterSolicitacaoesExcepcionalidade",
+                    {
+                        profissionalID: $("#ProfissionalSistemaID").val(),
+                        empresaID: $("#EmpresaSolicitanteID").val(),
+                        selecionada: $('#SolicitacaoExcepcionalidadeID').val()
+                    }, function() {
+                    if ($("input[name='SolicitacaoExcepcionalidadeIDPesquisa']").length === 0)
+                        $("#VincularSolicitacaoExcepcionalidade").bootstrapSwitch("state", false, true);
+                });
+            }
+            function calcularRemuneracao() {
+                var tituloProfissional = $("#TituloProfissionalID").val();
+                var formaContratacao = $("#FormaContratacaoValorID").length > 0 ? $("#FormaContratacaoValorID").select2("val") : $("#FormaContratacaoEmpresaEspecialValorID").select2("val");
+                var qtdHorasDiarias = $("#CargaHorariaTrabalhoDiaria").val();
+                var remuneracao = $("#ProlaboreRemuneracao");
+                var vinculoEmpregaticio = $("#VinculoEmpregaticioValorID").select2("val");
+
+                if (Number(vinculoEmpregaticio) !== '@((int)EVinculoEmpregaticio.SÓCIO)' && verificaValor(tituloProfissional) && verificaValor(formaContratacao) && verificaValor(qtdHorasDiarias)) {
+                    $.get(contentRoot + "SolicitacaoPJ/CalcularRemuneracao", { tituloProfissional: tituloProfissional, formaContratacao: formaContratacao, qtdHorasDiarias: qtdHorasDiarias }).success(function(data) {
+                        if (data.EhValido)
+                            remuneracao.val(Number(data.Remuneracao).toFixed(2)).focus();
+                        else
+                            Mensagem({ texto: data.Mensagem, tipo: "erro", okbutton: false, dialog: false });
+                    });
+                } else
+                    remuneracao.val(0);
+            }
+        }
+
+        function getGridResponsaveisTecnicos() {
+
+            var Items = new Object();
+
+            Items.ResponsavelTecnicoProcessoPessoaJuridica = new Array();
+            $("input[id ='ResponsavelTecnicoProcessoPessoaJuridicaGrid']").each(function() {
+                Items.ResponsavelTecnicoProcessoPessoaJuridica.push(new Object({
+                    ResponsavelTecnicoProcessoPessoaJuridicaID: $(this).attr("ResponsavelTecnicoProcessoPessoaJuridicaID"),
+                    SolicitacaoPessoaJuridicaItemID: $(this).attr("SolicitacaoPessoaJuridicaItemID"),
+                    ProfissionalSistemaID: $(this).attr("ProfissionalSistemaID"),
+                    TituloProfissionalID: $(this).attr("TituloProfissionalID"),
+                    CargaHorariaTrabalhoDiaria: $(this).attr("CargaHorariaTrabalhoDiaria"),
+                    FormaContratacaoValorID: $(this).attr("FormaContratacaoValorID"),
+                    ProlaboreRemuneracao: $(this).attr("ProlaboreRemuneracao"),
+                    DataInicio: $(this).attr("DataInicio"),
+                    CargoDesempenhoValorID: $(this).attr("CargoDesempenhoValorID"),
+                    VinculoEmpregaticioValorID: $(this).attr("VinculoEmpregaticioValorID"),
+                    ArtID: $(this).attr("ArtID"),
+                    NumeroArt: $(this).attr("NumeroArt"),
+                    ConstaComoResponsavelNaCertidao: $(this).attr("ConstaComoResponsavelNaCertidao"),
+                    RequerExcepcionalidade: $(this).attr("RequerExcepcionalidade"),
+                    SolicitacaoExcepcionalidadeID: $(this).attr("SolicitacaoExcepcionalidadeID"),
+                    VincularSolicitacaoExcepcionalidade: $(this).attr("VincularSolicitacaoExcepcionalidade")
+                }));
+            });
+
+            if (Items.lenght <= 0)
+                return null;
+            else
+                return JSON.stringify(Items);
+        }
+
+        function getModalResponsavelTecnico() {
+            var ResponsavelTecnico = new Object();
+            ResponsavelTecnico.ResponsavelTecnicoProcessoPessoaJuridicaID = $("#ResponsavelTecnicoProcessoPessoaJuridicaID").val();
+            ResponsavelTecnico.IndiceResponsavelTecnicoProcessoPessoaJuridicaSelecionado = $("#IndiceResponsavelTecnicoProcessoPessoaJuridicaSelecionado").val();
+            ResponsavelTecnico.ProfissionalSistemaID = $("#ProfissionalSistemaID").select2("val");
+            ResponsavelTecnico.TituloProfissionalID = $("#TituloProfissionalID").select2("val");
+            ResponsavelTecnico.CargaHorariaTrabalhoDiaria = $("#CargaHorariaTrabalhoDiaria").select2("val");
+
+            if ($("#FormaContratacaoEmpresaEspecialValorID").length > 0)
+                ResponsavelTecnico.FormaContratacaoValorID = $("#FormaContratacaoEmpresaEspecialValorID").select2("val");
+            if ($("#FormaContratacaoValorID").length > 0)
+                ResponsavelTecnico.FormaContratacaoValorID = $("#FormaContratacaoValorID").select2("val");
+
+            ResponsavelTecnico.ProlaboreRemuneracao = $("#ProlaboreRemuneracao").val();
+            ResponsavelTecnico.DataInicio = $("#DataInicio").val();
+            ResponsavelTecnico.CargoDesempenhoValorID = $("#CargoDesempenhoValorID").select2("val");
+            ResponsavelTecnico.VinculoEmpregaticioValorID = $('#VinculoEmpregaticioValorID').select2("val");
+            ResponsavelTecnico.NumeroArt = $("input[name='NumeroArtPesquisa']:checked").val();
+            ResponsavelTecnico.RequerExcepcionalidade = $('#RequerExcepcionalidade').val();
+
+            if ($("#VincularSolicitacaoExcepcionalidade").length > 0) {
+                ResponsavelTecnico.SolicitacaoExcepcionalidadeID = $("input[name='SolicitacaoExcepcionalidadeIDPesquisa']:checked").val();
+                ResponsavelTecnico.VincularSolicitacaoExcepcionalidade = $('#VincularSolicitacaoExcepcionalidade').bootstrapSwitch("state");
+            }
+
+            return JSON.stringify(ResponsavelTecnico);
+        }
+
+        function getModalResponsavelTecnicoExclusao() {
+            var ResponsavelTecnico = new Object();
+            ResponsavelTecnico.ResponsavelIDExcluir = [];
+            $("input[name='ResponsavelIDExcluir']:checked").each(function(index) {
+                ResponsavelTecnico.ResponsavelIDExcluir.push(this.value);
+            });
+            return JSON.stringify(ResponsavelTecnico);
+        }
+
+        //Responsavel Técnico
+
+        //Art
+        $(document).on("click", "#btnAdicionarNovaArt", function() {
+            $('#modal').load('@Url.Action("CarregarModalInformacaoArt", "MontagemProcesso")',
+            {
+                CpfProfissional: $("#Solicitacao_Pessoa_CpfCnpj").val(),
+                NomeProfissional: $("#Solicitacao_Pessoa_Nome").val(),
+                ServicoID: '@Model.Solicitacao.ServicoID',
+                SolicitacaoID: '@Model.Solicitacao.SolicitacaoID'
+            }, function() {
+                $(document).on("shown.bs.modal", "#modalpesquisaart", function() {
+                    $('#btnLimparPesquisaART').click();
+                    atribuirValorProfissional();
+                    $("#Numero").mask("?9999999999999");
+                    configurarCalendario($("#DataConclusaoInicial"));
+                    configurarCalendario($("#DataConclusaoFinal"));
+                });
+                $(document).on("change", "#CpfCnpjContratante", function() {
+                    if (verificaValor(this.value)) {
+                        this.value = this.value.replace(/\D/g, "");
+                        if (this.value.length === 11) {
+                            this.value = FormatarCpf(this.value);
+                        } else if (this.value.length === 14) {
+                            this.value = FormatarCnpj(this.value);
+                        }
+                    }
+                });
+                $(document).on("click", "#btnLimparPesquisaART", function() {
+                    $('#NumeroRegistroVistoProfissional').val("");
+                    $('#Numero').val("");
+                    $('#CpfCnpjContratante').val("");
+                    $('#DataCadastro').val("");
+                    $('#DataAtualizacao').val("");
+                    atribuirValorProfissional();
+                    $("#resultadoPesquisaArt").empty();
+                });
+                $('#modalpesquisaart').modal('show');
+            });
+        });
+        $(document).on("click", ".btnExcluirArt", function() {
+            var indice = this.id.replace('btnExcluirArt', "");
+            if (indice !=="") {
+                $("#divInformacoesComplementaresArts").load('@Url.Action("RemoverArt", "MontagemProcesso")', { grida: getGridArts(), indice: indice, processoID: $("#ProcessoID").val() }, function(responseTxt, statusTxt) {
+                    if (statusTxt === "success") {
+                        $(".btn").tooltip();
+                    } else if (statusTxt === "error")
+                        bootbox.alert(responseTxt);
+                });
+            }
+        });
+        $(document).on("click", "#btnSalvarModalArt", function() {
+            var arts = "";
+            $("input[name='NumeroArtPesquisa']:checked").each(function() {
+                if (verificaValor(arts))
+                    arts += ',' + this.value;
+                else
+                    arts += this.value;
+            });
+            $("#divInformacoesComplementaresArts").load('@Url.Action("AdicionarArt", "MontagemProcesso")',
+            {
+                grida: getGridArts(),
+                arts: arts,
+                processoID: $('#ProcessoID').val()
+            }, function(responseTxt, statusTxt) {
+                if (statusTxt === "success") {
+                    $(".btn").tooltip();
+                    $('#modalpesquisaart').modal('hide');
+                } else if (statusTxt === "error")
+                    bootbox.alert(responseTxt);
+            });
+        });
+
+        function getGridArts() {
+
+            var Items = new Object();
+
+            Items.Art = new Array();
+            $("input[id ='ArtGrid']").each(function() {
+                Items.Art.push(new Object({
+                    NumeroArt: $(this).attr("NumeroArt"),
+                    TipoArt: $(this).attr("TipoArt"),
+                    Contratante: $(this).attr("Contratante"),
+                    ArtID: $(this).attr("ArtID"),
+                    SolicitacaoItemArtID: $(this).attr("SolicitacaoItemArtID"),
+                    ArtPodeSerImpressa: $(this).attr("ArtPodeSerImpressa")
+                }));
+            });
+
+            if (Items.lenght <= 0)
+                return null;
+            else
+                return JSON.stringify(Items);
+        }
+        function atribuirValorProfissional() {
+            $("#CpfProfissional").val($("#Solicitacao_Pessoa_CpfCnpj").val()).mask("999.999.999-99");
+            $("#NomeProfissional").val($("#Solicitacao_Pessoa_Nome").val());
+        }
+        //Art
+
+        $(document).on("click", "#btnAdicionarNovoTitulo", function() {
+            $('#modal').load('@Url.Action("CarregarModalInformacaoTitulo", "MontagemProcesso")',
+            {
+                InstituicaoCursoID: "",
+                IndiceTituloSelecionado: "",
+                TituloProfissionalID: "",
+                DataColacaoConclusao: "",
+                TipoRegistroPessoaFisicaValorID: "",
+                ModalidadeEnsinoValorID: "",
+                Atribuicao: "",
+                Restricao: "",
+                DataFim: "",
+                ServicoID: $('#ServicoID').val()
+            }, function() {
+                configurarCamposModal();
+                $('#informacoes-complementares-titulo-dialog-modal').modal('show');
+            });
+        });
+        $(document).on("click", ".btnAlterarInformacoesTitulo", function() {
+            var indice = this.id.replace('btnAlterarInformacoesTitulo', "");
+            if (indice !=="") {
+
+                var tipoRegistro = "";
+                if ($('#MontagemPessoaFisicaViewModel_Titulos_' + indice + '__TipoRegistroPessoaFisicaValorID').length)
+                    tipoRegistro = $('#MontagemPessoaFisicaViewModel_Titulos_' + indice + '__TipoRegistroPessoaFisicaValorID').val();
+
+                var modalidade = "";
+                if ($('#MontagemPessoaFisicaViewModel_Titulos_' + indice + '__ModalidadeEnsinoValorID').length)
+                    modalidade = $('#MontagemPessoaFisicaViewModel_Titulos_' + indice + '__ModalidadeEnsinoValorID').val();
+
+                $('#modal').load('@Url.Action("CarregarModalInformacaoTitulo", "MontagemProcesso")',
+                {
+                    InstituicaoCursoID: $('#MontagemPessoaFisicaViewModel_Titulos_' + indice + '__InstituicaoCursoID').val(),
+                    IndiceTituloSelecionado: indice,
+                    TituloProfissionalID: $('#MontagemPessoaFisicaViewModel_Titulos_' + indice + '__TituloProfissionalID').val(),
+                    DataColacaoConclusao: $('#MontagemPessoaFisicaViewModel_Titulos_' + indice + '__DataColacaoConclusao').val(),
+                    Atribuicao: $('#MontagemPessoaFisicaViewModel_Titulos_' + indice + '__Atribuicao').val(),
+                    Restricao: $('#MontagemPessoaFisicaViewModel_Titulos_' + indice + '__Restricao').val(),
+                    DataFim: $('#MontagemPessoaFisicaViewModel_Titulos_' + indice + '__DataFim').val(),
+                    TipoRegistroPessoaFisicaValorID: tipoRegistro,
+                    ModalidadeEnsinoValorID: modalidade,
+                    ServicoID: $('#ServicoID').val()
+                }, function() {
+                    configurarCamposModal();
+                    $('#informacoes-complementares-titulo-dialog-modal').modal('show');
+                });
+            }
+        });
+        $(document).on("click", ".btnExcluirTitulo", function() {
+            var indice = this.id.replace('btnExcluirTitulo', "");
+            if (indice !=="") {
+                $("#divInformacoesComplementaresTitulos").load('@Url.Action("RemoverTitulo", "MontagemProcesso")', { gridt: getGridTitulos(), indice: indice, processoID: $('#SolicitacaoID').val() }, function(responseTxt, statusTxt) {
+                    if (statusTxt === "success") {
+                        $(".btn").tooltip();
+                    } else if (statusTxt === "error")
+                        bootbox.alert(responseTxt);
+                });
+            }
+        });
+        $(document).on("click", "#btnSalvarModalTitulo", function() {
+            if ($("#InstituicaoCampusID").val() === "") {
+                bootbox.alert('Informe a Instituição!');
+                return;
+            }
+            if ($("#CursoID").val() === "") {
+                bootbox.alert('Informe o Curso!');
+                return;
+            }
+            if ($("#TituloProfissionalID").val() === "") {
+                bootbox.alert('Informe o título!');
+                return;
+            }
+            if ($("#DataColacaoConclusao").val() === "") {
+                bootbox.alert('Informe a Data!');
+                return;
+            }
+
+            if ('@((int) EServicoPF.Registro)' === $("#ServicoID").val() ||
+                '@((int) EServicoPF.Visto_Profissional_)' === $("#ServicoID").val() ||
+                '@((int) EServicoPF.Regularização)' === $("#ServicoID").val() ||
+                '@((int) EServicoPF.Regularização_de_Título__________Cadastrado_em_outro_Crea)' === $("#ServicoID").val()) {
+                if ($("#TipoRegistroPessoaFisicaValorID").val() === "") {
+                    bootbox.alert('Informe o Tipo de Registro!');
+                    return;
+                }
+            }
+
+            $.ajax({
+                url: "@Url.Action("AdicionarAlterarInformacaoTitulo", "MontagemProcesso")",
+                data: { gridt: getGridTitulos(), t: getModalTitulo(), processoID: $('#ProcessoID').val() },
+                type: "POST",
+                dataType: "html",
+                success: function (data) {
+                    $('#divInformacoesComplementaresTitulos').empty();
+                    $('#divInformacoesComplementaresTitulos').html(data);
+                    $(".btn").tooltip();
+                    $('#informacoes-complementares-titulo-dialog-modal').modal('hide');
+                },
+                error: function (xhr) {
+                    error(xhr);
+                }
+            });
+        });
+
+        function CarregaMunicipio(unidadeFederativaID, municipioID) {
+            $.get(contentRoot + "Municipio/ObterPorUnidadeFederativaID", { unidadeFederativaID: unidadeFederativaID }).success(function(data) {
+                $("#MunicipioEnderecoID").empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", municipioID);
+            });
+        }
+        function configurarCamposModal() {
+            $("#InstituicaoCampusID").select2({
+                language: "pt-BR",
+                placeholder: "Pesquisar por Nome da Instituição",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: contentRoot + "InstituicaoCampus/Select2QueryInstituicaoCampus",
+                    dataType: 'json',
+                    delay: 500,
+                    data: function(params) { return { q: params.term, page: params.page }; },
+                    processResults: function(data, page) {
+                        if (data.length === 0)
+                            $("#divbtnnovainstituicao").show("slow");
+                        else
+                            $("#divbtnnovainstituicao").hide("slow");
+
+                        return { results: data };
+                    },
+                    cache: true
+                }
+            });
+            $("#CursoID").select2({
+                language: "pt-BR",
+                placeholder: "Pesquisar por Nome de Curso",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: contentRoot + "Curso/Select2QueryCursoInstituicaoCampus",
+                    dataType: 'json',
+                    delay: 500,
+                    data: function(params) { return { nomeCurso: params.term, instituicaoCampusID: $('#InstituicaoCampusID').val() === "" ? 0 : $('#InstituicaoCampusID').val() }; },
+                    processResults: function(data, page) { return { results: data }; },
+                    cache: true
+                }
+            });
+
+            $(document).on("change", "#InstituicaoCampusID", function() {
+                if ($(this).val() === "")
+                    $("#CursoID").prop("disabled", true);
+                else
+                    $("#CursoID").prop("disabled", false);
+
+                $("#CursoID").select2('val', "");
+            });
+
+            // regularizacao nao altera o titulo
+            if ($("#ServicoID").val() !=='@((int) EServicoPF.Regularização)') {
+                $("#TituloProfissionalID").select2({
+                    language: "pt-BR",
+                    placeholder: "Pesquisar por Título",
+                    allowClear: true,
+                    minimumInputLength: 3,
+                    ajax: {
+                        url: contentRoot + "TituloProfissional/Select2QueryTituloProfissional",
+                        dataType: 'json',
+                        delay: 500,
+                        data: function(params) { return { q: params.term, page: params.page }; },
+                        processResults: function(data, page) { return { results: data }; },
+                        cache: true
+                    }
+                });
+            }
+
+            $("#TipoRegistroPessoaFisicaValorID, #ModalidadeEnsinoValorID").select2();
+            $("#DataColacaoConclusao").each(function() {
+                configurarCalendario($(this));
+            });
+
+            if ($("#ServicoID").val() === '@((int) EServicoPF.Regularização)' || $("#ServicoID").val() === '@((int) EServicoPF.Visto_Profissional_)') {
+                $("#DataFim").each(function() {
+                    configurarCalendario($(this));
+                });
+                $(document).on("change", "#TipoRegistroPessoaFisicaValorID", function() {
+                    if ($(this).val() === '@((int) ETipoRegistroPessoaFisica.Provisório)') {
+                        $('#divInformacaoComplementarTituloDataFim').show();
+                    } else {
+                        $('#DataFim').val("");
+                        $('#divInformacaoComplementarTituloDataFim').hide();
+                    }
+                });
+            }
+        }
+        function getGridTitulos() {
+            var Items = new Object();
+
+            Items.Titulo = new Array();
+            $("input[id ='TituloGrid']").each(function() {
+                Items.Titulo.push(new Object({
+                    TituloProcessoPessoaFisicaID: $(this).attr("TituloProcessoPessoaFisicaID"),
+                    InstituicaoCursoID: $(this).attr("InstituicaoCursoID"),
+                    InstituicaoDescricao: $(this).attr("InstituicaoDescricao"),
+                    CampusDescricao: $(this).attr("CampusDescricao"),
+                    CursoDescricao: $(this).attr("CursoDescricao"),
+                    MunicipioDescricao: $(this).attr("MunicipioDescricao"),
+                    TituloProfissionalID: $(this).attr("TituloProfissionalID"),
+                    TituloProfissionalDescricao: $(this).attr("TituloProfissionalDescricao"),
+                    DataColacaoConclusao: $(this).attr("DataColacaoConclusao"),
+                    SolicitacaoItemRegistroID: $(this).attr("SolicitacaoItemRegistroID"),
+                    TipoRegistroPessoaFisicaValorID: $(this).attr("TipoRegistroPessoaFisicaValorID"),
+                    TipoRegistroPessoaFisicaDescricao: $(this).attr("TipoRegistroPessoaFisicaDescricao"),
+                    ModalidadeEnsinoValorID: $(this).attr("ModalidadeEnsinoValorID"),
+                    ModalidadeEnsinoDescricao: $(this).attr("ModalidadeEnsinoDescricao"),
+                    Atribuicao: $(this).attr("Atribuicao"),
+                    Restricao: $(this).attr("Restricao"),
+                    DataFim: $(this).attr("DataFim")
+                }));
+            });
+
+            if (Items.lenght <= 0)
+                return null;
+            else
+                return JSON.stringify(Items);
+        }
+        function getModalTitulo() {
+            var titulo = new Object();
+            titulo.IndiceTituloSelecionado = $("#IndiceTituloSelecionado").val();
+            titulo.InstituicaoCampusID = $("#InstituicaoCampusID").val();
+            titulo.CursoID = $("#CursoID").val();
+            titulo.TituloProfissionalID = $("#TituloProfissionalID").val();
+            titulo.DataColacaoConclusao = $("#DataColacaoConclusao").val();
+            titulo.TipoRegistroPessoaFisicaValorID = $("#TipoRegistroPessoaFisicaValorID").length ? $("#TipoRegistroPessoaFisicaValorID").val() : "";
+            titulo.ModalidadeEnsinoValorID = $("#ModalidadeEnsinoValorID").length ? $("#ModalidadeEnsinoValorID").val() : "";
+            titulo.ServicoID = $('#ServicoID').val();
+            titulo.Atribuicao = $('#Atribuicao').val();
+            titulo.Restricao = $('#Restricao').val();
+            titulo.DataFim = $('#DataFim').val();
+            return JSON.stringify(titulo);
+        }
+
+        //////////////////////////////////////////////////////////////////////////
+        // fim - aba informacoes complementares
+        //////////////////////////////////////////////////////////////////////////
+
+        //////////////////////////////////////////////////////////////////////////
+        // inicio - aba instancia
+        //////////////////////////////////////////////////////////////////////////
+        function configurarCamposAbaInstancia() {
+            $(".btn").tooltip();
+            $("#conteudo").find("select").select2();
+        }
+
+        $(document).on("click", "#btnAdicionarInstancia", function() {
+            if ($('#InstanciasViewModel_AreaID').val() === "") {
+                bootbox.alert("Informe a Instância!");
+                return;
+            }
+
+            console.log($("#form0").serialize() + "&InstanciasViewModel.ServicoID=" + $('#ServicoID').val());
+
+            $('#divInstanciasGrid').load('@Url.Action("AdicionarInstancia", "MontagemProcesso")', $("#form0").serialize() + "&InstanciasViewModel.ServicoID=" + $('#ServicoID').val(), function() {
+                $('#InstanciasViewModel_AreaID').select2('val', "");
+                configurarCamposAbaInstancia();
+            });
+        });
+
+        $(document).on("click", ".btnExcluirInstancia", function() {
+            var indice = this.id.replace('btnExcluirInstancia', "");
+            if (indice !== "") {
+                var form = $("#form0").serialize() + '&indice=' + indice + "&InstanciasViewModel.ServicoID=" + $('#ServicoID').val();
+                $("#divInstanciasGrid").empty();
+                $("#divInstanciasGrid").load('@Url.Action("RemoverInstancia", "MontagemProcesso")',form,function(responseTxt, statusTxt) {
+                    if (statusTxt === "success")
+                        configurarCamposAbaInstancia();
+                    else if (statusTxt === "error")
+                        bootbox.alert(responseTxt);
+                });
+            }
+        });
+
+        //////////////////////////////////////////////////////////////////////////
+        // fim - aba instancia
+        //////////////////////////////////////////////////////////////////////////
+    </script>
+}

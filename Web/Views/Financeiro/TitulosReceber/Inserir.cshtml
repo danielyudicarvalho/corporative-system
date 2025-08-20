@@ -1,0 +1,134 @@
+﻿@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Financeiro.TitulosReceber.TituloViewModel
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Novo Título</h3>
+    </div>
+</div>
+@using (Html.BeginForm("Inserir", "TitulosReceber", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.NaturezaFinanceiraID, model => model.NaturezaFinanceiraID, new { @class = "control-label", @for = "NaturezaFinanceiraID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.NaturezaFinanceiraID, Model.NaturezasFinanceiras, EItemSelecionado.SELECIONE.ToString(), new { @class = " form-control" })
+                    @Html.ValidationMessageFor(model => model.NaturezaFinanceiraID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.TipoTituloValorID, model => model.TipoTituloValorID, new { @class = "control-label", @for = "TipoTituloValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoTituloValorID, model => model.TipoTituloValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = " form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoTituloValorID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.PessoaID, model => model.PessoaID, new { @class = "control-label", @for = "PessoaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.PessoaID, Model.Pessoas, EItemSelecionado.SELECIONE.ToString(), new { @class = " form-control" })
+                    @Html.ValidationMessageFor(model => model.PessoaID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.CreditoPlanoContasContabilID, model => model.CreditoPlanoContasContabilID, new { @class = "control-label", @for = "CreditoPlanoContasContabilID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.CreditoPlanoContasContabilID, Model.ContasCredito, EItemSelecionado.SELECIONE.ToString(), new { @class = " form-control" })
+                    @Html.ValidationMessageFor(model => model.CreditoPlanoContasContabilID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.DebitoPlanoContasContabilID, model => model.DebitoPlanoContasContabilID, new { @class = "control-label", @for = "DebitoPlanoContasContabilID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.DebitoPlanoContasContabilID, Model.ContasDebito, EItemSelecionado.SELECIONE.ToString(), new { @class = " form-control" })
+                    @Html.ValidationMessageFor(model => model.DebitoPlanoContasContabilID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.DataVencimento, model => model.DataVencimento, new { @class = "control-label", @for = "DataVencimento" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataVencimento, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataVencimento, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.Valor, model => model.Valor, new { @class = "control-label", @for = "Valor" })
+                <div class="controls input-group">
+                    <div class="input-group-addon" onclick="$('#Valor').focus();">R$</div>
+                    @Html.TextBoxFor(model => model.Valor, new { @class = "form-control", maxlength = 16, style = "text-align: right;" })
+                </div>
+                @Html.ValidationMessageFor(model => model.Valor, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.ValorDesconto, model => model.ValorDesconto, new { @class = "control-label", @for = "ValorDesconto" })
+                <div class="controls input-group">
+                    <div class="input-group-addon" onclick="$('#ValorDesconto').focus();">R$</div>
+                    @Html.TextBoxFor(model => model.ValorDesconto, new { @class = "form-control", maxlength = 16, style = "text-align: right;" })
+                </div>
+                @Html.ValidationMessageFor(model => model.ValorDesconto, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.ValorJuros, model => model.ValorJuros, new { @class = "control-label", @for = "ValorJuros" })
+                <div class="controls input-group">
+                    <div class="input-group-addon" onclick="$('#ValorJuros').focus();">R$</div>
+                    @Html.TextBoxFor(model => model.ValorJuros, new { @class = "form-control", maxlength = 16, style = "text-align: right;" })
+                </div>
+                @Html.ValidationMessageFor(model => model.ValorJuros, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.ValorJurosAPagar, model => model.ValorJurosAPagar, new { @class = "control-label", @for = "ValorJurosAPagar" })
+                <div class="controls input-group">
+                    <div class="input-group-addon" onclick="$('#ValorJurosAPagar').focus();">R$</div>
+                    @Html.TextBoxFor(model => model.ValorJurosAPagar, new { @class = "form-control", maxlength = 16, style = "text-align: right;" })
+                </div>
+                @Html.ValidationMessageFor(model => model.ValorJurosAPagar, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.ValorMulta, model => model.ValorMulta, new { @class = "control-label", @for = "ValorMulta" })
+                <div class="controls input-group">
+                    <div class="input-group-addon" onclick="$('#ValorMulta').focus();">R$</div>
+                    @Html.TextBoxFor(model => model.ValorMulta, new { @class = "form-control", maxlength = 16, style = "text-align: right;" })
+                </div>
+                @Html.ValidationMessageFor(model => model.ValorMulta, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Index", "TitulosReceber", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Financeiro/TitulosReceber/Incluir.js"))
+    @Content.Calendario("DataVencimento", Url)
+}
+
+

@@ -1,0 +1,326 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.DividaAtiva.Visualizar.Interessado.VisualizarDividaAtivaInteressadoViewModel
+
+<div class="page-header">
+    <h3>Visualização de Débitos</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row-fluid">
+
+    @if (Model.PossuiDebito)
+    {
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="alert alert-info" role="alert">
+                    Para imprimir o boleto clique no botão visualizar, na aba “Parcela” ou “Pagamento”. Caso o boleto não esteja disponível entrar em contato com o setor da Dívida Ativa pelo telefone <a href="tel:08003681000">0800 3681000</a> Ramal 1045 ou 1046.
+                </div>
+            </div>
+        </div>
+    }
+    <div class="row">
+        <div class="form-group col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">@string.Format("{0}", Model.CpfCnpj.ValidarCPF() ? "CPF" : "CNPJ")</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.CpfCnpj.FormatarIeCpfCnpj()
+                </div>
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Nome</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.Nome
+                </div>
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.RazaoSocial))
+        {
+            <div class="form-group col-md-4">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Razão Social</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.RazaoSocial
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+
+            @if (!Model.PossuiDebito)
+            {
+                <div class="alert alert-info" role="alert">
+                    Não foi encontrado débito em aberto na Dívida Ativa!
+                </div>
+            }
+            else
+            {
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Débitos</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                <div>
+                                    <ul class="nav nav-tabs" role="tablist">
+                                        @if (Model.DividasAdministrativas.Any())
+                                        {
+                                            <li role="presentation" class="@(Model.DividasAdministrativas.Any() ? "active" : "")"><a href="#administrativa" aria-controls="administrativa" role="tab" data-toggle="tab">Administrativa</a></li>
+                                        }
+
+                                        @if (Model.DividasExecutivas.Any())
+                                        {
+                                            <li role="presentation" class="@(!Model.DividasAdministrativas.Any() && Model.DividasExecutivas.Any() ? "active" : "")"><a href="#executiva" aria-controls="executiva" role="tab" data-toggle="tab">Executiva</a></li>
+                                        }
+                                        @if (Model.Termos.Any())
+                                        {
+                                            <li role="presentation" class="@(!Model.DividasAdministrativas.Any() && !Model.DividasExecutivas.Any() && Model.Termos.Any() ? "active" : "")"><a href="#termo" aria-controls="termo" role="tab" data-toggle="tab">Termo de Confissão</a></li>
+                                        }
+                                    </ul>
+                                    <div class="tab-content">
+                                        <div role="tabpanel" class="tab-pane fade in @(Model.DividasAdministrativas.Any() ? "active" : "")" id="administrativa">
+
+                                            @if (Model.DividasAdministrativas.Any())
+                                            {
+                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Protocolo</th>
+                                                            <th>Tipo do Processo</th>
+                                                            <th>Ações</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var dividaAtiva in Model.DividasAdministrativas)
+                                                        {
+                                                            <tr>
+                                                                <td>@dividaAtiva.NumeroProtocoloFormatado</td>
+                                                                <td>@dividaAtiva.TipoProcessoValorID.Descricao()</td>
+                                                                <td class="text-center">
+
+                                                                    @if (dividaAtiva.Boleto != null && dividaAtiva.Boleto.SituacaoValorID == ESituacaoBoleto.PENDENTE && !dividaAtiva.Boleto.EstaVencido)
+                                                                    {
+                                                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone("big") + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone("big"), "ImprimirBoleto", "Boleto", new { id = dividaAtiva.Boleto.BoletoID }, new AjaxOptions
+                                                                        {
+                                                                            HttpMethod = "GET",
+                                                                            InsertionMode = InsertionMode.Replace,
+                                                                            OnBegin = "iniciarRequisicaoAjax",
+                                                                            OnComplete = "finalizarRequisicaoAjax",
+                                                                            UpdateTargetId = "divModal",
+                                                                            OnFailure = "error",
+                                                                            OnSuccess = "aplicarConfiguracaoCss"
+                                                                        }, new { @class = "btn btn-default btn-lg", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+                                                                    }
+
+                                                                    @if (!Model.UsuarioLogado.EhFuncionarioDoCrea)
+                                                                    {
+                                                                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "VisualizarInteressado", "DividaAtivaAdministrativa", new { id = dividaAtiva.DividaAtivaID }, new { @class = "btn btn-default btn-lg", title = "Visualizar", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "DividaAtivaAdministrativa", new { id = dividaAtiva.DividaAtivaID }, new { @class = "btn btn-default btn-lg", title = "Visualizar", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+
+                                        </div>
+                                        <div role="tabpanel" class="tab-pane fade in  @(!Model.DividasAdministrativas.Any() && Model.DividasExecutivas.Any() ? "active" : "")" id="executiva">
+                                            @if (Model.DividasExecutivas.Any())
+                                            {
+                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Número do Processo Judicial</th>
+                                                            <th>Tipo do Processo</th>
+                                                            <th>Ações</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var dividaAtiva in Model.DividasExecutivas)
+                                                        {
+                                                            <tr>
+                                                                <td>@dividaAtiva.NumeroProcessoJudicial</td>
+                                                                <td>@dividaAtiva.TipoProcessoValorID.Descricao()</td>
+                                                                <td class="text-center">
+
+                                                                    @if (dividaAtiva.BoletoAcaoJudicial != null && dividaAtiva.BoletoAcaoJudicial.SituacaoValorID == ESituacaoBoleto.PENDENTE && !dividaAtiva.BoletoAcaoJudicial.EstaVencido)
+                                                                    {
+                                                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone("big") + " " + EIcone.fa__fa_balance_scale.MontarIcone("big") + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone("big"), "ImprimirBoleto", "Boleto", new { id = dividaAtiva.BoletoAcaoJudicial.BoletoID }, new AjaxOptions
+                                                                   {
+                                                                       HttpMethod = "GET",
+                                                                       InsertionMode = InsertionMode.Replace,
+                                                                       OnBegin = "iniciarRequisicaoAjax",
+                                                                       OnComplete = "finalizarRequisicaoAjax",
+                                                                       UpdateTargetId = "divModal",
+                                                                       OnFailure = "error",
+                                                                       OnSuccess = "aplicarConfiguracaoCss"
+                                                                   }, new { @class = "btn btn-default btn-lg", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto da Ação" })
+                                                                    }
+
+
+
+                                                                    @if (dividaAtiva.BoletoHonorarios != null && dividaAtiva.BoletoHonorarios.SituacaoValorID == ESituacaoBoleto.PENDENTE && !dividaAtiva.BoletoHonorarios.EstaVencido)
+                                                                    {
+                                                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_TIME.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoleto", "Boleto", new { id = dividaAtiva.BoletoHonorarios.BoletoID }, new AjaxOptions
+                                                                   {
+                                                                       HttpMethod = "GET",
+                                                                       InsertionMode = InsertionMode.Replace,
+                                                                       OnBegin = "iniciarRequisicaoAjax",
+                                                                       OnComplete = "finalizarRequisicaoAjax",
+                                                                       UpdateTargetId = "divModal",
+                                                                       OnFailure = "error",
+                                                                       OnSuccess = "aplicarConfiguracaoCss"
+                                                                   }, new { @class = "btn btn-default btn-lg", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto dos Honorários" })
+                                                                    }
+
+
+
+                                                                    @if (!Model.UsuarioLogado.EhFuncionarioDoCrea)
+                                                                    {
+                                                                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone("big"), Model.PermissoesPagina, "VisualizarInteressado", "DividaAtivaExecutiva", new { id = dividaAtiva.DividaAtivaCobrancaExecucaoFiscalID }, new { @class = "btn btn-default btn-lg", title = "Visualizar", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone("big"), Model.PermissoesPagina, "Visualizar", "DividaAtivaExecutiva", new { id = dividaAtiva.DividaAtivaCobrancaExecucaoFiscalID }, new { @class = "btn btn-default btn-lg", title = "Visualizar", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                        </div>
+
+                                        <div role="tabpanel" class="tab-pane fade in @(!Model.DividasAdministrativas.Any() && !Model.DividasExecutivas.Any() && Model.Termos.Any() ? "active" : "")" id="termo">
+                                            @if (Model.Termos.Any())
+                                            {
+
+                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="text-center">Nº Termo</th>
+                                                            <th class="text-center">Tipo</th>
+                                                            <th class="text-center">Situação Pagamento</th>
+                                                            <th class="text-center">Ações</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var termo in Model.Termos)
+                                                        {
+                                                            <tr>
+                                                                <td class="text-center">@termo.Numero</td>
+                                                                <td> @(termo.CalendarioRecuperacaoCredito ?? "Termo de Confissão")</td>
+                                                                <td class="text-center">
+                                                                    @if (termo.SituacaoValorID != ESituacaoDividaAtivaTermoConfissao.CANCELADO)
+                                                                    {
+                                                                        @(termo.Processos.Any() ? termo.Processos.First().SituacaoPagamentoValorID.Descricao() : termo.ExecucaoFiscal != null ? termo.ExecucaoFiscal.SituacaoPagamentoValorID.Descricao() : "")
+                                                                    }
+                                                                </td>
+                                                                <td class="text-center">
+
+                                                                    @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                                                                    {
+                                                                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "DividaAtivaTermoConfissao", new { id = termo.DividaAtivaTermoConfissaoID }, new { @class = "btn btn-default", title = "Visualizar", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "VisualizarInteressado", "DividaAtivaTermoConfissao", new { id = termo.DividaAtivaTermoConfissaoID }, new { @class = "btn btn-default", title = "Visualizar", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                                                                    }
+                                                                    <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", termo.DividaAtivaTermoConfissaoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", termo.DividaAtivaTermoConfissaoID)">
+                                                                        <i class="glyphicon glyphicon-th-list"></i>
+                                                                    </button>
+                                                                </td>
+                                                            </tr>
+
+                                                            <tr class="collapse" id="@string.Format("trInformacao{0}", termo.DividaAtivaTermoConfissaoID)">
+                                                                <td colspan="2">
+                                                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                @if (termo.ExecucaoFiscal != null)
+                                                                                {
+                                                                                    <th class="text-center">Número do Processo Judicial</th>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <th class="text-center">Nº Processo</th>
+                                                                                }
+
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            @if (termo.ExecucaoFiscal != null)
+                                                                            {
+                                                                                <tr>
+                                                                                    <td class="text-center">@termo.ExecucaoFiscal.NumeroProcessoJudicial</td>
+                                                                                </tr>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                foreach (var processo in termo.Processos)
+                                                                                {
+
+                                                                                    <tr>
+                                                                                        <td class="text-center">@processo.NumeroProtocoloFormatado</td>
+                                                                                    </tr>
+
+                                                                                }
+                                                                            }
+
+                                                                        </tbody>
+                                                                    </table>
+                                                                </td>
+
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-6">
+            @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+            {
+                <a class="btn btn-default" href="@Url.Action("PesquisarInteressado", "DividaAtiva")">Voltar</a>
+            }
+            else
+            {
+                <a class="btn btn-default" href="@Url.Action("Index", "Home")">Voltar</a>
+            }
+        </div>
+    </div>
+    <div id="divModal"></div>
+</div>
+
+
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

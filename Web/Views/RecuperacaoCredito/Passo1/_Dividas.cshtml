@@ -1,0 +1,33 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers
+@model Application.ViewModel.RecuperacaoCredito.Passo1.RecuperacaoCreditoPasso1ViewModel
+<div class="row">
+    @Html.Action("ApresentarMensagem", "Home")
+    <div class="col-lg-12">
+
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.TipoDividaRecuperacaoCreditoValorID, model => model.TipoDividaRecuperacaoCreditoValorID, new { @for = "PessoaID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.TipoDividaRecuperacaoCreditoValorID, model => model.TipoDividaRecuperacaoCreditoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.TipoDividaRecuperacaoCreditoValorID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div id="dvAnuidade" class="col-md-12 @(Model.TipoDividaRecuperacaoCreditoValorID != ETipoDividaRecuperacaoCredito.Anuidade ? "hide" : "")">
+            @if (Model.EhEmpresaOuProfissionalDoSistemaConfeaCrea)
+            {
+                Html.RenderPartial(Model.CpfCnpj.ValidarCPF() ? "~/Views/RecuperacaoCredito/Passo1/_AnuidadeProfissional.cshtml" : "~/Views/RecuperacaoCredito/Passo1/_AnuidadeEmpresa.cshtml", Model);
+            }
+            else
+            {
+                <div class="alert alert-info">O tipo de Recuperação de crédito Anuidade só pode ser informado para Profissional/Empresa do sistema CONFEA/CREA!</div>
+            }
+        </div>
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.ActionLink("Cancelar", "Index", "RecuperacaoCredito", false, new { @class = "btn btn-default" })
+                <button id="btnSalvarAvancar" type="button" class="btn btn-primary">Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+            </div>
+        </div>
+    </div>
+</div>

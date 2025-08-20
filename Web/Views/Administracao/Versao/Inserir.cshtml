@@ -1,0 +1,94 @@
+﻿@using Domain.Logic.ConstantTypes.Administracao;
+@using MVC.Helpers;
+@model Application.ViewModel.Administracao.Versao.VersaoViewModel
+
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+@using (Html.BeginForm("Inserir", "Versao"))
+{
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Versão</h3>
+        </div>
+    </div>
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    <div class="row-fluid">
+        @Html.HiddenFor(x => x.VersaoID)
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.TipoVersaoValorID, model => model.TipoVersaoValorID, new { @for = "TipoVersaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoVersaoValorID, model => model.TipoVersaoValorID, "SELECIONE", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoVersaoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.NomeVersao, x => x.NomeVersao, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeVersao, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NomeVersao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control", row = "8" })
+                        @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row @(Model.VersaoID > 0 ? "hide" :"" )">
+            <div class="col-md-4">
+                <input id="Arquivo" name="Arquivo" type="file" class="file-loading fileinputuploadautomatico" accept=".apk, .msi">
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Versao", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+
+        $("#Arquivo").fileinput(
+            {
+                language: "pt-BR",
+                maxFileCount: 1,
+                uploadUrl: '@Url.Action("Upload", "Versao")',
+                showUpload: true,
+                showRemove: true,
+                required: true,
+                allowedPreviewTypes: null,
+                allowedFileExtensions: ["apk","msi"]
+            });
+
+        $('#TipoVersaoValorID').change(function() {
+            var selected = $(this).val();
+            $('#Arquivo').fileinput('clear');
+            if (verificaValor(selected)) {
+                var extencao = selected === '@((int)ETipoVersao.ASSINADOR_DIGITAL)' ? "msi" : "apk";
+                $('#Arquivo').attr("accept", "." +extencao);
+            }
+        });
+
+    </script>
+}

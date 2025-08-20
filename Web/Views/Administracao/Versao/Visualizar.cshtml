@@ -1,0 +1,65 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@model Application.ViewModel.Administracao.Versao.VisualizarVersaoViewModel
+
+@Html.AntiForgeryToken()
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar Versão</h3>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-4">
+            @Html.Label("Versão:")
+            @Model.NomeVersao
+        </div>
+        <div class="col-md-4">
+            @Html.Label("Tipo:")
+            @Model.TipoVersaoValorID.ToString().FormatarNomeEnum()
+        </div>
+        <div class="col-md-4">
+            @Html.Label("Situação:")
+            @Model.SituacaoValorID.ToString().FormatarNomeEnum()
+        </div>
+
+    </div>
+    <hr />
+    <div class="row">
+        <div class="col-md-12">
+            @Html.Label("Descrião:")
+            @Html.Raw(Model.Descricao)
+        </div>
+    </div>
+    <hr />
+    <div class="row">
+        <div class="col-md-6">
+            @Html.Label("Usuário cadastro:")
+            @Model.UsuarioCadastro
+        </div>
+        <div class="col-md-6">
+            @Html.Label("Data de cadastro:")
+            @Model.DataCadastro.ToShortDateString()
+        </div>
+    </div>
+    <hr />
+
+    @if (!string.IsNullOrEmpty(Model.UsuarioAtualizacao))
+    {
+        <div class="row">
+            <div class="col-md-6">
+                @Html.Label("Usuário atualização:")
+                @Model.UsuarioAtualizacao
+            </div>
+            <div class="col-md-6">
+                @Html.Label("Data de atualização:")
+                @Model.DataAtualizacao
+            </div>
+        </div>
+        <hr />
+    }
+    <div>
+        @Html.BotaoVoltar()
+    </div>
+
+</div>

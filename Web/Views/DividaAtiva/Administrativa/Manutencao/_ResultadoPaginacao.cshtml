@@ -1,0 +1,96 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.Administrativa.Manutencao.ConsultaDividaAtivaAdministrativaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Tipo do Processo</th>
+                <th>Interessado/Autuado</th>
+                <th>Situação</th>
+                <th>Situação do Pagamento</th>
+                <th>Situação do Processo Adm</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var dividaAtiva in Model.Dividas)
+            {
+                <tr>
+                    <td>@dividaAtiva.NumeroProtocoloFormatado</td>
+                    <td>
+                        @dividaAtiva.TipoProcessoValorID.Descricao()
+                        @if (!string.IsNullOrEmpty(dividaAtiva.Exercicios))
+                        {
+                            @Html.Raw(string.Format(" - ({0})", dividaAtiva.Exercicios))
+                        }
+                    </td>
+                    <td>@string.Format("{0} - {1}", dividaAtiva.CpfCnpjInteressado.FormatarIeCpfCnpj(), dividaAtiva.NomeInteressado)</td>
+                    <td>
+                        @dividaAtiva.SituacaoValorID.Descricao()
+
+                    </td>
+                    <td>@dividaAtiva.SituacaoPagamentoValorID.Descricao()</td>
+                    <td>
+                        @dividaAtiva.SituacaoProcessoAdministrativoValorID.Descricao()
+                        @if (!string.IsNullOrEmpty(dividaAtiva.MotivoProcessoAdm))
+                        {
+                            @Html.Raw(string.Format(" - ({0})", dividaAtiva.MotivoProcessoAdm))
+                        }
+                    </td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = dividaAtiva.DividaAtivaID })
+
+                        @if (dividaAtiva.PodeSerAlterado && Model.TemPermissao(EOperacao.INCLUIR))
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), "Passo1", "DividaAtivaAdministrativa", new { id = dividaAtiva.DividaAtivaID }, new { @class = "btn btn-default", title = "Alterar", data_toggle = "tooltip", data_placement = "top" })
+                        }
+
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}",dividaAtiva.DividaAtivaID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", dividaAtiva.DividaAtivaID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInformacao{0}", dividaAtiva.DividaAtivaID)">
+
+                    <td colspan="2">
+                        <b>Natureza:</b> @dividaAtiva.NaturezaProcesso.Descricao()
+                    </td>
+
+                    <td colspan="3">
+
+                        @if (dividaAtiva.SituacaoPostagemValorID.HasValue)
+                        {
+                            <b>Situação da postagem:</b> @dividaAtiva.SituacaoPostagemValorID.Descricao()
+                        }
+                        <b>Usuário de Cadastro:</b> @dividaAtiva.UsuarioCadastro
+                    </td>
+
+                    <td colspan="2">
+                        <b>Data de Cadastro:</b> @dividaAtiva.DataCadastro
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaDividaPaginacao", "DividaAtivaAdministrativa", new { Model.CpfCnpjInteressado, Model.NomeInteressado, Model.NumeroProtocolo, Model.TipoProcessoValorID, Model.DataInicioPrescricao, Model.DataFimPrescricao, Model.SituacaoPagamentoValorID, Model.SituacaoValorID, Model.NaturezaProcesso, Model.DataInicioCadastro, Model.DataFimCadastro, Model.SituacaoPostagemValorID, Model.SituacaoProcessoAdministrativoValorID,Model.PossuiPagamento,Model.PossuiParcelamento, Model.Exercicio, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem Processos para esta consulta!</strong>
+    <br />
+}

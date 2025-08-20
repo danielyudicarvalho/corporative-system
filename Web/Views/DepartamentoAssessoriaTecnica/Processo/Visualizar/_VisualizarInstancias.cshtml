@@ -1,0 +1,44 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.ProcessoViewModel
+@{
+    Layout = null;
+    var tipoSexo = Model.Solicitacao.SolicitantePF != null ? Model.Solicitacao.SolicitantePF.TipoSexoID : null;
+}
+
+<br />
+<div class="col-md-12 form-group" style="padding-left: 0;">
+    @if (Model.Processo.AreasResponsaveisAtivas.Any())
+    {
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Instância</th>
+                    @if (Model.Processo.AreasResponsaveisAtivas.Any(a => a.TituloProfissional != null))
+                    {
+                        <th>Título</th>
+                    }
+                    <th>Situação</th>
+                    <th>Relato</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Processo.AreasResponsaveisAtivas)
+                {
+                    <tr>
+                        <td>@string.Format("{0}", item.Area != null ? item.Area.DescricaoComSigla : string.Empty)</td>
+                        @if (Model.Processo.AreasResponsaveisAtivas.Any(a => a.TituloProfissional != null))
+                        {
+                            <td>@string.Format("{0}", item.TituloProfissional != null ? item.TituloProfissional.ObterDescricaoTitulo(tipoSexo) : string.Empty)</td>
+                        }
+                        <td>@item.SituacaoValorID.Descricao()</td>
+                        <td>@item.Relato</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <strong>Nenhuma instância cadastrada!</strong>
+    }
+</div>

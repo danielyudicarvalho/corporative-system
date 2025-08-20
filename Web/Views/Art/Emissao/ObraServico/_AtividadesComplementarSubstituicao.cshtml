@@ -1,0 +1,64 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@model Application.ViewModel.Art.Emissao.AtividadeTecnica.NovaAtividadeTecnicaArtViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.AtividadesTecnicas.Any())
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        @if (Model.AtividadesTecnicas.Any(x => x.NivelOperacaoArtID.HasValue))
+                        {
+                            <th>Nível</th>
+                        }
+
+                        <th>Atividade - Obra/Serviço</th>
+
+                        @if (Model.AtividadesTecnicas.Any(x => x.Quantidade.HasValue))
+                        {
+                            <th>Quantidade</th>
+                        }
+
+                        <th>Unidade Medida</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.AtividadesTecnicas)
+                    {
+                    <tr>
+                        @if (Model.AtividadesTecnicas.Any(x => x.NivelOperacaoArtID.HasValue))
+                        {
+                            <th>@item.NivelOperacaoArt</th>
+                        }
+
+                        <th>@item.DescricaoObraServico</th>
+
+                        @if (Model.AtividadesTecnicas.Any(x => x.Quantidade.HasValue))
+                        {
+                            <td class="text-right">@string.Format("{0:N4}", item.Quantidade ?? 0)</td>
+                        }
+
+                        <td>@Html.Raw(string.Format("{0}{1}", item.UnidadeMedidaAtividadeArt, !string.IsNullOrWhiteSpace(item.SiglaUnidadeMedidaAtividadeArt) ? string.Format(" <b>({0})</b>", item.SiglaUnidadeMedidaAtividadeArt) : string.Empty))</td>
+                        <td class="text-center">
+                            @Ajax.RawAjaxActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone()).ToString(), "RemoverAtividadeComplementarSubstituicao", "ArtObraServico", new { id = item.AtividadeTecnicaArtID }, new AjaxOptions
+                            {
+                                HttpMethod = "POST",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "dvResultado",
+                                Confirm = "Deseja remover a Atividade Técnica?"
+                            }, new { @class = "btn btn-default", title = "Excluir" })
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

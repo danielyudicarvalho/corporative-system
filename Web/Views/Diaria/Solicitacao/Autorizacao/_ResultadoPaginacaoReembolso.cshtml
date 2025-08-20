@@ -1,0 +1,120 @@
+﻿@using Application.ViewModel.Diaria.Solicitacao.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.Solicitacao.Autorizacao.AutorizacaoDiariaSolicitacaoViewModel
+
+<br />
+@if (Model.Reembolsos.Any())
+{
+    using (Ajax.BeginForm("AutorizarReembolso", "DiariaSolicitacao", new { Model.NumeroProtocolo, Model.CPFBeneficiario, Model.NomeBeneficiario, Model.TipoBeneficiarioValorID, Model.TipoParticipacaoValorID }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "inicializarComponentes"
+    }, new { id = "formAprovarSolicitacaoReembolso" }))
+    {
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th class="text-center">
+                        Marcar todos?
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-default btn-xs">
+                                <input type="checkbox" name="AprovarTodosReembolso" id="AprovarTodosReembolso">
+                                <span class="glyphicon glyphicon-ok"></span>
+                            </label>
+                        </div>
+                    </th>
+                    <th>Protocolo</th>
+                    <th>Beneficiário</th>
+                    <th>Tipo</th>
+                    <th>Participação</th>
+                    <th>Valor</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var reembolso in Model.Reembolsos)
+                {
+                    var active = string.Empty;
+                    var index = Model.Reembolsos.IndexOf(reembolso);
+
+                    <tr>
+                        <td width="8%" class="text-center">
+                            <div class="btn-group" data-toggle="buttons">
+                                <label class="btn btn-default btn-xs @active">
+                                    @Html.CheckBoxFor(x => x.Reembolsos[index].Selecionado, new { @class = "ckbAutorizacaoReembolso" })
+                                    <span class="glyphicon glyphicon-ok"></span>
+                                </label>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            @Html.HiddenFor(x => x.Reembolsos[index].DiariaReembolsoID)
+                            @reembolso.NumeroProtocoloFormatado
+                        </td>
+                        <td>@reembolso.PessoaFisica</td>
+                        <td>@reembolso.TipoBeneficiarioValorID.Descricao()</td>
+                        <td>@reembolso.TipoParticipacaoValorID.Descricao()</td>
+                        <td class="text-right">@reembolso.Valor.ToString("C")</td>
+                        <td class="text-center">
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_OPEN_FILE.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = reembolso.SumarioAnexoArquivoID }, new AjaxOptions
+                            {
+                                HttpMethod = "GET",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "divModal"
+                            }, new { @class = "btn btn-default btn-sm", title = "Visualizar Anexo", data_toggle = "tooltip", data_placement = "top" })
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = reembolso.Codigo, urlRetorno = "Autorizacao", abaAtiva = EAbaPainelVisualizacaoDiaria.Reembolso })
+
+                            <button class="btn btn-default btnTooltip indeferirReembolso" data-id="@reembolso.DiariaReembolsoID" data-protocolo="@reembolso.NumeroProtocoloFormatado" data-beneficiario="@reembolso.PessoaFisica" type="button" title="Indeferir">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                            </button>
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoReembolso{0}", reembolso.DiariaReembolsoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacaoReembolso{0}", reembolso.DiariaReembolsoID)">
+                                <i class="glyphicon glyphicon-th-list"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="@string.Format("trInformacaoReembolso{0}", reembolso.DiariaReembolsoID)">
+                        <td colspan="7">
+                            <div class="panel panel-default">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">Justificativa</h3>
+                                </div>
+                                <div class="panel-body">
+                                    @Html.Raw(reembolso.Justificativa)
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-primary" id="btnAprovarReembolso">Autorizar</button>
+                    </td>
+                    <td colspan="6"></td>
+                </tr>
+            </tfoot>
+        </table>
+    }
+
+    <div id="divModal"></div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body">
+                    Atenção
+                </div>
+                <div class="panel-footer">Nenhuma solicitação de reembolso pendente de autorização para você!</div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,28 @@
+﻿@model Application.ViewModel.Tarefa.Apontamento.AtribuirApontamentoViewModel
+<div id="atribuir-apontamento-modal" class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Atribuir ocorrência</h4>
+            </div>
+
+            @using (Html.BeginForm("Atribuir", "Apontamento", FormMethod.Post, new { id = "frmAtribuir" }))
+            {
+                @Html.HiddenFor(x => x.TarefaID)
+                <div class="modal-body">
+                    <div class="form-group">
+                        @Html.LabelFor(x => x.UsuarioID, x => x.UsuarioID)
+                        @Html.DropDownListFor(model => model.UsuarioID, Model.Usuarios ?? Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.UsuarioID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,47 @@
+﻿@using Application.ViewModel.Receituario.Credencimamento.VisualizarProfissional
+@using MVC.Helpers;
+@model List<Application.ViewModel.Receituario.Credencimamento.VisualizarProfissional.VisualizarCredenciamentoProfissionalViewModel>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Autorização para Transmissão de Receita</h3>
+    </div>
+</div>
+<div class="row-fluid">
+
+    @if (Model.Any())
+    {
+        <div id="dvCredenciamento">
+            @Html.Partial("~/Views/Receituario/Credenciamento/Visualizar/Profissional/_Credenciamento.cshtml", Model)
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-12">
+            @Html.BotaoVoltar()
+        </div>
+    </div>
+</div>
+@Html.Partial("~/Views/Receituario/Credenciamento/Visualizar/Profissional/_AutorizarModal.cshtml", new AutorizarCredenciamentoProfissionalViewModel())
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        $(document).on("click", ".btn-autorizar", function () {
+
+            limparAlertDismissible();
+
+            $("#formModalAutorizar").get(0).reset();
+            $("#ReceitaAgroCredenciamentoID", "#formModalAutorizar").val($(this).data("id"));
+            $("#spInteressado", "#formModalAutorizar").text($(this).data("interessado"));
+
+            $("#modalAutorizar").modal("show");
+
+        });
+
+        function finalizarAutorizacao() {
+            $("#modalAutorizar").modal("hide");
+            //aplicarConfiguracaoCss();
+        }
+    </script>
+}

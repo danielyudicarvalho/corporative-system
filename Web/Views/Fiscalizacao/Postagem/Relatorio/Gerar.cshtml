@@ -1,0 +1,96 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Postagem.RelatorioPostagemAutoInfracaoViewModel
+
+<div class="page-header">
+    <h3 class="page-header">Gera Relatório de Postagem</h3>
+</div>
+@using (Ajax.BeginForm("GeraRelatorioPostagem", "ControlePostagemAutoInfracao", new { paginaAtual = 1 }, new AjaxOptions
+{
+    HttpMethod = "POST",
+    InsertionMode = InsertionMode.Replace,
+    LoadingElementId = "progress",
+    OnBegin = "inicioGeracao",
+    OnSuccess = "sucessoGeracao",
+    OnFailure = "error",
+    UpdateTargetId = "resultadoPesquisa",
+    OnComplete = "finalizarRequisicaoAjax"
+}))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataPostagem, model => model.DataPostagem, new { @for = "DataPostagem" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataPostagem, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataPostagem, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <button class="btn btn-primary" type="submit" name="Pesquisar"> Gerar</button>
+
+                @Html.ActionLink("Cancelar", "Index", "ControlePostagemAutoInfracao", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+<br />
+<div class="row">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="progress" id="progres">
+                    <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="alert alert-info hide" id="resultado"></div>
+            </div>
+            <div id="dvImpressao" class="hide col-md-12">
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirRelatorio", "RelatorioPostagem", new { id = "_ID_" }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-default imprimir", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Relatório" })
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + EIcone.GLYPHICON__GLYPHICON_TAGS.MontarIcone(), "ImprimirRelatorioAR", "RelatorioPostagem", new { id = "_ID_" }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error", }, new { @class = "btn btn-default imprimir", data_toggle = "tooltip", data_placement = "top", title = "Imprimir AR" })
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + EIcone.GLYPHICON__GLYPHICON_FONT.MontarIcone(), "ImprimirAutos", "RelatorioPostagem", new { id = "_ID_" }, new AjaxOptions
+
+           {
+               HttpMethod = "GET",
+               InsertionMode = InsertionMode.Replace,
+               OnBegin = "iniciarRequisicaoAjax",
+               OnComplete = "finalizarRequisicaoAjax",
+               UpdateTargetId = "gerarRelatorio",
+               OnFailure = "error",
+           }, new { @class = "btn btn-default imprimir", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Autos" })
+            </div>
+        </div>RelatorioPostagem
+    </div>
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+</div>
+<div id="gerarRelatorio"></div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataPostagem", Url)
+
+    <script type="text/javascript">
+        function inicioGeracao() {
+            $("#progres .progress-bar").css("width", "50%").addClass("progress-bar-striped active").html("50%");
+        }
+        function sucessoGeracao(data) {
+            $("#progres .progress-bar").css({ "width": "100%" }).removeClass("active").html("100%");
+            $("#resultado").html(data.mensagem).removeClass("hide");
+
+            var id = data.id;
+            if (id !== 0) {
+                $("#dvImpressao").removeClass("hide");
+                $(".imprimir").each(function () {
+                    var value = $(this).attr('href');
+                    $(this).attr('href', value.replace('_ID_', id));
+                });
+            }
+        }
+        $(function () {
+            $("#resultado").empty();
+        });
+    </script>
+}

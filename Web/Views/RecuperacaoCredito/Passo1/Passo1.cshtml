@@ -1,0 +1,110 @@
+﻿@using Application.ViewModel.RecuperacaoCredito
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.RecuperacaoCredito.Passo1.RecuperacaoCreditoPasso1ViewModel
+<div class="row-fluid">
+    <div class="row">
+        @Html.Partial("~/Views/RecuperacaoCredito/_MenuPassos.cshtml", new RecuperacaoCreditoMenuViewModel { RecuperacaoCreditoID = Model.RecuperacaoCreditoID, PassoValorID = EPassoRecuperacaoCredito.Passo_1________Devedor })
+        <div class="col-lg-9">
+            @Html.Action("ApresentarMensagem", "Home")
+
+            @using (Html.BeginForm("Passo1", "RecuperacaoCredito", FormMethod.Post, new { id = "formPasso1" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @Html.LabelFor(model => model.PessoaID, model => model.PessoaID, new { @for = "PessoaID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.PessoaID, Model.Devedores ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.PessoaID, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div id="dvDividas" class="row">
+                    @if (!string.IsNullOrEmpty(Model.CpfCnpj))
+                    {
+                        Html.RenderPartial("~/Views/RecuperacaoCredito/Passo1/_Dividas.cshtml", Model);
+                    }
+                    else
+                    {
+                        <div class="col-md-12 form-group">
+                            <div class="controls">
+                                @Html.ActionLink("Cancelar", "Index", "RecuperacaoCredito", false, new { @class = "btn btn-default" })
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded",
+            function() {
+                $("#PessoaID").select2({
+                    language: "pt-BR",
+                    minimumInputLength: 3,
+                    placeholder: "Digite pelo menos 3 caracteres para pesquisa, Nome ou CPF/CNPJ.",
+                    ajax: {
+                        url: contentRoot + "RecuperacaoCredito/ObterPessoasSelect2Query",
+                        dataType: 'json',
+                        delay: 500,
+                        data: function(params) {
+                            return {
+                                q: params.term,
+                                page: params.page
+                            };
+                        },
+                        processResults: function(data, page) {
+                            return {
+                                results: data
+                            };
+                        },
+                        cache: true
+                    }
+                });
+            });
+
+        $(document).on("change","#PessoaID",function() {
+                var selected = $(this).val();
+                $("#dvDividas").empty();
+                if (verificaValor(selected)) {
+                    $("#dvDividas").load(contentRoot + "RecuperacaoCredito/ObterDevedor",{ pessoaID: selected },function() {
+                            $("#TipoDividaRecuperacaoCreditoValorID").select2();
+                            rebindForm($("#formPasso1"));
+                        });
+                }
+            });
+
+        $(document).on("change","#TipoDividaRecuperacaoCreditoValorID",function() {
+            var selected = $(this).val();
+
+            radios = document.getElementsByClassName("radio");
+            for (var i in radios) {
+                radios[i].checked = false;
+            }
+
+            $("#dvAnuidade").addClass("hide");
+
+            if(selected === '@((int) ETipoDividaRecuperacaoCredito.Anuidade)') {
+                $("#dvAnuidade").removeClass("hide");
+            }
+        });
+
+        $(document).on("click", "#btnSalvarAvancar",function (){
+            radios = $(".radio:checked");
+
+            if ($("#TipoDividaRecuperacaoCreditoValorID").val() === '@((int) ETipoDividaRecuperacaoCredito.Anuidade)' &&  radios.length === 0) {
+                bootbox.alert("Selecione ao menos uma anuidade!");
+                return;
+            }
+            $("#formPasso1").submit();
+
+        });
+
+
+    </script>
+}

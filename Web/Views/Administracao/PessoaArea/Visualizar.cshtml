@@ -1,0 +1,164 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@model Application.ViewModel.Administracao.Servico.PesquisaServicoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Serviço</h3>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.LabelFor(x => x.AreaID, x => x.AreaID, htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.Area.DescricaoComSigla
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.Descricao, model => model.Descricao, htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.Descricao
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.SituacaoValorID.ToString().FormatarNomeEnum()
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Qtd de horas prevista para o atendimento:", htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.HoraPrevistaAtendimento
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Necessita de aprovação do Gerente?", htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.AprovacaoGerente.SimNao()
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Necessita de aprovação da Camara?", htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.AprovacaoCamara.SimNao()
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Necessita de aprovação do Superintendente?", htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.AprovacaoSuperitendente.SimNao()
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Necessita de aprovação do Presidente?", htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.AprovacaoPresidente.SimNao()
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Requer anexo obrigatório?", htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.AnexoObrigatorio.SimNao()
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Serviço é interno?", htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.EhServicoInterno.SimNao()
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Serviço é externo?", htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.EhServicoExterno.SimNao()
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Serviço é para o profissional do sistema?", htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.EhProfissionalEmpresa.SimNao()
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("É um serviço automático?", htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Servico.EhAutomatico.SimNao()
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                @Html.Label("Áreas permitidas:", htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    <ul>
+                        @foreach (var area in Model.Servico.AreasPermitidas)
+                        {
+                            <li>
+                                @area.DescricaoComSigla
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                @Html.Label("Usuários permitidos:", htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    <ul>
+                        @foreach (var usuario in Model.Servico.UsuariosPermitidos)
+                        {
+                            <li>
+                                @usuario.PessoaFisica.Nome
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.BotaoVoltar()
+        </div>
+    </div>
+</div>

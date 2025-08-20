@@ -1,0 +1,30 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaReembolsoViewModel
+
+@if (Model.Historicos.Any())
+{
+    using (Html.BeginFiltro("Históricos", "primary", false, false))
+    {
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Ação</th>
+                    <th>Situação</th>
+                    <th>Usuário</th>
+                    <th>Data</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var historico in Model.Historicos.OrderByDescending(l => l.DataCadastro))
+                {
+                    <tr>
+                        <td>@historico.AcaoValorID.Descricao()</td>
+                        <td>@historico.SituacaoValorID.Descricao()</td>
+                        <td>@historico.UsuarioCadastro</td>
+                        <td class="text-center">@historico.DataCadastro</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}

@@ -1,0 +1,15 @@
+﻿@using Domain.Logic.ConstantTypes.Atendimento
+@model  Application.ViewModel.Atendimento.Certidao.ConsultaPublicaCertidaoViewModel
+@{
+    Layout = null;
+}
+@{
+    if (Model.TipoCertidao == ETipoCertidao.FÍSICA && Model.CertidaoPessoaFisica != null)
+    {
+        Html.RenderPartial("~/Views/Atendimento/ConsultaPublica/Certidao/_ResultadoConsultaCertidaoPF.cshtml", Model);
+    }
+    else if (Model.TipoCertidao == ETipoCertidao.JURÍDICA && Model.CertidaoPessoaJuridica != null)
+    {
+        Html.RenderPartial("~/Views/Atendimento/ConsultaPublica/Certidao/_ResultadoConsultaCertidaoPJ.cshtml", Model);
+    }
+}

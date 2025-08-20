@@ -1,0 +1,37 @@
+﻿
+@using Commons.Util
+@model Application.ViewModel.Art.SubstituicaoArtLegadoViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.ArtLegado != null && Model.ArtLegado.EhValido)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+        <tr>
+            <th>Número</th>
+            <th>Contratante</th>
+            <th>CPF/CNPJ</th>
+            <th>Tipo de ART</th>
+            <th>Valor</th>
+            <th>Data Pagamento</th>
+
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>@Model.ArtLegado.NumeroArt</td>
+            <td>@Model.ArtLegado.Contratante</td>
+            <td>@Model.ArtLegado.CpfCnpjContratante.FormatarIeCpfCnpj()</td>
+            <td>@Model.ArtLegado.TipoArtValorID.Descricao()</td>
+            <td>@Model.ArtLegado.Valor.ToString("C")</td>
+            <td>@(Model.ArtLegado.DataSituacao.HasValue ? Model.ArtLegado.DataSituacao.Value.ToShortDateString() : "")</td>
+        </tr>
+        </tbody>
+    </table>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.ActionLink("Substituir", "SubstituirLegado", "ART", new { numeroArt = Model.NumeroArt }, new { @class = "btn btn-primary substituirART", data_mensagem = "Deseja realmente substituir a ART Nº " + Model.NumeroArt})
+            @Html.ActionLink("Cancelar", "Index", "Art", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+}
+

@@ -1,0 +1,72 @@
+﻿@using Domain.Logic.ConstantTypes
+@model  Application.ViewModel.GestaoPessoal.Holerite.HoleriteViewModel
+<div class="page-header">
+    <h3>Manutenção de Holerite</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("GerarHolerite", "Holerite", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "relatorio",
+        OnFailure = "error",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Ano, model => model.Ano)
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.Ano, Model.Anos ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.Ano, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Codigo, model => model.Codigo)
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.Codigo, Model.Codigos != null ? new SelectList(Model.Codigos, "CodigoCalculoID", "Descricao") : Enumerable.Empty<SelectListItem>(), "Selecione", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.Codigo, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Senha, model => model.Senha)
+                    <div class="controls">
+                        @Html.PasswordFor(model => model.Senha, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Senha, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Gerar</button>
+        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+    }
+}
+
+
+<div id="relatorio">
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        $('#Ano').on("change", function () {
+            var selected = $(this).val();
+            if (verificaValor(selected)) {
+                $.get('@Url.Action("ObterCodigoCalculo", "Holerite")', { ano: selected }).success(function (data) {
+                    $('#Codigo').empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                });
+            }
+        });
+    </script>
+
+}
+

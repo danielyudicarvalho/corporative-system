@@ -1,0 +1,64 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers
+@model  Application.ViewModel.Cadastro.Avaliacao.CadastrarParAvaliacaoViewModel
+
+<div class="page-header">
+    <h3>Cadastrar Pares - Avaliação N° @Model.Avaliacao.AvaliacaoID</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Avaliação</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.Label("Tipo da Avaliação:", new {@class = "control-label"})
+                                <div class="controls">
+                                    @Model.Avaliacao.TipoAvaliacaoID.Descricao()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Descrição:", new {@class = "control-label"})
+                                <div class="controls">
+                                    @Model.Avaliacao.Descricao
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group col-md-12">
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone(), "CarregarModalCadastrarPar", "Avaliacao", new {avaliacaoID = Model.Avaliacao.AvaliacaoID}, new AjaxOptions {HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "modal"}, new {@class = "btn btn-info", title = "Cadastrar Pares", data_toggle = "tooltip", data_placement = "top"})
+        </div>
+        <div id="divParesAvaliacao" class="form-group col-md-12">
+            @if (Model.Avaliacao.ParesAvaliacao.Any())
+            {
+                @Html.Partial("~/Views/Cadastro/Avaliacao/CadastrarPar/_Pares.cshtml", Model)
+            }
+        </div>
+    </div>
+    <hr />
+    <div class="row">
+        <div class="col-md-12 ">
+            @Html.ActionLink("Visualizar Avaliação", "Visualizar", "Avaliacao", new {id = Model.Avaliacao.AvaliacaoID}, new { @class = "btn btn-primary" })
+            @Html.ActionLink("Cancelar", "Index", "Avaliacao", null, new {@class = "btn btn-default"})
+
+        </div>
+    </div>
+
+</div>
+<div id="modal"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+}

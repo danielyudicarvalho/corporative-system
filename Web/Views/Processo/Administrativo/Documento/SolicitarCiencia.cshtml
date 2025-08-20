@@ -1,0 +1,257 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.Administrativo.Documento.Ciencia.SolicitarCienciaDocumentoProcessoAdmViewModel
+
+<style>
+    .btn-xs, .btn-group-xs > .btn {
+        padding: 0.5px 2px !important;
+        font-size: 8px !important;
+    }
+</style>
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Solicitar Ciência do Documento <strong>@Model.Titulo</strong> do Processo <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+    </div>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("SolicitarCiencia", "ProcessoAdministrativo", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.ProcessoAdministrativoID)
+    @Html.HiddenFor(x => x.ProcessoAdmDocumentoID)
+
+    <div class="row-fluid">
+        @if (!Model.FoiSolicitadoParaTodasAsAreas)
+        {
+            <div class="row">
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.TodasAsAreas, model => model.TodasAsAreas, new { @for = "TodasAsAreas" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.TodasAsAreas, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TodasAsAreas, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-12">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Áreas</h3>
+                        </div>
+                        <div class="panel-body">
+                            @foreach (var area in Model.Areas.OrderBy(a => a.Descricao))
+                            {
+                                var checado = "";
+                                var active = "";
+                                if (Model.AreasSolicitarCiencia.Any(areaID => area.AreaID == areaID))
+                                {
+                                    checado = "checked";
+                                    active = "active";
+                                }
+
+                                <div class="form-group col-md-3">
+                                    <div class="btn-group" data-toggle="buttons">
+                                        <label class="btn btn-default btn-xs btncheckboxarea @active">
+                                            <input type="checkbox" name="AreasSolicitarCiencia" id="@string.Format("Area{0}", area.AreaID)" value="@area.AreaID" @checado>
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        </label>&nbsp;@area.Descricao
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (!Model.FoiSolicitadoParaTodosOsUsuarios)
+        {
+            <div class="row">
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.TodosOsUsuarios, model => model.TodosOsUsuarios, new { @for = "TodosOsUsuarios" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.TodosOsUsuarios, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TodosOsUsuarios, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-12">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Usuários</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.AreaUsuarioID, model => model.AreaUsuarioID)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.AreaUsuarioID, Model.Areas != null ? new SelectList(Model.Areas.OrderBy(x => x.Descricao), "AreaID", "DescricaoComSigla") : Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.UsuarioID, model => model.UsuarioID)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.UsuarioID, Model.Usuarios != null ? new SelectList(Model.Usuarios.OrderBy(x => x.Nome), "UsuarioID", "Nome") : Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="dvUsuarios" class="col-md-12">
+
+                                @foreach (var usuario in Model.Usuarios.OrderBy(u => u.Nome))
+                                {
+                                    var checado = "";
+                                    var active = "";
+                                    if (Model.UsuariosSolicitarCiencia.Any(usuarioID => usuario.UsuarioID == usuarioID))
+                                    {
+                                        checado = "checked";
+                                        active = "active";
+                                    }
+
+
+                                    <div class="form-group col-md-4" style="display: none">
+                                        <div class="btn-group" data-toggle="buttons">
+                                            <label class="btn btn-default btn-xs btncheckboxusuario @active">
+                                                <input type="checkbox" name="UsuariosSolicitarCiencia" value="@usuario.UsuarioID" @checado data-name="@usuario.Nome.ToUpper()">
+                                                <span class="glyphicon glyphicon-ok"></span>
+                                            </label>&nbsp;@usuario.Nome.ToUpper()
+                                        </div>
+                                        <div>
+                                            <ul class="ulArea">
+                                                @foreach (var area in usuario.Areas)
+                                                {
+                                                    <li>
+                                                        @area.Sigla - @area.Descricao
+                                                    </li>
+                                                }
+                                            </ul>
+                                        </div>
+
+                                    </div>
+
+                                }
+
+                            </div>
+                            <div class="col-md-12">
+                                <table id="tbUsuario" class="table table-striped">
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Solicitar" class="btn btn-primary" />
+                @Html.ActionLink("Voltar", "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded",
+            function() {
+
+                $("#TodasAsAreas, #TodosOsUsuarios").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+
+                $(document).on("switchChange.bootstrapSwitch",
+                    "#TodasAsAreas",
+                    function(event, state) {
+                        if (state) {
+                            $("input[name='AreasSolicitarCiencia']").prop("checked", false);
+                            $(".btncheckboxarea").removeClass("active");
+                        }
+                    });
+                $(document).on("change",
+                    "input[name='AreasSolicitarCiencia']",
+                    function() {
+                        if ($("input[name='AreasSolicitarCiencia']:checked").length > 0)
+                            $("#TodasAsAreas").bootstrapSwitch("state", false);
+                    });
+                $(document).on("switchChange.bootstrapSwitch",
+                    "#TodosOsUsuarios",
+                    function(event, state) {
+                        if (state) {
+                            $("input[name='UsuariosSolicitarCiencia']").prop("checked", false);
+                            $(".btncheckboxusuario").removeClass("active");
+                            $("#tbUsuario").empty();
+
+                        }
+                    });
+                $(document).on("change","input[name='UsuariosSolicitarCiencia']",function() {
+                        if ($("input[name='UsuariosSolicitarCiencia']:checked").length > 0)
+                            $("#TodosOsUsuarios").bootstrapSwitch("state", false);
+
+                        if ($(this).is(':checked')) {
+                            $('#tbUsuario')
+                                .append('<tr id=' + $(this).val() + '><td>' + $(this).data('name') + '</td></tr>');
+                            sortTable();
+                        } else
+                            $("#" + $(this).val()).remove();
+                    });
+
+
+                $(document).on("change", "#AreaUsuarioID", function () {
+
+                    $("input[name='UsuariosSolicitarCiencia']").each(function() {
+                        $(this).parent().parent().parent().hide();
+                    });
+                        if (verificaValor(this.value)) {
+                            var value = $(this).select2('data')[0].text.toLowerCase();
+                            $(".ulArea li").filter(function() {
+                                if ($(this).text().toLowerCase().indexOf(value) > -1) {
+                                    $(this).parent().parent().parent().show();
+                                }
+                            });
+                        } 
+                    });
+
+                $(document).on("change", "#UsuarioID", function () {
+
+                         $("#AreaUsuarioID").select2("val", "");
+                        var selecionado = this.value;
+                        if (verificaValor(selecionado)) {
+                            $("input[name='UsuariosSolicitarCiencia']").each(function() {
+                                if (this.value !== selecionado)
+                                    $(this).parent().parent().parent().hide();
+                                else
+                                    $(this).parent().parent().parent().show();
+                            });
+                        } else {
+                            $("input[name='UsuariosSolicitarCiencia']").each(function() {
+                                $(this).parent().parent().parent().hide();
+                            });
+                        }
+                    });
+
+                function sortTable() {
+                    var table, rows, switching, i, x, y, shouldSwitch;
+                    table = document.getElementById("tbUsuario");
+                    switching = true;
+                    while (switching) {
+                        switching = false;
+                        rows = table.rows;
+                        for (i = 1; i < (rows.length - 1); i++) {
+                            shouldSwitch = false;
+                            x = rows[i].getElementsByTagName("TD")[0];
+                            y = rows[i + 1].getElementsByTagName("TD")[0];
+                            if (x.innerHTML.toLowerCase() > y.innerHTML.toLowerCase()) {
+                                shouldSwitch = true;
+                                break;
+                            }
+                        }
+                        if (shouldSwitch) {
+                            rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+                            switching = true;
+                        }
+                    }
+                }
+
+            });
+    </script>
+}

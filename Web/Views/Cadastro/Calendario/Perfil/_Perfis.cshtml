@@ -1,0 +1,32 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Cadastro.Calendario.CalendarioViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.PerfisAtivos.Any())
+{
+    <br />
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Perfil</th>
+                <th>Método</th>
+                <td></td>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.PerfisAtivos)
+            {
+                <tr>
+                    <td>@item.Perfil</td>
+                    <td>@item.Metodo</td>
+                    
+                    <td>
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverPerfil", "Calendario", new { id = item.PerfilID }, new AjaxOptions { HttpMethod = "POST", Confirm = "Deseja remover o perfil " + item.Perfil + "?", UpdateTargetId = "dvPerfis", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Remover perfil", data_toggle = "tooltip", data_placement = "top" })
+                        
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,54 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.DividaAtiva.Executiva.MemoriaCalculoPagamento.GerarMemoriaCalculoPagamentoDividaAtivaExecutivaViewModel
+
+@if (Model.Acompanhamentos.Any())
+{
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Acompanhamentos", "primary", false, true))
+        {
+            <div class="col-md-12 form-group">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Valor Original</th>
+                            <th>Valor Atualizado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var acompanhamento in Model.Acompanhamentos.OrderBy(c => c.DataCadastro))
+                        {
+                            var indice = Model.Acompanhamentos.FindIndex(c => c.DividaAtivaExecucaoFiscalAcompanhamentoItemID == acompanhamento.DividaAtivaExecucaoFiscalAcompanhamentoItemID);
+
+                            <tr>
+                                <td>@acompanhamento.TipoAcompanhamento.Descricao()</td>
+                                <td class="text-right">@acompanhamento.ValorAcompanhamento.ToString("C")</td>
+                                <td class="text-right">@acompanhamento.MemoriaCalculoValorAtualizado.ToString("C")</td>
+                                <td class="text-center">
+                                    @Html.HiddenFor(x => x.Acompanhamentos[indice].TipoDividaAtivaCobrancaExecFiscMemoriaPagItemValorID)
+                                    @Html.HiddenFor(x => x.Acompanhamentos[indice].ValorAcompanhamento)
+                                    @Html.HiddenFor(x => x.Acompanhamentos[indice].TipoAcompanhamento)
+                                    @Html.HiddenFor(x => x.Acompanhamentos[indice].DividaAtivaExecucaoFiscalAcompanhamentoItemID)
+                                    @Html.HiddenFor(x => x.Acompanhamentos[indice].MemoriaCalculoAcompanhamentoID)
+                                    @Html.HiddenFor(x => x.Acompanhamentos[indice].MemoriaCalculoValorOriginal)
+                                    @Html.HiddenFor(x => x.Acompanhamentos[indice].MemoriaCalculoValorAtualizado)
+                                    @Html.HiddenFor(x => x.Acompanhamentos[indice].MemoriaCalculoCalculo)
+                                    @Html.HiddenFor(x => x.Acompanhamentos[indice].MemoriaCalculoData)
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th>Total</th>
+                            <th class="text-right">@Model.Acompanhamentos.Sum(d => d.MemoriaCalculoValorOriginal).ToString("C")</th>
+                            <th class="text-right">@Model.Acompanhamentos.Sum(d => d.MemoriaCalculoValorAtualizado).ToString("C")</th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    </div>
+}

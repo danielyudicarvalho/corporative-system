@@ -1,0 +1,137 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Administracao;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.RelatoViewModel
+@{
+    Layout = null;
+    var exibeaprovacaoadreferendum = true;
+    var ehprocessoplenario = Model.AreaID == EArea.PLENÁRIO.ToInt32();
+}
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Html.LabelFor(model => model.DescricaoRelato, model => model.DescricaoRelato, new { @class = "control-label", @for = "DescricaoRelato" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.DescricaoRelato, new { @class = "form-control", rows = 6, cols = 4 })
+                @Html.ValidationMessageFor(model => model.DescricaoRelato, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="form-group col-md-12">
+            @Html.LabelFor(model => model.Voto, model => model.Voto, new { @class = "control-label", @for = "Voto" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Voto, new { @class = "form-control", rows = 6, cols = 4 })
+                @Html.ValidationMessageFor(model => model.Voto, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group col-md-12" style="padding-left: 0;">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.SituacaoRelatoValorID, model => model.SituacaoRelatoValorID, new { @class = "control-label", @for = "SituacaoRelatoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.SituacaoRelatoValorID, model => model.SituacaoRelatoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.SituacaoRelatoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+
+            @if (ehprocessoplenario)
+            {
+                <div class="classdivconselheiroRelator">
+                    <div class="form-group col-md-8">
+                        @Html.LabelFor(model => model.ProfissionalSistemaConselheiroRelatorID, model => model.ProfissionalSistemaConselheiroRelatorID, new { @class = "control-label", @for = "ProfissionalSistemaConselheiroRelatorID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.ProfissionalSistemaConselheiroRelatorID, Model.Coordenadores, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.ProfissionalSistemaConselheiroRelatorID, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (exibeaprovacaoadreferendum)
+        {
+            <div class="form-group col-md-12">
+                @Html.LabelFor(model => model.AprovacaoAdReferendum, model => model.AprovacaoAdReferendum, new { @class = "control-label", @for = "AprovacaoAdReferendum" })
+                <div class="controls">
+                    @Html.CheckBox("AprovacaoAdReferendum", Model.AprovacaoAdReferendum ?? false, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.AprovacaoAdReferendum, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        }
+
+        <div id="divdiligenciarelato" style="display: none;"></div>
+
+    </div>
+</div>
+
+
+<script type="text/javascript">
+    $(document).on("shown.bs.modal", "#modalRelatar", function() {
+        @if (exibeaprovacaoadreferendum)
+        {
+            <text>$("#AprovacaoAdReferendum").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });</text>
+            <text>$("#AprovacaoAdReferendum").bootstrapSwitch('disabled', true);</text>
+        }
+
+        @if (ehprocessoplenario)
+        {
+            <text>$(".classdivconselheiroRelator").hide("fast");</text>
+            <text>$(".classdivconselheiroRelator").find("select").select2("val", "");</text>
+        }
+
+    });
+    $(document).on("change", "#SituacaoRelatoValorID", function () {
+        switch (Number(this.value)) {
+            case @((int)ESituacaoRelato.DEFERIDO):
+            case @((int)ESituacaoRelato.INDEFERIDO):
+
+                @if (exibeaprovacaoadreferendum)
+                {
+                    <text>$("#AprovacaoAdReferendum").bootstrapSwitch('disabled', false);</text>
+
+                }
+
+                @if (ehprocessoplenario)
+                {
+                    <text>$(".classdivconselheiroRelator").show("fast");</text>
+                    <text>$(".classdivconselheiroRelator").find("select").select2("val", "");</text>
+                }
+
+                $("#divdiligenciarelato").hide("slow");
+                $("#divdiligenciarelato").empty();
+                break;
+            case @((int)ESituacaoRelato.DILIGÊNCIA_EXTERNA):
+            case @((int)ESituacaoRelato.DILIGÊNCIA_INTERNA):
+                @if (exibeaprovacaoadreferendum)
+                {
+                    <text>$("#AprovacaoAdReferendum").bootstrapSwitch('state', false, true);</text>
+                    <text>$("#AprovacaoAdReferendum").bootstrapSwitch('disabled', true);</text>
+                }
+
+                @if (ehprocessoplenario)
+                {
+                    <text>$(".classdivconselheiroRelator").hide("fast");</text>
+                    <text>$(".classdivconselheiroRelator").find("select").select2("val", "");</text>
+                }
+
+                $("#divdiligenciarelato").empty().load(contentRoot + "Processo/MontaDiligenciaRelato", { situacao: this.value }, function () {
+                    $("#divdiligenciarelato").find("select").select2();
+                    $("#DiligenciaRelato_Motivo").ckeditor();
+                    $(".btn").tooltip();
+                    $("#divdiligenciarelato").show("slow");
+                });
+                break;
+
+            default:
+                @if (exibeaprovacaoadreferendum)
+                {
+                    <text>$("#AprovacaoAdReferendum").bootstrapSwitch('state', false, true);</text>
+                    <text>$("#AprovacaoAdReferendum").bootstrapSwitch('disabled', true);</text>
+                }
+                $("#divdiligenciarelato").empty();
+                break;
+        }
+    });
+</script>

@@ -1,0 +1,63 @@
+﻿@using Application.ViewModel.GestaoDocumento.Passo.NivelAcesso;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Passo2NivelAcessoGeDocViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "GeDoc", new { codigo = Model.Codigo, passo = EPassoGeDoc.Passo_2________Nível_Acesso })
+        <div class="col-lg-9">
+            @using (Html.BeginForm("Passo2", "GeDoc", FormMethod.Post, new { id = "formNivelAcesso" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.Codigo)
+
+                @Html.Partial("~/Views/GestaoDocumento/Novo/Passo/_CabecalhoPassos.cshtml", Model)
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(model => model.PermiteConsultaExterna, model => model.PermiteConsultaExterna, new { @for = "PermiteConsultaExterna" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.PermiteConsultaExterna, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.PermiteConsultaExterna, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(model => model.ExibirNoAcessoRapido, model => model.ExibirNoAcessoRapido, new { @for = "ExibirNoAcessoRapido" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.ExibirNoAcessoRapido, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ExibirNoAcessoRapido, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <button type="button" class="btn btn-info btnTooltip" data-toggle="modal" data-target="#modalAdicionarNivelAcesso" title="Adicionar Nível de Acesso" data-placement="top">Adicionar</button>
+                    </div>
+                    <div class="col-md-12 form-group" id="divNiveis">
+                        @Html.Partial("~/Views/GestaoDocumento/Novo/Passo/NivelAcesso/_Niveis.cshtml", Model)
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <div class="controls">
+                            @Html.RawActionLink("Cancelar", "Index", "GeDoc", false, new { @class = "btn btn-default" })
+                            <button type="submit" class="btn btn-primary">
+                                Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@Html.Partial("~/Views/GestaoDocumento/Novo/Passo/NivelAcesso/_ModalAdicionarNivelAcesso.cshtml", new AdicionarNivelAcessoGeDocViewModel { Codigo = Model.Codigo })
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/GestaoDocumento/Novo/Passo2.js"))
+}

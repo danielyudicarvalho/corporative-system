@@ -1,0 +1,44 @@
+﻿@model Application.ViewModel.Fiscalizacao.FichaVisita.NovaFichaArtViewModel
+
+<div class="modal fade" role="dialog" id="modalNovaFichaVisita">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Nova Ficha de Visita</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row-fluid">
+                    <div class="form-inline">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.NumeroART, model => model.NumeroART, new { calss = "control-label", @for = "NumeroART" })
+                            @Html.TextBoxFor(model => model.NumeroART, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.NumeroART, "", new { @class = "text-danger" })
+                        </div>
+                        <button id="btnPesquisarArt" type="submit" class="btn btn-primary">Pesquisar</button>
+                    </div>
+                </div>
+                <br />
+                <div class="row-fluid">
+                    @using (Ajax.BeginForm("InserirPorArt", "FichaVisita", new AjaxOptions
+                    {
+                        HttpMethod = "Post",
+                        InsertionMode = InsertionMode.Replace,
+                        OnBegin = "iniciarRequisicaoAjax",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        OnFailure = "error",
+                        OnSuccess = "fecharModalArt"
+                    }))
+                    {
+                        <div id="resultadoModal">
+                            
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>

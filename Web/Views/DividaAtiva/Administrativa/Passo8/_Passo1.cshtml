@@ -1,0 +1,37 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro(EPassoDividaAtiva.Passo_1________Dados_Cadastrais.Descricao(), "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    @Html.Label("Número Processo:")
+                    <div class="controls">
+                        @Model.NumeroProtocoloFormatado
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.Label("Tipo Processo:")
+                    <div class="controls">
+                        @Model.TipoProcessoValorID.Descricao()
+                    </div>
+                </div>
+                <div class="col-md-3 form-group">
+                    @Html.Label("Data do Cadastro/Recebimento:")
+                    <div class="controls">
+                        @Model.DataRecebimento.DateToStr()
+                    </div>
+                </div>
+                <div class="col-md-5 form-group">
+                    @Html.Label("Interessado/Autuado:")
+                    <div class="controls">
+                        @string.Format("{0} - {1}", Model.CpfCnpjInteressado.FormatarIeCpfCnpj(), Model.NomeInteressado)
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

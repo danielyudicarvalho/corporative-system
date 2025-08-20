@@ -1,0 +1,175 @@
+﻿@using System.Web.Mvc.Html;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Processo;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.AutoInfracao.Julgamento.Decicao.DecisaoInstanciaProcessoAIViewModel
+
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+<div class="page-header">
+    <h3>Informar Decisão da Instância <strong>@string.Format("{0}", Model.TipoInstanciaJulgadoraValorID != ETipoInstanciaJulgadora.Câmara ? Model.TipoInstanciaJulgadoraValorID.Descricao() : Model.InstanciaJulgadora)</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ProcessoAIJulgamentoID)
+    @Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+    @Html.HiddenFor(model => model.AreaAtualID)
+    @Html.HiddenFor(model => model.InstanciaJulgadora)
+    @Html.HiddenFor(model => model.TipoInstanciaJulgadoraValorID)
+    @Html.HiddenFor(model => model.SituacaoPenalidadeRelatoValorID)
+    @Html.HiddenFor(model => model.MotivoSituacaoPenalidade)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Penalidade Relato</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-@string.Format("{0}", !string.IsNullOrWhiteSpace(Model.MotivoSituacaoPenalidade) ? 6 : 12) form-group">
+                                @Html.LabelFor(x => x.SituacaoPenalidadeRelatoValorID)
+                                <div class="controls">
+                                    @Model.SituacaoPenalidadeRelatoValorID.Descricao()
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.MotivoSituacaoPenalidade))
+                            {
+                                <div class="col-md-6 form-group">
+                                    @Html.LabelFor(x => x.MotivoSituacaoPenalidade)
+                                    <div class="controls">
+                                        @Model.MotivoSituacaoPenalidade
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.NumeroSessao, x => x.NumeroSessao, new { @for = "NumeroSessao" })
+                <div class="controls">
+                    @Html.TextBoxFor(x => x.NumeroSessao, new { @class = "form-control inteiro", type = "number", min = 1 })
+                    @Html.ValidationMessageFor(x => x.NumeroSessao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ExercicioSessao, model => model.ExercicioSessao, new { @for = "ExercicioSessao" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.ExercicioSessao, Model.Exercicios ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.ExercicioSessao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.TipoSessaoValorID, x => x.TipoSessaoValorID, new { @for = "TipoSessaoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(x => x.TipoSessaoValorID, x => x.TipoSessaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.TipoSessaoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.DataDecisaoInstancia, x => x.DataDecisaoInstancia, new { @for = "DataDecisaoInstancia" })
+                <div class="controls">
+                    @Html.TextBoxFor(x => x.DataDecisaoInstancia, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.DataDecisaoInstancia, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.SituacaoPenalidadeValorID, x => x.SituacaoPenalidadeValorID, new { @for = "SituacaoPenalidadeValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(x => x.SituacaoPenalidadeValorID, x => x.SituacaoPenalidadeValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.SituacaoPenalidadeValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+
+            @if (Model.TipoInstanciaJulgadoraValorID != ETipoInstanciaJulgadora.Plenário_do_CONFEA)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.UsuarioID, model => model.UsuarioID, new { @for = "UsuarioID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.UsuarioID, Model.Usuarios ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.UsuarioID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group" @Model.StyleDivProcessoMotivo id="divProcessoMotivo">
+                @Html.LabelFor(x => x.ProcessoMotivoID, x => x.ProcessoMotivoID, new { @class = "control-label", @for = "ProcessoMotivoID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.ProcessoMotivoID, new SelectList(Model.Motivos, "ProcessoMotivoID", "Descricao"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.ProcessoMotivoID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Anexo, model => model.Anexo, new { @for = "Arquivo" })
+                <div class="controls">
+                    <input id="Arquivo" name="Arquivo" type="file" class="file-loading fileinputuploadautomatico" accept="application/pdf">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Visualizar", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    @Content.Calendario("DataDecisaoInstancia", Url)
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $(function () {
+                $("#Arquivo").fileinput({
+                    language: "pt-BR",
+                    maxFileCount: 1,
+                    uploadUrl: window.contentRoot + "ProcessoAutoInfracao/UploadAnexoDecisaoInstancia",
+                    showUpload: true,
+                    showRemove: true,
+                    required: true,
+                    allowedFileExtensions: ["pdf", "p7s"]
+                }).on('filesuccessremove', function (event, id) {
+                    $.get(window.contentRoot + "ProcessoAutoInfracao/RemoverAnexoDecisaoInstancia");
+                });
+            });
+
+            $(document).on("change", "#SituacaoPenalidadeValorID", function () {
+                //734 NULIDADE
+                //585 Arquivamento
+
+                if (verificaValor(this.value) && (Number(this.value) === 734 || Number(this.value) === 585)) {
+                    $.get(window.contentRoot + "ProcessoAutoInfracao/Select2MotivosPorSituacaoProcessoAIJulgamentoRelator", { situacao: this.value }).success(function (data) {
+                        $("#ProcessoMotivoID").empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                    });
+                    $("#divProcessoMotivo").show("slow");
+                }
+                else {
+                    $("#ProcessoMotivoID").select2("val", "");
+                    $("#divProcessoMotivo").hide("slow");
+                }
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

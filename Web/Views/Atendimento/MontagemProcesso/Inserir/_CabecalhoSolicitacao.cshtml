@@ -1,0 +1,118 @@
+﻿@using Commons.Util;
+@using Domain.Logic.Entities.Cadastro.PF.Profissional;
+@using Domain.Logic.Entities.Cadastro.PJ.Empresa;
+@model Domain.Logic.Entities.Atendimento.Solicitacao
+@{
+    ProfissionalSistema ps = null;
+    EmpresaSistema es = null;
+    if (Model.Pessoa is ProfissionalSistema)
+    {
+        ps = Model.Pessoa as ProfissionalSistema;
+    }
+    else if (Model.Pessoa is EmpresaSistema)
+    {
+        es = Model.Pessoa as EmpresaSistema;
+    }
+
+    Layout = null;
+}
+
+@if (Model != null)
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @using (Html.BeginFiltro("Solicitação", "primary", false, true))
+                {
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.Label("Data de Cadastro")
+                                <div class="controls">
+                                    @Model.DataCadastro.ToShortDateString()
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.Label("Solicitante:")
+                                    <div class="controls">
+                                        @string.Format("{0} - {1}", Model.Pessoa.CpfCnpj.FormatarIeCpfCnpj(), Model.Pessoa.Nome)
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.Label("Serviço:")
+                                    <div class="controls">
+                                        @Model.Servico.Descricao 
+                                        @if (Model.MotivoCancelamentoArtValorID.HasValue)
+                                        {
+                                            @Html.Raw(" - ") <b>@Model.MotivoCancelamentoArtValorID.Descricao()</b>
+                                        }
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    if (ps != null)
+                    {
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Número Registro:")
+                                    <div class="controls">
+                                        @string.Format("{0}/{1}", ps.NumeroRegistro, ps.UFRegistroID.Descricao())
+                                    </div>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Número Visto:")
+                                    <div class="controls">
+                                        @ps.NumeroVisto
+                                    </div>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("RNP:")
+                                    <div class="controls">
+                                        @ps.RegistroNacionalProfissional
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else if (es != null)
+                    {
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Número Registro:")
+                                    <div class="controls">
+                                        @string.Format("{0}", string.IsNullOrWhiteSpace(es.NumeroRegistroOrigem) ? es.NumeroRegistro : string.Format("{0}/{1}", es.NumeroRegistroOrigem, es.UFRegistroOrigemID.Descricao()))
+                                    </div>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Número Visto:")
+                                    <div class="controls">
+                                        @es.NumeroVisto
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.Label("Responsável pela Solicitação:")
+                                <div class="controls">
+                                    @string.Format("{0} - {1}", Model.UsuarioCadastro.PessoaFisica.CpfCnpj.FormatarIeCpfCnpj(), Model.UsuarioCadastro.PessoaFisica.Nome)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

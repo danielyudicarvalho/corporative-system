@@ -1,0 +1,78 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaMemoriaCalculoViewModel
+
+<div class="modal fade" id="modalVisualizarValorCobrancaAtualizado" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="tituloDocumento">Valor Cobrança em <strong>@DateTime.Now.ToShortDateString()</strong></h4>
+            </div>
+            <div class="modal-body">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <div class="controls">
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirDocumentoSomenteTexto", "Home", new { texto = string.Join("<br />", Model.Memorias.Select(m => m.Calculo)) }, new AjaxOptions
+                                {
+                                    HttpMethod = "GET",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnBegin = "iniciarRequisicaoAjax",
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    UpdateTargetId = "divRelatorio",
+                                    OnSuccess = "inicializarComponentes"
+                                }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Impimir Memória de Cálculo" })
+                            </div>
+                        </div>
+                    </div>
+
+                    @foreach (var calculo in Model.Memorias)
+                    {
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.Memorias[0].ValorOriginal)
+                                <div class="controls">
+                                    @calculo.ValorOriginal.ToString("C")
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.Memorias[0].ValorAtualizado)
+                                <div class="controls">
+                                    @calculo.ValorAtualizado.ToString("C")
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Memorias[0].Calculo)
+                                <div class="controls">
+                                    @Html.Raw(calculo.Calculo)
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.Memorias.Count > 1)
+                    {
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.Label("Valor Total Atualizado")
+                                <div class="controls">
+                                    @Model.Memorias.Sum(x => x.ValorAtualizado).ToString("C")
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $("#modalVisualizarValorCobrancaAtualizado").modal("show");
+</script>

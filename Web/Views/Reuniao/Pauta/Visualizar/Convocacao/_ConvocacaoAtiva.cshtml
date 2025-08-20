@@ -1,0 +1,98 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Pauta.Visualizar.VisualizarReuniaoPautaViewModel
+@{
+    var convocacaoAtiva = Model.Convocacoes.LastOrDefault(c => c.ReuniaoConvocacaoID == Model.ReuniaoConvocacaoValidaID);
+    if (convocacaoAtiva != null)
+    {
+        convocacaoAtiva.PermissoesPagina = Model.PermissoesPagina;
+    }
+}
+
+@if (convocacaoAtiva != null)
+{
+    @Html.Hidden("ReuniaoConvocacaoValidaID", convocacaoAtiva.ReuniaoConvocacaoID)
+
+    if (Model.TemPermissao("ImprimirConvocacao", "ReuniaoPauta"))
+    {
+        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirConvocacao", "ReuniaoPauta", new { id = convocacaoAtiva.ReuniaoConvocacaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Convocação" })
+    }
+
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Texto:")
+            <div class="controls">
+                <button type="button" class="btn btn-info visualizarTextoConvocacao" data-toggle="tooltip" data-placement="top" data-texto="@convocacaoAtiva.Texto" title="Visualizar Texto">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone())</button>
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Data de Envio:")
+            <div class="controls">
+                @convocacaoAtiva.DataEnvio
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Usuário de Envio:")
+            <div class="controls">
+                @convocacaoAtiva.UsuarioEnvio
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Data de Cadastro:")
+            <div class="controls">
+                @convocacaoAtiva.DataCadastro
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Usuário de Cadastro:")
+            <div class="controls">
+                @convocacaoAtiva.UsuarioCadastro
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">Convocados</div>
+                <div class="panel-body">
+                    <div class="row">
+                        @if (convocacaoAtiva.Convocados.Any(c => c.SituacaoValorID != ESituacaoReuniaoConvocado.ATIVO))
+                        {
+                            <div class="col-md-12 form-group">
+                                <ul class="nav nav-tabs" role="tablist">
+                                    <li role="presentation" class="active"><a href="#convocacadosativos" aria-controls="convocacadosativos" role="tab" data-toggle="tab">Ativo</a></li>
+                                    <li role="presentation"><a href="#convocacadoscancelados" aria-controls="convocacadoscancelados" role="tab" data-toggle="tab">Cancelado</a></li>
+                                </ul>
+                                <div class="tab-content">
+                                    <div role="tabpanel" class="tab-pane active" id="convocacadosativos">
+                                        <br />
+                                        <div class="row">
+                                            @Html.Partial("~/Views/Reuniao/Pauta/Visualizar/Convocacao/_ConvocadosAtivos.cshtml", convocacaoAtiva)
+                                        </div>
+                                    </div>
+                                    <div role="tabpanel" class="tab-pane" id="convocacadoscancelados">
+                                        <br />
+                                        <div class="row">
+                                            @Html.Partial("~/Views/Reuniao/Pauta/Visualizar/Convocacao/_ConvocadosCancelados.cshtml", convocacaoAtiva)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            @Html.Partial("~/Views/Reuniao/Pauta/Visualizar/Convocacao/_ConvocadosAtivos.cshtml", convocacaoAtiva)
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <strong>Nenhuma convocação ativa gerada!</strong>
+}

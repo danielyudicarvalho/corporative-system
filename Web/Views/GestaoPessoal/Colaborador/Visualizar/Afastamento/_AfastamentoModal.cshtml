@@ -1,0 +1,65 @@
+﻿@model Application.ViewModel.GestaoPessoal.Colaborador.AfastamentoColaboradorViewModel
+
+<div id="afastamento-modal" class="modal fade">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Afastamento colaborador </h4>
+            </div>
+            @using (Ajax.BeginForm("InserirAfastamento", "Colaborador", null, new AjaxOptions
+            {
+                InsertionMode = InsertionMode.Replace,
+                HttpMethod = "POST",
+                OnBegin = "iniciarRequisicaoAjax",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnSuccess = "fecharModalAfastamento",
+                OnFailure = "error",
+                UpdateTargetId = "afastamentos"
+            }, new { id = "frmAfastamento" }))
+            {
+                @Html.HiddenFor(x => x.ColaboradorID)                
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    @Html.LabelFor(x => x.TipoAfastamentoColaboradorID, x => x.TipoAfastamentoColaboradorID)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.TipoAfastamentoColaboradorID, Model.Tipos, "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.TipoAfastamentoColaboradorID, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.DataInicio, model => model.DataInicio)
+                                    <div class="controls">
+                                        @Html.EditorFor(model => model.DataInicio, new { htmlAttributes = new { @class = "form-control" } })
+                                        @Html.ValidationMessageFor(model => model.DataInicio, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>                           
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.DataPrevisaoTermino, model => model.DataPrevisaoTermino)
+                                    <div class="controls">
+                                        @Html.EditorFor(model => model.DataPrevisaoTermino, new { htmlAttributes = new { @class = "form-control" } })
+                                        @Html.ValidationMessageFor(model => model.DataPrevisaoTermino, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

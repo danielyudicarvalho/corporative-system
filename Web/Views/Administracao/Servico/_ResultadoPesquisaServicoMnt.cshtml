@@ -1,0 +1,54 @@
+﻿@using Commons.Util
+@using Domain.Architecture
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers
+@model Application.ViewModel.Administracao.Servico.PesquisaServicoViewModel
+
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Área</th>
+                <th>Descrição</th>
+                <th>Tarefa</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Servicos)
+            {
+            <tr>
+                <td>@item.Area</td>
+                <td>@item.Descricao</td>
+                <td>@item.EhTarefa.SimNao()</td>
+                <td>@item.SituacaoValorID.ToString().FormatarNomeEnum()</td>
+                <td>
+                    @if (item.SituacaoValorID != ESituacao.CANCELADO)
+                    {
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.ServicoID })
+
+                        @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new { id = item.ServicoID, Model.Descricao, Model.AreaID, Model.SituacaoValorID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar o serviço " + item.Descricao + "?" })
+                    }
+                    @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.ServicoID })
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarServico", "Servico", new { Model.Descricao, Model.SituacaoValorID,Model.EhTarefa, Model.AreaID, paginaAtual = _ }), "", "")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

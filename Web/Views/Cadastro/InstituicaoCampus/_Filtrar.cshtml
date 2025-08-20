@@ -1,0 +1,63 @@
+﻿@using Domain.Architecture;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao
+@model Application.ViewModel.Cadastro.InstituicaoCampus.PesquisaInstituicaoCampusViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <div class="form-group">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Instituição</th>
+                    <th>Campus</th>
+                    <th>E-mail</th>
+                    <th>Município</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.InstituicoesCampus)
+                {
+                    <tr>
+                        <td>@string.Format("{0} - {1}", item.Cnpj.FormatarCNPJ(), item.NomeInstituicao)</td>
+                        <td>@item.Nome</td>
+                        <td>@item.Email</td>
+                        <td>@string.Format("{0} / {1}", item.Municipio.Nome, item.Municipio.UnidadeFederativa.UF)</td>
+                        <td>@item.SituacaoValorID.Descricao()</td>
+                        <td align="center">
+                            @if (item.SituacaoValorID == ESituacao.ATIVO)
+                            {
+                                @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.InstituicaoCampusID })
+                                @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.InstituicaoCampusID })
+                                @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.EXCLUIR, new { id = item.InstituicaoCampusID, Model.Cnpj, Model.Nome, Model.Email, Model.SituacaoValorID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = string.Format("Deseja realmente excluir a instituição {0} - {1} / Campus {2} - {3}/{4}?", item.Cnpj.FormatarCNPJ(), item.NomeInstituicao, item.Nome, item.Municipio.Nome, item.Municipio.UnidadeFederativa.UF) })
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @Html.HiddenFor(x => x.PaginaAtual)
+        @Html.Raw(Model.MensagemQuantidadeRegistro)
+        <nav>
+            <ul class="pagination">
+                @Html.Paginacao(Model.Paginacao, _ => Url.Action("Filtrar", "InstituicaoCampus", new { Model.Cnpj, Model.Nome, Model.Email, Model.SituacaoValorID, paginaAtual = _ }), "", "Post")
+            </ul>
+        </nav>
+    </div>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

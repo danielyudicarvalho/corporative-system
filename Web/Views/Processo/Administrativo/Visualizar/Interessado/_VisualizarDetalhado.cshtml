@@ -1,0 +1,217 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Processo.Administrativo;
+@model Application.ViewModel.Processo.Administrativo.Visualizar.VisualizarProcessoAdministrativoViewModel
+@{
+    Layout = null;
+}
+
+@using (Html.BeginFiltro("Processo Administrativo", "primary", false, true))
+{
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.NaturezaProcesso)
+            <div class="controls">
+                @Model.NaturezaProcesso.Descricao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.NumeroProtocolo)
+            <div class="controls">
+                @Model.NumeroProtocoloFormatado
+            </div>
+        </div>
+        @if (Model.DataGeracaoProtocolo.HasValue)
+        {
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.DataGeracaoProtocolo)
+                <div class="controls">
+                    @Model.DataGeracaoProtocolo.DateToStr()
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.AreaAtualID)
+            <div class="controls">
+                @Model.AreaAtual.DescricaoComSigla
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.AreaOrigemID)
+            <div class="controls">
+                @Model.AreaOrigem.DescricaoComSigla
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.AreaInteressadaID)
+            <div class="controls">
+                @Model.AreaInteressadaDescricao
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.ServicoID)
+            <div class="controls">
+                @Model.Servico.Descricao
+            </div>
+        </div>
+        @*<div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.UsuarioRecebimentoAtualID)
+            <div class="controls">
+                @string.Format("{0}", Model.UsuarioRecebimentoAtual != null ? Model.UsuarioRecebimentoAtual.Nome : string.Empty)
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.UsuarioAtribuicaoID)
+            <div class="controls">
+                @string.Format("{0}", Model.UsuarioAtribuicao != null ? Model.UsuarioAtribuicao.Nome : string.Empty)
+            </div>
+        </div>*@
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Assunto)
+            <div class="controls">
+                @Model.Assunto
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.NivelAcessoValorID)
+            <div class="controls">
+                @Model.NivelAcessoValorID.Descricao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.SituacaoValorID)
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+    @*<div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.ClassificacaoDescricao)
+            <div class="controls">
+                @Model.ClassificacaoDescricao
+            </div>
+        </div>
+    </div>*@
+}
+<div class="row">
+    <div class="form-group col-md-12">
+        <!-- Nav tabs -->
+        <ul class="nav nav-tabs" role="tablist">
+
+            <li role="presentation"><a href="#dvDocumentos" aria-controls="dvDocumentos" role="tab" data-toggle="tab">Documentos</a></li>
+        </ul>
+        <!-- Tab panes -->
+        <div class="tab-content">
+
+            <div role="tabpanel" class="tab-pane" id="dvDocumentos">
+                <div class="row">
+                    <br />
+
+                    @if (Model.Volumes.Any())
+                    {
+                        <div id="dvMenuVolume" class="col-lg-3" style="height: 500px; max-height: 500px; overflow: auto;">
+                           
+                            <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+
+                                @foreach (var volume in Model.Volumes)
+                                {
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab" id="@("heading"+volume.Ordem)">
+                                            <h4 class="panel-title">
+                                                <a class="menuVolume" role="button" data-toggle="collapse" data-parent="#accordion" href="@("#collapsVolume"+volume.Ordem)" aria-expanded="@(Model.Volumes.Max(x=>x.ProcessoAdmVolumeID) == volume.ProcessoAdmVolumeID ? "True" :"false")" aria-controls="@("collapsVolume"+volume.Ordem)" data-id="@volume.ProcessoAdmVolumeID">
+                                                   <i class="fa fa-folder folder-processo-adm" aria-hidden="true"></i> @volume.Descricao
+
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div id="@("collapsVolume"+volume.Ordem)" class="panel-collapse collapse @(Model.Volumes.Max(x=>x.ProcessoAdmVolumeID) == volume.ProcessoAdmVolumeID ? "in" :"")" role="tabpanel" aria-labelledby="@("heading"+volume.Ordem)">
+                                            <ul class="nav nav-pills nav-stacked nav-tabs" role="tablist">
+                                            </ul>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div id="dvMenuDoc" class="col-lg-3" style="height: 500px; max-height: 500px; overflow: auto;">
+                            <ul class="nav nav-pills nav-stacked nav-tabs infinite-scroll" role="tablist">
+                            </ul>
+                            <br />
+                            @if (Model.PossuiDocumentosAtivos)
+                            {
+                                <button id="btnCarregarMaisDocumentos" type="button" class="btn btn-default btnTooltip" title="Carregar mais documentos" data-toggle="tooltip" data-placement="top">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone())
+                                </button>
+                            }
+                        </div>
+                    }
+                    <div class="col-lg-9">
+                        <div id="dvCarregamentoDocumento" class="tab-content">
+                        </div>
+                    </div>
+                </div>
+            </div>            
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastroID)
+                        <div class="controls">
+                            @Model.UsuarioCadastro.Nome
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (Model.UsuarioAtualizacao != null)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacaoID)
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao.Nome
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

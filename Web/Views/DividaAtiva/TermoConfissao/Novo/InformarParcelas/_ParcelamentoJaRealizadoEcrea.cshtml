@@ -1,0 +1,44 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.TermoConfissao.Novo.DividaAtivaTermoConfissaoNovoViewModel
+
+<div class="col-md-3 form-group">
+    @Html.LabelFor(x => x.NumeroTermoConfissao, x => x.NumeroTermoConfissao, new { @class = "control-label", @for = "NumeroTermoConfissao" })
+    <div class="controls">
+        @Html.TextBoxFor(model => model.NumeroTermoConfissao, new { @class = "form-control" })
+        @Html.ValidationMessageFor(model => model.NumeroTermoConfissao, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>
+<div class="col-md-3 form-group">
+    @Html.LabelFor(x => x.DataCelebracaoTermoConfissao, x => x.DataCelebracaoTermoConfissao, new { @class = "control-label", @for = "DataCelebracaoTermoConfissao" })
+    <div class="controls">
+        @Html.TextBoxFor(model => model.DataCelebracaoTermoConfissao, new { @class = "form-control" })
+        @Html.ValidationMessageFor(model => model.DataCelebracaoTermoConfissao, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>
+<div class="col-md-3 form-group">
+    @Html.LabelFor(x => x.NossoNumero, x => x.NossoNumero, new { @class = "control-label", @for = "NossoNumero" })
+    <div class="controls">
+        @Html.TextBoxFor(model => model.NossoNumero, new { @class = "form-control" })
+        @Html.ValidationMessageFor(model => model.NossoNumero, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>
+
+@if (Model.Processos.Any(x => x.FaseValorID == EFaseDividaAtiva.Executiva))
+{
+    <div class="col-md-3 form-group">
+        @Html.LabelFor(x => x.BoletoHonorarioSucumbenciaID, x => x.QuantidadeParcelas, new { @class = "control-label", @for = "BoletoHonorarioSucumbenciaID" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.BoletoHonorarioSucumbenciaID, Model.BoletosHonorarioSucumbencia, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.BoletoHonorarioSucumbenciaID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+}
+
+<div id="divParcelasNossoNumero">
+    @if (Model.ParcelasNossoNumero.Any())
+    {
+        @Html.Partial("~/Views/DividaAtiva/TermoConfissao/Novo/InformarParcelas/_ParcelasNossoNumero.cshtml", Model)
+    }
+</div>

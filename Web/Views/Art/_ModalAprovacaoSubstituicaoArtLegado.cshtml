@@ -1,0 +1,99 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Art.AprovacaoSubstituicaoArtLegadoViewModel
+
+@using (Ajax.BeginForm("SalvarConfirmarSubstituicao", "Art", new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "fecharModal",
+    UpdateTargetId = "resultadoPesquisa"
+}, new { id = "formModal" }))
+{
+    <div class="modal fade" id="modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Aprovação Substituição ART</h4>
+                </div>
+                <div class="modal-body">
+                    @Html.HiddenFor(model => model.ArtID)
+                    @Html.HiddenFor(model => model.NumeroArtSubstituida)
+                    @Html.HiddenFor(model => model.NumeroArtSubstituta)                    
+                    @*filtros pesquisa manutencao*@
+                    @Html.HiddenFor(model => model.Numero)
+                    @Html.HiddenFor(model => model.CpfProfissional)
+                    @Html.HiddenFor(model => model.NomeProfissional)
+                    @Html.HiddenFor(model => model.NumeroRegistroVistoProfissional)
+                    @Html.HiddenFor(model => model.CpfCnpjContratante)
+                    @Html.HiddenFor(model => model.NomeContratante)
+                    @Html.HiddenFor(model => model.Logradouro)
+                    @Html.HiddenFor(model => model.UFID)
+                    @Html.HiddenFor(model => model.MunicipioID)
+                    @Html.HiddenFor(model => model.TipoObraServicoArtID)
+                    @Html.HiddenFor(model => model.AtividadeArtID)
+                    @Html.HiddenFor(model => model.DataConclusaoInicial)
+                    @Html.HiddenFor(model => model.DataConclusaoFinal)
+                    @Html.HiddenFor(model => model.SituacaoValorID)
+                    @Html.HiddenFor(model => model.TipoArtValorID)
+                    @Html.HiddenFor(model => model.EhAposteriori)
+                    @Html.HiddenFor(model => model.PaginaAtual)
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.NumeroArtSubstituida, model => model.NumeroArtSubstituida, new { @class = "control-label", @for = "NumeroArtSubstituida" })
+                                    <div class="controls">
+                                        @Model.NumeroArtSubstituida
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.NumeroArtSubstituta, model => model.NumeroArtSubstituta, new { @class = "control-label", @for = "NumeroArtSubstituta" })
+                                    <div class="controls">
+                                        @Model.NumeroArtSubstituta
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.ESituacaoAprovacaoSubstituicaoARTLegado, model => model.ESituacaoAprovacaoSubstituicaoARTLegado, new { @class = "control-label", @for = "ESituacaoAprovacaoSubstituicaoARTLegado" })
+                                    <div class="controls">
+                                        @Html.EnumDropDownListFor(model => model.ESituacaoAprovacaoSubstituicaoARTLegado, model => model.ESituacaoAprovacaoSubstituicaoARTLegado, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control select2 ESituacaoAprovacaoSubstituicaoARTLegado" })
+                                        @Html.ValidationMessageFor(x => x.ESituacaoAprovacaoSubstituicaoARTLegado, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row-fluid" style="display:none;" id="divMotivoIndeferimentoSubstituicao">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.MotivoIndeferimentoSubstituicao, model => model.MotivoIndeferimentoSubstituicao, new { @class = "control-label", @for = "MotivoIndeferimentoSubstituicao" })
+                                    <div class="controls">
+                                        @Html.TextAreaFor(x => x.MotivoIndeferimentoSubstituicao, new { maxlength = 500, rows = 3, @class = "form-control" })
+                                        @Html.ValidationMessageFor(x => x.MotivoIndeferimentoSubstituicao, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

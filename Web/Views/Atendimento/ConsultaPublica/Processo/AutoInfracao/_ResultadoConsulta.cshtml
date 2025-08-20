@@ -1,0 +1,54 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Processo.AutoInfracao.ConsultaPublicaProcessoAIViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.EhValido)
+{
+    if (Model.Processo != null)
+    {
+        Model.Processo.ExibirNomeUsuarioAcao = false;
+        <style>
+            .panel-group {
+                margin-bottom: 2px;
+            }
+        </style>
+        <br />
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(model => model.Processo.SituacaoValorID)
+                    <div class="controls">
+                        @Model.Processo.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <ul class="nav nav-tabs" role="tablist" id="tabProcessoAutoInfracao">
+                        <li role="presentation" class="active"><a href="#historicos" aria-controls="historicos" role="tab" data-toggle="tab">Históricos</a></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div role="tabpanel" class="tab-pane active" id="historicos">
+                            @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/AbaHistorico/_AbaHistoricos.cshtml", Model.Processo)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script type="text/javascript">
+            CKEDITOR.config.readOnly = true;
+            $(".btnTooltip").tooltip();
+            $("#historicos").find(".collapse").collapse("hide");
+
+            if ($(".JustificativaRecursoTextArea").length > 0) {
+                $('.JustificativaRecursoTextArea').ckeditor({
+                    removeButtons: 'Underline,JustifyCenter,Bold,Italic,Underline,Strike,Subscript,Superscript,RemoveFormat,Cut,Copy,Paste,PasteText,PasteFromWord,Undo,Redo,About,Link,Unlink,Anchor,Styles,Format,Font,FontSize,SpecialChar,TableTools,Tab,Table,Image,NumberedList,BulletedList,Outdent,Indent,Blockquote,CreateDiv,JustifyLeft,JustifyRight,JustifyBlock,BidiLtr,BidiRtl,InsertPre,a11yhelp,Scayt,wsc,HorizontalRule,spellchecker'
+                });
+            }
+        </script>
+    }
+    else
+    {
+        <strong> Não existe processo para esta consulta!</strong>
+    }
+}

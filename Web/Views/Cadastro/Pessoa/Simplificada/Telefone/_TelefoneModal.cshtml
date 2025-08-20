@@ -1,0 +1,15 @@
+﻿@using Application.ViewModel.Cadastro.Componentes.Telefone;
+
+@using (Ajax.BeginForm("InserirTelefone", "PessoaSimplificada", null, new AjaxOptions
+{
+    HttpMethod = "GET",
+    InsertionMode = InsertionMode.Replace,
+    OnBegin = "iniciarRequisicaoAjax",
+    OnComplete = "finalizarRequisicaoAjax",
+    UpdateTargetId = "divlistatelefones",
+    OnFailure = "error",
+    OnSuccess = "fecharModalTelefone"
+}, new { id = "formInserirTelefoneModal" }))
+{
+    @Html.Partial("~/Views/Cadastro/Componentes/Telefone/_TelefoneModal.cshtml", new TelefoneViewModel())
+}

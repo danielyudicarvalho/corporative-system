@@ -1,0 +1,140 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Processo.AutoInfracao;
+@model  Application.ViewModel.Processo.AutoInfracao.Manutencao.ConsultaProcessoAutoInfracaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Dt Atualização</th>
+                <th>Autuado</th>
+                <th>Nível Instância</th>
+                <th>Instância Julgadora</th>
+                <th>Irregularidade</th>
+                <th>Situação</th>
+                <th>Situação Postagem</th>
+                <th>Dt Recebimento</th>
+                <th>Nova Ação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var processo in Model.ProcessosAutoInfracao)
+            {
+                <tr>
+                    <td class="text-center" width="10%">@processo.NumeroProtocoloFormatado</td>
+                    <td class="text-center">@processo.DataAtualizacao.DateToStr()</td>
+                    <td>
+                        <ul>
+                            @foreach (var interessado in processo.Interessados)
+                            {
+                                <li>@interessado.InteressadoFormatado</li>
+                            }
+                        </ul>
+                    </td>
+                    <td>@processo.NivelInstanciaDescricao</td>
+                    <td class="text-center">@processo.SiglaArea</td>
+                    <td>@processo.IrregularidadeFiscalizadaNome</td>
+                    <td>@processo.SituacaoValorID.Descricao()</td>
+                    <td>@processo.SituacaoPostagemValorID.Descricao()</td>
+                    <td class="text-center">@processo.DataRecebimentoProcesso.DateToStr()</td>
+                    <td>@processo.NovaAcao.Descricao()</td>
+                    <td class="text-center" width="10%">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = processo.ProcessoAutoInfracaoID })
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", processo.ProcessoAutoInfracaoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", processo.ProcessoAutoInfracaoID)">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInformacao{0}", processo.ProcessoAutoInfracaoID)">
+                    <td colspan="11">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Data da Emissão AI</th>
+                                    <th>Bloqueia Emissão de Certidão?</th>
+                                    <th>Tipo do Processo</th>
+                                    <th>Situação Processo Adm</th>
+
+                                    @if (!string.IsNullOrWhiteSpace(processo.AnalistaRelatorDiligenciaImpedimento))
+                                    {
+                                        <th>@string.Format("{0} Pelo {1}", processo.SituacaoValorID == ESituacaoProcessoAutoInfracao.IMPEDIMENTO_OU_SUSPEIÇÃO ? "Declarado Imp/Susp" : "Diligenciado", processo.TipoDiligenciaImpedimentoValorID == ETipoDiligenciaImpedimentoProcessoAutoInfracao.Instrução_Técnica ? "Analista" : "Relator")</th>
+                                        <th>@string.Format("{0} Por", processo.SituacaoValorID == ESituacaoProcessoAutoInfracao.IMPEDIMENTO_OU_SUSPEIÇÃO ? "Declarado Imp/Susp" : "Diligenciado")</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-center">@processo.DataAutuacao.DateToStr()</td>
+                                    <td class="text-center">@processo.BloquearEmissaoDeCertidao.SimNao()</td>
+                                    <td>@processo.TipoProcessoValorID.Descricao()</td>
+                                    <td>
+                                        @processo.SituacaoProcessoAdmValorID.Descricao()
+                                    @if (!string.IsNullOrEmpty(processo.MotivoProcessoAdm))
+                                    {
+                                        @Html.Raw("(" + processo.MotivoProcessoAdm + ")")
+                                    }
+                                </td>
+
+                                @if (!string.IsNullOrWhiteSpace(processo.AnalistaRelatorDiligenciaImpedimento))
+                                {
+                                    <td>@processo.AnalistaRelatorDiligenciaImpedimento</td>
+                                    <td>@processo.TipoDiligenciaImpedimentoValorID.Descricao()</td>
+                                }
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaProcessoPaginacao", "ProcessoAutoInfracao", new
+            {
+                Model.NumeroProtocolo,
+                Model.CpfCnpjAutuado,
+                Model.NomeAutuado,
+                Model.NivelInstancia,
+                Model.ProcessoInstanciaID,
+                Model.IrregularidadeFiscalizadaID,
+                Model.DataFinal,
+                Model.DataInicial,
+                Model.SituacaoProcesso,
+                Model.SituacaoProcessoAdm,
+                Model.ProcessoMotivoID,
+                Model.SituacaoPostagem,
+                Model.AcaoValorID,
+                Model.DistribuidoParaPessoaID,
+                Model.RelatorPessoaID,
+                Model.BloquearEmissaoDeCertidao,
+                Model.TipoProcessoValorID,
+                Model.UsuarioDeveAssinarID,
+                Model.TipoDocumentoProcessoAutoInfracao,
+                Model.AssinadorDocumentoID,
+                Model.AssinouDocumento,
+                Model.PossuiInstrucaoTecnica,
+                Model.AnalistaRelatorDiligenciaImpedimentoPessoaID,
+                Model.TipoDiligenciaImpedimentoValorID,
+                Model.PossuiVinculoDePostagem,
+                paginaAtual = _
+            }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem Processos para esta consulta!</strong>
+    <br />
+}

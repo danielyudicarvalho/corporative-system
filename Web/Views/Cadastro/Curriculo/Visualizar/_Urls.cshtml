@@ -1,0 +1,49 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Domain.Logic.Entities.Cadastro.Curriculo.Curriculo
+
+<br />
+<fieldset>
+    <legend>
+        Links:
+        <img src="~/Content/images/icon/facebook24px.png" />
+        <img src="~/Content/images/icon/instagram24px.png" />
+        <img src="~/Content/images/icon/linkedin24px.png" />
+        <img src="~/Content/images/icon/twitter24px.png" />
+        <img src="~/Content/images/icon/youtube24px.png" />
+    </legend>
+
+    <div class="row">
+        <div class="col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped" style="margin-top:20px">
+                <thead>
+                    <tr>
+                        <th>Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @if (Model.UrlsCurriculo.Any())
+                    {
+                        foreach (var item in Model.UrlsCurriculo.Where(x => x.SituacaoValorID == ESituacaoUrlCurriculo.ATIVO).OrderBy(x => x.Url))
+                        {
+                            <tr>
+                                <td>
+                                    @item.Url
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td>
+                                Nenhum registro cadastrado!
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</fieldset>

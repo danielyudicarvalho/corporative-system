@@ -1,0 +1,195 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Anuidade.Cobranca.Visualizar.VisualizarAnuidadeCobrancaViewModel
+@{
+    Layout = null;
+}
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+@Html.HiddenFor(model => model.AnuidadeCobrancaID)
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Administrativo", target = "_blank" })
+
+        @if (Model.ProcessoAdmPostagemID.HasValue)
+        {
+            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone(), "Visualizar", "ProcessoAdmPostagem", new { id = Model.ProcessoAdmPostagemID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Postagem", target = "_blank" })
+        }
+        else if (Model.TemPermissao("Visualizar", "ProcessoAdmPostagem"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Visualizar Postagem" data-toggle="tooltip" data-placement="top" onclick="javascript:void(0);">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone())
+            </button>
+        }
+
+        @if (Model.TemPermissao("Arquivar"))
+        {
+            <button id="btnArquivar" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeSerArquivada ? string.Empty : "disabled")" title="Arquivar" data-placement="top" data-toggle="tooltip">
+                <span class="fa fa-archive"></span>
+            </button>
+        }
+
+        @if (Model.PodeGerarNotificacaoLancamento)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BELL.MontarIcone(), Model.PermissoesPagina, "GerarNotificacaoLancamento", new { id = Model.AnuidadeCobrancaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Gerar Notificação de Lançamento" })
+        }
+        else if (Model.TemPermissao("GerarNotificacaoLancamento", "AnuidadeCobranca"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Notificação de Lançamento" data-toggle="tooltip" data-placement="top" onclick="javascript:void(0);">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BELL.MontarIcone())
+            </button>
+        }
+
+        @if (Model.PodeGerarDespachoCancelamento)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "GerarDespachoCancelamento", new { id = Model.AnuidadeCobrancaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Gerar Despacho de Cancelamento" })
+        }
+        else if (Model.TemPermissao("GerarDespachoCancelamento", "AnuidadeCobranca"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Despacho de Cancelamento" data-toggle="tooltip" data-placement="top" onclick="javascript:void(0);">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+            </button>
+        }
+
+        @if (Model.SituacaoValorID == ESituacaoAnuidadeCobranca.GERADA)
+        {
+            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_SEND.MontarIcone(), Model.PermissoesPagina, "EncaminharParaDivida", new { id = Model.AnuidadeCobrancaID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvDadosAnuidadeCobranca", OnFailure = "error", OnSuccess = "aplicarConfiguracaoCss", Confirm = "Tem certeza que deseja encaminhar a cobrança para Dívida Ativa!" }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Encaminhar para dívida" })
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Cobrança", "primary", false, true))
+        {
+            var colMdNome = string.IsNullOrWhiteSpace(Model.RazaoSocial) ? "8" : "4";
+
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpj)
+                    <div class="controls">
+                        @Model.CpfCnpj.FormatarIeCpfCnpj()
+                    </div>
+                </div>
+                <div class="col-md-@colMdNome form-group">
+                    @Html.LabelFor(model => model.Nome)
+                    <div class="controls">
+                        @Model.Nome
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.RazaoSocial))
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.RazaoSocial)
+                        <div class="controls">
+                            @Model.RazaoSocial
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocoloFormatado)
+                    <div class="controls">
+                        @Model.NumeroProtocoloFormatado
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.Label("Exercícios:")
+                    <div class="controls">
+                        @Html.Raw(string.Join(" <b>/</b> ", Model.Exercicios))
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoPostagemValorID)
+                    <div class="controls">
+                        @Model.SituacaoPostagemValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID)
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist" id="tabAnuidadeCobranca">
+            <li role="presentation" class="active"><a href="#historicos" aria-controls="historicos" role="tab" data-toggle="tab">Histórico</a></li>
+            <li role="presentation"><a href="#documentos" aria-controls="documentos" role="tab" data-toggle="tab">Documento</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="historicos">
+                @Html.Partial("~/Views/Anuidade/Cobranca/Visualizar/Historico/_Historicos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="documentos">
+                @Html.Partial("~/Views/Anuidade/Cobranca/Visualizar/Documento/_Documentos.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.NomeUsuarioCadastro)
+                        <div class="controls">
+                            @Model.NomeUsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.NomeUsuarioAtualizacao)
+                            <div class="controls">
+                                @Model.NomeUsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

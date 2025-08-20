@@ -1,0 +1,45 @@
+﻿@using System.Web.Mvc.Html;
+@using Application.ViewModel.Processo.Administrativo;
+@using Application.ViewModel.Processo.Administrativo.Classificacao
+@using Application.ViewModel.Processo.Administrativo.Documento.Assinatura;
+@using Application.ViewModel.Processo.Administrativo.NovoAlterar;
+@using Application.ViewModel.Processo.Administrativo.NivelAcesso;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.Administrativo.Visualizar.VisualizarProcessoAdministrativoViewModel
+<style>
+    .panel-group {
+        margin-bottom: 2px;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Processo Administrativo Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+        </div>
+    </div>
+</div>
+<div id="dvDadosProcesso">
+    @Html.Partial("~/Views/Processo/Administrativo/Visualizar/_Visualizar.cshtml", Model)
+</div>
+<div id="dvResultado"></div>
+@Html.Partial("~/Views/Processo/Administrativo/Visualizar/_ModalInserirMonitor.cshtml", new NovoProcessoAdmMonitorViewModel())
+@Html.Partial("~/Views/Processo/Administrativo/NivelAcesso/_UsuarioNivelAcessoModal.cshtml", new AdicionarUsuarioNivelAcessoProcessoAdmViewModel())
+@Html.Partial("~/Views/Processo/Administrativo/Andamento/_AndamentoModal.cshtml", new AndamentoProcessoAdmViewModel { ProcessoAdministrativoID = Model.ProcessoAdministrativoID })
+@Html.Partial("~/Views/Processo/Administrativo/Visualizar/_ModalAnexarProcesso.cshtml", new AnexarRelacionarProcessoAdmViewModel())
+@Html.Partial("~/Views/Processo/Administrativo/Relacionar/_ModalRelacionarProcesso.cshtml", new AnexarRelacionarProcessoAdmViewModel())
+@Html.Partial("~/Views/Processo/Administrativo/Visualizar/_ModalInterromperRemoverImpedimento.cshtml", new ImpedimentoProcessoAdmViewModel())
+@Html.Partial("~/Views/Processo/Administrativo/Visualizar/_ModalArquivar.cshtml", new ArquivarDesarquivarProcessoAdmViewModel())
+@Html.Partial("~/Views/Processo/Administrativo/Visualizar/_ModalDesarquivar.cshtml", new ArquivarDesarquivarProcessoAdmViewModel())
+@Html.Partial("~/Views/Processo/Administrativo/Atribuir/_AtribuirModal.cshtml", new AtribuirProcessoAdmViewModel())
+@Html.Partial("~/Views/Processo/Administrativo/Classificacao/_ClassificarModal.cshtml", new ClassificarProcessoAdmViewModel())
+@Html.Partial("~/Views/Processo/Administrativo/Visualizar/_ModalAssociarTipoPublicacao.cshtml", new NovoProcessoAdmTipoPublicacaoViewModel())
+@Html.Partial("~/Views/Processo/Administrativo/Documento/_InformacaoAssinaturaModal.cshtml", new InformarTextoAssinaturaDocumentoProcessoAdmViewModel())
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Processo/Administrativo/Visualizar.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Processo/Administrativo/MunuDocumento.js"))
+}

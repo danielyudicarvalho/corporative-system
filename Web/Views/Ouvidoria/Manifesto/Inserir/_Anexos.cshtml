@@ -1,0 +1,43 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Ouvidoria.Manifesto.AnexoManifestoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.Anexos.Any())
+{
+    <div class="col-lg-12 table-responsive" style="padding-left: 0">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Arquivo</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var anexo in Model.Anexos)
+                {
+                    <tr>
+                        <td>@anexo.NomeArquivo</td>
+                        <td class="text-center">
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverAnexo", "Manifesto", new { Model.ManifestoID, anexo.ArquivoID }, new AjaxOptions
+                            {
+                                HttpMethod = "POST",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "divAnexosManifesto"
+                            }, new { @class = "btn btn-default", title = "Remover", data_toggle = "tooltip", data_placement = "top" })
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <script>
+
+        if (verificaValor($("#input-pt-br"))) {
+            $("#input-pt-br").fileinput('clear');
+        }
+    </script>
+}

@@ -1,0 +1,234 @@
+﻿@using MVC.Helpers
+@model Application.ViewModel.Tarefa.TarefaViewModel
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+@using (Html.BeginForm("Inserir", "Tarefa", FormMethod.Post, new { id = "cms-form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Nova Tarefa</h3>
+        </div>
+    </div>
+
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.Action("ApresentarMensagem", "Home")
+
+    <div class="row-fluid">
+        @if (Model.PodeSolicitarParaExterno)
+        {
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.EhDestinoExterno, model => model.EhDestinoExterno)
+                        <div class="controls">
+                            @Html.CheckBoxFor(model => model.EhDestinoExterno)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.AreaOrigemID, model => model.AreaOrigemID)
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.AreaOrigemID, Model.AreasOrigem ?? Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.AreaOrigemID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.AreaDestinoID, model => model.AreaDestinoID)
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.AreaDestinoID, Model.AreasDestino ?? Enumerable.Empty<SelectListItem>(), new { @class = "form-control select2" })
+                        @Html.ValidationMessageFor(model => model.AreaDestinoID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.ServicoID, model => model.ServicoID)
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ServicoID, Model.Servicos ??  Enumerable.Empty<SelectListItem>(), new { @class = "form-control select2" })
+                        @Html.ValidationMessageFor(model => model.ServicoID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao)
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.Descricao)
+                        @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.DataAbertura, model => model.DataAbertura)
+                    <div class="controls">
+                        @Html.EditorFor(model => model.DataAbertura, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.DataAbertura, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.PrioridadeValorID, model => model.PrioridadeValorID)
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.PrioridadeValorID, model => Model.PrioridadeValorID,"SELECIONE",new { @class = "form-control" },false)
+                        @Html.ValidationMessageFor(model => model.PrioridadeValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Contato, model => model.Contato)
+                    <div class="controls">
+                        @Html.EditorFor(model => model.Contato, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Contato, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <label class="control-label">Selecione o(s) Arquivo(s)</label>
+            <input id="input-pt-br" type="file" multiple=true class="file-loading">
+        </div>
+        <br />
+        <input type="submit" value="Salvar" class="btn btn-primary" />
+        @Html.ActionLink("Cancelar", "Index", "Tarefa", false, new { @class = "btn btn-default" })
+    </div>
+}
+
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @**@
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+
+    @Content.Calendario("DataAbertura", Url)
+
+    <script type="text/javascript">
+
+        $(document).ready(function() {
+            if ($('#Descricao')) {
+                $('#Descricao').ckeditor();
+                $('input[type=submit]').bind('click',
+                    function() {
+                        $('#Descricao').ckeditorGet().updateElement();
+                    });
+            }
+        });
+
+        $(".select2").on("change",
+            function() {
+                $(this).valid();
+            });
+
+        $("#input-pt-br").fileinput(
+            {
+                language: "pt-BR",
+                uploadUrl: "/Tarefa/Upload",
+                uploadAsync: true,
+                maxFileSize: 5120,
+                maxFileCount: 5
+            });
+
+        $('#input-pt-br').on('filesuccessremove',
+            function(event, id) {
+
+                var someimage = document.getElementById(id);
+                var myimg = someimage.getElementsByTagName('img')[0];
+                var mysrc = myimg.alt;
+
+                $.getJSON('@Url.Action("RemoverAnexo", "Tarefa")',
+                    { nome: mysrc, tudo: false },
+                    function(data) {
+
+                        if (data.status === "OK") return;
+
+                    });
+            });
+
+        $('.fileinput-remove').on('click',
+            function() {
+                $.getJSON('@Url.Action("RemoverAnexo", "Tarefa")',
+                    { nome: '', tudo: true },
+                    function(data) {
+
+                        if (data.status === "OK") return;
+
+                    });
+            });
+
+        $('#AreaOrigemID').on("change", function() {
+                var selected = $(this).val();
+                $('#AreaDestinoID').empty();
+                $("#AreaDestinoID").select2("val", "");
+                $('#AreaDestinoID').append($('<option/>', { value: '', text: 'SELECIONE' }));
+
+                $('#ServicoID').empty();
+                $("#ServicoID").select2("val", "");
+                $('#ServicoID').append($('<option/>', { value: '', text: 'SELECIONE' }));
+
+                if (selected != null && selected != '') {
+
+                    $.getJSON('@Url.Action("ObterAreasDestino", "Tarefa")', { areaID: selected })
+                        .success(function(data) {
+                            $('#AreaDestinoID').empty()
+                                .select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data })
+                                .select2("val", "");
+                        });
+        }
+
+    });
+
+        $('#AreaDestinoID').on("change", function() {
+
+            var ehServicoExterno = false;
+
+            if ($('#EhDestinoExterno').length) {
+                ehServicoExterno = $('#EhDestinoExterno').is(':checked');
+            }
+            var selected = $(this).val();
+            $('#ServicoID').empty();
+            $("#ServicoID").select2("val", "");
+            $('#ServicoID').append($('<option/>', { value: '', text: 'SELECIONE' }));
+            if (selected != null && selected != '') {
+
+                $.getJSON('@Url.Action("ObterServicos", "Tarefa")', { areaID: selected, eHservicoExterno: ehServicoExterno, areaOrigemID: $('#AreaOrigemID').val() })
+                    .success(function(data) {
+                        $('#ServicoID').empty()
+                            .select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data })
+                            .select2("val", "");
+                    });
+            }
+        });
+
+        $('#EhDestinoExterno').on("change", function() {
+
+            $('#ServicoID').empty();
+            $("#ServicoID").select2("val", "");
+            $('#ServicoID').append($('<option/>', { value: '', text: 'SELECIONE' }));
+
+            $('#AreaDestinoID').val('');
+            $("#AreaDestinoID").select2("val", "");
+
+        });
+
+
+    </script>
+
+
+}

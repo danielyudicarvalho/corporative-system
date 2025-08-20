@@ -1,0 +1,81 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Processo.AutoInfracao.NovoProcessoAutoInfracaoViewModel
+
+@Html.HiddenFor(x => x.Endereco.Cep)
+<br />
+<div class="row">
+    <div class="col-md-8">
+        <div class="form-group">
+            @Html.LabelFor(model => model.Endereco.Logradouro, model => model.Endereco.Logradouro)
+            <div class="controls">
+                @Html.TextBoxFor(model => model.Endereco.Logradouro, string.IsNullOrEmpty(Model.Endereco.Logradouro) ? (object)new { @class = "form-control" } : new {  @class = "form-control", @readonly = "readonly" })
+                @Html.ValidationMessageFor(model => model.Endereco.Logradouro, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="form-group">
+            @Html.LabelFor(model => model.Endereco.Numero, model => model.Endereco.Numero)
+            <div class="controls">
+                @Html.TextBoxFor(model => model.Endereco.Numero, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Endereco.Numero, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="form-group">
+            @Html.LabelFor(model => model.Endereco.Bairro, model => model.Endereco.Bairro)
+            @Html.TextBoxFor(model => model.Endereco.Bairro, string.IsNullOrEmpty(Model.Endereco.Bairro) ? (object)new { @class = "form-control" } : new { @class = "form-control", @readonly = "readonly" })
+            <div class="controls">
+                @Html.ValidationMessageFor(model => model.Endereco.Bairro, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-group">
+            @Html.LabelFor(model => model.Endereco.Complemento, model => model.Endereco.Complemento)
+            <div class="controls">
+                @Html.TextBoxFor(model => model.Endereco.Complemento, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Endereco.Complemento, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4">
+        <div class="form-group">
+            @Html.LabelFor(model => model.Endereco.UnidadeFederativaID, model => model.Endereco.UnidadeFederativaID)
+            <div class="controls">
+                @if (Model.Endereco.UnidadeFederativaID != null)
+                {
+                    @Model.Endereco.UnidadeFederativaID.ToString().FormatarNomeEnum()
+                    @Html.HiddenFor(x => x.Endereco.UnidadeFederativaID)
+                }
+                else
+                {
+                    @Html.EnumDropDownListFor(model => model.Endereco.UnidadeFederativaID, "SELECIONE", new { @class = "form-control select2" })
+                }
+                @Html.ValidationMessageFor(model => model.Endereco.UnidadeFederativaID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="form-group">
+            @Html.LabelFor(model => model.Endereco.MunicipioID, model => model.Endereco.MunicipioID)
+            <div class="controls">
+                @if (Model.Endereco.MunicipioID != null)
+                {
+                    @Model.Endereco.Municipios.First(x => x.MunicipioID == Model.Endereco.MunicipioID).Nome
+                    @Html.HiddenFor(x => x.Endereco.MunicipioID)
+                }
+                else
+                {
+                    @Html.DropDownListFor(model => model.Endereco.MunicipioID, Model.Endereco.Municipios != null ? new SelectList(Model.Endereco.Municipios, "MunicipioID", "Nome") : Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control select2" })
+                }
+                @Html.ValidationMessageFor(model => model.Endereco.MunicipioID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</div>

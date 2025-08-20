@@ -1,0 +1,87 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.BloqueioBeneficiario.ConsultaDiariaBloqueioBeneficiarioViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Solicitacoes.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Beneficiário</th>
+                <th>Tipo Beneficiário</th>
+                <th>Tipo Participação</th>
+                <th>Prazo Transcorrido</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var solicitacao in Model.Solicitacoes.OrderBy(s => s.DataConclusao))
+            {
+                <tr>
+                    <td class="text-center">@solicitacao.NumeroProtocoloFormatado</td>
+                    <td>@solicitacao.PessoaFisica</td>
+                    <td>@solicitacao.TipoBeneficiarioValorID.Descricao()</td>
+                    <td>@solicitacao.TipoParticipacaoValorID.Descricao()</td>
+                    <td class="text-center">@solicitacao.PrazoTranscorridoDevolucaoValor</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = solicitacao.Id }, new { @class = "btn btn-default", title = "Visualizar Solicitação", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", solicitacao.DiariaSolicitacaoID)" title="Expandir Devolução de Valores" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", solicitacao.DiariaSolicitacaoID)">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInformacao{0}", solicitacao.DiariaSolicitacaoID)">
+                    <td colspan="7">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Responsável Cadastro</th>
+                                    <th>Data Cadastro</th>
+                                    <th>Situação</th>
+                                    <th>Responsável Atualização</th>
+                                    <th>Data Atualização</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>@solicitacao.DevolucaoValorValida.UsuarioCadastro</td>
+                                    <td class="text-center">@solicitacao.DevolucaoValorValida.DataCadastro</td>
+                                    <td>@solicitacao.DevolucaoValorValida.SituacaoValorID.Descricao()</td>
+                                    <td>@solicitacao.DevolucaoValorValida.UsuarioAtualizacao</td>
+                                    <td class="text-center">@solicitacao.DevolucaoValorValida.DataAtualizacao</td>
+                                    <td>
+                                        @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/DevolucaoValor/_DetalharDevolucao.cshtml", solicitacao.DevolucaoValorValida)
+                                    </td>
+                                </tr>
+
+                                @if (solicitacao.DevolucaoValorValida.Itens.Any())
+                                {
+                                    <tr>
+                                        <td colspan="6">
+                                            @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/DevolucaoValor/_Itens.cshtml", solicitacao.DevolucaoValorValida)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaDiariaSolicitacaoDesbloquearBeneficiarioPaginacao", "DiariaSolicitacao", new { Model.NumeroProtocolo, Model.CPFBeneficiario, Model.NomeBeneficiario, Model.TipoParticipacaoValorID, Model.TipoBeneficiarioValorID, PrazoTranscorrido = Model.PrazoTranscorridoDevolucaoValor, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong>Nenhuma solicitação de diária bloqueada por falta de devolução de valores para realizar o desbloqueio do beneficiário!</strong>
+}

@@ -1,0 +1,59 @@
+﻿@model  Application.ViewModel.Autenticacao.GrupoAcessoViewModel
+@{
+    ViewBag.Title = "Escolha O Grupo de acesso e o Perfil";
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+}
+
+<div class="page-header">
+    <h1>Perfil de Acesso</h1>
+</div>
+<div class="alert alert-warning" role="alert">Escolha o Grupo de Acesso e o Perfil para ter acesso ao Sistema</div>
+
+
+@using (Html.BeginForm("EscolhaGrupoAcessoPerfil", "Autenticacao", FormMethod.Post, new { @class = "form-horizontal" }))
+{
+    <div class="form-group">
+        @Html.LabelFor(x => x.GrupoAcessoID, x => x.GrupoAcessoID, new { @class = "col-sm-2 control-label" })
+        <div class="col-sm-6">
+            @Html.DropDownListFor(model => model.GrupoAcessoID, new SelectList(Model.GrupoAcesos, "GrupoAcessoID", "NomeOuNomeFantasia"), "SELECIONE", new { @class = "form-control" })
+            @Html.ValidationMessageFor(x => x.GrupoAcessoID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div id="perfil" class="form-group" style="display: none;">
+        @Html.LabelFor(x => x.PerfilID, x => x.PerfilID, new { @class = "col-sm-2 control-label" })
+        <div class="col-sm-6">
+            @Html.DropDownListFor(x => x.PerfilID, Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+            @Html.ValidationMessageFor(x => x.PerfilID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="col-sm-offset-2 col-sm-10">
+            <button class="btn btn-primary btn-lg" type="submit">Logar</button>
+        </div>
+    </div>
+}
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        $('#GrupoAcessoID').change(function () {
+            var selected = $(this).val();
+            $('#PerfilID').empty();
+            $('#PerfilID').append($('<option/>', { value: '', text: 'SELECIONE' }));
+            $("#PerfilID").select2("val", "");
+
+            if (verificaValor(selected)) {
+                $.getJSON('@Url.Action("PesquisarPerfisParaUsuario", "Autenticacao")', { grupoAcessoID: selected }, function (data) {
+                    $('#perfil').show();
+                    $("#PerfilID").select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data });
+
+                    if (data.length === 1)
+                        $("#PerfilID").select2("val", data[0].id);
+                });
+            } else {
+                $('#perfil').hide();
+                $('#PerfilID').empty();
+            }
+        });
+    </script>
+}
+

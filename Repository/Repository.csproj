@@ -1,0 +1,536 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\EntityFramework.6.4.4\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.4.4\build\EntityFramework.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{05800C9D-A490-4E38-A936-A36776D9988B}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Repository</RootNamespace>
+    <AssemblyName>Repository</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Homologacao|AnyCPU'">
+    <OutputPath>bin\Homologacao\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Producao|AnyCPU'">
+    <OutputPath>bin\Producao\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Treinamento|AnyCPU'">
+    <OutputPath>bin\Treinamento\</OutputPath>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'HomologacaoReceita|AnyCPU'">
+    <OutputPath>bin\HomologacaoReceita\</OutputPath>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Validacao|AnyCPU'">
+    <OutputPath>bin\Validacao\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'prd 03|AnyCPU'">
+    <OutputPath>bin\prd 03\</OutputPath>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.4.4\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.4.4\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="LinqKit, Version=1.1.17.0, Culture=neutral, PublicKeyToken=bc217f8844052a91, processorArchitecture=MSIL">
+      <HintPath>..\packages\LinqKit.1.1.17\lib\net45\LinqKit.dll</HintPath>
+    </Reference>
+    <Reference Include="MySql.Data, Version=6.9.10.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
+      <HintPath>..\packages\MySql.Data.6.9.10\lib\net45\MySql.Data.dll</HintPath>
+    </Reference>
+    <Reference Include="mysql.data.entity.EF6, Version=6.8.3.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
+      <HintPath>..\packages\MySql.Data.Entities.6.8.3.0\lib\net45\mysql.data.entity.EF6.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Architecture\ContextExtension.cs" />
+    <Compile Include="Architecture\RepositorioGenerico.cs" />
+    <Compile Include="Logic\Context\AdministracaoContext.cs" />
+    <Compile Include="Logic\Context\AtendimentoContext.cs" />
+    <Compile Include="Logic\Context\AutenticacaoContext.cs" />
+    <Compile Include="Logic\Context\CadastroContext.cs" />
+    <Compile Include="Logic\Context\FiscalizacaoContext.cs" />
+    <Compile Include="Logic\Context\OuvidoriaContext.cs" />
+    <Compile Include="Logic\Context\ReceituarioContext.cs" />
+    <Compile Include="Logic\Context\_ArquivoContext.cs" />
+    <Compile Include="Logic\Context\GaleraInformaticaaContext.cs" />
+    <Compile Include="Logic\Modules\Administracao\AreaRepository.cs" />
+    <Compile Include="Logic\Modules\Administracao\AuditoriaRepository.cs" />
+    <Compile Include="Logic\Modules\Administracao\CargoRepository.cs" />
+    <Compile Include="Logic\Modules\Administracao\ConfiguracaoModuloRepository.cs" />
+    <Compile Include="Logic\Modules\Administracao\ConfiguracaoSistemaRepository.cs" />
+    <Compile Include="Logic\Modules\Administracao\LogSistemaRepository.cs" />
+    <Compile Include="Logic\Modules\Administracao\Notificacao\NotificacaoLidaRepository.cs" />
+    <Compile Include="Logic\Modules\Administracao\Notificacao\NotificacaoRepository.cs" />
+    <Compile Include="Logic\Modules\Administracao\ServicoRepository.cs" />
+    <Compile Include="Logic\Modules\Art\AtividadeArtRepository.cs" />
+    <Compile Include="Logic\Modules\Art\GrupoArtRepository.cs" />
+    <Compile Include="Logic\Modules\Art\TipoObraServicoArtRepository.cs" />
+    <Compile Include="Logic\Modules\Art\TituloProfissionalArtRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\CarteiraProfissionalSistemaRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\CertidaoAcervoTecnicoRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\TituloCertidaoPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\CertidaoPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\CertidaoPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\Autenticacao\PerfilMetodoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\Avaliacao\AvaliacaoPessoaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\Avaliacao\AvaliacaoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\Avaliacao\AvaliacaoRespostaPessoaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\ConvenioRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\Curriculo\CurriculoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\Curriculo\IdiomaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\Correios\ConvenioCorreiosRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\EmpresaSistemaMovimentoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\FaixaPontuacaoEmpresaEspecialRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\EnqueteRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\EntidadeClasseModalidadeRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\RenovacaoTerco\CalendarioRenovacaoTercoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\RenovacaoTerco\EntidadeClasseCalendarioRenovacaoTercoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\RenovacaoTerco\ProfissionalTituloRenovacaoTercoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\RenovacaoTerco\OpcaoProfissionalRenovacaoTercoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\Postagem\ControlePostagemRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\Postagem\ControlePostagemAutoInfracaoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\Postagem\RelatorioPostagemRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\SumarioAnexoRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\AnuidadeProfissionalParcelaRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\AnuidadeProfissionalRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\MensagemPadraoRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\ArquivoRetornoRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\SolicitacaoBaixaAnuidadeAnoRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\SolicitacaoBaixaAnuidadeRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\BancoRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\Auto\AutoInfracaoRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\Auto\DefesaAutoInfracaoRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\Auto\HistoricoAutoInfracaoRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\Cadastro\AtividadeFiscalizadaRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\Cadastro\MotivoFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\Cadastro\FaseExecucaoFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\Comunicado\AcaoComunicadoFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\Comunicado\ComunicadoFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\Denuncia\DenunciaFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\Denuncia\HistoricoDenunciaFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\Denuncia\ApontamentoDenunciaFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\FichaVisita\ArtRrtAtividadeResponsavelFichaVisitaRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\FichaVisita\AtividadeResponsavelFichaVisitaRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\FichaVisita\FichaVisitaCedulaRuralItemRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\FichaVisita\FichaVisitaRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\FichaVisita\IrregularidadeAtividadeResponsavelFichaVisitaRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\FichaVisita\ResponsavelFichaVisitaRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\IrregularidadeFiscalizadaRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\TipoServicoFinalidadeRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\TipoFinalidadeRepository.cs" />
+    <Compile Include="Logic\Modules\Fiscalizacao\EnderecoFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\IAdministracao\IConfiguracaoModuloRepository.cs" />
+    <Compile Include="Logic\Modules\IAdministracao\Notificacao\INotificacaoLidaRepository.cs" />
+    <Compile Include="Logic\Modules\IAdministracao\Notificacao\INotificacaoRepository.cs" />
+    <Compile Include="Logic\Modules\IAutenticacao\IPerfilMetodoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\ICorreios\IConvenioCorreiosRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IFaixaPontuacaoEmpresaEspecialRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IPostagem\IControlePostagemRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IPostagem\IControlePostagemAutoInfracaoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IPostagem\IRelatorioPostagemRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\Avaliacao\IAvaliacaoPessoaRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\Avaliacao\IAvaliacaoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\Avaliacao\IAvaliacaoRespostaPessoaRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\Curriculo\ICurriculoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\Curriculo\IIdiomaRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\Financeiro\AnuidadeParcelasGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\Financeiro\RetnSegtuGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IEntidadeClasseModalidadeRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\ISumarioAnexoRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\VotacaoProcessoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IEnqueteRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IRespostaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\MunicipioAgrupadorRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\PerguntaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\RespostaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\RestricaoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\SalarioMinimoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\VotacaoConselheiroFederalRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\AprovacaoAdReferendumRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\ResponsavelTecnicoProcessoPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\DiligenciaRelatoRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\HistoricoRelatoRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\RelatoPessoaJuridicaItemRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\RelatoPessoaFisicaItemRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\RelatoPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\RelatoPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\RelatoRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\HistoricoProcessoRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\ProcessoPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\ProcessoPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\SolicitacaoItemArtRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\AnexoProcessoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\EntidadeClasseRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\TipoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\ValorRepository.cs" />
+    <Compile Include="Logic\Modules\Administracao\VersaoRepository.cs" />
+    <Compile Include="Logic\Modules\Art\NumeroArtRaRepository.cs" />
+    <Compile Include="Logic\Modules\Art\EnderecoArtRepository.cs" />
+    <Compile Include="Logic\Modules\Art\UnidadeAdministrativaRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\AreaResponsavelProcessoRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\TituloProcessoPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\SolicitacaoItemRegistroRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\SolicitacaoPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\SolicitacaoItemRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\SolicitacaoPessoaJuridicaItemRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\ProcessoRepository.cs" />
+    <Compile Include="Logic\Modules\Atendimento\SolicitacaoRepository.cs" />
+    <Compile Include="Logic\Modules\Autenticacao\GrupoAcessoRepository.cs" />
+    <Compile Include="Logic\Modules\Autenticacao\GrupoAcessoPerfilRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\AnexoRepository.cs" />
+    <Compile Include="Logic\Modules\Art\ArtRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\InstituicaoCampusRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\CursoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\InstituicaoCursoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\CoordenadaGeograficaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\AtividadeEconomicaPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\ProfissionalTituloRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\ComponenteEmpresaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\ProtocoloRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\TituloProfissionalRepository.cs" />
+    <Compile Include="Logic\Modules\Art\VinculoContratualRepository.cs" />
+    <Compile Include="Logic\Modules\Art\ObraServicoArtMultiplaMensalRepository.cs" />
+    <Compile Include="Logic\Modules\Art\ObraServicoArtRepository.cs" />
+    <Compile Include="Logic\Modules\Art\AtividadeTecnicaArtRepository.cs" />
+    <Compile Include="Logic\Modules\Art\ContratanteArtRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\EmpresaSistemaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\CnaeRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\NaturezaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\PaisRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\TelefoneRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\EnderecoRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\ProfissionalSistemaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\TarefaRepository.cs" />
+    <Compile Include="Logic\Modules\Administracao\PessoaAreaRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\RespostaRelatoPlenarioRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\AreaDiligenciaRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\ArtProcessoPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\RestricaoRelatoRepository.cs" />
+    <Compile Include="Logic\Modules\DepartamentoAssessoriaTecnica\RespostaRelatoCamaraRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IMensagemPadraoRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\IBancoRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\Auto\IAutoInfracaoRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\Auto\IDefesaAutoInfracaoRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\Auto\IHistoricoAutoInfracaoRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\Cadastro\IAtividadeFiscalizadaRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\Cadastro\IMotivoFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\Cadastro\IFaseExecucaoFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\Comunicado\IAcaoComunicadoFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\Comunicado\IComunicadoFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\Denuncia\IHistoricoDenunciaFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\Denuncia\IApontamentoDenunciaFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\Denuncia\IDenunciaFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\FichaVisita\IArtRrtAtividadeResponsavelFichaVisitaRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\FichaVisita\IAtividadeResponsavelFichaVisitaRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\FichaVisita\IFichaVisitaCedulaRuralItemRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\FichaVisita\IFichaVisitaRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\FichaVisita\IIrregularidadeAtividadeResponsavelFichaVisitaRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\FichaVisita\IResponsavelFichaVisitaRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\IEnderecoFiscalizacaoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\RenovacaoTerco\ICalendarioRenovacaoTercoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\RenovacaoTerco\IEntidadeClasseCalendarioRenovacaoTercoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\RenovacaoTerco\IProfissionalTituloRenovacaoTercoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\RenovacaoTerco\IOpcaoProfissionalRenovacaoTercoRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\IAnuidadeProfissionalParcelaRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\IAnuidadeProfissionalRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\ISolicitacaoBaixaAnuidadeAnoRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\ISolicitacaoBaixaAnuidadeRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\IArquivoRetornoRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IFinanceiro\IAnuidadeEmpresaGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IFinanceiro\IAnuidadeParcelasGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IFinanceiro\IRetnSegtuGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\IIrregularidadeFiscalizadaRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\ITipoFinalidadeRepository.cs" />
+    <Compile Include="Logic\Modules\IFiscalizacao\ITipoServicoFinalidadeRepository.cs" />
+    <Compile Include="Logic\Modules\IOuvidoria\IServicoManifestoRepository.cs" />
+    <Compile Include="Logic\Modules\Ouvidoria\ServicoManifestoRepository.cs" />
+    <Compile Include="Logic\Modules\Ouvidoria\ManifestoRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\RemessaRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\TipoCriterioCobrancaRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\NaturezaFinanceiraRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\GrupoParticionamentoRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\PlanoContasContabilRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\CaixaRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\CriterioCobrancaRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\BoletoRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\INPCRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\GuiaRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\TituloMovimentoRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\AnuidadeAutomaticaMensagemRepository.cs" />
+    <Compile Include="Logic\Modules\Financeiro\TituloRepository.cs" />
+    <Compile Include="Logic\Modules\Art\GrupoClassificacaoAtividadeArtRepository.cs" />
+    <Compile Include="Logic\Modules\Art\ClassificacaoAtividadeArtRepository.cs" />
+    <Compile Include="Logic\Modules\Art\UnidadeAtividadeArtRepository.cs" />
+    <Compile Include="Logic\Modules\Art\NivelOperacaoArtRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\FeriadoRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\Financeiro\AnuidadeEmpresaGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\AtividadeArtGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\ArtGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\Financeiro\BoletoRetornoGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\ProcessoJuridicoGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\LocalizacaoNaiProcessoGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\AutoInfracaoProcessoGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\ProfissionalEmpresaGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\ArtAtividadeGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\ArtWebGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\DiagnosticoGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\CulturaGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\Financeiro\AnuidadeProfissionalGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\Financeiro\BoletoGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\SituacaoProfissionalGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\TituloGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\RaGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IAtividadeArtRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IGrupoArtRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\ITipoObraServicoArtRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\ITituloProfissionalArtRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\ICarteiraProfissionalSistemaRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\ICertidaoAcervoTecnicoRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\ITituloCertidaoPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\ICertidaoPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\ICertidaoPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IConvenioRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IEmpresaSistemaMovimentoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IMunicipioAgrupadorRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IPerguntaRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IRestricaoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\ISalarioMinimoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IVotacaoConselheiroFederalRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IAprovacaoAdReferendumRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IResponsavelTecnicoProcessoPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IDiligenciaRelatoRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IHistoricoRelatoRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IRelatoPessoaJuridicaItemRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IRelatoPessoaFisicaItemRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IRelatoPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IRelatoPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IRespostaRelatoPlenarioRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IAreaDiligenciaRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IArtProcessoPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IVotacaoProcessoRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IRestricaoRelatoRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IRespostaRelatoCamaraRepository.cs" />
+    <Compile Include="Logic\Modules\IDepartamentoAssessoriaTecnica\IRelatoRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\IHistoricoProcessoRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\IProcessoPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\IProcessoPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\ISolicitacaoItemArtRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\IAnexoProcessoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IEntidadeClasseRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\ITipoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IValorRepository.cs" />
+    <Compile Include="Logic\Modules\IAdministracao\IAuditoriaRepository.cs" />
+    <Compile Include="Logic\Modules\IAdministracao\ICargoRepository.cs" />
+    <Compile Include="Logic\Modules\IAdministracao\ILogSistemaRepository.cs" />
+    <Compile Include="Logic\Modules\IAdministracao\IPessoaAreaRepository.cs" />
+    <Compile Include="Logic\Modules\IAdministracao\IAreaRepository.cs" />
+    <Compile Include="Logic\Modules\IAdministracao\IServicoRepository.cs" />
+    <Compile Include="Logic\Modules\IAdministracao\IVersaoRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\IAreaResponsavelProcessoRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\ITituloProcessoPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\IProcessoRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\ISolicitacaoItemRegistroRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\ICoordenadaGeograficaRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\INumeroArtRaRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IEnderecoArtRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IUnidadeAdministrativaRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\ISolicitacaoPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\ISolicitacaoPessoaJuridicaItemRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\ISolicitacaoItemRepository.cs" />
+    <Compile Include="Logic\Modules\IAtendimento\ISolicitacaoRepository.cs" />
+    <Compile Include="Logic\Modules\IAutenticacao\IGrupoAcessoRepository.cs" />
+    <Compile Include="Logic\Modules\IAutenticacao\IGrupoAcessoPerfilRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\ProfissionalGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\Galera\EmpresaGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IAtividadeEconomicaPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IInstituicaoCampusRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\ICursoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IInstituicaoCursoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IProfissionalTituloRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IComponenteEmpresaRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IProtocoloRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\ITituloProfissionalRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IVinculoContratualRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IObraServicoArtMultiplaMensalRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IObraServicoArtRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IAtividadeTecnicaArtRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IArtRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IContratanteArtRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IAnexoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IApontamentoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\ICnaeRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\INaturezaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IPaisRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\ITelefoneRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IEnderecoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IFeriadoRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IEmpresaSistemaRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IProfissionalSistemaRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\ITarefaRepository.cs" />
+    <Compile Include="Logic\Modules\IOuvidoria\IManifestoRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\IAnuidadeAutomaticaMensagemRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\IRemessaRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\ITipoCriterioCobrancaRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\INaturezaFinanceiraRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\IGrupoParticionamentoRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\IPlanoContasContabilRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\ITituloMovimentoRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\ITituloRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\ICaixaRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\ICriterioCobrancaRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\IBoletoRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\IINPCRepository.cs" />
+    <Compile Include="Logic\Modules\IFinanceiro\IGuiaRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IGrupoClassificacaoAtividadeArtRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IClassificacaoAtividadeArtRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\IUnidadeAtividadeArtRepository.cs" />
+    <Compile Include="Logic\Modules\IArt\INivelOperacaoArtRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IAtividadeArtGaleraRepository .cs" />
+    <Compile Include="Logic\Modules\IGalera\IArtGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IFinanceiro\IBoletoRetornoGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IProcessoJuridicoGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\ILocalizacaoAIProcessoGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IAutoInfracaoProcessoGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\ISituacaoProfissionalGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IProfissionalEmpresaGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IFinanceiro\IAnuidadeProfissionalGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IFinanceiro\IBoletoGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IArtAtividadeGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IArtWebGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IDiagnosticoGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\ICulturaGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\ITituloGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IRaGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IProfissionalGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IGalera\IEmpresaGaleraRepository.cs" />
+    <Compile Include="Logic\Modules\IReceiturario\INumeroBlocoReceitaAgronomicaRepository.cs" />
+    <Compile Include="Logic\Modules\IReceiturario\IBlocoReceitaAgronomicaRepository.cs" />
+    <Compile Include="Logic\Modules\IReceiturario\IClasseAgronomicaRepository.cs" />
+    <Compile Include="Logic\Modules\IReceiturario\IClasseToxicologicaRepository.cs" />
+    <Compile Include="Logic\Modules\IReceiturario\ICulturaRepository.cs" />
+    <Compile Include="Logic\Modules\IReceiturario\IDiagnosticoRepository.cs" />
+    <Compile Include="Logic\Modules\IReceiturario\ILocalDescarteEmbalagemRepository.cs" />
+    <Compile Include="Logic\Modules\IReceiturario\IModalidadeAplicacaoRepository.cs" />
+    <Compile Include="Logic\Modules\IReceiturario\IProdutoCulturaDiagnosticoRepository.cs" />
+    <Compile Include="Logic\Modules\IReceiturario\IProdutoComercialRepository.cs" />
+    <Compile Include="Logic\Modules\IReceiturario\IUnidadeMedidaAgrotoxicoRepository.cs" />
+    <Compile Include="Logic\Modules\Receituario\NumeroBlocoReceitaAgronomicaRepository.cs" />
+    <Compile Include="Logic\Modules\Receituario\BlocoReceitaAgronomicaRepository.cs" />
+    <Compile Include="Logic\Modules\Receituario\ClasseAgronomicaRepository.cs" />
+    <Compile Include="Logic\Modules\Receituario\CulturaRepository.cs" />
+    <Compile Include="Logic\Modules\Receituario\ClasseToxicologicaRepository.cs" />
+    <Compile Include="Logic\Modules\Receituario\DiagnosticoRepository.cs" />
+    <Compile Include="Logic\Modules\Receituario\LocalDescarteEmbalagemRepository.cs" />
+    <Compile Include="Logic\Modules\Receituario\ModalidadeAplicacaoRepository.cs" />
+    <Compile Include="Logic\Modules\Receituario\ProdutoComercialRepository.cs" />
+    <Compile Include="Logic\Modules\Receituario\ProdutoCulturaDiagnosticoRepository.cs" />
+    <Compile Include="Logic\Modules\Receituario\UnidadeMedidaAgrotoxicoRepository.cs" />
+    <Compile Include="Logic\MySql\ClienteMySql.cs" />
+    <Compile Include="Architecture\Helper.cs" />
+    <Compile Include="Logic\Modules\Autenticacao\MetodoRepository.cs" />
+    <Compile Include="Logic\Modules\Autenticacao\ModuloRepository.cs" />
+    <Compile Include="Logic\Modules\Autenticacao\PerfilRepository.cs" />
+    <Compile Include="Logic\Modules\Autenticacao\UsuarioRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\MunicipioRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\PessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\PessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\Cadastro\PessoaRepository.cs" />
+    <Compile Include="Logic\Modules\IAutenticacao\IPerfilRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IMunicipioRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IPessoaFisicaRepository.cs" />
+    <Compile Include="Logic\Modules\IAutenticacao\IMetodoRepository.cs" />
+    <Compile Include="Logic\Modules\IAutenticacao\IModuloRepository.cs" />
+    <Compile Include="Logic\Modules\IAutenticacao\IUsuarioRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IPessoaJuridicaRepository.cs" />
+    <Compile Include="Logic\Modules\ICadastro\IPessoaRepository.cs" />
+    <Compile Include="Logic\MySql\Repository\ProfissionalRepository.cs" />
+    <Compile Include="Logic\MySql\Repository\ArtRepository.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <None Include="App.config">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Commons\Commons.csproj">
+      <Project>{c37263e7-ddcd-49c8-a970-1a3a686eebd0}</Project>
+      <Name>Commons</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Data\Data.csproj">
+      <Project>{2B071FB3-F9CB-40BA-BF59-2B3D65DC6F60}</Project>
+      <Name>Data</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Domain\Domain.csproj">
+      <Project>{16b3ce97-f1cf-47ad-9f9c-3dd1571d5535}</Project>
+      <Name>Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Mapping\Mapping.csproj">
+      <Project>{2354f4c3-b024-4432-a4fe-53febb3c206e}</Project>
+      <Name>Mapping</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\EntityFramework.6.4.4\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.4.4\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.4.4\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.4.4\build\EntityFramework.targets'))" />
+  </Target>
+  <Import Project="..\packages\EntityFramework.6.4.4\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.4.4\build\EntityFramework.targets')" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

@@ -1,0 +1,315 @@
+﻿@using Application.ViewModel.Atendimento.MontagemProcesso;
+@using Application.ViewModel.Atendimento.Solicitacao.PF
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@using Domain.Logic.Entities.Cadastro.PJ
+@model  Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.ProcessoViewModel
+@{
+    var tipoSexo = Model.Solicitacao.SolicitantePF != null ? Model.Solicitacao.SolicitantePF.TipoSexoID : null;
+}
+
+<br />
+<div class="col-md-12 form-group" style="padding-left: 0;">
+    @if (Model.Solicitacao.SolicitantePF != null)
+    {
+        if (new[]
+        {
+EServicoPF.Registro,
+EServicoPF.Registro_Definitivo__________Diplomados_no_exterior,
+EServicoPF.Visto_Profissional_,
+EServicoPF.Inclusão_de_Novo_Título,
+EServicoPF.Anotação_de_Curso,
+EServicoPF.Conversão_de_Registro_Provisório_para_Registro_Definitivo,
+EServicoPF.Prorrogação_da_Validade_de_Registro_Provisório,
+EServicoPF.Visto_Profissional_,
+EServicoPF.Regularização,
+EServicoPF.Regularização_de_Título__________Cadastrado_em_outro_Crea
+}.Contains((EServicoPF)Model.Processo.Solicitacao.ServicoID))
+        {
+            if (Model.Processo.Solicitacao.ServicoID == (int)EServicoPF.Visto_Profissional_)
+            {
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.Label("UF Registro:")
+                        <div class="controls">
+                            @Model.ProcessoPessoaFisica.UFRegistroID.Descricao()
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Número Registro:")
+                        <div class="controls">
+                            @Model.ProcessoPessoaFisica.NumeroRegistro
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Registro Nacional Profissional:")
+                        <div class="controls">
+                            @Model.ProcessoPessoaFisica.RegistroNacionalProfissional
+                        </div>
+                    </div>
+                </div>
+            }
+            @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaFisica/_ModalInformacoesComplementaresTitulo.cshtml")
+
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Títulos</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <div id="divInformacoesComplementaresTitulos">
+                                    @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaFisica/_InformacoesComplementaresTitulos.cshtml", Model)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (new[]
+        {
+EServicoPF.Baixa_de_ART,
+EServicoPF.Baixa_de_ART_com_Registro_de_Atestado,
+EServicoPF.Cancelamento_de_ART,
+EServicoPF.Cancelamento_de_ART_com_ressarcimento_do_valor_pago,
+EServicoPF.Registro_de_Atestado,
+EServicoPF.Registro_de_ART_a_Posteriori
+}.Contains((EServicoPF)Model.Processo.Solicitacao.ServicoID))
+        {
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">ART's</h3>
+                </div>
+                <div class="panel-body">
+                    @if (Model.PodeRelatar || (Model.TemPermissao("ResponderDiligencia") && Model.Usuario.EhFuncionarioDoCrea && Model.ExisteRelatoAguardandoRespostaDiligencia))
+                    {
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#modalpesquisaart" data-placement="top">Adicionar ART's</button>
+                            </div>
+                        </div>
+
+                        var model = new ModalInformacoesComplementaresArtViewModel
+                        {
+                            EhFuncionarioCrea = Model.EhFuncionarioCrea,
+                            SolicitacaoID = Model.Solicitacao.SolicitacaoID,
+                            ServicoID = (EServicoPF)Model.Solicitacao.ServicoID,
+                            NomeProfissional = Model.Solicitacao.Solicitacao.Pessoa.Nome,
+                            CpfProfissional = Model.Solicitacao.Solicitacao.Pessoa.CpfCnpj
+                        };
+
+                        @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaFisica/_ModalInformacoesComplementaresArt.cshtml", model)
+
+                        if (EServicoPF.Registro_de_ART_a_Posteriori == (EServicoPF)Model.Processo.Solicitacao.ServicoID)
+                        {
+                            @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaFisica/_ModalSubstituirArtAposteriori.cshtml", model)
+                        }
+                    }
+
+                    <div class="row">
+                        @if (EServicoPF.Registro_de_ART_a_Posteriori == (EServicoPF)Model.Processo.Solicitacao.ServicoID)
+                        {
+                            <div class="col-md-4 form-group">
+                                @Html.Label("Com Baixa de ART:")
+                                <div class="controls">
+                                    @(Model.Processo.Solicitacao.ComBaixaArt == null ? "Não" : Model.Processo.Solicitacao.ComBaixaArt.SimNao())
+                                </div>
+                            </div>
+                        }
+
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Com Registro de Atestado:")
+                            <div class="controls">
+                                @(Model.Processo.Solicitacao.ComRegistroAtestado == null ? "Não" : Model.Processo.Solicitacao.ComRegistroAtestado.SimNao())
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <div id="divInformacoesComplementaresArts">
+                                @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaFisica/_InformacoesComplementaresArts.cshtml", Model)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (EServicoPF.Revisão_de_Atribuição == (EServicoPF)Model.Processo.Solicitacao.ServicoID)
+        {
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Títulos</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Instituição</th>
+                                    <th>Curso</th>
+                                    <th>Título</th>
+                                    <th>Data Colação/Conclusão</th>
+                                    <th>Atribuição</th>
+                                    <th>Restrição</th>
+                                    @if (Model.Processo.Solicitacao.ServicoID == (int)EServicoPF.Revisão_de_Atribuição)
+                                    {
+                                        <th>Com Permissão de Georreferenciamento?</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.ProcessoPessoaFisica.Titulos)
+                                {
+                                    <tr>
+                                        <td>@string.Format("{0}", item.SolicitacaoItemRegistro.InstituicaoCampusID.HasValue ? item.SolicitacaoItemRegistro.InstituicaoCampus.Nome : item.SolicitacaoItemRegistro.DescricaoInstituicao)</td>
+                                        <td>@string.Format("{0}", item.SolicitacaoItemRegistro.CursoID.HasValue ? item.SolicitacaoItemRegistro.Curso.Nome : item.SolicitacaoItemRegistro.DescricaoCurso)</td>
+                                        <td>@string.Format("{0}", item.SolicitacaoItemRegistro.TituloProfissional != null ? item.SolicitacaoItemRegistro.TituloProfissional.ObterDescricaoTitulo(tipoSexo) : string.Empty)</td>
+                                        <td class="text-center">@item.SolicitacaoItemRegistro.DataColacaoConclusao.ToShortDateString()</td>
+                                        <td width="10%">@item.Atribuicao</td>
+                                        <td width="10%">@item.Restricao</td>
+                                        @if (Model.Processo.Solicitacao.ServicoID == (int)EServicoPF.Revisão_de_Atribuição)
+                                        {
+                                            <td class="text-center">@item.SolicitacaoItemRegistro.ComPermissaoGeorreferenciamento.SimNao()</td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (EServicoPF.Exclusão_de_Responsabilidade_Técnica == (EServicoPF)Model.Processo.Solicitacao.ServicoID)
+        {
+            @Html.Partial("~/Views/Atendimento/Solicitacao/PF/ExclusaoResponsabilidadeTecnica/_ModalPesquisaArt.cshtml", new SolicitacaoPFViewModel { SolicitacaoID = Model.ProcessoID })
+            @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaFisica/_FormSubstituirArtExclusaoResponsabilidadeTecnica.cshtml")
+
+            <div id="divInformacoesComplementaresResponsabilidadesExclusao">
+                @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaFisica/_InformacoesComplementaresResponsabilidadesExclusao.cshtml", Model)
+            </div>
+        }
+    }
+    else
+    {
+        if (new[]
+        {
+EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços,
+EServicoPessoaJuridica.Visto_para_Licitação,
+EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica,
+EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial,
+EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_Consórcio,
+EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial,
+EServicoPessoaJuridica.Inclusão_de_Responsável_Técnico,
+EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico,
+EServicoPessoaJuridica.Regularização,
+EServicoPessoaJuridica.Reabilitação_de_Registro_de_Pessoa_Jurídica
+}.Contains((EServicoPessoaJuridica)Model.Processo.Solicitacao.ServicoID))
+        {
+            if (new[] { EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços, EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial, EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial }.Contains((EServicoPessoaJuridica)Model.Solicitacao.ServicoID) || (Model.Processo.Solicitacao.Pessoa as PessoaJuridica).TipoEmpresaValorID == ETipoEmpresa.Empresa_Especial_no_Sistema_CREA__CONFEA)
+            {
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Número de Empregados:")
+                        <div class="controls">
+                            @Model.Processo.Solicitacao.SolicitacaoPessoaJuridica.NumeroEmpregados
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Data Validade Visto:")
+                        <div class="controls">
+                            @Model.ProcessoPessoaJuridica.DataValidadeVisto.DateToStr()
+                        </div>
+                    </div>
+                </div>
+            }
+            if (new[]
+            {
+EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços,
+EServicoPessoaJuridica.Visto_para_Licitação
+}.Contains((EServicoPessoaJuridica)Model.Processo.Solicitacao.ServicoID))
+            {
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.Label("UF Registro:")
+                        <div class="controls">
+                            @Model.Processo.UFRegistroID.Descricao()
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Número Registro:")
+                        <div class="controls">
+                            @Model.Processo.NumeroRegistro
+                        </div>
+                    </div>
+                    @if (Model.Solicitacao.ServicoID == (int)EServicoPessoaJuridica.Visto_para_Licitação)
+                    {
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Data Validade Visto:")
+                            <div class="controls">
+                                @Model.ProcessoPessoaJuridica.DataValidadeVisto.DateToStr()
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            if (EServicoPessoaJuridica.Visto_para_Licitação != (EServicoPessoaJuridica)Model.Processo.Solicitacao.ServicoID)
+            {
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Responsáveis Técnicos</h3>
+                    </div>
+                    <div class="panel-body">
+                        @if (Model.TemPermissao("ResponderDiligencia") && Model.Usuario.EhFuncionarioDoCrea && Model.ExisteRelatoAguardandoRespostaDiligencia)
+                        {
+                            <div class="row-fluid">
+                                <div class="row">
+                                    <div class="col-md-12 form-group">
+                                        @if (EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico == (EServicoPessoaJuridica)Model.Processo.Solicitacao.ServicoID)
+                                        {
+                                            <button type="button" class="btn btn-default" id="btnAdicionarNovoResponsavelTecnicoExclusao" title="Adicionar Novo Responsável Técnico" data-toggle="tooltip" data-placement="top">Adicionar</button>
+                                            @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaJuridica/_ModalInformacoesComplementaresResponsaveisTecnicosExclusao.cshtml")
+                                        }
+                                        else
+                                        {
+                                            if (EServicoPessoaJuridica.Regularização != (EServicoPessoaJuridica)Model.Processo.Solicitacao.ServicoID)
+                                            {
+                                                <button type="button" class="btn btn-default" id="btnAdicionarNovoResponsavelTecnico" title="Adicionar Novo Responsável Técnico" data-toggle="tooltip" data-placement="top">Adicionar</button>
+                                                @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaJuridica/_ModalInformacoesComplementaresResponsavelTecnicoSubstituicao.cshtml")
+                                                @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaJuridica/_ModalInformacoesComplementaresResponsavelTecnico.cshtml")
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="col-md-12 form-group">
+                                    <div id="divInformacoesComplementaresResponsaveisTecnicos">
+                                        @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaJuridica/_InformacoesComplementaresResponsaveisTecnicos.cshtml", Model)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    }
+
+    @if (Model.Processo.Solicitacao.ServicoID == (int)EServicoPessoaJuridica.Certidão_de_Acervo_Operacional___CAO)
+    {
+
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div id="divInformacoesComplementaresArts">
+                    @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaJuridica/_InformacoesComplementaresArts.cshtml", Model)
+                </div>
+            </div>
+        </div>
+    }
+</div>

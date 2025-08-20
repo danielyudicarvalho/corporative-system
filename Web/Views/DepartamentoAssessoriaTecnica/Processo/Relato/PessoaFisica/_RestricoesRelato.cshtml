@@ -1,0 +1,75 @@
+﻿@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.RelatoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Restricoes.Any())
+{
+    <div class="form-group">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Atividade</th>
+                    <th>Grupo</th>
+                    <th>SubGrupo</th>
+                    <th>Obra/Serviço</th>
+                    <th>Complemento</th>
+                    <th>Motivo</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Restricoes)
+                {
+                    int indice = Model.Restricoes.ToList().FindIndex(x => x.RestricaoRelatoID == item.RestricaoRelatoID);
+                    string btnRemoverRestricaoRelato = string.Format("btnRemoverRestricaoRelato{0}", indice);
+                    <tr>
+                        <td>@item.AtividadeArt.Descricao.ToUpper()</td>
+                        <td>@item.TipoObraServicoArt.GrupoArt.GrupoArtPai.Descricao.ToUpper()</td>
+                        <td>@item.TipoObraServicoArt.GrupoArt.Descricao.ToUpper()</td>
+                        <td>@item.TipoObraServicoArt.Descricao.ToUpper()</td>
+                        <td>@string.Format("{0}", item.TipoObraServicoComplementoArt == null || item.TipoObraServicoComplementoArt.Descricao == null ? string.Empty : item.TipoObraServicoComplementoArt.Descricao.ToUpper())</td>
+                        <td>@item.Motivo</td>
+                        <td class="text-center">
+                            @Html.Hidden("Restricoes[" + indice + "].RestricaoRelatoID", item.RestricaoRelatoID)
+                            @Html.Hidden("Restricoes[" + indice + "].AtividadeArt.Descricao", item.AtividadeArt.Descricao)
+                            @Html.Hidden("Restricoes[" + indice + "].AtividadeArtID", item.AtividadeArtID)
+                            @Html.Hidden("Restricoes[" + indice + "].TipoObraServicoArt.GrupoArt.GrupoArtPai.Descricao", item.TipoObraServicoArt.GrupoArt.GrupoArtPai.Descricao)
+                            @Html.Hidden("Restricoes[" + indice + "].TipoObraServicoArt.GrupoArt.GrupoArtPai.GrupoArtID", item.TipoObraServicoArt.GrupoArt.GrupoArtPai.GrupoArtID)
+                            @Html.Hidden("Restricoes[" + indice + "].TipoObraServicoArt.GrupoArt.Descricao", item.TipoObraServicoArt.GrupoArt.Descricao)
+                            @Html.Hidden("Restricoes[" + indice + "].TipoObraServicoArt.GrupoArt.GrupoArtID", item.TipoObraServicoArt.GrupoArt.GrupoArtID)
+                            @Html.Hidden("Restricoes[" + indice + "].TipoObraServicoArt.Descricao", item.TipoObraServicoArt.Descricao)
+                            @Html.Hidden("Restricoes[" + indice + "].TipoObraServicoArtID", item.TipoObraServicoArtID)
+                            @Html.Hidden("Restricoes[" + indice + "].TipoObraServicoComplementoArt.Descricao", item.TipoObraServicoComplementoArt == null || item.TipoObraServicoComplementoArt.Descricao == null ? string.Empty : item.TipoObraServicoComplementoArt.Descricao)
+                            @Html.Hidden("Restricoes[" + indice + "].TipoObraServicoComplementoArtID", item.TipoObraServicoComplementoArtID)
+                            @Html.Hidden("Restricoes[" + indice + "].Motivo", item.Motivo)
+                            @Html.Hidden("RestricoesGrid", string.Empty,
+                            new
+                            {
+                                RestricaoRelatoID = item.RestricaoRelatoID,
+                                AtividadeArt_Descricao = item.AtividadeArt.Descricao,
+                                AtividadeArtID = item.AtividadeArtID,
+                                TipoObraServicoArt_GrupoArt_GrupoArtPAi_Descricao = item.TipoObraServicoArt.GrupoArt.GrupoArtPai.Descricao,
+                                TipoObraServicoArt_GrupoArt_GrupoArtPAi_GrupoArtID = item.TipoObraServicoArt.GrupoArt.GrupoArtPai.GrupoArtID,
+                                TipoObraServicoArt_GrupoArt_Descricao = item.TipoObraServicoArt.GrupoArt.Descricao,
+                                TipoObraServicoArt_GrupoArt_Descricao_GrupoArtID = item.TipoObraServicoArt.GrupoArt.GrupoArtID,
+                                TipoObraServicoArt_Descricao = item.TipoObraServicoArt.Descricao,
+                                TipoObraServicoArtID = item.TipoObraServicoArtID,
+                                TipoObraServicoComplementoArt_Descricao = item.TipoObraServicoComplementoArt == null ? string.Empty : item.TipoObraServicoComplementoArt.Descricao,
+                                TipoObraServicoComplementoArtID = item.TipoObraServicoComplementoArtID,
+                                Motivo = item.Motivo
+                            })
+                            <button id="@btnRemoverRestricaoRelato" class="btn removerRestricaoRelato btnTooltip" type="button" title="Remover"><i class="glyphicon glyphicon-trash"></i></button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="form-group">
+        <p><strong>Nenhuma restrição cadastrada!</strong></p>
+    </div>
+}

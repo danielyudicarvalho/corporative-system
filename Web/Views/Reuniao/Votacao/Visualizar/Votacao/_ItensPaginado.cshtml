@@ -1,0 +1,105 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model  Application.ViewModel.Reuniao.Votacao.ConsultaItemVotacao.ConsultaItemVotacaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Itens.Any())
+{
+    <br />
+    <div class="row">
+        <div class="col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-striped table-responsive">
+                <thead>
+                    <tr>
+
+                        @if (Model.Itens.Any(x => x.NumeroProtocoloFormatado != null))
+                        {
+                            <th>Protocolo</th>
+                        }
+                        <th>Resumo</th>
+                        <th>
+
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var itemVotacao in Model.Itens.OrderBy(x => x.OrdemCompleta))
+                    {
+
+                        <tr>
+
+                            @if (Model.Itens.Any(x => x.NumeroProtocoloFormatado != null))
+                            {
+                                <td class="col-md-2">@itemVotacao.NumeroProtocoloFormatado</td>
+                            }
+
+                            <td class="col-md-8">
+
+                                <div class="panel-group" id="accordion_@itemVotacao.ReuniaoItemID" role="tablist" aria-multiselectable="true">
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab" id="headingOne_@itemVotacao.ReuniaoItemID">
+                                            <h4 class="panel-title">
+                                                <a role="button" data-toggle="collapse" data-parent="#accordion_@itemVotacao.ReuniaoItemID" href="#collapseOne_@itemVotacao.ReuniaoItemID" aria-expanded="true" aria-controls="collapseOne_@itemVotacao.ReuniaoItemID">
+                                                    @itemVotacao.OrdemCompleta
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div id="collapseOne_@itemVotacao.ReuniaoItemID" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingOne_@itemVotacao.ReuniaoItemID">
+                                            <div class="panel-body" style="max-width: 650px; word-wrap: break-word;">
+                                                @Html.Raw(itemVotacao.Resumo.RemoveTagHtml())
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </td>
+
+                            <td class="col-md-1">
+
+                                @if (itemVotacao.SituacaoVotacaoValorID == ESituacaoReuniaoVotacao.AGUARDANDO_VOTAÇÃO && itemVotacao.SituacaoValorID == ESituacaoReuniaoVotacaoItem.ATIVO)
+                                {
+
+                                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "CancelarItemVotacao", "Reuniao", new { id = Model.Codigo, itemVotacao.ReuniaoVotacaoItemID }, new AjaxOptions { HttpMethod = "Get", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "itens", OnSuccess = "inicializarComponentes", Confirm = "Tem certeza que deseja remover da votação o item referente a ordem nº " + itemVotacao.OrdemCompleta + "?" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Remover Item Votação" })
+
+                                }
+
+                                @if (itemVotacao.ProcessoAtendimentoID.HasValue)
+                                {
+                                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "Processo", new { id = itemVotacao.ProcessoAtendimentoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Atendimento", target = "_blank" })
+                                }
+                                else if (itemVotacao.ProcessoAutoInfracaoID.HasValue)
+                                {
+                                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAutoInfracao", new { id = itemVotacao.ProcessoAutoInfracaoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Auto Infração", target = "_blank" })
+                                }
+                                else if (itemVotacao.ProcessoAdministrativoID.HasValue)
+                                {
+                                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = itemVotacao.ProcessoAdministrativoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Administrativo", target = "_blank" })
+                                }
+
+                            </td>
+                        </tr>
+                    }
+                   
+                </tbody>
+            </table>
+
+            @Html.Raw(Model.MensagemQuantidadeRegistro)
+            <nav>
+                <ul class="pagination">
+                    @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultarItensVotacao", "Reuniao", new { Model.Codigo, Model.ReuniaoVotacaoID, paginaAtual = _ }), "dvItensVotacao", "POST", "finalizarRequisicaoAjax")
+                </ul>
+            </nav>
+            <script type="text/javascript">
+             inicializarComponentes();
+            </script>
+
+
+        </div>
+    </div>
+}
+else
+{
+    <strong> Nenhum item foi encontrado!</strong>
+    <br />
+}

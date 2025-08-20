@@ -1,0 +1,155 @@
+﻿@using Application.ViewModel.Anuidade.BaixaAnuidadeOutroCrea
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Anuidade.BaixaAnuidadeOutroCrea.InformarPagamentoParcelaViewModel
+
+<link href="@Url.Content("~/Content/bootstrap-fileinput/css/fileinput.css")" rel="stylesheet" />
+<style>
+    .btn-default:active, .btn-default.active, .open > .dropdown-toggle.btn-default {
+        color: #fff;
+        background-color: #337ab7;
+        border-color: #337ab7;
+    }
+</style>
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Solicitação de Baixa de Anuidade Paga em Outro CREA - Baixa de Parcela</h3>
+    </div>
+</div>
+@using (Html.BeginForm("InformarPagamentoParcela", "SolicitacaoBaixaAnuidade", FormMethod.Post, new { id = "frmInformarPagamentoParcela", role = "form" }))
+{
+    @Html.Action("ApresentarMensagem", "Home")
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.Hidden("SolicitacaoBaixaAnuidadeID", Model.SolicitacaoBaixaAnuidade.SolicitacaoBaixaAnuidadeID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-2">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Cpf/Cnpj</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.SolicitacaoBaixaAnuidade.ProfissionalSistema.CpfCnpj.FormatarCPF()
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Nome</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.SolicitacaoBaixaAnuidade.ProfissionalSistema.Nome
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Situação</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.SolicitacaoBaixaAnuidade.ProfissionalSistema.SituacaoProfissionalValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-3">
+                @Html.Label("Protocolo:")
+                <div class="controls">
+                    @Model.SolicitacaoBaixaAnuidade.Protocolo.ProtocoloFormatado
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                @Html.Label("Total de Parcelas:")
+                <div class="controls">
+                    @Model.SolicitacaoBaixaAnuidade.TotalParcelas
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                @Html.Label("Total de Parcelas Pagas:")
+                <div class="controls">
+                    @Model.SolicitacaoBaixaAnuidade.TotalParcelasPagas
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                @Html.Label("Exercícios:")
+                <div class="controls">
+                    @string.Join("/", Model.SolicitacaoBaixaAnuidade.Anos.OrderBy(a => a.Ano).Select(a => a.Ano))
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.Partial("~/Views/Anuidade/SolicitacaoBaixaAnuidade/Inserir/_Parcelas.cshtml", new InserirSolicitacaoBaixaAnuidadeViewModel { Parcelas = Model.SolicitacaoBaixaAnuidade.Parcelas.Where(p => !p.SituacaoAprovacaoValorID.HasValue || !new[] { ESituacaoSolicitacaoBaixaAnuidadeParcelaAprovacao.AGUARDANDO_APROVAÇÃO, ESituacaoSolicitacaoBaixaAnuidadeParcelaAprovacao.DEFERIDA }.Contains(p.SituacaoAprovacaoValorID.Value)).ToList(), ParcelasJaPagas = Model.ParcelasJaPagas })
+            </div>
+        </div>
+    </div>
+}
+
+<div class="alert alert-info">
+    <strong>Anexo:</strong>O anexo de arquivo é <strong>Obrigatorio</strong>! É possível anexar até 5 arquivos!
+</div>
+@using (Html.BeginForm("UploadAnexoInformarPagamentoParcela", "SolicitacaoBaixaAnuidade", FormMethod.Post, new { id = "frmAnexoInformarPagamentoParcela", role = "form", enctype = "multipart/form-data" }))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group" id="divAnexosInformarPagamentoParcela">
+                @Html.Partial("~/Views/Anuidade/SolicitacaoBaixaAnuidade/Inserir/_Anexos.cshtml", Model.Anexos)
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.Label("Comprovantes:")
+                <div class="controls">
+                    <input id="Anexos" name="Anexos" type="file" multiple class="file-loading fileinputuploadautomatico" accept="image/*, application/pdf" />
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="controls">
+                <button type="button" class="btn btn-primary" onclick="$('#frmInformarPagamentoParcela').submit();">Salvar</button>
+                @Html.BotaoVoltar()
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#Anexos").fileinput({ language: "pt-BR", showCaption: true, maxFileCount: 5, allowedFileExtensions: obterExtensoesAnexo() });
+
+            $("#frmAnexoInformarPagamentoParcela").on("submit", function (e) {
+                e.preventDefault();
+                var form = e.target;
+                var data = new FormData(form);
+                $.ajax({
+                    url: form.action,
+                    method: form.method,
+                    processData: false,
+                    contentType: false,
+                    data: data,
+                    success: function (data) {
+                        $("#Anexos").fileinput('clear');
+                        $("#divAnexosInformarPagamentoParcela").empty().append(data);
+                    }
+                });
+            });
+        })
+    </script>
+}

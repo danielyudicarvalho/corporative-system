@@ -1,0 +1,72 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Receituario.Credencimamento.Manutencao.ConsultaReceitaAgroCredenciamentoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>CPF/CNPJ</th>
+                <th>Nome</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var receitaAgroCredenciamento in Model.Credenciados)
+            {
+                <tr>
+                    <td>@receitaAgroCredenciamento.CpfCnpj.FormatarIeCpfCnpj()</td>
+                    <td>@receitaAgroCredenciamento.Nome</td>
+                    <td>@receitaAgroCredenciamento.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @if (receitaAgroCredenciamento.PodeSerCancelado)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new { receitaAgroCredenciamento.ReceitaAgroCredenciamentoID, Model.CpfCnpj, Model.CpfProfissional, Model.Nome, Model.SituacaoValorID, Model.PaginaAtual }, new AjaxOptions
+                            {
+                                HttpMethod = "POST",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "resultadoPesquisa",
+                                Confirm = string.Format("Tem certeza que deseja cancelar o credenciado {0}, o mesmo terá os seus profissionais e seu acesso cancelado. Deseja continuar?", receitaAgroCredenciamento.Nome)
+                            })
+                        }
+
+                        @if (receitaAgroCredenciamento.PodeSerAtivado)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.ATIVAR, new { receitaAgroCredenciamento.ReceitaAgroCredenciamentoID, Model.CpfCnpj, Model.CpfProfissional, Model.Nome, Model.SituacaoValorID, Model.PaginaAtual }, new AjaxOptions
+                            {
+                                HttpMethod = "POST",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "resultadoPesquisa",
+                                Confirm = string.Format("Tem certeza que deseja ativar o credenciado {0}?", receitaAgroCredenciamento.Nome)
+                            })
+                        }
+
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", new { id = receitaAgroCredenciamento.ReceitaAgroCredenciamentoID }, null)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaReceitaAgroCredenciamentoPaginacao", "ReceitaAgroCredenciamento", new { Model.CpfCnpj, Model.CpfProfissional, Model.Nome, Model.SituacaoValorID, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

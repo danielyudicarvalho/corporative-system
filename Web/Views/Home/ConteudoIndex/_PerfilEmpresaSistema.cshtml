@@ -1,0 +1,70 @@
+﻿@using Commons.Util
+@model Application.ViewModel.Home.HomeViewModel
+
+<div class="row">
+
+    @if (Model.Empresa != null)
+    {
+        <div class="col-md-12">
+            @using (Html.BeginFiltro("Empresa", "primary", false, true))
+            {
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="form-group col-md-3">
+                            @Html.LabelFor(model => model.Empresa.Nome)
+                            <div class="controls">
+                                @Model.Empresa.Nome
+                            </div>
+                        </div>
+                        <div class="form-group col-md-3">
+                            @Html.LabelFor(model => model.Empresa.RazaoSocial)
+                            <div class="controls">
+                                @Model.Empresa.RazaoSocial
+                            </div>
+                        </div>
+                        @if (Model.Empresa.NumeroRegistro != null)
+                        {
+                            <div class="form-group col-md-2">
+                                @Html.LabelFor(model => model.Empresa.NumeroRegistro)
+                                <div class="controls">
+                                    @Model.Empresa.NumeroRegistro
+                                </div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Empresa.NumeroVisto))
+                        {
+                            <div class="form-group col-md-2">
+                                @Html.LabelFor(model => model.Empresa.NumeroVisto)
+                                <div class="controls">
+                                    @Model.Empresa.NumeroVisto
+                                </div>
+                            </div>
+
+                            <div class="form-group col-md-2">
+                                @Html.LabelFor(model => model.Empresa.DataValidadeVisto)
+                                <div class="controls">
+                                    @Model.Empresa.DataValidadeVisto.DateToStr()
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    
+                </div>
+            }
+        </div>
+    }
+
+
+    <div class="col-md-4">
+        @using (Html.BeginFiltro("Acesso Rápido", "primary", false, true))
+        {
+            <div class="list-group">
+                @Html.ActionLink("Emitir/Consultar Certidão", "Index", "CertidaoPJ", null, new { @class = "list-group-item" })
+                @Html.ActionLink("Visualizar Anuidades", "Visualizar", "Anuidade", null, new { @class = "list-group-item" })
+            </div>
+        }
+    </div>
+    @Html.Partial("~/Views/Home/ConteudoIndex/_MuralNoticias.cshtml", Model.NoticiaViewModel)
+    @Html.Partial("~/Views/Home/ConteudoIndex/_Manuais.cshtml", Model)
+    @Html.Partial("~/Views/Home/ConteudoIndex/_AnuidadesEmpresaOuProfissional.cshtml")
+</div>

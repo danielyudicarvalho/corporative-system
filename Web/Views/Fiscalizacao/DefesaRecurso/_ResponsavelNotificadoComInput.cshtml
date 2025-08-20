@@ -1,0 +1,20 @@
+﻿@model Domain.Logic.Entities.Cadastro.Protocolo
+@{
+    Layout = null;
+    string numero = string.Empty;
+}
+
+@Html.Partial("~/Views/Fiscalizacao/DefesaRecurso/_ResponsavelNotificado.cshtml", new Application.ViewModel.Fiscalizacao.DefesaRecurso.ApresentarDefesaRecursoViewModel { Protocolo = Model })
+@if (Model.Comunicados.Any())
+{
+    var comunicado = Model.Comunicados.Last();
+    numero = comunicado.Numero.ToString();
+}
+else if (Model.AutosDeInfracao.Any())
+{
+    var autoInfracao = Model.AutosDeInfracao.Last();
+    numero = autoInfracao.Numero.ToString();
+}
+
+@Html.Hidden("Numero", numero)
+@Html.Hidden("CpfCnpj", Model.ObterCpfCnpjPessoaNotificadaAutuadaDefesaRecurso())

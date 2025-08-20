@@ -1,0 +1,35 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  List<Domain.Logic.Entities.Autenticacao.Metodo>
+
+<div class="page-header">
+    <h3>Manutenção de Configurador de Pauta</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Finalidade</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var finalidade in Enum.GetValues(typeof(EFinalidadeReuniao)).Cast<EFinalidadeReuniao>().OrderBy(f => f.Descricao()))
+                {
+                    <tr>
+                        <td>@finalidade.Descricao()</td>
+                        <td class="text-center">
+                            @Html.PermissaoActionLink(Model, EOperacao.VISUALIZAR, new { finalidadeValorID = finalidade })
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

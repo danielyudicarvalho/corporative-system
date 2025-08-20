@@ -1,0 +1,263 @@
+﻿@using Commons.Util;
+@using Domain.Logic.Entities.Art;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Domain.Logic.Entities.Fiscalizacao.FichaVisita.ResponsavelFichaVisita
+
+<table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+    <thead>
+        <tr>
+            <th>Atividade</th>
+            <th>Tipo Execução</th>
+            <th>Fase Execução</th>
+            <th>Área</th>
+            <th>Unidade Medida</th>
+            <th>Número Pavimentos</th>
+            <th>Modalidade</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var atividade in Model.Atividades)
+        {
+            <tr>
+                <td>@string.Format("{0}", atividade.AtividadeFiscalizadaID.HasValue ? atividade.AtividadeFiscalizada.Descricao : string.Empty)</td>
+                <td>@atividade.TipoExecucaoValorID.Descricao()</td>
+                <td>@string.Format("{0}", atividade.FaseExecucaoFiscalizacaoID.HasValue ? atividade.FaseExecucaoFiscalizacao.Descricao : string.Empty)</td>
+                <td class="text-center">@atividade.Area</td>
+                <td>@Html.Raw(string.Format("{0}", atividade.UnidadeMedidaAreaID.HasValue ? string.Format("{0}{1}", atividade.UnidadeMedidaArea.Descricao, !string.IsNullOrWhiteSpace(atividade.UnidadeMedidaArea.Sigla) ? string.Format(" <b>({0})</b>", atividade.UnidadeMedidaArea.Sigla) : string.Empty) : string.Empty))</td>
+                <td class="text-center">@atividade.NumeroPavimentos</td>
+                <td>@atividade.ModalidadeValorID.Descricao()</td>
+                <td class="text-center">
+                    <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoAtividade{0}", atividade.AtividadeResponsavelFichaVisitaID)" title="Detalhar Atividade" aria-expanded="false" aria-controls="@string.Format("trInformacaoAtividade{0}", atividade.AtividadeResponsavelFichaVisitaID)">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone())
+                    </button>
+                </td>
+            </tr>
+            <tr class="collapse" id="@string.Format("trInformacaoAtividade{0}", atividade.AtividadeResponsavelFichaVisitaID)">
+                <td colspan="8">
+                    <div class="row">
+                        @if (atividade.IrregularidadesFiscalizadas.Any())
+                        {
+                            <div class="form-group col-md-12">
+                                <div class="panel panel-primary">
+                                    <div class="panel-heading">
+                                        <h3 class="panel-title">Irregularidades</h3>
+                                    </div>
+                                    <div class="panel-body">
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Nome</th>
+                                                    <th>Infração</th>
+                                                    <th>Penalidade</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var irregularidade in atividade.IrregularidadesFiscalizadas.OrderBy(i => i.IrregularidadeFiscalizadaID))
+                                                {
+                                                    <tr>
+                                                        <td>@irregularidade.IrregularidadeFiscalizada.Nome</td>
+                                                        <td>@irregularidade.IrregularidadeFiscalizada.Infracao.Nome</td>
+                                                        <td>@irregularidade.IrregularidadeFiscalizada.Penalidade.Nome</td>
+                                                        <td class="text-center">
+                                                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoIrregularidadeFiscalizada{0}", irregularidade.IrregularidadeFiscalizadaID)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trInformacaoIrregularidadeFiscalizada{0}", irregularidade.IrregularidadeFiscalizadaID)">
+                                                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone())
+                                                            </button>
+
+                                                            @if (irregularidade.AutosDeInfracao.Any() && ViewBag.TemPermissaoVisualizarAutoInfracao)
+                                                            {
+                                                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FONT.MontarIcone(), "Visualizar", "AutoInfracao", new { id = irregularidade.AutosDeInfracao.Last().Numero }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Auto de Infração", target = "_blank" })
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="collapse" id="@string.Format("trInformacaoIrregularidadeFiscalizada{0}", irregularidade.IrregularidadeFiscalizadaID)">
+                                                        <td colspan="4">
+                                                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>Descrição</th>
+                                                                        <th>Observação Auto Infração</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td width="50%">@irregularidade.IrregularidadeFiscalizada.Descricao</td>
+                                                                        <td width="50%">@Html.Raw(irregularidade.ObservacaoAutoInfracao)</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (atividade.ArtsRrtsAtividadeResponsavelFichaVisita.Any())
+                        {
+                            var classMdArtRrt = !atividade.IrregularidadesFiscalizadas.Any() && !atividade.AreasModalidade.Any() ? "12" : "6";
+
+                            <div class="form-group col-md-@classMdArtRrt">
+                                <div class="panel panel-primary">
+                                    <div class="panel-heading">
+                                        @if (atividade.ResponsavelFichaVisita.EhArquiteto)
+                                        {
+                                        <h3 class="panel-title">ART's/RRT's</h3>
+                                        }
+                                        else
+                                        {
+                                            <h3 class="panel-title">ART's</h3>
+                                        }
+                                    </div>
+                                    <div class="panel-body">
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Número</th>
+                                                    @if (!atividade.ResponsavelFichaVisita.EhArquiteto)
+                                                    {
+                                                        <th>Tipo</th>
+                                                        <th>Contratante</th>
+                                                        <th>Situação</th>
+                                                        <th></th>
+                                                    }
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if (!atividade.ResponsavelFichaVisita.EhArquiteto)
+                                                {
+                                                    foreach (var item in atividade.ArtsRrtsAtividadeResponsavelFichaVisita)
+                                                    {
+                                                        var enderecos = new List<EnderecoArt>();
+
+                                                        <tr>
+                                                            <td width="10%" class="text-center">@item.NumeroArtRrt</td>
+                                                            <td width="10%">@string.Format("{0}", item.Art != null ? item.Art.TipoArtValorID.Descricao() : string.Empty)</td>
+                                                            <td>@string.Format("{0}", item.Art != null ? item.Art.Contratantes.Count > 1 ? "Vários" : string.Format("{0} - {1}", item.Art.Contratantes.First().CpfCnpjContratante.FormatarIeCpfCnpj(), item.Art.Contratantes.First().NomeContratante) : string.Empty)</td>
+                                                            <td width="10%">@string.Format("{0}", item.Art != null ? item.Art.SituacaoValorID.Descricao() : string.Empty)</td>
+                                                            <td width="10%" class="text-center">
+                                                                <button class="btn btn-default btnTooltip" type="button" data-target="@string.Format("#trListaArtEcreaEnderecos{0}", item.ArtRrtAtividadeResponsavelFichaVisitaID)" data-toggle="collapse" title="Exibir/Ocultar Endereços" aria-expanded="false" aria-controls="@string.Format("trListaArtEcreaEnderecos{0}", item.ArtRrtAtividadeResponsavelFichaVisitaID)">
+                                                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone())
+                                                                </button>
+
+                                                                @if (item.ArtID.HasValue)
+                                                                {
+                                                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = item.ArtID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvImpressao" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                        <tr class="collapse" id="@string.Format("trListaArtEcreaEnderecos{0}", item.ArtRrtAtividadeResponsavelFichaVisitaID)">
+                                                            <td colspan="5">
+                                                                @if (item.Art != null)
+                                                                {
+                                                                    if (!item.ArtID.HasValue)
+                                                                    {
+                                                                        enderecos.Add(item.Art.Contratantes.First().EnderecoArt);
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        foreach (var c in item.Art.Contratantes)
+                                                                        {
+                                                                            if (c.ObraServicoArt != null)
+                                                                            {
+                                                                                foreach (var e in c.ObraServicoArt.Enderecos)
+                                                                                {
+                                                                                    enderecos.Add(e);
+                                                                                }
+                                                                            }
+                                                                            else if (c.VinculoContratual != null && c.VinculoContratual.EnderecoArt != null)
+                                                                            {
+                                                                                enderecos.Add(c.VinculoContratual.EnderecoArt);
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+
+                                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th>Logradouro</th>
+                                                                            <th>Número</th>
+                                                                            <th>CEP</th>
+                                                                            <th>Bairro</th>
+                                                                            <th>Município</th>
+                                                                            <th>Complemento</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        @if (enderecos.Any())
+                                                                        {
+                                                                            foreach (var e in enderecos)
+                                                                            {
+                                                                                <tr>
+                                                                                    <td>@e.Logradouro</td>
+                                                                                    <td class="text-center">@e.Numero</td>
+                                                                                    <td class="text-center">@e.Cep.FormatarCep()</td>
+                                                                                    <td>@e.Bairro</td>
+                                                                                    <td>@string.Format("{0}", e.MunicipioID.HasValue ? string.Format("{0} / {1}", e.Municipio.Nome, e.Municipio.UnidadeFederativa.UF) : string.Format("{0} / {1}", e.Cidade, e.Estado))</td>
+                                                                                    <td>@e.Complemento</td>
+                                                                                </tr>
+                                                                            }
+                                                                        }
+                                                                    </tbody>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    foreach (var item in atividade.ArtsRrtsAtividadeResponsavelFichaVisita)
+                                                    {
+                                                        <tr>
+                                                            <td>@item.NumeroArtRrt</td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (atividade.AreasModalidade.Any())
+                        {
+                            var classMdAreaModalidade = !atividade.IrregularidadesFiscalizadas.Any() && !atividade.ArtsRrtsAtividadeResponsavelFichaVisita.Any() ? "12" : "6";
+
+                            <div class="form-group col-md-@classMdAreaModalidade">
+                                <div class="panel panel-primary">
+                                    <div class="panel-heading">
+                                        <h3 class="panel-title">Modalidade</h3>
+                                    </div>
+                                    <div class="panel-body">
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Nome</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in atividade.AreasModalidade)
+                                                {
+                                                    <tr>
+                                                        <td>@Html.Raw(string.Format("<span class='badge' data-toggle='tooltip' data-lacement='top' title='{1}'>{0}</span>&nbsp;", item.Sigla, item.DescricaoComSigla))</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

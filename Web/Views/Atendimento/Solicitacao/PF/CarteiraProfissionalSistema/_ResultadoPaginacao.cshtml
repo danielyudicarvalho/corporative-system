@@ -1,0 +1,106 @@
+﻿@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Atendimento.Solicitacao.PF.CarteiraProfissional.ConsultaCarteiraProfissionalSistemaViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <div class="form-group">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Protocolo</th>
+                    <th>Profissional</th>
+                    <th>Serviço</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var carteira in Model.Carteiras)
+                {
+                    <tr>
+                        <td width="9%" class="text-center">@carteira.NumeroProtocoloFormatado</td>
+                        <td>@carteira.ProfissionalSistema</td>
+                        <td>@carteira.Servico</td>
+                        <td class="text-center">
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoCarteira{0}", carteira.ProcessoID)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trInformacaoCarteira{0}", carteira.ProcessoID)">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                            </button>
+
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "ProfissionalSistema", new { id = carteira.PessoaID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Profissional", target = "_blank" })
+
+                            @if (Model.TemPermissao("SalvarInformacoesCarteira"))
+                            {
+                                if (!carteira.DataEntrega.HasValue && !carteira.DataEnvioInspetoria.HasValue)
+                                {
+                                    <button class="btn btn-default btnmodalcarteiraprofissional" data-toggle="tooltip" data-placement="top" title="Informar Data da Confecção" data-processoid="@carteira.ProcessoID" data-tipocarteira="1">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_CALENDAR.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone())</button>
+                                }
+
+                                if (!carteira.DataEntrega.HasValue && !carteira.DataEnvioInspetoria.HasValue)
+                                {
+                                    <button class="btn btn-default btnmodalcarteiraprofissional" data-toggle="tooltip" data-placement="top" title="Informar Data de Envio a Inspetoria" data-processoid="@carteira.ProcessoID" data-tipocarteira="3">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone())</button>
+                                }
+
+                                if (!carteira.DataEntrega.HasValue)
+                                {
+                                    <button class="btn btn-default btnmodalcarteiraprofissional" data-toggle="tooltip" data-placement="top" title="Informar Data de Entrega" data-processoid="@carteira.ProcessoID" data-tipocarteira="2">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_CALENDAR.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone())</button>
+                                }
+
+                                if (carteira.DataEntrega.HasValue && !carteira.DataDevolucao.HasValue)
+                                {
+                                    <button class="btn btn-default btnmodalcarteiraprofissional" data-toggle="tooltip" data-placement="top" title="Informar Data da Devolução" data-processoid="@carteira.ProcessoID" data-tipocarteira="4">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_CALENDAR.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())</button>
+                                }
+                            }
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="@string.Format("trInformacaoCarteira{0}", carteira.ProcessoID)">
+                        <td colspan="4">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Data da Solicitação</th>
+                                        <th>Data da Confecção</th>
+                                        <th>Data de Envio</th>
+                                        <th>Inspetoria de Envio</th>
+                                        <th>Data da Entrega</th>
+                                        <th>Data da Devolução</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="text-center">@carteira.DataCadastroProtocolo.ToShortDateString()</td>
+                                        <td class="text-center">@carteira.DataConfeccao.DateToStr()</td>
+                                        <td class="text-center">@carteira.DataEnvioInspetoria.DateToStr()</td>
+                                        <td>@carteira.MunicipioInspetoria</td>
+                                        <td class="text-center">@carteira.DataEntrega.DateToStr()</td>
+                                        <td class="text-center">@carteira.DataDevolucao.DateToStr()</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @Html.HiddenFor(x => x.PaginaAtual)
+        @Html.Raw(Model.MensagemQuantidadeRegistro)
+        <nav>
+            <ul class="pagination">
+                @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaCarteiraProfissionalSistemaPaginacao", "CarteiraProfissionalSistema", new { Model.Cpf, Model.Nome, Model.NumeroProtocolo, Model.Situacao, Model.InsperiaEnvioID, Model.DataInicial, Model.DataFinal, Model.TipoDataCarteiraProfissionalSistemaValorID, Model.ServicoID, paginaAtual = _ }), string.Empty, "Post")
+            </ul>
+        </nav>
+    </div>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

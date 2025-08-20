@@ -1,0 +1,104 @@
+﻿@using Application.ViewModel.RecuperacaoCredito.Passo2;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva
+@using MVC.Helpers;
+@model RecuperacaoCreditoPasso2ViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (Model.DividasAtivas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped tableDividasAtivas">
+        <thead>
+            <tr>
+                <th>Ano</th>
+                <th>Tipo Processo</th>
+                <th>Fase</th>
+                <th>Número Processo</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var dividaAtiva in Model.DividasAtivas.OrderBy(r => r.RecuperacaoCreditoDividaAtivaID))
+            {
+                var iconeExcluirDividaAtiva = EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone();
+                var idBtnSubmitExcluirDividaAtiva = string.Format("btnSubmitExcluirDividaAtiva{0}", dividaAtiva.RecuperacaoCreditoDividaAtivaID);
+
+                <tr>
+                    <td>@dividaAtiva.Ano</td>
+                    <td>@dividaAtiva.TipoProcessoValorID.Descricao()</td>
+                    <td>@dividaAtiva.FaseValorID.Descricao()</td>
+                    <td>@dividaAtiva.NumeroProcesso</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-default btn-small btnTooltip btnExcluirDividaAtiva" data-toggle="tooltip" data-placement="top" title="Excluir" data-mensagemconfirmacao="@string.Format("Deseja excluir a Dívida Ativa {0}?", dividaAtiva.NumeroProcesso)" data-idbtnsubmit="@idBtnSubmitExcluirDividaAtiva">
+                            @Html.Raw(iconeExcluirDividaAtiva)
+                        </button>
+                        @Ajax.RawAjaxActionLink(iconeExcluirDividaAtiva, "ExcluirDividaAtiva", "RecuperacaoCredito", new { id = Model.RecuperacaoCreditoID, recuperacaoCreditoDividaAtivaID = dividaAtiva.RecuperacaoCreditoDividaAtivaID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnBegin = "iniciarRequisicaoAjax", UpdateTargetId = "divDividasAtivas", OnComplete = "aplicarConfiguracaoCss", OnSuccess = "configurarComTermoConfissao" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Excluir", id = idBtnSubmitExcluirDividaAtiva })
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacoesDividaAtiva{0}", dividaAtiva.RecuperacaoCreditoDividaAtivaID)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trInformacoesDividaAtiva{0}", dividaAtiva.RecuperacaoCreditoDividaAtivaID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse collapsedexpara" id="@string.Format("trInformacoesDividaAtiva{0}", dividaAtiva.RecuperacaoCreditoDividaAtivaID)">
+                    <td colspan="6">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    @if (dividaAtiva.FaseValorID == EFaseDividaAtiva.Executiva)
+                                    {
+                                        <th>Número da Ação</th>
+                                    }
+                                    else
+                                    {
+                                        <th>Tipo Cobrança</th>
+                                        <th>Número CDA</th>
+                                        <th>Data Emissão CDA</th>
+                                    }
+
+                                    @if (dividaAtiva.TipoProcessoValorID == ETipoProcessoDividaAtivaRecuperacaoCredito.Anuidade)
+                                    {
+                                        <th>Anuidades</th>
+                                    }
+
+                                    <th>Valor Inicial Devido</th>
+                                    <th>Valor Atualizado</th>
+                                    <th>Valor Juros Mora</th>
+                                    <th>Valor Total Devido</th>
+                                    <th>Observação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    @if (dividaAtiva.FaseValorID == EFaseDividaAtiva.Executiva)
+                                    {
+                                        <td class="text-center">@dividaAtiva.NumeroAcaoExecucaoFiscal</td>
+                                    }
+                                    else
+                                    {
+                                        <td>@dividaAtiva.TipoCobrancaValorID.Descricao()</td>
+                                        <td class="text-center">@dividaAtiva.NumeroCDA</td>
+                                        <td class="text-center">@dividaAtiva.DataEmissaoCDA.DateToStr()</td>
+                                    }
+
+                                    @if (dividaAtiva.TipoProcessoValorID == ETipoProcessoDividaAtivaRecuperacaoCredito.Anuidade)
+                                    {
+                                        var anuidadeStr = dividaAtiva.PrimeiraAnuidade.HasValue ? string.Format("{0} e {1}", dividaAtiva.PrimeiraAnuidade, dividaAtiva.SegundaAnuidade) : dividaAtiva.SegundaAnuidade.IntNullToStr();
+                                        <td class="text-center">@anuidadeStr</td>
+                                    }
+
+                                    <td class="text-right">@string.Format("{0:C}", dividaAtiva.ValorInicialDevido ?? 0)</td>
+                                    <td class="text-right">@string.Format("{0:C}", dividaAtiva.ValorAtualizado ?? 0)</td>
+                                    <td class="text-right">@string.Format("{0:C}", dividaAtiva.ValorJurosMora ?? 0)</td>
+                                    <td class="text-right">@dividaAtiva.ValorTotalDevido.ToString("C")</td>
+                                    <td>@dividaAtiva.Observacao</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Partial("~/Views/RecuperacaoCredito/Passo2/TermoConfissao/_ComTermoConfissao.cshtml", Model)
+}

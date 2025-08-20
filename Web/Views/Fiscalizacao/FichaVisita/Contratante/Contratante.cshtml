@@ -1,0 +1,217 @@
+﻿@using Application.ViewModel.Fiscalizacao.FichaVisita
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.ContratanteViewModel
+
+<link rel="stylesheet" href="@Url.Content("//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css")">
+@Html.AntiForgeryToken()
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Ficha de Visita Nº <strong>@Model.FichaVisitaID</strong></h3>
+    </div>
+</div>
+@Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            @{ Html.RenderPartial("~/Views/Fiscalizacao/FichaVisita/_AbasMenuInserir.cshtml", Model.AbasMenuInserirViewModel); }
+            @Html.Action("ApresentarMensagem", "Home")
+
+            <br />
+            <div class="row-fluid">
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_COPY.MontarIcone() + " Copiar dados do Proprietário", "CopiarDadosDoProprietario", "FichaVisita", new { id = Model.FichaVisitaID },
+                        new AjaxOptions
+                        {
+                            HttpMethod = "Get",
+                            InsertionMode = InsertionMode.Replace,
+                            OnBegin = "iniciarRequisicaoAjax",
+                            OnComplete = "finalizarRequisicaoAjax",
+                            UpdateTargetId = "divDadosContratante",
+                            Confirm = "Caso prossiga com essa opção todos os dados informados anteriormente serão substituídos. Deseja prosseguir com a cópia?"
+                        }, new { @class = "btn btn-info", title = "Copiar dados do Proprietário" })
+                    </div>
+                </div>
+            </div>
+            <div role="presentation">
+                @using (Html.BeginForm("Contratante", "FichaVisita", FormMethod.Post, new { id = "formSalvar" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(x => x.FichaVisitaID)
+                    <div id="divDadosContratante">
+                        @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Contratante/_Contratante.cshtml", Model)
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <button type="submit" class="btn btn-primary" name="SalvarConcluir" value="@ESalvarConcluir.Salvar">@ESalvarConcluir.Salvar</button>
+                            <button type="submit" class="btn btn-primary" name="SalvarConcluir" value="@ESalvarConcluir.Concluir_FV">@ESalvarConcluir.Concluir_FV.Descricao()</button>
+                            @Html.ActionLink("Cancelar", "Index", "FichaVisita", null, new { @class = "btn btn-default" })
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+@Html.Partial("~/Views/Fiscalizacao/FichaVisita/Contratante/Telefone/_CadastrarTelefone.cshtml", Model.TelefoneFichaViewModel)
+@Html.Partial("~/Views/Fiscalizacao/FichaVisita/Contratante/Endereco/_EnderecoModal.cshtml", Model.EnderecoFiscalizacaoViewModel)
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("//code.jquery.com/ui/1.11.4/jquery-ui.js")"></script>
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+    @Html.Partial("~/Views/Fiscalizacao/FichaVisita/_AbasMenuInserirScript.cshtml", Model.AbasMenuInserirViewModel)
+
+    <script type="text/javascript">
+        $.validator.methods.number = function (value, element) {
+            return this.optional(element) || !isNaN(Globalize.parseFloat(value));
+        };
+        $.extend(jQuery.validator.methods, {
+            range: function (value, element, param) {
+                //Use the Globalization plugin to parse the value
+                var val = $.global.parseFloat(value);
+                return this.optional(element) || (val >= param[0] && val <= param[1]);
+            }
+        });
+
+        (function ($, window, document) {
+            Globalize.culture("pt-BR");
+            $("#NomeContratante").autocomplete({
+                source: function (request, response) {
+                    $.ajax({
+                        url: window.contentRoot + "FichaVisita/PesquisarPessoaPorNome",
+                        type: "Get",
+                        dataType: "json",
+                        data: { nome: request.term },
+                        success: function (data) {
+                            response($.map(data, function (item) { return { label: item.Nome, value: item.Nome, Id: item.CpfCnpj, Email: item.Email }; }));
+                        }
+                    });
+                },
+                minLength: 3,
+                select: function (event, ui) {
+                    $("#CpfCnpjContratante").val(ui.item.Id);
+                    $("#EmailContratante").val(ui.item.Email);
+                }
+            });
+
+            $(document).on("focus", "#Cep", function () {
+                $(this).mask("99999-999");
+            });
+            $(document).on("focus", "#CepCaixaPostalContratante", function () {
+                $(this).mask("99999-999");
+            });
+            $(document).on("change", "#CpfCnpjContratante", function () {
+                if (!verificaValor(this.value)) return;
+
+                $.getJSON(window.contentRoot + "FichaVisita/PesquisarPessoa", { "cpfCnpj": $(this).val() }, function (data) {
+                    $("#NomeContratante").val(data.nome);
+                    $("#EmailContratante").val(data.email);
+                });
+            });
+            $(document).on("focusout", "#CepCaixaPostalContratante", function () {
+                var cep = this.value;
+
+                if (!verificaValor(cep) || cep === "_____-___") return;
+
+                $.getJSON(window.contentRoot + "Endereco/ExisteCepNosCorreios", { "cep": cep }).success(function (data) {
+                    if (data === true) return;
+                    bootbox.alert("CEP da Caixa Postal não encontrado na base dos Correios");
+                });
+            });
+            $(document).on("click", "#btnPesquisarCep", function () {
+                var cep = $("#Cep").val();
+                if (!verificaValor(cep.replace(/\d/g, ""))) {
+                    bootbox.alert("Informe o CEP!");
+                    return;
+                }
+
+                $("#btnLiberarCep").removeClass("hide");
+                $("#Cep").prop("readonly", true);
+                $("#btnPesquisarCep").prop("disabled", true);
+
+                $("#dvEndereco").load(window.contentRoot + "FichaVisita/ObterEnderecoProprietario", { "cep": cep }, function () {
+                    $("#dvEndereco").find("select").select2();
+                    $(".decimal").priceFormat({ allowNegative: false, prefix: "", suffix: "", limit: 4, centsLimit: 2, thousandsSeparator: "", centsSeparator: "," });
+
+                    $("#UnidadeFederativaID").on("change",
+                        function () {
+                            var selectedUF = $(this).val();
+
+                            if (verificaValor(selectedUF)) {
+                                $.get(window.contentRoot + "Municipio/ObterPorUnidadeFederativaID", { unidadeFederativaID: selectedUF }).success(function (data) {
+                                    $("#MunicipioID").empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                                });
+                            }
+                        });
+
+                    rebindForm("#frmEnderecoModal");
+                });
+            });
+            $(document).on("click", "#btnCopiarEndereco", function (e) {
+                e.preventDefault();
+                bootbox.dialog({
+                    message: "Tem certeza que deseja copiar o endereço do proprietário?",
+                    buttons: {
+                        success: { label: "OK", className: "btn-primary", callback: function () { document.location.href = link; } },
+                        cancel: { label: "Cancelar", className: "btn-default", callback: function () { return; } }
+                    }
+                });
+            });
+            $(document).on("click", "#btnLiberarCep", function () {
+                liberarCep();
+            });
+            $(document).on("click", "#btnCopiarEnderecoContratanteEcrea", function () {
+                var cpfCnpj = $("#CpfCnpjContratante").val();
+                if (!verificaValor(cpfCnpj)) {
+                    Mensagem({ texto: "Informe o CPF/CNPJ!", dialog: true, okbutton: true, tipo: "info" });
+                    return;
+                }
+
+                $.getJSON(window.contentRoot + "FichaVisita/CopiarEnderecoEcreaContratante", { cpfCnpj: cpfCnpj }, function (data) {
+                    if (verificaValor(data.EnderecoCorrespondencia)) {
+                        var endereco = JSON.parse(data.EnderecoCorrespondencia);
+                        var enderecoStr = !verificaValor(endereco.CaixaPostal) ? endereco.Logradouro + ", " + endereco.Numero + " " + endereco.Bairro + " - " + endereco.MunicipioNome + ", " + endereco.Cep : "Caixa Postal: " + endereco.CaixaPostal + " - " + endereco.MunicipioNome + ", " + endereco.Cep;
+
+                        bootbox.confirm("Foi encontrado o endereço: <strong>" + enderecoStr + "</strong> para o CPF/CNPJ: <strong>" + FormatarCpfCnpj(cpfCnpj) + "</strong>, deseja copiar este endereço?", function (result) {
+                            if (result) {
+                                $("#GridEndereco").empty().load(window.contentRoot + "FichaVisita/AdicionarEnderecoContratante", { FichaVisitaID: $("#FichaVisitaID").val(), Logradouro: endereco.Logradouro, Numero: endereco.Numero, Cep: endereco.Cep, Bairro: endereco.Bairro, MunicipioID: endereco.MunicipioID, Complemento: endereco.Complemento, CaixaPostal: endereco.CaixaPostal, Coordenada: endereco.Coordenada }, function () {
+                                    inicializarComponentes();
+                                });
+                            }
+                        });
+                    }
+                    else
+                        Mensagem({ texto: "Não existe endereço para o CPF/CNPJ: <strong>" + FormatarCpfCnpj(cpfCnpj) + "</strong>!", dialog: true, okbutton: true, tipo: "info" });
+                });
+            });
+        }(window.jQuery, window, document));
+
+        function fecharModalTelefone() {
+            $("#TipoTelefoneValorID").select2("val", "");
+            $("#OperadoraValorID").select2("val", "");
+            $("#DDD").select2("val", "");
+            $("#Numero").val("");
+            $("#Contato").val("");
+            $("#telefone-dialog-modal").modal("hide");
+        }
+        function fecharModalEndereco() {
+            liberarCep();
+            $("#endereco-dialog-modal").modal("hide");
+        }
+        function liberarCep() {
+            $("#Cep").val("");
+            $("#dvEndereco").empty();
+            $("#btnLiberarCep").addClass("hide");
+            $("#Cep").prop("readonly", false);
+            $("#btnPesquisarCep").prop("disabled", false);
+        }
+    </script>
+}

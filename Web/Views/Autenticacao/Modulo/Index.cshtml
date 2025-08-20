@@ -1,0 +1,52 @@
+﻿@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers
+@model Application.ViewModel.Autenticacao.Modulo.PesquisaModuloViewModel
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Manutenção de Módulo</h3>
+    </div>
+</div>
+
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("PesquisarModuloMnt", "Modulo", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "GET",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Descricao, new { @for = "Descricao" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.Descricao)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary" name="Pesquisar">Pesquisar</button>
+        <input id="btnLimparPesquisa" type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+    }
+}
+
+<div class="form-group">
+    @Html.PermissaoActionLink("Novo", Model.PermissoesPagina, EOperacao.INCLUIR, null, new { @class = "btn btn-info" })
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+}
+
+

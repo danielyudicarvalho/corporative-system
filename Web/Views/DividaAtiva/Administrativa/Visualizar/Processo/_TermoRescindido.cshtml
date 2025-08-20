@@ -1,0 +1,93 @@
+﻿@using Commons.Util
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+@if (Model.TermoConfissaoRescindido != null)
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Termo de Confissão Rescindido</h3>
+                </div>
+                <div class="panel-body">
+
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.TermoConfissaoRescindido.NumeroTermo)
+                            <div class="controls">
+                                @Model.TermoConfissaoRescindido.NumeroTermo
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.TermoConfissaoRescindido.NaturezaTermoRescindidoValorID)
+                            <div class="controls">
+                                @Model.TermoConfissaoRescindido.NaturezaTermoRescindidoValorID.Descricao()
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.TermoConfissaoRescindido.ValorOriginal)
+                            <div class="controls">
+                                @Model.TermoConfissaoRescindido.ValorOriginal.ToString("C")
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.TermoConfissaoRescindido.DataTermoInicial)
+                            <div class="controls">
+                                @Model.TermoConfissaoRescindido.DataTermoInicial.ToShortDateString()
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.TermoConfissaoRescindido.DataPrescricao)
+                            <div class="controls">
+                                @Model.TermoConfissaoRescindido.DataPrescricao.ToShortDateString()
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.TermoConfissaoRescindido.ValorDevido)
+                            <div class="controls">
+                                @Model.TermoConfissaoRescindido.ValorDevido.ToString("C")
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nº</th>
+                                        <th>Data Vencimento</th>
+                                        <th>Valor</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var parcela in Model.TermoConfissaoRescindido.ParcelasAtivas.OrderBy(a => a.NumeroParcela))
+                                    {
+                                        <tr>
+                                            <td class="text-center">@parcela.NumeroParcela</td>
+                                            <td class="text-center">@parcela.DataVencimento.ToShortDateString()</td>
+                                            <td class="text-right">@parcela.Valor.ToString("C")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="2" class="text-right">Total em aberto</th>
+                                        <th class="text-right">@Model.TermoConfissaoRescindido.ParcelasAtivas.Sum(a => a.Valor).ToString("C")</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Não existem dados do termo!</strong></p>
+}

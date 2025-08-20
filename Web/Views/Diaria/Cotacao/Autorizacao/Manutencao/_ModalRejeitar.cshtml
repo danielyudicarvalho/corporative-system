@@ -1,0 +1,43 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Diaria.Cotacao.RejeitarEmissaoPassagemDiariaViewModel
+
+@using (Ajax.BeginForm("RejeitarEmissaoPassagem", "DiariaSolicitacao", null, new AjaxOptions { HttpMethod = "POST", UpdateTargetId = "resultadoPesquisa", OnFailure = "error", OnSuccess = "finalizarFechandoModal" }, new { id = "formRejeitar" }))
+{
+    @Html.HiddenFor(model => model.Codigo)
+
+    <div class="modal fade" id="modalRejeitarEmissaoPassagem" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Rejeitar Emissão de Passagem</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.DiariaMotivoID, model => model.DiariaMotivoID, new { @class = "control-label", @for = "DiariaMotivoID" })
+                                <div class="controls">
+                                    @Html.DropDownListFor(model => model.DiariaMotivoID, Model.Motivos, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(x => x.DiariaMotivoID, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @class = "control-label", @for = "Justificativa" })
+                                <div class="controls">
+                                    @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = 4, cols = 4 })
+                                    @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

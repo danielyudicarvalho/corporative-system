@@ -1,0 +1,110 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.AutoInfracao.Confissao.ConfissaoDividaProcessoAIViewModel
+<div class="page-header">
+    <h3>Novo Termo de Confissão da Dívida - Processo de Auto de Infração Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("GerarTermoDeConfissao", "ProcessoAutoInfracao", FormMethod.Post, new { id = "formTermo" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+    @Html.HiddenFor(model => model.PessoaAutuadaID)
+    @Html.HiddenFor(x => x.ValorJulgamento)
+    @Html.HiddenFor(x => x.NumeroProtocoloFormatado)
+    <div class="row-fluid">
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-body">
+                        Atenção
+                    </div>
+                    <div class="panel-footer">
+                        O parcelamento da dívida segue o disposto na Resolução nº 479/2003 do CONFEA.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.CpfCnpjAutuado, model => model.CpfCnpjAutuado)
+                <div class="controls">
+                    @Model.CpfCnpjAutuado.FormatarIeCpfCnpj()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.NomeAutuado, model => model.NomeAutuado)
+                <div class="controls">
+                    @Model.NomeAutuado
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ValorJulgamento, model => model.ValorJulgamento)
+                <div class="controls">
+                    @Model.ValorJulgamento.ToString("C")
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.QuantidadeParcela, model => model.QuantidadeParcela)
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.QuantidadeParcela, Model.SelectListParcelas, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.QuantidadeParcela, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div id="dvParcelas">
+
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <input id="btnGerar" type="button" value="Gerar Termo" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Visualizar", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            carregarParcelas();
+        });
+
+        $(document).on("change", "#QuantidadeParcela", function () {
+            carregarParcelas();
+        });
+
+        $(document).on("click", "#btnGerar", function () {
+            bootbox.confirm("Deseja realmente gerar o Termo de Confissão da Dívida em " + $("#QuantidadeParcela").val() + " vezes?", function (result) {
+                if (result) {
+                    $('#formTermo').submit();
+                }
+            });
+        });
+
+        function carregarParcelas() {
+            var divParcelas = $("#dvParcelas");
+            divParcelas.empty();
+            var quantidadeParcela = $("#QuantidadeParcela");
+
+            if (verificaValor(quantidadeParcela.val())) {
+                $("#dvParcelas").load(contentRoot + "ProcessoAutoInfracao/CalcularParcelamentoConfissaoDivida",
+                    { id: $("#ProcessoAutoInfracaoID").val(), quantidade: quantidadeParcela.val() });
+            }
+        }
+
+    </script>
+}

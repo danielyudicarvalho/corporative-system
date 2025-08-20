@@ -1,0 +1,487 @@
+﻿@using Application.ViewModel.Fiscalizacao.Auto
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Auto.Visualizar.VisualizarAutoInfracaoViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+
+    .collapsefiltro {
+        margin-bottom: 0;
+    }
+</style>
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Auto de Infração Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            @if (Model.EhFuncionarioCrea)
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "FichaVisita", new { id = Model.FichaVisitaID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Ficha de Visita" })
+            }
+
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.fa__fa_fonticons.MontarIcone(), "ImprimirPorResponsavel", "FichaVisita", new { id = Model.FichaVisitaID, cpfCnpj = Model.CpfCnpj }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Ficha de Visita" })
+            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), Model.PermissoesPagina, "Imprimir", new { id = Model.AutoInfracaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Auto" })
+
+            @if (Model.AutoJaFoiAssinado)
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FONT.MontarIcone(), "ImprimirAutoAssinado", "AutoInfracao", new { id = Model.Numero }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Auto Assinado" })
+            }
+
+            @if (Model.PodeApresentarDefesa)
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_COPY.MontarIcone(), "Apresentar", "DefesaRecurso", new { id = Model.NumeroProtocolo, Model.Numero, Model.CpfCnpj }, new { @class = "btn btn-info", title = "Apresentar Defesa", data_toggle = "tooltip", data_placement = "top" })
+            }
+
+            @if (Model.PodeGerarAISubstituto && Model.TemPermissao(EOperacao.SUBSTITUIR))
+            {
+                <button id="btnSubstituir" type="button" class="btn btn-info btnTooltip" title="Substituir Auto de Infração" data-placement="top" data-toggle="modal" data-target="#substituir-modal">
+                    <span class="glyphicon glyphicon-duplicate"></span>
+                </button>
+            }
+
+            @if (Model.PodeTrocarDeArea && Model.TemPermissao(EOperacao.SUBSTITUIR))
+            {
+                <button id="btnArea" type="button" class="btn btn-info btnTooltip" title="Alterar Câmara" data-placement="top" data-toggle="modal" data-target="#area-modal">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_HOME.MontarIcone())
+                </button>
+            }
+
+            @if (Model.PodeAlterarSituacao && Model.TemPermissao(EOperacao.ATIVAR))
+            {
+                <button id="btnAlterarSituacao" type="button" class="btn btn-info btnTooltip" title="Alterar Situação do Auto de Infração" data-placement="top" data-toggle="modal" data-target="#alterarSituacao-modal">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone())
+                </button>
+            }
+
+            @if (Model.TemPermissao("GerarBoleto"))
+            {
+                if (Model.PodeGerarBoleto)
+                {
+                    <button type="button" id="btnGerarBoletoAutoInfracao" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Gerar Boleto" data-mensagemconfirmacao="Deseja realmente gerar o boleto para o Auto de Infração?" data-idbtnsubmit="btnSubmitGerarBoletoAutoInfracao">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_WRENCH.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone())
+                    </button>
+                    @Ajax.RawAjaxActionLink(string.Empty, "GerarBoletoPelaVisualizacao", "AutoInfracao", new { id = Model.AutoInfracaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "gerarRelatorio", OnFailure = "error", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", id = "btnSubmitGerarBoletoAutoInfracao" })
+                }
+
+                if (Model.PodeImprimirBoleto)
+                {
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoleto", "AutoInfracao", new { id = Model.AutoInfracaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+                }
+            }
+            @if (Model.PodeInstruir && Model.TemPermissao("Instruir"))
+            {
+                <button id="btnInstrucao" type="button" class="btn btn-info btnTooltip" title="Instruir Auto de Infração" data-placement="top" data-toggle="modal" data-target="#instrucao-modal">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone())
+                </button>
+            }
+        </div>
+    </div>
+
+    @using (Html.BeginFiltro("Auto de Infração", "primary", false, true))
+    {
+        @Html.Partial("~/Views/Fiscalizacao/Auto/Visualizar/_AbaAuto.cshtml", Model)
+    }
+
+    <div class="row">
+        <div class="form-group col-md-12">
+            <ul class="nav nav-tabs" role="tablist" id="myTabs">
+                <li role="presentation" class="active"><a href="#historico" aria-controls="historico" role="tab" data-toggle="tab">Histórico</a></li>
+
+                @if (Model.AreasModalidade.Any())
+                {
+                    <li role="presentation"><a href="#area" aria-controls="auto" role="tab" data-toggle="tab">Câmara</a></li>
+                }
+
+                <li role="presentation"><a href="#defesa" aria-controls="defesa" role="tab" data-toggle="tab">Defesa</a></li>
+                <li role="presentation"><a href="#instrucao" aria-controls="instrucao" role="tab" data-toggle="tab">Instrução</a></li>
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane active" id="historico">
+                    <div id="dvGridHistorico">
+                        @Html.Partial("~/Views/Fiscalizacao/Auto/Visualizar/_AbaHistorico.cshtml", Model)
+                    </div>
+                </div>
+
+                @if (Model.AreasModalidade.Any())
+                {
+                    <div role="tabpanel" class="tab-pane" id="area">
+                        <div id="dvGridArea">
+                            @Html.Partial("~/Views/Fiscalizacao/Auto/Visualizar/_AbaArea.cshtml", Model)
+                        </div>
+                    </div>
+                }
+
+                <div role="tabpanel" class="tab-pane" id="defesa">
+                    <div id="dvGridDefesa">
+                        @Html.Partial("~/Views/Fiscalizacao/Auto/Visualizar/_AbaDefesa.cshtml", Model)
+                    </div>
+                </div>
+                <div role="tabpanel" class="tab-pane" id="instrucao">
+                    <div id="dvGridInstrucao">
+                        @Html.Partial("~/Views/Fiscalizacao/Auto/Visualizar/_AbaInstrucao.cshtml", Model)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        @if (Model.EhFuncionarioCrea)
+                        {
+                            <div class="form-group col-md-6">
+                                @Html.Label("Usuário:")
+                                <div class="controls">
+                                    @Model.UsuarioCadastro
+                                </div>
+                            </div>
+                        }
+
+                        <div class="form-group col-md-6">
+                            @Html.Label("Data:")
+                            <div class="controls">
+                                @Model.DataCadastro
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.DataAtualizacao.HasValue)
+        {
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            @if (Model.EhFuncionarioCrea)
+                            {
+                                <div class="form-group col-md-6">
+                                    @Html.Label("Usuário:")
+                                    <div class="controls">
+                                        @Model.UsuarioAtualizacao
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="form-group col-md-6">
+                                @Html.Label("Data:")
+                                <div class="controls">
+                                    @Model.DataAtualizacao
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            @(Model.EhFuncionarioCrea ? Html.ActionLink("Voltar", "Index", "AutoInfracao", null, new { @class = "btn btn-default" }) : Html.ActionLink("Voltar", "IndexResponsavel", "AutoInfracao", null, new { @class = "btn btn-default" }))
+        </div>
+    </div>
+</div>
+<div id="gerarRelatorio"></div>
+@Html.Partial("~/Views/Fiscalizacao/Auto/Substituir/_SubstituirModal.cshtml", Model.SubstituirViewModel)
+@Html.Partial("~/Views/Fiscalizacao/Auto/Area/_AreaModal.cshtml", Model.AreaViewModel)
+@Html.Partial("~/Views/Fiscalizacao/Auto/Situacao/_AlterarSituacaoModal.cshtml", Model.AlterarSituacaoViewModel)
+@Html.Partial("~/Views/Fiscalizacao/Auto/Instrucao/_InstrucaoModal.cshtml", new InstrucaoAtuoInfracaoViewModel { NumeroProtocolo = Model.NumeroProtocoloFormatado, AutoInfracaoID = Model.AutoInfracaoID })
+@Html.Partial("~/Views/Fiscalizacao/Auto/Complementacao/_ComplementacaoDefesaModal.cshtml", new ComplementarDefesaInstrucaoAIViewModel { AutoInfracaoID = Model.AutoInfracaoID })
+@Html.Partial("~/Views/Fiscalizacao/Auto/Complementacao/_ComplementacaoInstrucaoModal.cshtml", new ComplementarDefesaInstrucaoAIViewModel { AutoInfracaoID = Model.AutoInfracaoID })
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+
+    <script type="text/javascript">
+        //CKEDITOR.config.readOnly = true;
+
+        $("#Descricao", "#frmrInstruir").ckeditor();
+
+        $('.accordionfiltro').find(".collapse").collapse('hide');
+        if ($(".JustificativaTextArea").length > 0) {
+            $('.JustificativaTextArea').ckeditor({
+                removeButtons: 'Underline,JustifyCenter,Bold,Italic,Underline,Strike,Subscript,Superscript,RemoveFormat,Cut,Copy,Paste,PasteText,PasteFromWord,Undo,Redo,About,Link,Unlink,Anchor,Styles,Format,Font,FontSize,SpecialChar,TableTools,Tab,Table,Image,NumberedList,BulletedList,Outdent,Indent,Blockquote,CreateDiv,JustifyLeft,JustifyRight,JustifyBlock,BidiLtr,BidiRtl,InsertPre,a11yhelp,Scayt,wsc,HorizontalRule,spellchecker',
+                readOnly :'true'
+            });
+        }
+        $(".btnTooltip").tooltip();
+
+        function finalizarArea() {
+            $('#area-modal').modal('hide');
+            $('#myTabs li:eq(1) a').tab('show');
+        }
+
+        $("#Situacao").on("change", function() {
+
+            var dvArquivamento = $("#dvArquivamento");
+
+            if (this.value === '@((int) ESituacaoAutoInfracaoAlterar.ARQUIVADO)')
+                dvArquivamento.show("slow");
+            else {
+                $("#JustificativaArquivamento").val("");
+                $("#MotivoFiscalizacaoID").val("");
+                dvArquivamento.hide("slow");
+            }
+        });
+
+        $(document).on("click", "#btnGerarBoletoAutoInfracao", function () {
+            if ($(this).hasClass("disabled")) return;
+
+            var mensagemConfirmacao = $(this).data("mensagemconfirmacao");
+            var btnSubmit = $("#" + $(this).data("idbtnsubmit"));
+
+            bootbox.confirm(mensagemConfirmacao, function (result) {
+                if (result) btnSubmit.click();
+            });
+        });
+
+        $(document).on("show.bs.modal", "#instrucao-modal", function () {
+
+            $("#Descricao", "#frmrInstruir").val("");
+            $('#Anexos').fileinput('refresh');
+            limparAlertDismissible();
+            $.getJSON(window.contentRoot + "AutoInfracao/InicializarAnexoInstruir", function (data) {
+                if (data.status === "ok") return;
+            });
+
+        });
+
+        function finalizarInstrucao() {
+            $("#instrucao-modal").modal("hide");
+        }
+
+        $(document).on("change", "#TipoResponsavel", "#frmrComplementacaoInstrucao", function () {
+
+            $("#dvProfDefesa", "#frmrComplementacaoInstrucao").addClass("hide");
+            $("#dvEmpDefesa", "#frmrComplementacaoInstrucao").addClass("hide");
+            $("#ProfissionalPessoaID", "#frmrComplementacaoInstrucao").select2("val", "");
+            $("#EmpresaPessoaID", "#frmrComplementacaoInstrucao").select2("val", "");
+
+            if (!verificaValor(this)) return;
+
+            if (this.value === '389') {
+                $("#dvEmpDefesa", "#frmrComplementacaoInstrucao").removeClass("hide");
+            } else if (this.value === '391') {
+                $("#dvProfDefesa", "#frmrComplementacaoInstrucao").removeClass("hide");
+            }
+        });
+
+
+        $(document).on("change", "#TipoResponsavel", "#frmrComplementacaoDefesa", function () {
+
+            $("#dvProfDefesa", "#frmrComplementacaoDefesa").addClass("hide");
+            $("#dvEmpDefesa", "#frmrComplementacaoDefesa").addClass("hide");
+            $("#ProfissionalPessoaID", "#frmrComplementacaoDefesa").select2("val","");
+            $("#EmpresaPessoaID", "#frmrComplementacaoDefesa").select2("val","");
+
+            if (!verificaValor(this)) return;
+
+            if (this.value === '389') {
+                $("#dvEmpDefesa", "#frmrComplementacaoDefesa").removeClass("hide");
+            } else if(this.value ==='391') {
+                $("#dvProfDefesa", "#frmrComplementacaoDefesa").removeClass("hide");
+            }
+        });
+
+        $(document).on("show.bs.modal", "#complementacao-defesa-modal", function () {
+
+            $("#Observacao", "#frmrComplementacaoDefesa").val("");
+            $("#TipoResponsavel", "#frmrComplementacaoDefesa").select2("val","");
+            $("#ProfissionalPessoaID", "#frmrComplementacaoDefesa").select2({
+                language: "pt-BR",
+                placeholder: "Pesquise informando o Nome ou CPF",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: contentRoot + "AutoInfracao/Select2QueryProfissionalSistema",
+                    dataType: "json",
+                    delay: 500,
+                    data: function (params) {
+                        return { q: params.term, page: params.page };
+                    },
+                    processResults: function (data, page) {
+                        return { results: data };
+                    },
+                    cache: true
+                }
+            });
+
+            $("#EmpresaPessoaID", "#frmrComplementacaoDefesa").select2({
+                language: "pt-BR",
+                placeholder: "Pesquise informando o Nome, Razão ou CNPJ",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: contentRoot + "AutoInfracao/Select2QueryEmpresaSistema",
+                    dataType: "json",
+                    delay: 500,
+                    data: function (params) {
+                        return { q: params.term, page: params.page };
+                    },
+                    processResults: function (data, page) {
+                        return { results: data };
+                    },
+                    cache: true
+                }
+            });
+
+            $("#ArtID", "#frmrComplementacaoDefesa").select2({
+                language: "pt-BR",
+                placeholder: "Pesquise informando o Número, CPF ou Nome do profissional",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: contentRoot + "AutoInfracao/Select2QueryArt",
+                    dataType: "json",
+                    delay: 500,
+                    data: function (params) {
+                        return { q: params.term, page: params.page };
+                    },
+                    processResults: function (data, page) {
+                        return { results: data };
+                    },
+                    cache: true
+                }
+            });
+
+            $("#ProfissionalPessoaID", "#frmrComplementacaoDefesa").select2("val", "");
+            $("#EmpresaPessoaID", "#frmrComplementacaoDefesa").select2("val", "");
+            $("#ArtID", "#frmrComplementacaoDefesa").select2("val", "");
+            limparAlertDismissible();
+
+        });
+        function finalizarComplementacaoDefesa() {
+            $("#complementacao-defesa-modal").modal("hide");
+        }
+
+
+        $(document).on("show.bs.modal", "#complementacao-instrucao-modal", function () {
+
+            $("#Observacao", "#frmrComplementacaoInstrucao").val("");
+            $("#TipoResponsavel", "#frmrComplementacaoInstrucao").select2("val", "");
+            $("#ProfissionalPessoaID", "#frmrComplementacaoInstrucao").select2({
+                language: "pt-BR",
+                placeholder: "Pesquise informando o Nome ou CPF",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: contentRoot + "AutoInfracao/Select2QueryProfissionalSistema",
+                    dataType: "json",
+                    delay: 500,
+                    data: function (params) {
+                        return { q: params.term, page: params.page };
+                    },
+                    processResults: function (data, page) {
+                        return { results: data };
+                    },
+                    cache: true
+                }
+            });
+
+            $("#EmpresaPessoaID", "#frmrComplementacaoInstrucao").select2({
+                language: "pt-BR",
+                placeholder: "Pesquise informando o Nome, Razão ou CNPJ",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: contentRoot + "AutoInfracao/Select2QueryEmpresaSistema",
+                    dataType: "json",
+                    delay: 500,
+                    data: function (params) {
+                        return { q: params.term, page: params.page };
+                    },
+                    processResults: function (data, page) {
+                        return { results: data };
+                    },
+                    cache: true
+                }
+            });
+
+            $("#ArtID", "#frmrComplementacaoInstrucao").select2({
+                language: "pt-BR",
+                placeholder: "Pesquise informando o Número, CPF ou Nome do profissional",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: contentRoot + "AutoInfracao/Select2QueryArt",
+                    dataType: "json",
+                    delay: 500,
+                    data: function (params) {
+                        return { q: params.term, page: params.page };
+                    },
+                    processResults: function (data, page) {
+                        return { results: data };
+                    },
+                    cache: true
+                }
+            });
+
+            $("#ProfissionalPessoaID", "#frmrComplementacaoInstrucao").select2("val", "");
+            $("#EmpresaPessoaID", "#frmrComplementacaoInstrucao").select2("val", "");
+            $("#ArtID", "#frmrComplementacaoInstrucao").select2("val", "");
+            limparAlertDismissible();
+
+        });
+
+
+        function finalizarComplementacaoInstrucao() {
+            $("#complementacao-instrucao-modal").modal("hide");
+        }
+
+
+
+        (function ($, window, document) {
+            $(function () {
+                $("#Anexos").fileinput({
+                    language: "pt-BR",
+                    uploadUrl: window.contentRoot + "AutoInfracao/UploadAnexoInstruir",
+                    showCaption: false,
+                    showClose: false,
+                    uploadAsync: true,
+                    overwriteInitial: false,
+                    validateInitialCount: true,
+                    maxFileCount: 100,
+                    allowedFileExtensions: obterExtensoesAnexo(),
+                    showRemove: false
+                }).on("filesuccessremove", function (event, id) {
+                    var arquivoID = $("#" + id).find(".kv-file-remove").data("arquivoid");
+                    removerAnexo(arquivoID);
+                }).on("fileuploaded", function (event, data, previewId, index) {
+                    $("#" + previewId).find(".kv-file-remove").data("arquivoid", data.response.arquivoID);
+                });
+            });
+        }(window.jQuery, window, document));
+
+        function removerAnexo(arquivoID) {
+            $.getJSON(window.contentRoot + "AutoInfracao/RemoverAnexoInstruir", { id: arquivoID }, function (data) {
+                if (data.status === "ok") return;
+            });
+        }
+
+    </script>
+}

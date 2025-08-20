@@ -1,0 +1,35 @@
+﻿@using Commons.Util;
+@model Domain.Logic.Entities.Fiscalizacao.Comunicado.ComunicadoFiscalizacao
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+<table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+    <thead>
+        <tr>
+            <th>Data</th>
+            <th>Operação</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model.HistoricoComunicados.OrderByDescending(x => x.DataHistorico))
+        {
+            <tr>
+                <td width="15%">@h.DataHistorico</td>
+                <td width="15%">@h.AcaoHistoricoValorID.Descricao()</td>
+                <td>
+                    @if (h.AcaoPodeSerDetalhada)
+                    {
+                        using (Html.BeginFiltro("Detalhar", "primary", false, true))
+                        {
+                            @Html.Partial("~/Views/Fiscalizacao/Comunicado/Visualizar/_DetalharHistorico.cshtml", h)
+                        }
+                    }
+                    else
+                    {
+                        <span>Visualizar na aba de Defesa</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

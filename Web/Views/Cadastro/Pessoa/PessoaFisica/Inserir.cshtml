@@ -1,0 +1,319 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes.Cadastro
+@using MVC.Helpers
+@model Application.ViewModel.Cadastro.Pessoa.PessoaFisicaViewModel
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Pessoa Física</h3>
+        </div>
+    </div>
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.Action("ApresentarMensagem", "Home")
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @if (Model.PessoaID == 0)
+                        {
+                            @Html.EditorFor(model => model.CpfCnpj, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.CpfCnpj, "", new { @class = "text-danger" })
+                        }
+                        else
+                        {
+                            @(Model.CpfCnpj.FormatarIeCpfCnpj())
+                            @Html.HiddenFor(x => x.CpfCnpj)
+                            @Html.HiddenFor(x => x.PessoaID)
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Nome, model => model.Nome, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.EditorFor(model => model.Nome, new { htmlAttributes = new { maxlength = "200", @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Nome, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Email, model => model.Email, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.EditorFor(model => model.Email, new { htmlAttributes = new { maxlength = "100", @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.NomePai, model => model.NomePai, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.EditorFor(model => model.NomePai, new { htmlAttributes = new { maxlength = "200", @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.NomePai, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.NomeMae, model => model.NomeMae, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.EditorFor(model => model.NomeMae, new { htmlAttributes = new { maxlength = "200", @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.NomeMae, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.RG, model => model.RG, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.EditorFor(model => model.RG, new { htmlAttributes = new { maxlength = "30", @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.RG, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.DataEmissaoRG, model => model.DataEmissaoRG, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.TextBoxFor(x => x.DataEmissaoRG, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.DataEmissaoRG, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.OrgaoEmissorID, model => model.OrgaoEmissorID, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.DropDownListFor(x => x.OrgaoEmissorID, Model.OrgaoEmissores ?? Enumerable.Empty<SelectListItem>()  , "SELECIONE", new { @class = "form-control select2" })
+                        @Html.ValidationMessageFor(x => x.OrgaoEmissorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EUFRG, model => model.EUFRG, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(x => x.EUFRG, x => x.EUFRG, "SELECIONE", new { @class = "form-control select2" })
+                        @Html.ValidationMessageFor(x => x.EUFRG, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.PaisNacionalidadeID, model => model.PaisNacionalidadeID, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(x => x.PaisNacionalidadeID, x => x.PaisNacionalidadeID, "SELECIONE", new { @class = "form-control select2" })
+                        @Html.ValidationMessageFor(x => x.PaisNacionalidadeID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.PaisNaturalidadeID, model => model.PaisNaturalidadeID, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(x => x.PaisNaturalidadeID, x => x.PaisNaturalidadeID, "SELECIONE", new { @class = "form-control select2" })
+                        @Html.ValidationMessageFor(x => x.PaisNaturalidadeID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+            <div id="dvEstrangeiro" class="col-md-6 @(Model.PaisNaturalidadeID != null && Model.PaisNaturalidadeID != EPais.Brasil ? "" : "hide" )">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.Naturalidade, x => x.Naturalidade)
+                    <div class="controls">
+                        @Html.TextBoxFor(x => x.Naturalidade, new { maxlength = "20", @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.Naturalidade, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+
+            <div id="dvMunicipioNaturalidade" class="@(Model.PaisNaturalidadeID != EPais.Brasil ? "hide" : "")">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(x => x.UFNaturalidadeID, x => x.UFNaturalidadeID)
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(x => x.UFNaturalidadeID, x => x.UFNaturalidadeID, "SELECIONE", new { @class = "form-control select2" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        @Html.LabelFor(x => x.MunicipioNaturalidadeID, x => x.MunicipioNaturalidadeID)
+                        <div class="controls">
+                            @Html.DropDownListFor(x => x.MunicipioNaturalidadeID, Model.Municipios ?? Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control select2" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.DataNascimento, x => x.DataNascimento)
+                    <div class="controls">
+                        @Html.TextBoxFor(x => x.DataNascimento, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.DataNascimento, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.TipoSexoID, x => x.TipoSexoID)
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(x => x.TipoSexoID, x => x.TipoSexoID, "SELECIONE", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.TipoSexoID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.TipoEstadoCivilID, x => x.TipoEstadoCivilID)
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(x => x.TipoEstadoCivilID, x => x.TipoEstadoCivilID, "SELECIONE", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.TipoEstadoCivilID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.TipoSanguineoValorID, x => x.TipoSanguineoValorID)
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(x => x.TipoSanguineoValorID, x => x.TipoSanguineoValorID, "SELECIONE", new { @class = "form-control" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.FatorRHValorID, x => x.FatorRHValorID)
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(x => x.FatorRHValorID, x => x.FatorRHValorID, "SELECIONE", Model.FatorRHValorID.HasValue ? (object)new { @class = "form-control" } : new { @class = "form-control", disabled = "disabled" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.TipoNecessidadeEspecialValorID, x => x.TipoNecessidadeEspecialValorID)
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(x => x.TipoNecessidadeEspecialValorID, x => x.TipoNecessidadeEspecialValorID, "SELECIONE", new { @class = "form-control" }, false)
+                        @Html.ValidationMessageFor(x => x.TipoNecessidadeEspecialValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="alert alert-warning" role="alert">
+                Informe ao menos um Telefone
+            </div>
+            <div class="col-md-12">
+                @Html.Partial("~/Views/Cadastro/Componentes/Telefone/_Telefone.cshtml", Model.TelefoneViewModel)
+            </div>
+        </div>
+        <div class="row">
+            <div class="alert alert-warning" role="alert">
+                Informe ao menos um endereço do tipo CORRESPONDÊNCIA
+            </div>
+            <div class="col-md-12">
+                @Html.Partial("~/Views/Cadastro/Componentes/Endereco/_Endereco.cshtml", Model.EnderecoViewModel)
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "PessoaFisica", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+
+
+}
+
+@Html.Partial("~/Views/Cadastro/Componentes/Telefone/_CadastrarTelefone.cshtml", Model.TelefoneViewModel)
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/bootstrap-datepicker.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/bootstrap-datepicker-globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/locales/bootstrap-datepicker.pt-BR.min.js")" type="text/javascript"></script>
+
+    <script src="@Url.Content("~/Scripts/json2.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/json2.min.js")" type="text/javascript"></script>
+
+    @Content.Calendario("DataNascimento", Url)
+    @Content.Calendario("DataEmissaoRG", Url)
+
+    @Html.Partial("~/Views/Cadastro/Componentes/Endereco/_EnderecoScript.cshtml")
+
+    <script type="text/javascript">
+
+         $(document).ready(function () {
+            $('#CpfCnpj').mask("999.999.999-99");
+            $('#EnderecoViewModel_SalvarArea').val('True');
+
+        }).on("focus", ".inteiro", function () {
+            $(this).keypress(somenteNumeros);
+        });
+
+         $('#UFNaturalidadeID').on("change", function () {
+             var selectedUF = $(this).val();
+
+             if (verificaValor(selectedUF)) {
+                 $.get(contentRoot + "Municipio/ObterPorUnidadeFederativaID", { unidadeFederativaID: selectedUF }).success(function (data) {
+                     $('#MunicipioNaturalidadeID').empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                 });
+             }
+        });
+
+         $('#TipoSanguineoValorID').on("change", function () {
+            $('#FatorRHValorID').val('');
+            $('#FatorRHValorID').attr("disabled", "disabled");
+            var selected = $(this).val();
+            if (selected != null && selected != '')
+                $('#FatorRHValorID').removeAttr("disabled");
+        });
+
+
+        $('#PaisNaturalidadeID').on("change", function () {
+            $('#dvMunicipioNaturalidade').addClass('hide');
+            $('#UFNaturalidadeID').val('');
+            $("#UFNaturalidadeID").select2("val", "");
+            $('#MunicipioNaturalidadeID').val('');
+            $("#MunicipioNaturalidadeID").select2("val", "");
+            $('#dvEstrangeiro').addClass('hide');
+            $('#Naturalidade').val('');
+
+            var selected = $(this).val();
+
+            if (selected != null && selected != '') {
+
+                if (selected === '@((int) EPais.Brasil)')
+                    $('#dvMunicipioNaturalidade').removeClass('hide');
+                else
+                    $('#dvEstrangeiro').removeClass('hide');
+            }
+        });
+
+    </script>
+    @Html.Partial("~/Views/Cadastro/Componentes/Telefone/_TelefoneScript.cshtml")
+}

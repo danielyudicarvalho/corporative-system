@@ -1,0 +1,61 @@
+﻿@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+@if (Model.AnuidadesAtivas.Any())
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Anuidades</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Exercício</th>
+                                        <th>Data Prescrição</th>
+                                        <th>Valor Original</th>
+                                        <th>Valor Pago</th>
+                                        <th>Valor Devido</th>
+                                        <th>Total Parc. Pag</th>
+                                        <th>Total Parc. Em Aberto</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var anuidade in Model.AnuidadesAtivas.OrderByDescending(a => a.Exercicio))
+                                    {
+                                        <tr>
+                                            <td class="text-center">@anuidade.Exercicio</td>
+                                            <td class="text-center">@anuidade.DataPrescricao.ToShortDateString()</td>
+                                            <td class="text-right">@anuidade.ValorOriginal.ToString("C")</td>
+                                            <td class="text-right">@anuidade.ValorPago.ToString("C")</td>
+                                            <td class="text-right">@anuidade.ValorDevido.ToString("C")</td>
+                                            <td class="text-center">@anuidade.TotalParcelasPagas</td>
+                                            <td class="text-center">@anuidade.TotalParcelasEmAberto</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="2" class="text-right">Total</th>
+                                        <th class="text-right">@Model.AnuidadesAtivas.Sum(a => a.ValorOriginal).ToString("C")</th>
+                                        <th class="text-right">@Model.AnuidadesAtivas.Sum(a => a.ValorPago).ToString("C")</th>
+                                        <th class="text-right">@Model.AnuidadesAtivas.Sum(a => a.ValorDevido).ToString("C")</th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Não existem dados de anuidade!</strong></p>
+}

@@ -1,0 +1,60 @@
+﻿@using System.Web.Mvc.Html;
+@model Application.ViewModel.Cadastro.Pessoa.Juridica.Visualizar.VisualizarPessoaJuridicaViewModel
+@{
+    Layout = null;
+}
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#home" aria-controls="home" role="tab" data-toggle="tab">Dados Cadastrais</a></li>
+            @if (!Model.EhMatriz && Model.PessoaPaiID.HasValue)
+            {
+                <li role="presentation"><a href="#matriz" aria-controls="matriz" role="tab" data-toggle="tab">Matriz</a></li>
+            }
+            <li role="presentation"><a href="#atividadeeconomica" aria-controls="atividadeeconomica" role="tab" data-toggle="tab">Atividade Econômica</a></li>
+            <li role="presentation"><a href="#endereco" aria-controls="endereco" role="tab" data-toggle="tab">Endereço</a></li>
+            <li role="presentation"><a href="#telefone" aria-controls="telefone" role="tab" data-toggle="tab">Telefone</a></li>
+            <li role="presentation"><a href="#componenteempresa" aria-controls="componenteempresa" role="tab" data-toggle="tab">Componente</a></li>
+            <li role="presentation"><a href="#usuario" aria-controls="usuario" role="tab" data-toggle="tab">Usuário</a></li>
+            <li role="presentation"><a href="#contabancariachavepix" aria-controls="contabancariachavepix" role="tab" data-toggle="tab">Conta Bancária/Chave Pix</a></li>
+            <li role="presentation"><a href="#movimento" aria-controls="movimento" role="tab" data-toggle="tab">Movimento</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="home">
+                @Html.Partial("~/Views/Cadastro/Pessoa/PessoaJuridica/Visualizar/_DadosCadastrais.cshtml", Model)
+            </div>
+
+            @if (!Model.EhMatriz && Model.PessoaPaiID.HasValue)
+            {
+                <div role="tabpanel" class="tab-pane" id="matriz">
+                    @Html.Partial("~/Views/Cadastro/Pessoa/PessoaJuridica/Visualizar/_DadosMatriz.cshtml", Model)
+                </div>
+            }
+
+            <div role="tabpanel" class="tab-pane" id="atividadeeconomica">
+                @Html.Partial("~/Views/Cadastro/Pessoa/PessoaJuridica/Visualizar/_AtividadesEconomicas.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="endereco">
+                <br />
+                @Html.Partial("~/Views/Cadastro/Componentes/Endereco/_VisualizarEndereco.cshtml", Model.Enderecos)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="telefone">
+                <br />
+                @Html.Partial("~/Views/Cadastro/Componentes/Telefone/_TelefoneVisualizar.cshtml", Model.Telefones)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="componenteempresa">
+                @Html.Partial("~/Views/Cadastro/Pessoa/PessoaJuridica/Visualizar/_Componentes.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="usuario">
+                @Html.Partial("~/Views/Cadastro/Pessoa/PessoaJuridica/Visualizar/_Usuarios.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="contabancariachavepix">
+                @Html.Partial("~/Views/Cadastro/Pessoa/PessoaJuridica/Visualizar/_Contas.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="movimento">
+                @Html.Partial("~/Views/Cadastro/Pessoa/PessoaJuridica/Visualizar/_Movimentos.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>

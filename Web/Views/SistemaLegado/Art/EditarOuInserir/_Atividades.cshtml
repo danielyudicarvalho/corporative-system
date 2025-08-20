@@ -1,0 +1,45 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers
+@model List<Application.ViewModel.SistemaLegado.Art.EditarInserirArtAtividadeTecnicaSistemaLegadoViewModel>
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Objeto</th>
+                <th>Classificação</th>
+                <th>Nível</th>
+                <th>Quantidade</th>
+                <th>Unidade</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var atividadeTecnica in Model)
+            {
+                var idBotaoSubmit = string.Format("btnSubmit{0}", atividadeTecnica.Id);
+
+                <tr>
+                    <td>@string.Format("{0} - {1}", atividadeTecnica.Atividade, atividadeTecnica.DescricaoAtividade)</td>
+                    <td>@string.Format("{0} - {1}", atividadeTecnica.Codigo, atividadeTecnica.Classificacao)</td>
+                    <td>@string.Format("{0} - {1}", atividadeTecnica.Nivel, atividadeTecnica.DescricaoNivel)</td>
+                    <td class="text-right">@string.Format("{0:N4}", atividadeTecnica.Quantidade.StrToDecimalNull())</td>
+                    <td>@string.Format("{0} - {1}", atividadeTecnica.Unidade, atividadeTecnica.DescricaoUnidade)</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-default btnTooltip btnExcluirAtividadeTecnica" data-btnsubmit="@idBotaoSubmit" data-toggle="tooltip" data-placement="top" title="Excluir Atividade Técnica" data-mensagemconfirmacao="@string.Format("Deseja realmente excluir a atividade técnica <b>{0}</b>?", atividadeTecnica)">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone())
+                        </button>
+                        @Ajax.RawAjaxActionLink(string.Empty, "RemoverAtividadeTecnica", "ArtSistemaLegado", new { id = atividadeTecnica.Id }, new AjaxOptions { UpdateTargetId = "divListaAtividades", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "hide", id = idBotaoSubmit })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <strong>Nenhuma atividade cadastrada!</strong>
+}

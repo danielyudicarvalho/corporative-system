@@ -1,0 +1,119 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Tarefa.Anotacao.Manutencao.ConsultaAnotacaoTarefaViewModel
+
+<div class="page-header">
+    <h3>Controle de Anotações de Tarefas</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaPaginacao", "AnotacaoTarefa", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }, new { id = "formPesquisaAnotacao" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AreaID, model => model.AreaID, new { @for = "AreaID" })
+                    <div class="controls">
+                        @if (Model.Areas.Count == 1)
+                        {
+                            @Model.Areas.First().Text
+                            @Html.Hidden("AreaID", Model.Areas.First().Value)
+                        }
+                        else
+                        {
+                            @Html.DropDownListFor(model => model.AreaID, Model.Areas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.AreaID, string.Empty, new { @class = "text-danger" })
+                        }
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AreaFilhaID, new { @for = "AreaFilhaID" })
+                    <div class="controls">
+                        @if (Model.Areas.Count == 1)
+                        {
+                            @Html.DropDownListFor(model => model.AreaFilhaID, Model.AreasFilhas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                        }
+                        else
+                        {
+                            @Html.DropDownListFor(model => model.AreaFilhaID, Model.AreasFilhas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        }
+                        @Html.ValidationMessageFor(model => model.AreaFilhaID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.TarefaID, new { @for = "TarefaID" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.TarefaID, new { @class = "form-control", type = "number" })
+                        @Html.ValidationMessageFor(model => model.TarefaID)
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.SemAnotacao, new { @for = "SemAnotacao" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SemAnotacao, model => model.SemAnotacao, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SemAnotacao, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoVersaoValorID, new { @for = "TipoVersaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoVersaoValorID, model => model.TipoVersaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoVersaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.VersaoID, new { @for = "VersaoID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.VersaoID, new SelectList(Model.Versoes, "VersaoID", "Versao"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                        @Html.ValidationMessageFor(model => model.VersaoID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AmbienteTesteValorID, new { @for = "AmbienteTesteValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.AmbienteTesteValorID, model => model.AmbienteTesteValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.AmbienteTesteValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.UsuarioResponsavelID, new { @for = "UsuarioResponsavelID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.UsuarioResponsavelID, Model.Usuarios, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.UsuarioResponsavelID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Tarefa/Anotacao/Index.js"))
+}

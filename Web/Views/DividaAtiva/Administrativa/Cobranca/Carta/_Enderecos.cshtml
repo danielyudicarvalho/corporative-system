@@ -1,0 +1,47 @@
+﻿@model Application.ViewModel.DividaAtiva.Administrativa.Cobranca.GerarCartaCobrancaDividaAtivaViewModel
+@using Commons.Util;
+
+@if (Model.Enderecos.Any())
+{
+    <link href="~/Content/css/custom_radio_buttom.css" rel="stylesheet" />
+
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Tipo Endereço</th>
+                <th>Logradouro</th>
+                <th>Bairro</th>
+                <th>Número</th>
+                <th>Caixa Postal</th>
+                <th>Cep</th>
+                <th>Município</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var endereco in Model.Enderecos)
+            {
+                var ativoOuSelecionado = Model.Enderecos.Count == 1 || endereco.EnderecoID == Model.EnderecoCorrespondenciaID;
+                var ativo = ativoOuSelecionado ? "active" : string.Empty;
+
+                <tr>
+                    <td width="2%;" align="center">
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-default btn-xs @ativo">
+                                @Html.RadioButton("EnderecoCorrespondenciaID", endereco.EnderecoID, ativoOuSelecionado)
+                                <span class="glyphicon glyphicon-ok"></span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>@endereco.TipoEnderecoValorID.Descricao()</td>
+                    <td>@endereco.Logradouro</td>
+                    <td>@endereco.Bairro</td>
+                    <td>@endereco.Numero</td>
+                    <td>@endereco.CaixaPostal</td>
+                    <td>@endereco.Cep.FormatarCep()</td>
+                    <td>@endereco.MunicipioNome/@endereco.UnidadeFederativaID.Descricao()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

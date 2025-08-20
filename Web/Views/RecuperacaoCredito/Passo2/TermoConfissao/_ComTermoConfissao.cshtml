@@ -1,0 +1,63 @@
+﻿@using Application.ViewModel.RecuperacaoCredito.Passo2;
+@model RecuperacaoCreditoPasso2ViewModel
+
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.ComTermoConfissao, model => model.ComTermoConfissao, new { @for = "ComTermoConfissao" })
+        <div class="controls">
+            @Html.CheckBoxFor(model => model.ComTermoConfissao, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.ComTermoConfissao, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div id="divTermoConfissao" @Model.StyleDivComTermoConfissao>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.NumeroTermo, model => model.NumeroTermo, new { @for = "NumeroTermo" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.NumeroTermo, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.NumeroTermo, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.ValorTermoCelebrado, model => model.ValorTermoCelebrado, new { @for = "ValorTermoCelebrado" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.ValorTermoCelebrado, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.ValorTermoCelebrado, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.DataCelebracaoTermo, model => model.DataCelebracaoTermo, new { @for = "DataCelebracaoTermo" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.DataCelebracaoTermo, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.DataCelebracaoTermo, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.QuantidadeTotalParcelasTermo, model => model.QuantidadeTotalParcelasTermo, new { @for = "QuantidadeTotalParcelasTermo" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.QuantidadeTotalParcelasTermo, new { @class = "form-control inteiro" })
+                @Html.ValidationMessageFor(model => model.QuantidadeTotalParcelasTermo, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.QuantidadeTotalParcelasPagasTermo, model => model.QuantidadeTotalParcelasPagasTermo, new { @for = "QuantidadeTotalParcelasPagasTermo" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.QuantidadeTotalParcelasPagasTermo, new { @class = "form-control inteiro" })
+                @Html.ValidationMessageFor(model => model.QuantidadeTotalParcelasPagasTermo, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.ValorParcelaTermo, model => model.ValorParcelaTermo, new { @for = "ValorParcelaTermo" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.ValorParcelaTermo, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.ValorParcelaTermo, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div id="divParcelasTermoConfissao">
+        @Html.Partial("~/Views/RecuperacaoCredito/Passo2/TermoConfissao/_Parcelas.cshtml", Model)
+    </div>
+</div>

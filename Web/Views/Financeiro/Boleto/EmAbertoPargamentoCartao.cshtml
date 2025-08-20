@@ -1,0 +1,69 @@
+﻿@using MVC.Helpers;
+@using Commons.Util;
+@model Application.ViewModel.Financeiro.Boleto.BoletosEmAbertoCartaoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Boletos em Aberto</h3>
+    </div>
+</div>
+@Html.ValidationSummary(true, "", new { @class = "text-danger" })
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row">
+    <div class="col-md-12">
+
+
+        @if (Model.Boletos.Any())
+        {            
+
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Boleto</th>
+                        <th>Nosso Número</th>
+                        <th>Pagador</th>
+                        <th>Vencimento</th>
+                        <th>Valor</th>
+                        <th>Parcela</th>
+                        <th>Descrição</th>
+                        <th>Situação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var boleto in Model.Boletos)
+                    {
+                        <tr>                            
+                            <td class="text-center">@boleto.BoletoID</td>
+                            <td class="text-center">@boleto.NossoNumero</td>                            
+                            <td class="text-center">@boleto.DataVencimento.DateToStr()</td>
+                            <td class="text-right">@boleto.Valor.ToString("C")</td>                            
+                            <td>                               
+                            </td>
+                            
+                            <td class="text-center">
+                                
+
+                                
+                            </td>
+                        </tr>
+                        
+                    }
+                </tbody>
+            </table>
+          
+          
+        }
+        else
+        {
+            <p><strong>Nenhum registro encontrado!</strong></p>
+        }
+
+    </div>
+</div>
+<div id="gerarRelatorio"></div>
+
+@section scripts{
+}

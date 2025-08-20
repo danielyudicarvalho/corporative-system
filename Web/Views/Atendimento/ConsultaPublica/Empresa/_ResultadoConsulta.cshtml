@@ -1,0 +1,57 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.EmpresaSistema.ConsultaPublicaEmpresaSistemaViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Empresas.Any())
+{
+    <style>
+        .panel-group, .alert {
+             margin-bottom: 0;
+        }
+    </style>
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>N° do Registro</th>
+                <th>N° do Visto</th>
+                <th>Data Validade Visto</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Empresas)
+            {
+                <tr>
+                    <td>@item.Nome</td>
+                    <td class="text-center">@string.Format("{0}", string.IsNullOrWhiteSpace(item.NumeroRegistro) ? string.Format("{0}{1}", item.UFRegistroOrigemID.Descricao(), item.NumeroRegistroOrigem) : "MS" + item.NumeroRegistro)</td>
+                    <td class="text-center">@string.Format("{0}", string.IsNullOrWhiteSpace(item.NumeroVisto) ? string.Empty : string.Format("MS{0}", item.NumeroVisto))</td>
+                    <td class="text-center">@item.DataValidadeVisto.DateToStr()</td>
+                    <td class="text-center">@item.SituacaoEmpresaSistemaValorID.Descricao()</td>
+                    <td>
+                        @Html.Partial("~/Views/Atendimento/ConsultaPublica/Empresa/_ResponsaveisTecnicos.cshtml", item.ProfissionaisQuadroTecnicoValidos)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarEmpresaSistema", "ConsultaPublica", new { Model.NumeroRegistro, Model.NumeroVisto, Model.Nome, Model.ValorCaptcha, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        aplicarConfiguracaoCss();
+    </script>
+}
+else
+{
+    <div class="alert alert-info">Nenhuma empresa encontrada!</div>
+}

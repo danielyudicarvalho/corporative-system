@@ -1,0 +1,43 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util
+@model Domain.Logic.Entities.Cadastro.Curriculo.Curriculo
+
+<br />
+<fieldset>
+    <legend>Idiomas:</legend>
+
+    <div class="row">
+        <div class="col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped" style="margin-top:20px">
+                <thead>
+                    <tr>
+                        <th>Idioma</th>
+                        <th>Nível de Conhecimento</th>                        
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @if (Model.IdiomasCurriculo.Any())
+                    {
+                        foreach (var item in Model.IdiomasCurriculo.Where(x => x.SituacaoValorID == ESituacaoIdiomaCurriculo.ATIVO).OrderBy(x => x.Idioma.Nome))
+                        {
+                            <tr>
+                                <td>@item.Idioma.Nome</td>
+                                <td>@item.NivelValorID.Descricao()</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td>
+                                Nenhum registro cadastrado!
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</fieldset>

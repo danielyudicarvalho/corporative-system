@@ -1,0 +1,71 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Diaria
+@model Application.ViewModel.Diaria.PrestacaoConta.InserirDiariaPrestacaoContaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Itens.Any())
+{
+    var index = 0;
+
+    foreach (var item in Model.Itens)
+    {
+
+        var ehPdf = item.Anexos.Any() ? string.Join(",", item.Anexos.Select(a => a.EhPdf.ToString().ToLower())) : string.Empty;
+        var nomesAnexo = item.Anexos.Any() ? string.Join(",", item.Anexos.Select(a => a.NomeArquivo)) : string.Empty;
+        var arquivoIDs = item.Anexos.Any() ? string.Join(",", item.Anexos.Select(a => a.ArquivoID)) : string.Empty;
+
+        ehPdf = ehPdf.Contains(",") ? ehPdf : string.Format("{0},", ehPdf);
+        nomesAnexo = nomesAnexo.Contains(",") ? nomesAnexo : string.Format("{0},", nomesAnexo);
+        arquivoIDs = arquivoIDs.Contains(",") ? arquivoIDs : string.Format("{0},", arquivoIDs);
+
+
+        @Html.HiddenFor(x => x.Itens[index].DiariaSolicitacaoRoteiroID)
+        @Html.HiddenFor(x => x.Itens[index].MeioTransporteValorID)
+        @Html.HiddenFor(x => x.Itens[index].Roteiro)
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <strong>@item.MeioTransporteValorID.Descricao() - @item.Roteiro</strong>
+                </div>
+                <div class="panel-body">
+
+                    @if (item.MeioTransporteValorID == EMeioTransporte.Veículo_Próprio)
+                    {
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.Itens[index].Placa, model => model.Itens[index].Placa)
+                            <div class="controls">
+                                @Html.TextBoxFor(x => x.Itens[index].Placa, new { @class = "form-control placa" })
+                                @Html.ValidationMessageFor(model => model.Itens[index].Placa, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.Itens[index].Marca, model => model.Itens[index].Marca)
+                            <div class="controls">
+                                @Html.TextBoxFor(x => x.Itens[index].Marca, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.Itens[index].Marca, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.Itens[index].Modelo, model => model.Itens[index].Modelo)
+                            <div class="controls">
+                                @Html.TextBoxFor(x => x.Itens[index].Modelo, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.Itens[index].Modelo, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                    }
+
+                    <div class="col-md-12 form-group">
+                        @Html.LabelFor(model => model.Itens[index].Anexos, model => model.Itens[index].Anexos)
+                        <div class="controls">
+                            <input id="@string.Format("{0}-{1}", index, item.DiariaSolicitacaoRoteiroID)" data-id="@item.DiariaSolicitacaoRoteiroID" multiple type="file" class="multiple fileinputuploadautomatico" data-arquivoIdThumbs="@arquivoIDs" data-ehpdf="@ehPdf" data-nomesanexo="@nomesAnexo" accept="image/*, .pdf">
+                            @Html.ValidationMessageFor(model => model.Itens[index].Anexos, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        index++;
+    }
+}

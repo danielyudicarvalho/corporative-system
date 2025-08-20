@@ -1,0 +1,94 @@
+﻿@using Domain.Logic.ConstantTypes.Cadastro.Arquivo
+@model Application.ViewModel.Processo.Administrativo.Documento.DocumentoAnexoProcessoAdmViewModel
+@if (Model.Metadados != null && Model.Metadados.Any())
+{
+    <div>
+
+        @{
+            var index = 0;
+
+            foreach (var item in Model.Metadados)
+            {
+
+                <div class="row">
+                    @if (item.Metadado != null && item.Metadado.TipoMetaDadoValorID != null)
+                    {
+
+                        @Html.HiddenFor(x => x.Metadados[index].MetadadoID)
+                        @Html.HiddenFor(x => x.Metadados[index].TipoMetaDadoValorID)
+
+                        var classe = Model.Metadados[index].Metadado.EhObrigatorio ? "form-control" : "form-control opcional";
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>
+                                    @Model.Metadados[index].Metadado.Descricao:
+                                    @if (Model.Metadados[index].Metadado.EhObrigatorio)
+                                    {
+                                        <span style="color: red;" data-toggle="tooltip" data-placement="top" title="" data-original-title="É obrigatório o preenchimento dos campos marcados com *"> *</span>
+                                    }
+
+                                </label>
+                                @*@Html.Label(Model.Metadados[index].Metadado.Descricao, Model.Metadados[index].Metadado.Descricao)*@
+                                @switch (item.Metadado.TipoMetaDadoValorID)
+                                {
+                                    case ETipoMetadado.Texto:
+                                        <div class="controls">
+                                            @Html.TextAreaFor(x => x.Metadados[index].Texto, new {@class = classe, maxlength = "200"})
+                                            @Html.ValidationMessageFor(x => x.Metadados[index].Texto, "", new {@class = "text-danger"})
+                                        </div>
+                                        break;
+                                    case ETipoMetadado.CPF:
+                                        <div class="controls">
+                                            @Html.TextBoxFor(x => x.Metadados[index].Texto, new {@class = classe + " cpf"})
+                                            @Html.ValidationMessageFor(x => x.Metadados[index].Texto, "", new {@class = "text-danger"})
+                                        </div>
+                                        break;
+                                    case ETipoMetadado.CNPJ:
+                                        <div class="controls">
+                                            @Html.TextBoxFor(x => x.Metadados[index].Texto, new {@class = classe + " cnpj"})
+                                            @Html.ValidationMessageFor(x => x.Metadados[index].Texto, "", new {@class = "text-danger"})
+                                        </div>
+                                        break;
+                                    case ETipoMetadado.Data:
+                                        <div class="controls">
+                                            @Html.TextBoxFor(x => x.Metadados[index].Data, new {@class = classe + " calendario"})
+                                            @Html.ValidationMessageFor(x => x.Metadados[index].Data, "", new {@class = "text-danger"})
+                                        </div>
+                                        break;
+                                    case ETipoMetadado.Logico:
+                                        <div class="controls">
+                                            @Html.CheckBoxFor(x => x.Metadados[index].Logico, new {@class = classe + " logico"})
+                                            @Html.ValidationMessageFor(x => x.Metadados[index].Logico, "", new {@class = "text-danger"})
+                                        </div>
+                                        break;
+                                    case ETipoMetadado.Inteiro:
+                                        <div class="controls">
+                                            @Html.TextBoxFor(x => x.Metadados[index].Inteiro, new {@class = classe + " inteiro", maxlength = "9"})
+                                            @Html.ValidationMessageFor(x => x.Metadados[index].Inteiro, "", new {@class = "text-danger"})
+                                        </div>
+
+                                        break;
+                                    case ETipoMetadado.Decimal:
+                                        <div class="controls">
+                                            @Html.TextBoxFor(x => x.Metadados[index].Decimal, new {@class = classe + " decimal"})
+                                            @Html.ValidationMessageFor(x => x.Metadados[index].Decimal, "", new {@class = "text-danger"})
+                                        </div>
+                                        break;
+                                    case null:
+                                        break;
+                                }
+                            </div>
+                        </div>
+                    }
+
+                </div>
+
+                index++;
+            }
+        }
+
+    </div>
+
+}
+
+

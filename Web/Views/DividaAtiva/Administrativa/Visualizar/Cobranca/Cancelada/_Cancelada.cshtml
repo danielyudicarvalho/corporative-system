@@ -1,0 +1,58 @@
+﻿@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaCobrancaCanceladaViewModel
+
+@if (Model.CobrancasCanceladas.Any(c => c.TipoCobrancaValorID == Model.TipoCobrancaValorID))
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Canceladas", "danger", false, false))
+            {
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Data Cancelamento</th>
+                            <th>Usuário Cancelamento</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cobrancaCancelada in Model.CobrancasCanceladas.Where(c => c.TipoCobrancaValorID == Model.TipoCobrancaValorID).OrderByDescending(c => c.DataAtualizacao))
+                        {
+                            <tr>
+                                <td class="text-center">@cobrancaCancelada.DataAtualizacao</td>
+                                <td>@cobrancaCancelada.UsuarioAtualizacao</td>
+                                <td>
+                                    @using (Html.BeginFiltro("Detalhar", "danger", false, false))
+                                    {
+                                        switch (Model.TipoCobrancaValorID)
+                                        {
+                                            case ETipoCobrancaDividaAtiva.CDA:
+                                            case ETipoCobrancaDividaAtiva.CDA_Residual:
+                                                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Cancelada/_DetalharCDACancelada.cshtml", cobrancaCancelada)
+                                                break;
+                                            case ETipoCobrancaDividaAtiva.CADIN:
+                                                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Cancelada/_DetalharCADINCancelado.cshtml", cobrancaCancelada)
+                                                break;
+                                            case ETipoCobrancaDividaAtiva.Carta_de_Cobrança:
+                                                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Cancelada/_DetalharCartaCobrancaCancelada.cshtml", cobrancaCancelada)
+                                                break;
+                                            case ETipoCobrancaDividaAtiva.Notificação_de_Inscrição:
+                                                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Cancelada/_DetalharNotificacaoInscricaoCancelada.cshtml", cobrancaCancelada)
+                                                break;
+                                            case ETipoCobrancaDividaAtiva.Termo_de_Inscrição:
+                                                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Cancelada/_DetalharTermoInscricaoCancelado.cshtml", cobrancaCancelada)
+                                                break;
+                                            case ETipoCobrancaDividaAtiva.Protesto:
+                                                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Cancelada/_DetalharProtestoCancelado.cshtml", cobrancaCancelada)
+                                                break;
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}

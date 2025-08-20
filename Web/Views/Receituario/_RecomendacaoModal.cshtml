@@ -1,0 +1,228 @@
+﻿@using System.Collections.Concurrent
+@using MVC.Helpers
+@model Application.ViewModel.Receituario.RecomendacaoTecnicaViewModel
+<div id="recomendacao-modal" class="modal fade">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Recomendação Técnica</h4>
+            </div>
+
+            @using (Ajax.BeginForm("Recomendacao", "ReceitaAgronomica"
+                , new AjaxOptions
+                {
+                    InsertionMode = InsertionMode.Replace,
+                    HttpMethod = "POST",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    OnFailure = "error",
+                    OnSuccess = "limparCampos",
+                    UpdateTargetId = "dvRecomendacoes"
+                },
+
+               new { id = "frmReco" }))
+            {
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-12">
+                                @Html.HiddenFor(x => x.ReceitaID)
+                                @Html.HiddenFor(x => x.DiagnosticoDescricao)
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.DiagnosticoIDIAGRO, model => model.DiagnosticoIDIAGRO)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.DiagnosticoIDIAGRO, Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.DiagnosticoIDIAGRO, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.NomePopularDiagnostico, model => model.NomePopularDiagnostico)
+                                    <div class="controls">
+                                        @Html.TextBoxFor(model => model.NomePopularDiagnostico,new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.NomePopularDiagnostico, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.ProdutoIDIAGRO, model => model.ProdutoIDIAGRO)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.ProdutoIDIAGRO, Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.ProdutoIDIAGRO, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.AreaTratar, model => model.AreaTratar)
+                                    <div class="controls">
+                                        @Html.TextBoxFor(model => model.AreaTratar, new { @class = "form-control decimal13" })
+                                        @Html.ValidationMessageFor(model => model.AreaTratar, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.UnidadeMedidaDoseID, model => model.UnidadeMedidaDoseID)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.UnidadeMedidaDoseID,Model.Unidades ?? Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.UnidadeMedidaDoseID, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.Dose, model => model.Dose, new { @class = "label-form"})
+                                    <div class="controls">
+                                        @Html.TextBoxFor(model => model.Dose, new {@class = "form-control decimal184"})
+                                        @Html.ValidationMessageFor(model => model.Dose, "", new {@class = "text-danger"})
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.UnidadeMedidaTotalID, model => model.UnidadeMedidaTotalID)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.UnidadeMedidaTotalID, Model.UnidadesTotal ?? Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.UnidadeMedidaTotalID, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.QuantidadeTotal, model => model.QuantidadeTotal)
+                                    <div class="controls">
+                                        @Html.TextBoxFor(model => model.QuantidadeTotal, new { @class = "form-control decimal184" })
+                                        @Html.ValidationMessageFor(model => model.QuantidadeTotal, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.IntervaloSeguranca, model => model.IntervaloSeguranca, new { @class = "label-form"})
+                                    <div class="controls">
+                                        @Html.TextBoxFor(model => model.IntervaloSeguranca, new {maxlength = "3", @class = "form-control inteiro"})
+                                        @Html.ValidationMessageFor(model => model.IntervaloSeguranca, "", new {@class = "text-danger"})
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.UnidadeMedidaVolumeCaladaID, model => model.UnidadeMedidaVolumeCaladaID, new { @class = "label-form"})
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.UnidadeMedidaVolumeCaladaID, Model.Unidades ?? Enumerable.Empty<SelectListItem>(), "SELECIONE", new {@class = "form-control"})
+                                        @Html.ValidationMessageFor(model => model.UnidadeMedidaVolumeCaladaID, "", new {@class = "text-danger"})
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.VolumeCalda, model => model.VolumeCalda, new { @class = "label-form"})
+                                    <div class="controls">
+                                        @Html.TextBoxFor(model => model.VolumeCalda, new {@class = "form-control decimal182"})
+                                        @Html.ValidationMessageFor(model => model.VolumeCalda, "", new {@class = "text-danger"})
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                               
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.ClasseAgronomicaIDIAGRO, model => model.ClasseAgronomicaIDIAGRO)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.ClasseAgronomicaIDIAGRO, Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.ClasseAgronomicaIDIAGRO, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.ClasseToxicologicaIDIAGRO, model => model.ClasseToxicologicaIDIAGRO)
+                                    @Html.HiddenFor(x => x.ClasseToxicologicaIDIAGRO)
+                                    <div class="controls" id="divClasseToxicologicaIDIAGRO">
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="col-md-4" id="divModalidadeIDIAGRO">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.ModalidadeIDIAGRO, model => model.ModalidadeIDIAGRO)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.ModalidadeIDIAGRO, Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.ModalidadeIDIAGRO, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4" id="divModalidadeAplicacaoID" style="display: none;">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.ModalidadeAplicacaoID, model => model.ModalidadeAplicacaoID)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.ModalidadeAplicacaoID, Model.Modalidades ?? Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.ModalidadeAplicacaoID, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.NumeroAplicacao, model => model.NumeroAplicacao, new { @class = "label-form"})
+                                    <div class="controls">
+                                        @Html.TextBoxFor(model => model.NumeroAplicacao, new {@class = "form-control inteiro"})
+                                        @Html.ValidationMessageFor(model => model.NumeroAplicacao, "", new {@class = "text-danger"})
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="dvInstrucao" class="row hide">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.InstrucoesAplicacaoAerea, model => model.InstrucoesAplicacaoAerea)
+                                    <div class="controls">
+                                        @Html.TextAreaFor(model => model.InstrucoesAplicacaoAerea, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.InstrucoesAplicacaoAerea, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.EpocaAplicacao, model => model.EpocaAplicacao)
+                                    <div class="controls">
+                                        @Html.TextAreaFor(model => model.EpocaAplicacao, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.EpocaAplicacao, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.Observacao, model => model.Observacao)
+                                    <div class="controls">
+                                        @Html.TextAreaFor(model => model.Observacao, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.Observacao, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Adicionar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

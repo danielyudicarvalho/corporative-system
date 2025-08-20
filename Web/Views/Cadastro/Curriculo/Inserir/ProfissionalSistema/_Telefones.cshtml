@@ -1,0 +1,39 @@
+﻿@model Application.ViewModel.Cadastro.Curriculo.Inserir.CurriculoViewModel
+
+<br />
+<fieldset>
+    <legend>Meus Telefones: (Selecione um ou mais telefones que deseje apresentar no currículo)</legend>
+
+    <div class="row">
+        <div class="col-md-4">
+
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Telefone</th>
+                        <th>Selecione</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.ProfissionalSistema.TelefonesValidos.OrderBy(x => x.DDD).ThenBy(x => x.Numero))
+                    {
+                        var checado = "";
+                        if (Model.TelefoneIDSelecionados.Any(x => x == item.TelefoneID))
+                        {
+                            checado = "checked";
+                        }
+                        <tr>
+                            <td>
+                                (@item.DDD) @item.Numero
+                            </td>
+                            <td>
+                                <input type="checkbox" name="TelefoneIDSelecionados" value="@item.TelefoneID" @checado>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</fieldset>

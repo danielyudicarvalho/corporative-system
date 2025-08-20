@@ -1,0 +1,46 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.AlcadaAprovacao.Manutencao.ConsultaDiariaAlcadaAprovacaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Alcadas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Área</th>
+                <th>Tipo Participação</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var alcadaAprovacao in Model.Alcadas)
+            {
+                <tr>
+                    <td>@alcadaAprovacao.Area</td>
+                    <td>@alcadaAprovacao.TipoParticipacaoValorID.Descricao()</td>
+                    <td>@alcadaAprovacao.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = alcadaAprovacao.DiariaAlcadaAprovacaoID })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaDiariaAlcadaAprovacaoPaginacao", "DiariaAlcadaAprovacao", new { Model.AreaID, Model.TipoParticipacaoValorID, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem alçadas de aprovação para esta consulta!</strong>
+    <br />
+}

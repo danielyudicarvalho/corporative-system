@@ -1,0 +1,109 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model VisualizarProcessoAIJulgamentoViewModel
+
+@if (!string.IsNullOrWhiteSpace(Model.Relato) || Model.SituacaoRelatoValorID.HasValue || Model.SituacaoPenalidadeRelatoValorID.HasValue)
+{
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Relato", "primary", false, true))
+        {
+            <div class="row">
+                @if (Model.SituacaoRelatoValorID.HasValue && Model.SituacaoPenalidadeRelatoValorID.HasValue)
+                {
+                    <div class="col-md-12 form-group">
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.Label("Situação:")
+                                <div class="controls">
+                                    @Model.SituacaoRelatoValorID.Descricao()
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.MotivoAlterarSituacaoRelato) || !string.IsNullOrWhiteSpace(Model.JustificativaAlterarSituacaoRelato))
+                            {
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Motivo:")
+                                    <div class="controls">
+                                        @Model.MotivoAlterarSituacaoRelato
+                                    </div>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Usuário:")
+                                    <div class="controls">
+                                        @Model.UsuarioAlterarSituacaoRelato
+                                    </div>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Data:")
+                                    <div class="controls">
+                                        @Model.DataAlterarSituacaoRelato
+                                    </div>
+                                </div>
+                                <div class="col-md-12 form-group">
+                                    @Html.Label("Justificativa:")
+                                    <div class="controls">
+                                        @Html.TextArea("TextoJustificativaSituacaoRelato", Model.JustificativaAlterarSituacaoRelato, new { @class = "form-control", @readonly = "readonly", rows = 5, cols = 5 })
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-12 form-group">
+                        @using (Html.BeginFiltro("Penalidade", "primary", false, true))
+                        {
+                            <div class="row">
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Situação:")
+                                    <div class="controls">
+                                        @Model.SituacaoPenalidadeRelatoValorID.Descricao()
+                                    </div>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Motivo:")
+                                    <div class="controls">
+                                        @Model.MotivoPenalidadeRelato
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else if (Model.SituacaoRelatoValorID.HasValue)
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Situação:")
+                        <div class="controls">
+                            @Model.SituacaoRelatoValorID.Descricao()
+                        </div>
+                    </div>
+                }
+                else if (Model.SituacaoPenalidadeRelatoValorID.HasValue)
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Situação:")
+                        <div class="controls">
+                            @Model.SituacaoPenalidadeRelatoValorID.Descricao()
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Motivo:")
+                        <div class="controls">
+                            @Model.MotivoPenalidadeRelato
+                        </div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.Relato))
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Relato:")
+                        <div class="controls">
+                            <button type="button" class="btn btn-info visualizarRelato" data-toggle="tooltip" data-placement="top" data-titulo="@Model.TituloRelato" data-texto="@Model.Relato" title="Visualizar Relato">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone())</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}

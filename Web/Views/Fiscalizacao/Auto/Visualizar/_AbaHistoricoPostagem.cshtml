@@ -1,0 +1,225 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Anexo;
+@using Commons.Util;
+@model Application.ViewModel.Fiscalizacao.Auto.Visualizar.VisualizarAutoInfracaoViewModel
+
+<br />
+
+
+@if (Model.PublicacaoDiarioOficial != null)
+{
+    using (Html.BeginFiltro("Publicação em Diário Oficial", "info", false, true))
+    {
+        <div class="row">
+
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.PublicacaoDiarioOficial.TipoPublicacaoDiarioOficialValorID)
+                <div class="controls">
+                    @Model.PublicacaoDiarioOficial.TipoPublicacaoDiarioOficialValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.PublicacaoDiarioOficial.TipoDocumentoValorID)
+                <div class="controls">
+                    @Model.PublicacaoDiarioOficial.TipoDocumentoValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.PublicacaoDiarioOficial.SituacaoValorID)
+                <div class="controls">
+                    @Model.PublicacaoDiarioOficial.SituacaoValorID.Descricao()
+                </div>
+            </div>
+
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.PublicacaoDiarioOficial.Edicao)
+                <div class="controls">
+                    @Model.PublicacaoDiarioOficial.Edicao
+                </div>
+            </div>
+
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.PublicacaoDiarioOficial.Secao)
+                <div class="controls">
+                    @Model.PublicacaoDiarioOficial.Secao
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.PublicacaoDiarioOficial.Pagina)
+                <div class="controls">
+                    @Model.PublicacaoDiarioOficial.Pagina
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.PublicacaoDiarioOficial.Link)
+                <div class="controls">
+                    @Model.PublicacaoDiarioOficial.Link
+                </div>
+            </div>
+
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.PublicacaoDiarioOficial.DataPublicacao)
+                <div class="controls">
+                    @Model.PublicacaoDiarioOficial.DataPublicacao.DateToStr()
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@if (Model.ControlesPostagem.Any())
+{
+    if (Model.UltimoControlePostagem != null)
+    {
+        using (Html.BeginFiltro("Última Postagem", "info", false, true))
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Numero AR</th>
+                            <th>Endereço</th>
+                            <th>Dt Cadastro</th>
+                            <th>Usuário Cadastro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-center">@Model.UltimoControlePostagem.NumeroARComMascara</td>
+                            <td>@Model.UltimoControlePostagem.EnderecoCompleto</td>
+                            <td class="text-center">@Model.UltimoControlePostagem.DataCadastroAR.ToShortDateString()</td>
+                            <td>@Model.UltimoControlePostagem.UsuarioCadastroAR</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4">
+                                @using (Html.BeginFiltro("Detalhar", "primary", false, true))
+                                {
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Dt Postagem</th>
+                                                <th>Usuário Postagem</th>
+                                                <th>Dt Recebimento</th>
+                                                <th>Usuário Recebimento</th>
+                                                <th>Dt Devolução</th>
+                                                <th>Usuário Devolução</th>
+                                                <th>Motivos</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="text-center">@Model.UltimoControlePostagem.DataPostagem.DateToStr()</td>
+                                                <td>@Model.UltimoControlePostagem.UsuarioPostagem</td>
+                                                <td class="text-center">@Model.UltimoControlePostagem.DataRecebimento.DateToStr()</td>
+                                                <td>@Model.UltimoControlePostagem.UsuarioRecebimento </td>
+                                                <td class="text-center">@Model.UltimoControlePostagem.DataDevolucao.DateToStr()</td>
+                                                <td>@Model.UltimoControlePostagem.UsuarioDevolucao</td>
+                                                <td>
+                                                    @if (Model.UltimoControlePostagem.MotivosDevolucao.Any())
+                                                    {
+                                                        <ul>
+                                                            @foreach (var motivoDevolucao in Model.UltimoControlePostagem.MotivosDevolucao)
+                                                            {
+                                                                <li>@motivoDevolucao</li>
+                                                            }
+                                                        </ul>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                    if (Model.UltimoControlePostagem.Anexos.Any())
+                                    {
+                                        var anexoViewModel = new AnexoViewModel { Anexos = Model.UltimoControlePostagem.Anexos, TituloAnexo = "Anexos" };
+                                        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+    else
+    {
+        <p><strong>Não existe controle de postagem ativo!</strong></p>
+    }
+
+    if (Model.ControlesPostagem.Any(p => p.ControlePostagemID != Model.ControlePostagemAutoInfracaoID))
+    {
+        using (Html.BeginFiltro("Histórico", "info", false, true))
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Numero AR</th>
+                            <th>Endereço</th>
+                            <th>Dt Cadastro</th>
+                            <th>Usuário Cadastro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var controlePostagem in Model.ControlesPostagem.Where(p => p.ControlePostagemID != Model.ControlePostagemAutoInfracaoID).OrderByDescending(x => x.DataCadastroAR))
+                        {
+                            <tr>
+                                <td class="text-center">@controlePostagem.NumeroARComMascara</td>
+                                <td>@controlePostagem.EnderecoCompleto</td>
+                                <td class="text-center">@controlePostagem.DataCadastroAR.ToShortDateString()</td>
+                                <td>@controlePostagem.UsuarioCadastroAR</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4">
+                                    @using (Html.BeginFiltro("Detalhar", "primary", false, true))
+                                    {
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Dt Postagem</th>
+                                                    <th>Usuário Postagem</th>
+                                                    <th>Dt Recebimento</th>
+                                                    <th>Usuário Recebimento</th>
+                                                    <th>Dt Devolução</th>
+                                                    <th>Usuário Devolução</th>
+                                                    <th>Motivos</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="text-center">@controlePostagem.DataPostagem.DateToStr()</td>
+                                                    <td>@controlePostagem.UsuarioPostagem</td>
+                                                    <td class="text-center">@controlePostagem.DataRecebimento.DateToStr()</td>
+                                                    <td>@controlePostagem.UsuarioRecebimento</td>
+                                                    <td class="text-center">@controlePostagem.DataDevolucao.DateToStr()</td>
+                                                    <td>@controlePostagem.UsuarioDevolucao</td>
+                                                    <td>
+                                                        @if (controlePostagem.MotivosDevolucao.Any())
+                                                        {
+                                                            <ul>
+                                                                @foreach (var motivoDevolucao in controlePostagem.MotivosDevolucao)
+                                                                {
+                                                                    <li>@motivoDevolucao</li>
+                                                                }
+                                                            </ul>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+
+                                        if (controlePostagem.Anexos.Any())
+                                        {
+                                            var anexoViewModel = new AnexoViewModel { Anexos = controlePostagem.Anexos, TituloAnexo = "Anexos" };
+                                            @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+}

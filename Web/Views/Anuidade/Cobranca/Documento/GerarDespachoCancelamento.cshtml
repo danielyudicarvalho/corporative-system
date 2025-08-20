@@ -1,0 +1,20 @@
+﻿@using MVC.Helpers;
+@model Application.ViewModel.Anuidade.Cobranca.GerarDocumentoAnuidadeCobrancaViewModel
+
+<div class="page-header">
+    <h3>Gerar Despacho de Cancelamento</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("GerarDespachoCancelamento", "AnuidadeCobranca", FormMethod.Post))
+{
+    @Html.Partial("~/Views/Anuidade/Cobranca/Documento/_GerarDocumento.cshtml", Model)
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/ckeditor.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/adapters/jquery.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/configuracao.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anuidade/Cobranca/GerarDespachoCancelamento.js"))
+}

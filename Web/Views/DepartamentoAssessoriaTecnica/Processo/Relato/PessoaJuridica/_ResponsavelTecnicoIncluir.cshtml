@@ -1,0 +1,21 @@
+﻿@model Application.ViewModel.Atendimento.MontagemProcesso.ModalInformacoesComplementaresResponsavelTecnicoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null)
+{
+    using (Ajax.BeginForm("AdicionarResponsavelTecnico", "Processo", null, new AjaxOptions
+    {
+        InsertionMode = InsertionMode.Replace,
+        HttpMethod = "POST",
+        OnComplete = "finalizarRequisicaoAjax",
+        OnSuccess = "onSucessAdicionarResponsavelTecnico",
+        UpdateTargetId = "divInformacoesComplementaresResponsaveisTecnicos",
+        OnFailure = "error"
+    }, new { id = "formIncluirResponsavelTecnico" }))
+    {
+        @Html.HiddenFor(model => model.ProcessoID)
+        @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaJuridica/_ResponsavelTecnico.cshtml", Model)
+    }
+}

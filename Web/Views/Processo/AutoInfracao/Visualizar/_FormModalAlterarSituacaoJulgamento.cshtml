@@ -1,0 +1,45 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.AutoInfracao.Julgamento.AlterarSituacaoJulgamentoProcessoAIViewModel
+
+@Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+@Html.Hidden("SituacaoAtualPenalidadeValorID", (int?)Model.SituacaoAtualPenalidadeValorID)
+@Html.HiddenFor(model => model.ProcessoMotivoAtualID)
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.Label("Situação Atual:")
+            <div class="controls">
+                @Model.SituacaoAtualPenalidadeValorID.Descricao()
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.DescricaoProcessoMotivoAtual))
+        {
+            <div class="col-md-6 form-group">
+                @Html.Label("Motivo Atual:")
+                <div class="controls">
+                    @Model.DescricaoProcessoMotivoAtual
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.NovaSituacaoPenalidadeValorID, model => model.NovaSituacaoPenalidadeValorID, new { @for = "NovaSituacaoPenalidadeValorID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.NovaSituacaoPenalidadeValorID, model => model.NovaSituacaoPenalidadeValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.NovaSituacaoPenalidadeValorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group" id="divNovoProcessoMotivo" style="display: @string.Format("{0}", Model.ProcessoMotivoAtualID.HasValue ? "block" : "none");">
+            @Html.LabelFor(x => x.NovoProcessoMotivoID, x => x.NovoProcessoMotivoID, new { @for = "NovoProcessoMotivoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.NovoProcessoMotivoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.NovoProcessoMotivoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</div>

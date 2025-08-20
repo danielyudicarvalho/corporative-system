@@ -1,0 +1,53 @@
+﻿@model Application.ViewModel.Atendimento.MontagemProcesso.MontagemProcessoViewModel
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Atendimento
+@using Domain.Logic.ConstantTypes.Cadastro
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Solicitacao.Servico.TipoPessoaValorID == ETipoPessoa.FÍSICA && Model.MontagemPessoaFisicaViewModel.Titulos != null)
+{
+    if (Model.MontagemPessoaFisicaViewModel.Titulos != null && Model.MontagemPessoaFisicaViewModel.Titulos.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Instituição</th>
+                        <th>Curso</th>
+                        <th>Título</th>
+                        <th>Data Colação/Conclusão</th>
+                        <th>Atribuição</th>
+                        <th>Restrição</th>
+
+                        @if (Model.Solicitacao.ServicoID == (int)EServicoPF.Revisão_de_Atribuição)
+                        {
+                            <th>Com Permissão de Georreferenciamento?</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.MontagemPessoaFisicaViewModel.Titulos)
+                    {
+                        <tr>
+                            <td>@string.Format("{0}", item.SolicitacaoItemRegistro.InstituicaoCampusID.HasValue ? item.SolicitacaoItemRegistro.InstituicaoCampus.Nome : item.SolicitacaoItemRegistro.DescricaoInstituicao)</td>
+                            <td>@string.Format("{0}", item.SolicitacaoItemRegistro.CursoID.HasValue ? item.SolicitacaoItemRegistro.Curso.Nome : item.SolicitacaoItemRegistro.DescricaoCurso)</td>
+                            <td>@string.Format("{0}", item.SolicitacaoItemRegistro.TituloProfissional.TituloMasculino)</td>
+                            <td class="text-center">@item.SolicitacaoItemRegistro.DataColacaoConclusao.ToShortDateString()</td>
+                            <td>@item.Atribuicao</td>
+                            <td>@item.Restricao</td>
+
+                            @if (Model.Solicitacao.ServicoID == (int)EServicoPF.Revisão_de_Atribuição)
+                            {
+                                <td>@item.SolicitacaoItemRegistro.ComPermissaoGeorreferenciamento.SimNao()</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p><strong>Nenhum título cadastrado!</strong> </p>
+    }
+}

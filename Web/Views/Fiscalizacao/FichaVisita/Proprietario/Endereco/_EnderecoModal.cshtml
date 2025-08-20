@@ -1,0 +1,48 @@
+﻿@model Application.ViewModel.Fiscalizacao.FichaVisita.EnderecoFiscalizacaoViewModel
+<div class="modal fade" id="endereco-dialog-modal" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">Cadastrar Novo endereço</h4>
+            </div>
+            <div class="modal-body">
+                <div>
+                    @Html.LabelFor(model => model.Cep, model => model.Cep)
+                    <div class="form-inline">
+                        @Html.TextBoxFor(model => model.Cep, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Cep)
+                        <input id="btnPesquisarCep" type="button" name="btnPesquisarCep" value="Pesquisar" class="btn btn-info" />
+                        <button id="btnLiberarCep" type="button" name="btnLiberarCep" class="btn hide">Liberar pesquisa</button>
+                        <button id="btnNovoEnereco" type="button" name="btnNovoEnereco" value="+" class="btn btn-info hide">Informar Manual</button>
+                        <a href="http://www.buscacep.correios.com.br/sistemas/buscacep/" target="_blank">Não sei meu CEP</a>
+                    </div>
+                </div>
+
+                @using (Ajax.BeginForm("AdicionarEnderecoProprietario", "FichaVisita", new AjaxOptions
+                {
+                    HttpMethod = "POST",
+                    InsertionMode = InsertionMode.Replace,
+                    OnBegin = "iniciarRequisicaoAjax",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    UpdateTargetId = "GridEndereco",
+                    OnFailure = "error",
+                    OnSuccess = "fecharModalEndereco"
+                },
+
+           new { id = "frmEnderecoModal" }))
+                {
+                    @Html.HiddenFor(x => x.FichaVisitaID)
+                    <div id="dvEndereco">
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success hide" id="AdicionarEndereco">Adicionar endereço</button>
+                <button class="btn" data-dismiss="modal">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

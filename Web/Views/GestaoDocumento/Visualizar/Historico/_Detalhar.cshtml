@@ -1,0 +1,129 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.GestaoDocumento.Visualizar.VisualizarGeDocHistoricoViewModel
+
+@switch (Model.AcaoValorID)
+{
+    case EAcaoGeDoc.Passo_1________Dados_Documento:
+    case EAcaoGeDoc.Revisar_Documento:
+    case EAcaoGeDoc.Atualizar_Documento:
+        <div class="row">
+            @if (Model.SituacaoValorID.HasValue)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID)
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Descricao))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Descricao)
+                    <div class="controls">
+                        @Model.Descricao
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Area))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Area)
+                    <div class="controls">
+                        @Model.Area
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Servico))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Servico)
+                    <div class="controls">
+                        @Model.Servico
+                    </div>
+                </div>
+            }
+
+            @if (Model.DocumentoOriginal != null)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SumarioAnexoOriginalID)
+                    <div class="controls">
+                        @if (Model.SumarioAnexoOriginalID.HasValue)
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_DOWNLOAD_ALT.MontarIcone() + "  " + Model.DocumentoOriginal.ObterIcone().MontarIcone(), "DownloadArquivo", "Anexo", new { arquivoID = Model.DocumentoOriginal.ArquivoID }, new { @class = "btn btn-info", title = "Download Documento Original", data_toggle = "tooltip", data_placement = "top" })
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (Model.DocumentoVisualizacao != null)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SumarioAnexoVisualizacaoID)
+                    <div class="controls">
+                        @if (Model.SumarioAnexoVisualizacaoID.HasValue)
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_DOWNLOAD_ALT.MontarIcone() + "  " + Model.DocumentoVisualizacao.ObterIcone().MontarIcone(), "DownloadArquivo", "Anexo", new { arquivoID = Model.DocumentoVisualizacao.ArquivoID }, new { @class = "btn btn-info", title = "Download PDF", data_toggle = "tooltip", data_placement = "top" })
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (Model.AcaoValorID == EAcaoGeDoc.Atualizar_Documento)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.PermiteConsultaExterna)
+                    <div class="controls">
+                        @Model.PermiteConsultaExterna.SimNao()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ExibirNoAcessoRapido)
+                    <div class="controls">
+                        @Model.ExibirNoAcessoRapido.SimNao()
+                    </div>
+                </div>
+            }
+        </div>
+        break;
+    case EAcaoGeDoc.Passo_2________Nível_Acesso:
+    case EAcaoGeDoc.Alteração_Nível_Acesso:
+        <div class="row">
+            @if (Model.PermiteConsultaExterna.HasValue)
+            {
+                <div class="col-md-6">
+                    @Html.LabelFor(model => model.PermiteConsultaExterna)
+                    <div class="controls">
+                        @Model.PermiteConsultaExterna.SimNao()
+                    </div>
+                </div>
+            }
+
+            @if (Model.ExibirNoAcessoRapido.HasValue)
+            {
+                <div class="col-md-6">
+                    @Html.LabelFor(model => model.ExibirNoAcessoRapido)
+                    <div class="controls">
+                        @Model.ExibirNoAcessoRapido.SimNao()
+                    </div>
+                </div>
+            }
+        </div>
+        break;
+    case EAcaoGeDoc.Passo_3________Palavra_Chave:
+        <div class="row">
+            <div class="col-md-12">
+                @Html.LabelFor(model => model.SituacaoValorID)
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        break;
+}

@@ -1,0 +1,209 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.GestaoDocumento.Visualizar.VisualizarGeDocViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Visualizar Documento</h3>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.IdDocumentoSubstituido.HasValue)
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ARROW_LEFT.MontarIcone(), "Visualizar", "GeDoc", new { id = Model.IdDocumentoSubstituido }, new { @class = "btn btn-info", title = "Documento Substituído", data_toggle = "tooltip", data_placement = "top" })
+            }
+
+            @if (Model.IdDocumentoSubstituto.HasValue)
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone(), "Visualizar", "GeDoc", new { id = Model.IdDocumentoSubstituto }, new { @class = "btn btn-info", title = "Documento Substituto", data_toggle = "tooltip", data_placement = "top" })
+            }
+
+            @if (Model.PodeRevisarDocumento)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_SEARCH.MontarIcone(), Model.PermissoesPagina, "Revisar", "GeDoc", new { id = Model.Id }, new { @class = "btn btn-info", title = "Revisar Documento", data_toggle = "tooltip", data_placement = "top" })
+            }
+            else if (Model.TemPermissao("Revisar", "GeDoc"))
+            {
+                <button type="button" class="btn btn-info btnTooltip disabled" title="Revisar Documento" data-placement="top" data-toggle="tooltip">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_SEARCH.MontarIcone())
+                </button>
+            }
+
+            @if (Model.PodeAtualizarDocumento)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone(), Model.PermissoesPagina, "Atualizar", "GeDoc", new { id = Model.Id }, new { @class = "btn btn-info", title = "Atualizar Documento", data_toggle = "tooltip", data_placement = "top" })
+            }
+            else if (Model.TemPermissao("Atualizar", "GeDoc"))
+            {
+                <button type="button" class="btn btn-info btnTooltip disabled" title="Atualizar Documento" data-placement="top" data-toggle="tooltip">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone())
+                </button>
+            }
+
+            @if (Model.PodeAlterarPalavraChaveOuNivelAcesso)
+            {
+                @Html.PermissaoActionLink(EIcone.fa__fa_users.MontarIcone(), Model.PermissoesPagina, "AlterarNivelAcesso", "GeDoc", new { id = Model.Id }, new { @class = "btn btn-info", title = "Alterar Nível de Acesso", data_toggle = "tooltip", data_placement = "top" })
+                <text></text>
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_FONT.MontarIcone(), Model.PermissoesPagina, "AlterarPalavraChave", "GeDoc", new { id = Model.Id }, new { @class = "btn btn-info", title = "Alterar Palavra Chave", data_toggle = "tooltip", data_placement = "top" })
+            }
+            else
+            {
+                if (Model.TemPermissao("AlterarNivelAcesso", "GeDoc"))
+                {
+                    <button type="button" class="btn btn-info btnTooltip disabled" title="Alterar Nível de Acesso" data-placement="top" data-toggle="tooltip">
+                        @Html.Raw(EIcone.fa__fa_users.MontarIcone())
+                    </button>
+                }
+
+                if (Model.TemPermissao("AlterarPalavraChave", "GeDoc"))
+                {
+                    <button type="button" class="btn btn-info btnTooltip disabled" title="Alterar Palavra Chave" data-placement="top" data-toggle="tooltip">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_FONT.MontarIcone())
+                    </button>
+                }
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Documento", "primary", false, true))
+            {
+                <div class="row">
+                    <div class="col-md-8 form-group">
+                        @Html.LabelFor(model => model.Descricao)
+                        <div class="controls">
+                            @Model.Descricao
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DataProximaRevisao)
+                        <div class="controls">
+                            @Model.DataProximaRevisao.DateToStr()
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.Versao)
+                        <div class="controls">
+                            @Model.Versao
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.Area)
+                        <div class="controls">
+                            @Model.Area
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.Servico)
+                        <div class="controls">
+                            @Model.Servico
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.SituacaoValorID)
+                        <div class="controls">
+                            @Model.SituacaoValorID.Descricao()
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.UltimaAcaoValorID)
+                        <div class="controls">
+                            @Model.UltimaAcaoValorID.Descricao()
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <ul class="nav nav-tabs" role="tablist">
+                <li role="presentation" class="active"><a href="#historico" aria-controls="historico" role="tab" data-toggle="tab">Histórico</a></li>
+                <li role="presentation"><a href="#anexo" aria-controls="anexo" role="tab" data-toggle="tab">Anexo</a></li>
+                <li role="presentation"><a href="#nivel" aria-controls="nivel" role="tab" data-toggle="tab">Nível Acesso</a></li>
+                <li role="presentation"><a href="#palavra" aria-controls="palavra" role="tab" data-toggle="tab">Palavra Chave</a></li>
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane active" id="historico">
+                    @Html.Partial("~/Views/GestaoDocumento/Visualizar/Historico/_Historicos.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane" id="anexo">
+                    @Html.Partial("~/Views/GestaoDocumento/Visualizar/_Anexo.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane" id="nivel">
+                    @Html.Partial("~/Views/GestaoDocumento/Visualizar/NivelAcesso/_NivelAcesso.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane" id="palavra">
+                    @Html.Partial("~/Views/GestaoDocumento/Visualizar/PalavraChave/_PalavraChave.cshtml", Model)
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioCadastro, new { @class = "control-label" })
+                            <div class="controls">
+                                @Model.UsuarioCadastro
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataCadastro, new { @class = "control-label" })
+                            <div class="controls">
+                                @Model.DataCadastro
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.DataAtualizacao.HasValue)
+        {
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.UsuarioAtualizacao, new { @class = "control-label" })
+                                <div class="controls">
+                                    @Model.UsuarioAtualizacao
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.DataAtualizacao, new { @class = "control-label" })
+                                <div class="controls">
+                                    @Model.DataAtualizacao
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.RawActionLink("Voltar", "Index", "GeDoc", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

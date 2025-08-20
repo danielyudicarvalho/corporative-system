@@ -1,0 +1,222 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Cadastro.Pessoa.Juridica.Visualizar.VisualizarPessoaJuridicaViewModel
+@{
+    Layout = null;
+}
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.MovimentosPessoaJuridica.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-striped">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Origem</th>
+                        <th>Data de Cadastro</th>
+                        <th>Usuário de Cadastro</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var movimento in Model.MovimentosPessoaJuridica.OrderByDescending(m => m.PessoaJuridicaMovimentoID))
+                    {
+                        <tr>
+                            <td>@string.Format("{0}º", Model.MovimentosPessoaJuridica.ToList().FindIndex(x => x.PessoaJuridicaMovimentoID == movimento.PessoaJuridicaMovimentoID) + 1)</td>
+                            <td>@movimento.OrigemValorID.Descricao()</td>
+                            <td>@movimento.DataCadastro</td>
+                            <td>@movimento.UsuarioCadastro</td>
+                            <td>
+                                @using (Html.BeginFiltro("Detalhar", "primary", false, true))
+                                {
+                                    <div class="row">
+                                        @if (!string.IsNullOrWhiteSpace(movimento.Nome))
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.Nome)
+                                                <div class="controls">
+                                                    @movimento.Nome
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(movimento.RazaoSocial))
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.RazaoSocial)
+                                                <div class="controls">
+                                                    @movimento.RazaoSocial
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(movimento.Email))
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.Email)
+                                                <div class="controls">
+                                                    @movimento.Email
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(movimento.InscricaoEstadual))
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.InscricaoEstadual)
+                                                <div class="controls">
+                                                    @movimento.InscricaoEstadual
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(movimento.InscricaoMunicipal))
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.InscricaoMunicipal)
+                                                <div class="controls">
+                                                    @movimento.InscricaoMunicipal
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(movimento.NomeNaturezaJuridica))
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.NomeNaturezaJuridica)
+                                                <div class="controls">
+                                                    @movimento.NomeNaturezaJuridica
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (movimento.EhMatriz.HasValue)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.EhMatriz)
+                                                <div class="controls">
+                                                    @movimento.EhMatriz.SimNao()
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (movimento.UnidadeFederativaCartorioJuntaID.HasValue)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.UnidadeFederativaCartorioJuntaID)
+                                                <div class="controls">
+                                                    @movimento.UnidadeFederativaCartorioJuntaID.Descricao()
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(movimento.ObjetoSocial))
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.ObjetoSocial)
+                                                <div class="controls">
+                                                    @movimento.ObjetoSocial
+                                                </div>
+                                            </div>
+                                        }
+                                        
+                                        
+                                        @if (movimento.CapitalSocialInformadoNaMatriz.HasValue)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.CapitalSocialInformadoNaMatriz)
+                                                <div class="controls">
+                                                    @movimento.CapitalSocialInformadoNaMatriz.SimNao()
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (movimento.CapitalSocial.HasValue)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.CapitalSocial)
+                                                <div class="controls">
+                                                    @movimento.CapitalSocial.Value.ToString("C")
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (movimento.PossuiEngenhariaOuAgronomiaNaRazaoSocial.HasValue)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.PossuiEngenhariaOuAgronomiaNaRazaoSocial)
+                                                <div class="controls">
+                                                    @movimento.PossuiEngenhariaOuAgronomiaNaRazaoSocial.SimNao()
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (movimento.QuantidadeCotas.HasValue)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.QuantidadeCotas)
+                                                <div class="controls">
+                                                    @movimento.QuantidadeCotas
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (movimento.TipoEmpresaValorID.HasValue)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.TipoEmpresaValorID)
+                                                <div class="controls">
+                                                    @movimento.TipoEmpresaValorID.Descricao()
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (movimento.DataAbertura.HasValue)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.DataAbertura)
+                                                <div class="controls">
+                                                    @movimento.DataAbertura.DateToStr()
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (movimento.DataFechamento.HasValue)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.DataFechamento)
+                                                <div class="controls">
+                                                    @movimento.DataFechamento.DateToStr()
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (movimento.SituacaoValorID.HasValue)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.SituacaoValorID)
+                                                <div class="controls">
+                                                    @movimento.SituacaoValorID.Descricao()
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p><strong>Nenhum movimento cadastrado!</strong></p>
+        }
+    </div>
+</div>

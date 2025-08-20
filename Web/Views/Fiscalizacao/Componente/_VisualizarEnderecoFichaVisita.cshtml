@@ -1,0 +1,58 @@
+﻿@model List<Domain.Logic.Entities.Fiscalizacao.EnderecoFiscalizacao>
+@using Commons.Util;
+@{
+    Layout = null;
+}
+
+@if (Model != null && Model.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>CEP</th>
+
+                @if (Model.Any(endereco => string.IsNullOrWhiteSpace(endereco.CaixaPostal)))
+                {
+                    <th>Logradouro</th>
+                    <th>Bairro</th>
+                    <th>Número</th>
+                }
+
+                @if (Model.Any(endereco => !string.IsNullOrWhiteSpace(endereco.CaixaPostal)))
+                {
+                    <th>Caixa Postal</th>
+                }
+
+                <th>Município</th>
+                <th>Complemento</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var e in Model)
+            {
+                <tr>
+                    <td class="text-center">@e.Cep.FormatarCep()</td>
+
+                    @if (Model.Any(endereco => string.IsNullOrWhiteSpace(endereco.CaixaPostal)))
+                    {
+                        <td>@e.Logradouro</td>
+                        <td>@e.Bairro</td>
+                        <td class="text-center">@e.Numero</td>
+                    }
+
+                    @if (Model.Any(endereco => !string.IsNullOrWhiteSpace(endereco.CaixaPostal)))
+                    {
+                        <td class="text-center">@e.CaixaPostal</td>
+                    }
+
+                    <td>@string.Format("{0}", e.MunicipioID.HasValue ? e.Municipio.Nome + "/" + e.Municipio.UnidadeFederativa.UF : string.Empty)</td>
+                    <td>@e.Complemento</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhum endereço cadastrado!</strong></p>
+}

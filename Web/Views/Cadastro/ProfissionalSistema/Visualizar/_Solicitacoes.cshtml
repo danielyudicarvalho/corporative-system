@@ -1,0 +1,45 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+@{
+    Layout = null;
+}
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.Solicitacoes.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Protocolo</th>
+                        <th>Serviço</th>
+                        <th>Data</th>
+                        <th>Histórico</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var solicitacao in Model.Solicitacoes.OrderByDescending(x => x.SolicitacaoID))
+                    {
+                        <tr>
+                            <td class="text-center">@solicitacao.NumeroProtocoloFormatado</td>
+                            <td>@solicitacao.DescricaoServico</td>
+                            <td class="text-center">@solicitacao.DataCadastro.ToShortDateString()</td>
+                            <td>@Html.Raw(solicitacao.Situacaoes)</td>
+                            <td class="text-center">
+                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "SolicitacaoPF", new { id = solicitacao.SolicitacaoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Solicitação", target = "_blank" })
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <strong>Não existe solicitação cadastrada!</strong>
+        }
+    </div>
+</div>

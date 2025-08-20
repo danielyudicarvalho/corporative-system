@@ -1,0 +1,55 @@
+﻿@using Application.ViewModel.Diaria.Solicitacao.Passo.Roteiro;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Diaria;
+@using MVC.Helpers;
+@model Passo3RoteiroViewModel
+
+<link href="~/Content/bootstrap-timepicker.css" rel="stylesheet" />
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "DiariaSolicitacao", new { id = Model.DiariaSolicitacaoID, passo = EPassoDiariaSolicitacao.Passo_3________Roteiro })
+        <div class="col-lg-9">
+            @using (Html.BeginForm("Passo3", "DiariaSolicitacao", FormMethod.Post, new { id = "formRoteiro" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.DiariaSolicitacaoID)
+
+                @Html.Partial("~/Views/Diaria/Solicitacao/Passo/_CabecalhoPassos.cshtml", Model)
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @Ajax.RawAjaxActionLink("Adicionar", "CarregarModalAdicionarRoteiro", "DiariaSolicitacao", new { diariaSolicitacaoID = Model.DiariaSolicitacaoID }, new AjaxOptions { OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes", UpdateTargetId = "modalBodyAdicionarRoteiro", OnSuccess = "abrirModalAdicionarRoteiro", OnFailure = "error" }, new { @class = "btn btn-info btnTooltip", title = "Adicionar Roteiro", data_toggle = "tooltip", data_placement = "top" })
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group" id="divRoteiros">
+                        @Html.Partial("~/Views/Diaria/Solicitacao/Passo/Roteiro/_Roteiros.cshtml", Model)
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <div class="controls">
+                            @Html.RawActionLink("Cancelar", Model.IndexRetorno, "DiariaSolicitacao", false, new { @class = "btn btn-default" })
+                            <button type="submit" class="btn btn-primary">
+                                Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@Html.Partial("~/Views/Diaria/Solicitacao/Passo/Roteiro/_ModalAdicionarRoteiro.cshtml", new AdicionarDiariaSolicitacaoRoteiroViewModel())
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="~/Scripts/bootstrap-timepicker.js"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Diaria/Solicitacao/Passo/Passo3.js"))
+}

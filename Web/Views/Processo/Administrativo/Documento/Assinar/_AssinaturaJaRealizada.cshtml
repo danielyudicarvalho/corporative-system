@@ -1,0 +1,78 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.Administrativo.Documento.Assinatura.ConsultaAssinarDocumentoProcessoAdmViewModel
+
+<br />
+<div class="row">
+    @if (!Model.AssinaturaJaRealizada.AssinaturasJaRealizada.Any())
+    {
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body">
+                    Atenção
+                </div>
+                <div class="panel-footer">Nenhum documento com assinatura já realizada por você!</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="col-lg-12 table-responsive">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                <tr>
+                    <th>Protocolo</th>
+                    <th>Documento</th>
+                    <th>Solicitante</th>
+                    <th>Data Solicitação</th>
+                    <th>Tipo Assinatura</th>
+                    <th>Data Assinatura</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var documento in Model.AssinaturaJaRealizada.AssinaturasJaRealizada)
+                {
+                    <tr>
+                        <td class="text-center">@documento.NumeroProtocoloFormatado</td>
+                        <td width="30%">@documento.TituloDocumento (Id: <strong>@documento.ProcessoAdmDocumentoID</strong>)</td>
+                        <td>@documento.NomeUsuarioCadastro</td>
+                        <td class="text-center">@documento.DataCadastro</td>
+                        <td>@documento.TipoAssinaturaValorID.Descricao()</td>
+                        <td class="text-center">@documento.DataAssinatura</td>
+                        <td class="text-center">
+                            @if (Model.TemPermissao("Visualizar"))
+                            {
+                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = documento.ProcessoAdministrativoID }, new { @class = "btn btn-default", title = "Visualizar o Processo", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                            }
+
+                            @if (documento.SumarioAnexoArquivoDocumentoID.HasValue)
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = documento.SumarioAnexoArquivoDocumentoID }, new AjaxOptions
+                                {
+                                    HttpMethod = "GET",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnBegin = "iniciarRequisicaoAjax",
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    UpdateTargetId = "dvDocumentos"
+                                }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar documento" })
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-default visualizarDocumento" data-toggle="tooltip" data-placement="top" data-documento-titulo="@documento.TituloDocumento" data-documento-texto="@documento.TextoDocumento" title="Visualizar documento">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone())</button>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            @Html.Raw(Model.AssinaturaJaRealizada.MensagemQuantidadeRegistro)
+            <nav>
+                <ul class="pagination">
+                    @Html.Paginacao(Model.AssinaturaJaRealizada.Paginacao, _ => Url.Action("ConsultaDocumentoAssinaturaJaRealizadaPaginacao", "ProcessoAdministrativo", new {  Model.AssinaturaJaRealizada.NumeroProtocoloDocumentoAssinado,  Model.AssinaturaJaRealizada.TipoAssinaturaValorID,  Model.AssinaturaJaRealizada.PeriodoAssinaturaInicial,  Model.AssinaturaJaRealizada.PeriodoAssinaturaFinal, paginaAtual = _ }), "resultadoPesquisa", "POST", "inicializarComponentes")
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

@@ -1,0 +1,213 @@
+﻿@using Application.ViewModel.DividaAtiva.Visualizar;
+@using Commons.Util;
+@model  Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+
+@if (!Model.AbaAtivaPainelVisualizacao.HasValue)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+@Html.HiddenFor(model => model.DividaAtivaID)
+@Html.Hidden("TipoProcessoValorID", (int)Model.TipoProcessoValorID)
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Dívida Ativa", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoProcessoValorID)
+                    <div class="controls">
+                        @Model.TipoProcessoValorID.Descricao()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataRecebimento)
+                    <div class="controls">
+                        @Model.DataRecebimento.DateToStr()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.FaseValorID)
+                    <div class="controls">
+                        @Model.FaseValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID)
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+
+                @if (Model.DividaAtivaCobrancaValida != null)
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DividaAtivaCobrancaValida.SituacaoPagamentoValorID)
+                        <div class="controls">
+                            @Model.DividaAtivaCobrancaValida.SituacaoPagamentoValorID.Descricao()
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Interessado</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-md-6 form-group">
+                                    @Html.LabelFor(model => model.CpfCnpjInteressado)
+                                    <div class="controls">
+                                        @Model.CpfCnpjInteressado.FormatarIeCpfCnpj()
+                                    </div>
+                                </div>
+                                <div class="col-md-6 form-group">
+                                    @Html.LabelFor(model => model.NomeInteressado)
+                                    <div class="controls">
+                                        @Model.NomeInteressado
+                                    </div>
+                                </div>
+                            </div>
+
+                            @if (Model.TitulosProfissional.Any())
+                            {
+                                <div class="row">
+                                    <div class="col-md-12 form-group">
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Título</th>
+                                                    <th>Data Colação/Formação</th>
+                                                    <th>Curso</th>
+                                                    <th>Tipo</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var titulo in Model.TitulosProfissional)
+                                                {
+                                                    <tr>
+                                                        <td>@titulo.DescricaoTitulo</td>
+                                                        <td class="text-center">@titulo.DataColacaoConclusaoCurso.ToShortDateString()</td>
+                                                        <td>@string.Format("{0}", titulo.InstituicaoCursoID.HasValue ? titulo.InstituicaoCursoNome : string.Empty)</td>
+                                                        <td class="text-center">@string.Format("{0}", titulo.DataFim.HasValue ? string.Format("Provisório - Data Final: {0}", titulo.DataFim.DateToStr()) : "Definitivo")</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist" id="tabDividaAtivaAdm">
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Histórico)"><a href="#historico" aria-controls="historico" role="tab" data-toggle="tab">Histórico</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Processo)"><a href="#processo" aria-controls="processo" role="tab" data-toggle="tab">Processo</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Notificação_de_Inscrição)"><a href="#notificacaoinscricao" aria-controls="notificacaoinscricao" role="tab" data-toggle="tab">Notificação de Inscrição</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Termo_de_Inscrição)"><a href="#termoinscricao" aria-controls="termoinscricao" role="tab" data-toggle="tab">Termo de Inscrição</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Carta_de_Cobrança)"><a href="#cartacobranca" aria-controls="cartacobranca" role="tab" data-toggle="tab">Carta de Cobrança</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Certidão_de_Dívida_Ativa)"><a href="#cda" aria-controls="cda" role="tab" data-toggle="tab">Certidão de Dívida Ativa</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.CADIN)"><a href="#cadin" aria-controls="cadin" role="tab" data-toggle="tab">CADIN</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Protesto)"><a href="#protesto" aria-controls="protesto" role="tab" data-toggle="tab">Protesto</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Pagamento)"><a href="#pagamento" aria-controls="pagamento" role="tab" data-toggle="tab">Pagamento</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Histórico)" id="historico">
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Historico/_Historicos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Processo)" id="processo">
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Processo/_Processo.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Notificação_de_Inscrição)" id="notificacaoinscricao">
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/_NotificacaoInscricao.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Termo_de_Inscrição)" id="termoinscricao">
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/_TermoInscricao.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Carta_de_Cobrança)" id="cartacobranca">
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/_CartaCobranca.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Certidão_de_Dívida_Ativa)" id="cda">
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/_CDA.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.CADIN)" id="cadin">
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/CADIN/_CADIN.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Protesto)" id="protesto">
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Protesto/_Protesto.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDividaAtiva.Pagamento)" id="pagamento">
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Pagamento/_Pagamento.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastro)
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacao)
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

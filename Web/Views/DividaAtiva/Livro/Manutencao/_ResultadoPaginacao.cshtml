@@ -1,0 +1,55 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.Livro.Manutencao.ConsultaLivroDividaAtivaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Exercício</th>
+                <th>Situação</th>
+                <th>Cadastro</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var livro in Model.Livros)
+            {
+                <tr>
+                    <td>@livro.NumeroProtocolo</td>
+                    <td>@livro.Exercicio</td>
+                    <td>@livro.SituacaoValorID.Descricao()</td>
+                    
+                    <td>
+                        @livro.UsuarioCadastro -@livro.DataCadastro.DateTimeToStr()
+                    </td>
+                    <td class="text-center">
+                        
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = livro.ProcessoAdministrativoID }, new { @class = "btn btn-default", title = "Visualizar Processo", data_toggle = "tooltip", data_placement = "top", target ="_blank" })
+
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "DividaAtivaLivro", new {id = livro.DividaAtivaLivroID}, new {@class = "btn btn-default", title = "Visualizar", data_toggle = "tooltip", data_placement = "top"})
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaPaginacao", "DividaAtivaLivro", new { Model.SituacaoValorID, Model.Exercicio, Model.NumeroProtocolo, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem livros para esta consulta!</strong>
+    <br />
+}

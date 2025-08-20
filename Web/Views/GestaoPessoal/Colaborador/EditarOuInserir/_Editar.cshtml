@@ -1,0 +1,64 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.GestaoPessoal.Colaborador.EditarOuInserirColaboradorViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.PessoaFisicaID, model => model.PessoaFisicaID, new { @for = "PessoaFisicaID" })
+            <div class="controls">
+                @if (Model.EhEdicao)
+                {
+                    var colaborador = string.Format("{0} - {1}", Model.Cpf.FormatarCPF(), Model.Nome);
+                    @colaborador
+                    @Html.HiddenFor(x => x.Nome)
+                    @Html.HiddenFor(x => x.Cpf)
+                }
+                else
+                {
+                    @Html.DropDownListFor(model => model.PessoaFisicaID, new SelectList(Model.PessoasFisicas, "PessoaID", "Nome", Model.PessoaFisicaID), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.PessoaFisicaID, string.Empty, new { @class = "text-danger" })
+                }
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Matricula, model => model.Matricula, new { @for = "Matricula" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.Matricula, new { @class = "form-control inteiro" })
+                @Html.ValidationMessageFor(model => model.Matricula, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Efetivo, model => model.Efetivo, new { @for = "Efetivo" })
+            <div class="controls">
+                @Html.CheckBoxFor(model => model.Efetivo, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Efetivo, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.DataValidade, model => model.DataValidade, new { @for = "DataValidade" })
+            <div class="controls">
+                @if (Model.Efetivo)
+                {
+                    @Html.TextBoxFor(model => model.DataValidade, new { @class = "form-control", disabled = true })
+                }
+                else
+                {
+                    @Html.TextBoxFor(model => model.DataValidade, new { @class = "form-control" })
+                }
+                @Html.ValidationMessageFor(model => model.DataValidade, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    @Html.Partial("~/Views/GestaoPessoal/Colaborador/EditarOuInserir/_Enquadramento.cshtml", Model)
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="controls">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Visualizar", "Colaborador", new{id=Model.ColaboradorID}, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+</div>

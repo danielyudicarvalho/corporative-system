@@ -1,0 +1,25 @@
+﻿@using Application.ViewModel.DividaAtiva.Visualizar
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model VisualizarDividaAtivaViewModel
+
+<br />
+
+@if (Model.AbaAtivaPainelVisualizacao == EAbaPainelVisualizacaoDividaAtiva.Processo)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+@switch (Model.TipoProcessoValorID)
+{
+    case ETipoProcessoDividaAtiva.Anuidade:
+        @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Processo/_Anuidade.cshtml", Model)
+        break;
+    case ETipoProcessoDividaAtiva.Auto_de_infração:
+        @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Processo/_AutoInfracao.cshtml", Model)
+        break;
+    case ETipoProcessoDividaAtiva.Termo_de_Confissão:
+        @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Processo/_TermoRescindido.cshtml", Model)
+        break;
+    default:
+        throw new ArgumentOutOfRangeException();
+}

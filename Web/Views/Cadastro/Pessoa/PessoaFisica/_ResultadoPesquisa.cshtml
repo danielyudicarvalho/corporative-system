@@ -1,0 +1,56 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+
+@model Application.ViewModel.Cadastro.Pessoa.PesquisaPessoaFisicaViewModel
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>CPF</th>
+                <th>Nome</th>
+                <th>RG</th>
+                <th>E-mail</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Pessoas)
+            {
+                <tr>
+                    <td>@item.CpfCnpj.FormatarIeCpfCnpj()</td>
+                    <td>@item.Nome</td>
+                    <td>@item.RG</td>
+                    <td>@item.Email</td>
+                    <td>@item.SituacaoValorID</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.PessoaID })
+                        @if (item.SituacaoValorID != ESituacaoPessoa.CANCELADO)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new { id = item.PessoaID, Model.Nome, Model.CpfCnpj, Model.SituacaoValorID, Model.Email, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar a pessoa " + item.Nome + "?" })
+                        }
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.PessoaID })
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "ContasBancarias", new { id = item.PessoaID }, null)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisaPessoa", "PessoaFisica", new { Model.Nome, Model.CpfCnpj, Model.SituacaoValorID, Model.Email, paginaAtual = _ }), "", "Get")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

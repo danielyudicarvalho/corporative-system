@@ -1,0 +1,186 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model  Application.ViewModel.GestaoPessoal.Colaborador.Visualizar.VisualizarColaboradorViewModel
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <br />
+    @if (Model.TemPermissao("InserirLotacao", "Colaborador"))
+    {
+
+        <div class="col-md-12">
+            <input id="btnNovaLotacao" type="button" class="btn btn-info" data-id="@Model.ColaboradorID" value="Inserir Lotação" />
+        </div>
+    }
+
+    <hr />
+
+    @if (Model != null && Model.PessoasAreas.Any())
+    {
+        <div class="col-md-12 form-group">
+
+            <ul class="nav nav-tabs" role="tablist">
+                <li role="presentation" class="active"><a href="#ativo" aria-controls="ativo" role="tab" data-toggle="tab">Ativo</a></li>
+                <li role="presentation"><a href="#finalizado" aria-controls="finalizado" role="tab" data-toggle="tab">Finalizado</a></li>
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active" id="ativo">
+
+                    @if (Model.PessoasAreas.Any(x => x.DataFinal == null))
+                    {
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Lotação</th>
+                                    <th>Cargo</th>
+                                    <th>Data de Início</th>
+                                    <th>Data de Previsão de Término</th>
+                                    <th>
+                                        Cadastro
+                                    </th>
+                                    <th>Atualização</th>
+                                    <td></td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.PessoasAreas.Where(x => x.DataFinal == null).OrderBy(l => l.DataInicio))
+                                {
+                                    <tr>
+                                        <td>@item.Area</td>
+                                        <td>@item.Cargo</td>
+                                        <td>@item.DataInicio.DateToStr()</td>
+                                        <td>@item.DataPrevisaoTermino.DateToStr()</td>
+                                        <td>
+                                            @item.UsuarioCadastro - @item.DataCadastro
+                                        </td>
+                                        <td>
+                                            @if (item.DataAtualizacao.HasValue)
+                                            {
+                                                @item.UsuarioAtualizacao
+                                                @item.DataAtualizacao
+                                            }
+                                        </td>
+                                        <td>
+
+                                            @if (Model.TemPermissao("EditarLotacao", "Colaborador"))
+                                            {
+
+                                                <button class="btn btn-default editarLotacao" data-id="@Model.ColaboradorID" data-pessoa-area-id="@item.PessoaAreaID" data-toggle="tooltip" data-placement="top" title="Editar Lotação">
+                                                    <i class="glyphicon glyphicon-edit"></i>
+                                                </button>
+                                            }
+
+                                            @if (Model.TemPermissao("InserirRamal", "Colaborador"))
+                                            {
+
+                                                <button class="btn btn-default btn-small novoRamal" data-id="@Model.ColaboradorID" data-pessoa-area-id="@item.PessoaAreaID" title="Inserir Ramal" data-toggle="tooltip" data-placement="top">
+                                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_PHONE_ALT.MontarIcone())
+                                                </button>
+                                            }
+
+                                            @if (Model.TemPermissao("FinalizarLotacao", "Colaborador"))
+                                            {
+                                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "FinalizarLotacao", "Colaborador", new { item.PessoaAreaID, Model.ColaboradorID }, new AjaxOptions { HttpMethod = "POST", Confirm = "Deseja finalizar a lotação " + item.Area + "?", UpdateTargetId = "lotacoes", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Finalizar", data_toggle = "tooltip", data_placement = "top" })
+                                            }
+                                            @if (item.Ramais.Any())
+                                            {
+                                                <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trRamais{0}", item.PessoaAreaID)" title="Exibir Ramais" aria-expanded="false" aria-controls="@string.Format("trRamais{0}", item.PessoaAreaID)">
+                                                    <i class="glyphicon glyphicon-th-list"></i>
+                                                </button>
+                                            }
+
+                                        </td>
+                                    </tr>
+
+                                    if (item.Ramais.Any(x => x.SituacaoValorID == ESituacaoColaboradorAreaLotacaoRamal.ATIVO))
+                                    {
+                                        <tr class="collapse" id="@string.Format("trRamais{0}", item.PessoaAreaID)">
+                                            <td colspan="8">
+                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Ramal</th>
+                                                            <th>Cadastro</th>
+                                                            <td></td>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var ramal in item.Ramais.Where(x => x.SituacaoValorID == ESituacaoColaboradorAreaLotacaoRamal.ATIVO).OrderBy(r => r.Ramal))
+                                                        {
+                                                            <tr>
+                                                                <td>@ramal.Ramal</td>
+                                                                <td>
+                                                                    @ramal.UsuarioCadastro - @ramal.DataCadastro
+                                                                </td>
+                                                                <td>
+                                                                    @if (Model.TemPermissao("InserirRamal", "Colaborador"))
+                                                                    {
+
+                                                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "CancelarRamal", "Colaborador", new {Model.ColaboradorID, item.PessoaAreaID, ramal.ColaboradorAreaLotacaoRamalID}, new AjaxOptions
+                                                                        {
+                                                                            HttpMethod = "POST",
+                                                                            Confirm = "Deseja remover o ramal " + ramal.Ramal + " da lotação " + item.Area + "?", UpdateTargetId = "lotacoes", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss"
+                                                                        }, new {@class = "btn btn-default btn-small", title = "Remover", data_toggle = "tooltip", data_placement = "top"})
+
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+                <div role="tabpanel" class="tab-pane fade in" id="finalizado">
+                    @if (Model.PessoasAreas.Any(x => x.DataFinal.HasValue))
+                    {
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Lotação</th>
+                                    <th>Cargo</th>
+                                    <th>Data de início</th>
+                                    <th>Data Final</th>
+                                    <th>
+                                        Cadastro
+                                    </th>
+                                    <th>Atualização</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.PessoasAreas.Where(x => x.DataFinal.HasValue).OrderBy(x => x.Area))
+                                {
+                                    <tr>
+                                        <td>@item.Area</td>
+                                        <td>
+                                            @item.Cargo
+                                        </td>
+                                        <td>@item.DataInicio.DateToStr()</td>
+                                        <td>
+                                            @item.DataFinal.DateToStr()
+                                        </td>
+                                        <td>
+                                            @item.UsuarioCadastro - @item.DataCadastro
+                                        </td>
+                                        <td>
+                                            @if (item.DataAtualizacao.HasValue)
+                                            {
+                                                @item.UsuarioAtualizacao
+                                                @item.DataAtualizacao
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

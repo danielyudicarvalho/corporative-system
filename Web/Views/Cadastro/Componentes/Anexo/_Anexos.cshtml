@@ -1,0 +1,19 @@
+﻿@model Application.ViewModel.Cadastro.Arquivo.Anexo.AnexoViewModel
+@{
+    Layout = null;
+}
+@if (Model != null && Model.Anexos.Any())
+{
+    <div class="row-fluid">
+        <div class="row">
+            <nav role="navigation" class="col-md-12">
+                <ul class="nav nav-tabs nav-justified">
+                    <li role="presentation" class="active"><a>@Model.TituloAnexo</a></li>
+                </ul>
+            </nav>
+            <div class="gr-section gr-help col-md-12" id="@string.Format("grsectiongrhelp-{0}", Model.Identificador)">
+                @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_ItensAnexos.cshtml", Model)
+            </div>
+        </div>
+    </div>
+}

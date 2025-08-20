@@ -1,0 +1,144 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Cadastro.Enquete.EnqueteViewModel
+
+<div class="page-header">
+    <h3>@(Model.EnqueteID > 0 ? "Editar Enquete" : "Nova Enquete")</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row-fluid">
+        @Html.HiddenFor(x => x.EnqueteID)
+        <div class="row">
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao, new {@for = "Descricao"})
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.Descricao, new {@class = "form-control", maxlength = 500})
+                        @Html.ValidationMessageFor(model => model.Descricao, "", new {@class = "text-danger"})
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-2">
+                @Html.LabelFor(model => model.DataInicio, model => model.DataInicio, new {@for = "DataInicio"})
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataInicio, new {@class = "form-control"})
+                    @Html.ValidationMessageFor(model => model.DataInicio, "", new {@class = "text-danger"})
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataFinal, model => model.DataFinal, new {@for = "DataFinal"})
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataFinal, new {@class = "form-control"})
+                    @Html.ValidationMessageFor(model => model.DataFinal, "", new {@class = "text-danger"})
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group form-group-lg">
+                    @Html.LabelFor(model => model.PerguntaID, model => model.PerguntaID, new { @for = "PerguntaID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(x => x.PerguntaID, Model.Perguntas != null ? new SelectList(Model.Perguntas, "PerguntaID", "Descricao") : Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.PerguntaID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EhCrea, model => model.EhCrea, new { @for = "EhCrea" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.EhCrea, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.EhCrea, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EhEmpresa, model => model.EhEmpresa, new { @for = "EhEmpresa" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.EhEmpresa, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.EhEmpresa, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EhProfissional, model => model.EhProfissional, new { @for = "EhProfissional" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.EhProfissional, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.EhProfissional, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Observacao, model => model.Observacao, new { @for = "Observacao" })
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.Observacao, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Observacao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr />
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Enquete", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicio", Url)
+    @Content.Calendario("DataFinal", Url)
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#EhCrea").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+            $("#EhEmpresa").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+            $("#EhProfissional").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+        });
+
+        $("#PerguntaID").select2({
+            language: "pt-BR",
+            
+            typeaheadNoMatchesText: "Pergunta não encontrado",
+            allowClear: true,
+            minimumInputLength: 3,
+            ajax: {
+                url: '@Url.Action("ObterPerguntaAtiva", "Pergunta")',
+                dataType: 'json',
+                delay: 500,
+                data: function (params) {
+                    return { descricao: params.term };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data
+                    };
+                },
+                //initSelection: function (element, callback) {
+                //    callback({ text: "Selecione" });
+                //},
+                cache: true
+            }
+        });
+
+
+    </script>
+}

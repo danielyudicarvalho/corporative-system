@@ -1,0 +1,120 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Anuidade.BaixaAnuidadeOutroCrea.ConsultaSolicitacaoBaixaAnuidadeViewModel
+<div class="page-header">
+    <h3>Consultar/Informar Anuidade Paga em Outro CREA</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("Filtrar", "SolicitacaoBaixaAnuidade", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo, model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                    <div class="controls input-group">
+                        <span class="input-group-addon">A</span>
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Cpf, model => model.Cpf, new { @for = "Cpf" })
+                    <div class="controls">
+                        @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                        {
+                            @Html.TextBoxFor(model => model.Cpf, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.Cpf)
+                        }
+                        else
+                        {
+                            @Model.Cpf.FormatarCPF()
+                            ;
+                        }
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Nome, model => model.Nome, new { @for = "Nome" })
+                    <div class="controls">
+                        @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                        {
+                            @Html.TextBoxFor(model => model.Nome, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.Nome)
+                        }
+                        else
+                        {
+                            @Model.Nome
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Ano, model => model.Ano, new { @for = "Ano" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Ano, new { @class = "form-control inteiro", min = 2000, max = DateTime.Now.Year, type = "number" })
+                        @Html.ValidationMessageFor(x => x.Ano)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls input-group">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoAprovacaoValorID, model => model.SituacaoAprovacaoValorID, new { @for = "SituacaoAprovacaoValorID" })
+                    <div class="controls input-group">
+                        @Html.EnumDropDownListFor(model => model.SituacaoAprovacaoValorID, model => model.SituacaoAprovacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoAprovacaoValorID)
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar">Pesquisar</button>
+        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+    }
+}
+
+<div class="form-group">
+    @if (Model.TemPermissao(EOperacao.INCLUIR))
+    {
+        @Html.ActionLink("Nova", "InformarProfissionalSistema", "SolicitacaoBaixaAnuidade", null, new { @class = "btn btn-info" })
+    }
+</div>
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+<div id="gerarRelatorio">
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            $('#Cpf').mask("999.999.999-99");
+            $('#NumeroProtocolo').mask("9999/999999-9");
+        });
+
+        function onCompleteExcluirAcao() {
+            $(".btn").tooltip();
+            finalizarRequisicaoAjax();
+        }
+    </script>
+}

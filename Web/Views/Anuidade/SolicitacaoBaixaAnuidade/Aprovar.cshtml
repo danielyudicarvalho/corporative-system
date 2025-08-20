@@ -1,0 +1,145 @@
+﻿@using Application.ViewModel.Anuidade.BaixaAnuidadeOutroCrea
+@using Application.ViewModel.Cadastro.Arquivo.Anexo
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model Application.ViewModel.Anuidade.BaixaAnuidadeOutroCrea.AprovarSolicitacaoBaixaAnuidadeViewModel
+    
+<style>
+    .btn-default:active, .btn-default.active, .open > .dropdown-toggle.btn-default {
+        color: #fff;
+        background-color: #337ab7;
+        border-color: #337ab7;
+    }
+</style>
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Aprovação Solicitação de Baixa de Anuidade</h3>
+    </div>
+</div>
+@using (Html.BeginForm("Aprovar", "SolicitacaoBaixaAnuidade", FormMethod.Post))
+{
+    @Html.Action("ApresentarMensagem", "Home")
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.Hidden("SolicitacaoBaixaAnuidadeID", Model.SolicitacaoBaixaAnuidade.SolicitacaoBaixaAnuidadeID)
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Cpf/Cnpj</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.SolicitacaoBaixaAnuidade.ProfissionalSistema.CpfCnpj.FormatarCPF()
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Nome</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.SolicitacaoBaixaAnuidade.ProfissionalSistema.Nome
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Situação</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.SolicitacaoBaixaAnuidade.ProfissionalSistema.SituacaoProfissionalValorID.Descricao()
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-3">
+            @Html.Label("Protocolo:")
+            <div class="controls">
+                @Model.SolicitacaoBaixaAnuidade.Protocolo.ProtocoloFormatado
+            </div>
+        </div>
+        <div class="form-group col-md-3">
+            @Html.Label("Total de Parcelas:")
+            <div class="controls">
+                @Model.SolicitacaoBaixaAnuidade.TotalParcelas
+            </div>
+        </div>
+        <div class="form-group col-md-3">
+            @Html.Label("Total de Parcelas Pagas:")
+            <div class="controls">
+                @Model.SolicitacaoBaixaAnuidade.TotalParcelasPagas
+            </div>
+        </div>
+        <div class="form-group col-md-3">
+            @Html.Label("Exercícios:")
+            <div class="controls">
+                @string.Join("/", Model.SolicitacaoBaixaAnuidade.Anos.OrderBy(a => a.Ano).Select(a => a.Ano))
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            @{Html.RenderPartial("~/Views/Anuidade/SolicitacaoBaixaAnuidade/Inserir/_Parcelas.cshtml", new InserirSolicitacaoBaixaAnuidadeViewModel
+              {
+                  Parcelas = Model.SolicitacaoBaixaAnuidade.Parcelas.Where(p => p.SituacaoAprovacaoValorID == ESituacaoSolicitacaoBaixaAnuidadeParcelaAprovacao.AGUARDANDO_APROVAÇÃO).ToList(),
+                  ParcelasJaPagas = Model.ParcelasJaPagas
+              });}
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Html.LabelFor(model => model.SituacaoAprovacaoValorID, model => model.SituacaoAprovacaoValorID, new { @class = "control-label", @for = "SituacaoAprovacaoValorID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.SituacaoAprovacaoValorID, model => model.SituacaoAprovacaoValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.SituacaoAprovacaoValorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="form-group col-md-12 @(Model.SituacaoAprovacaoValorID == ESituacaoSolicitacaoBaixaAnuidadeAprovar.INDEFERIDA ? string.Empty : "hide")" id="divJustificativa">
+            @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @class = "control-label", @for = "Justificativa" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", row = "4" })
+                @Html.ValidationMessageFor(model => model.Justificativa, String.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    @if (Model.SolicitacaoBaixaAnuidade.Anexos.Any())
+    {
+        AnexoViewModel anexoViewModel = new AnexoViewModel { Anexos = Model.SolicitacaoBaixaAnuidade.Anexos };
+        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+    }
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="controls">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.BotaoVoltar()
+            </div>
+        </div>
+    </div>
+</div>
+}
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+
+    <script type="text/javascript">
+        $("#SituacaoAprovacaoValorID").on("change", function () {
+
+            switch (this.value) {
+                case '@((int)ESituacaoSolicitacaoBaixaAnuidadeAprovar.INDEFERIDA)':
+                case '@((int)ESituacaoSolicitacaoBaixaAnuidadeAprovar.ARQUIVADA)':
+                    $('#divJustificativa').removeClass("hide");
+                    break;
+                case '@((int)ESituacaoSolicitacaoBaixaAnuidadeAprovar.DEFERIDA)':
+                default:
+                    $('#divJustificativa').addClass("hide");
+                    break;
+            }
+        });
+    </script>
+}

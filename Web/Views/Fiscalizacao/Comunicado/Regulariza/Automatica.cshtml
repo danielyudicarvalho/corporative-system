@@ -1,0 +1,46 @@
+﻿
+<div class="page-header">
+    <h3 class="page-header">Regularizar Comunicado Automaticamente</h3>
+</div>
+
+<div class="row-fluid">
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="progress" id="progres">
+                    <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+
+                    </div>
+                </div>
+                <div class="alert alert-info hide" id="resultado"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-md-12">
+            @Html.ActionLink("Cancelar", "Index", "ComunicadoFiscalizacao", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+@section scripts {
+    
+    <script type="text/javascript">
+        $(function () {
+            $("#resultado").empty();
+            $("#progres .progress-bar").css("width", "50%").addClass("progress-bar-striped active").html("50%");
+                $.ajax({
+                    url: '@Url.Action("GeraRegularizacaoAutomatica","ComunicadoFiscalizacao")',
+                    data: {},
+                    success: function (data) {
+                        $("#progres .progress-bar").css({ "width": "100%" }).removeClass("active").html("100%");
+                        $("#resultado").html(data).removeClass("hide");
+                    }, error: function () {
+                        bootbox.alert("Erro ao proecessar a regularização automática!");
+                    }
+                });
+        });
+    </script>
+}

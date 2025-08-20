@@ -1,0 +1,133 @@
+﻿@using MVC.Helpers;
+@model  Application.ViewModel.Fiscalizacao.Auto.ConsultaPublicaAutoInfracaoViewModel
+<div class="page-header">
+    <h3>Consulta Pública - Auto de Infração Detalhado</h3>
+</div>
+@{
+    Layout = "~/Views/Shared/_LayoutExternoPersonalizado.cshtml";
+}
+
+<style>
+    .glyphicon.big {
+        font-size: 3.5em;
+    }
+</style>
+
+<script type="text/javascript">
+    nomeArquivoBanner = "Fiscalizacao/banner_AI.jpg";
+    nomeArquivoBannerMobile = "Fiscalizacao/banner_AI_mobile.jpg";
+</script>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaDetalhadaAutoInfracao", "ConsultaPublica", new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        OnFailure = "error",
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarPesquisa"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo, model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                    <div class="controls input-group">
+                        <span class="input-group-addon">I</span>
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control", style = "text-transform:uppercase;" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, new { @for = "CpfCnpj" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpj, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    <div class="col-md-10" style="padding-left: 0;">
+                        <label class="label-form"></label>
+                        <div class="controls">
+                            <img id="imgCaptcha" class="img-responsive" src="@Url.Action("ObterCaptcha", "Shared")" />
+                        </div>
+                    </div>
+                    <div class="col-md-2 form-group">
+                        <label class="label-form"></label>
+                        <div class="controls">
+                            <a href="#" id="btnNovaCaptcha" class="btn btn-default"><span class="glyphicon glyphicon-refresh"></span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ValorCaptcha, model => model.ValorCaptcha, new { @for = "ValorCaptcha" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.ValorCaptcha, new { @class = "form-control inteiro" })
+                        @Html.ValidationMessageFor(model => model.ValorCaptcha, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                    <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                </div>
+            </div>
+        </div>
+    }
+}
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+    <div class="col-md-12 form-group">
+        @Html.ActionLink("Voltar", "Index", "ConsultaPublica", false, new { @class = "btn btn-default" })
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+
+    <script type="text/javascript">
+        $("#NumeroProtocolo").mask("9999/999999-9");
+        $("#CpfCnpj").keypress(somenteNumeros);
+
+        $(document).on("change", "#CpfCnpj", function () {
+            if (verificaValor(this.value)) {
+                this.value = this.value.replace(/\D/g, '');
+                if (this.value.length == 11) {
+                    this.value = FormatarCpf(this.value);
+                } else if (this.value.length == 14) {
+                    this.value = FormatarCnpj(this.value);
+                }
+            }
+        });
+        $("#btnNovaCaptcha").on("click", function() {
+            var src = '@Url.Action("ObterCaptcha", "Shared")';
+            d = new Date();
+            $('#imgCaptcha').attr('src', src + "?" + d.getTime());
+        });
+        $("#resultadoPesquisa").change(function () {
+            $("#btnNovaCaptcha").click();
+        });
+
+        function finalizarPesquisa() {
+            finalizarRequisicaoAjax();
+            $("#btnNovaCaptcha").click();
+        }
+
+        function error(erro) {
+            bootbox.alert(erro.responseText);
+            $("#btnNovaCaptcha").click();
+        }
+    </script>
+}

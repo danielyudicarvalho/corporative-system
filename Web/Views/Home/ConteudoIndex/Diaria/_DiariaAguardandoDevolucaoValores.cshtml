@@ -1,0 +1,22 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.Diaria.Solicitacao.Home.ConsultaSolicitacaoDiariaHomeViewModel
+
+@if (Model.SolicitacoesAguardandoDevolucaoValores.Any())
+{
+    <div class="col-md-4">
+        @using (Html.BeginFiltro("Solicitação de Diária - Aguardando Devolução de Valores", "primary", false, true))
+        {
+            <div class="list-group">
+                @foreach (var diaria in Model.SolicitacoesAguardandoDevolucaoValores)
+                {
+                    var url = Model.TemPermissao("AguardandoRealizarDevolucaoValor", "DiariaSolicitacao") ? Url.Action("AguardandoRealizarDevolucaoValor", "DiariaSolicitacao", new { id = diaria.Id }) : "javascript:void(0);";
+                    var corLink = Model.PrazoDevolucaoValoresVenceu(diaria.DataSolicitacaoDevolucaoValor) || diaria.PossuiBloqueioAtivoDeDevolucaoValor ? "danger" : "info";
+
+                    <a href="@url" class="list-group-item list-group-item-@corLink">
+                        @diaria.NumeroProtocoloFormatado - @diaria.TipoParticipacaoValorID.Descricao()
+                    </a>
+                }
+            </div>
+        }
+    </div>
+}

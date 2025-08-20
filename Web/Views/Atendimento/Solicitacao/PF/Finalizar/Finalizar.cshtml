@@ -1,0 +1,223 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Anexo;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes.Financeiro
+@using System.Linq;
+
+@model Application.ViewModel.Atendimento.Solicitacao.PF.FinalizarSolicitacaoViewModel
+
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+<div class="page-header">
+    <h3 class="page-header">Solicitação de Serviço Pessoa Física > Finalizar</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.Solicitacao.SolicitacaoID)
+    @Html.HiddenFor(x => x.Solicitacao.ServicoID)
+    @Html.HiddenFor(x => x.CpfCnpj)
+    @Html.HiddenFor(x => x.MensagemPadraoID)
+    @Html.HiddenFor(x => x.UsuarioDeclaracaoID)
+    @Html.Partial("~/Views/Atendimento/Solicitacao/PF/_Solicitante.cshtml", Model)
+
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Serviço</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.Solicitacao.Servico.Descricao
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Solicitacao.Servico.TemMotivo)
+    {
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.Motivo, x => x.Motivo)
+                    <div class="controls">
+                        @Html.TextAreaFor(x => x.Motivo, new { rows = "6", @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Motivo, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Model.Solicitacao.Registros.Any(x => x.SituacaoValorID == ESituacao.ATIVO))
+    {
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PF/Finalizar/_Registros.cshtml", Model)
+    }
+
+
+
+    @if (Model.Solicitacao.Arts.Any())
+    {
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PF/Finalizar/_Arts.cshtml", Model)
+    }
+
+    @if (Model.Solicitacao.ResponsabilidadesTecnicasExclusao.Any(x => x.SituacaoValorID == ESituacaoSolicitacaoPFExclusaoResponsabilidade.ATIVO))
+    {
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PF/Finalizar/_ResponsabilidadesExclusao.cshtml", Model)
+    }
+
+    @if (Model.Solicitacao.Servico.AnexosAtivos.Any())
+    {
+        var anexos = Model.Solicitacao.ItensConferencia.Where(i => !i.AnexoItem).Select(i => i.Anexo).ToList();
+
+        if (anexos.Any())
+        {
+            var anexoViewModel = new AnexoViewModel { Anexos = anexos, TituloAnexo = "Anexos Pessoa Física" };
+            @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+        }
+    }
+
+    <div class="row">
+        @if (Model.Solicitacao.Servico.AnexosAtivos.Any())
+        {
+            <div class="col-md-12 form-group">
+                @Html.ActionLink("Reenviar anexo", "Anexo", "SolicitacaoPF", new { id = Model.Solicitacao.SolicitacaoID }, new { @class = "btn btn-success" })
+            </div>
+        }
+
+    </div>
+
+    @if (Model.Solicitacao.ServicoID == (int)EServicoPF.Registro_Definitivo__________Diplomados_no_exterior)
+    {
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.TipoEntregaDocumentoValorID, x => x.TipoEntregaDocumentoValorID, new { @for = "TipoEntregaDocumentoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(x => x.TipoEntregaDocumentoValorID, x => x.TipoEntregaDocumentoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoEntregaDocumentoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+            <div id="dvMunicipio" class="@string.Format("{0}", Model.TipoEntregaDocumentoValorID == ETipoEntregaDocumento.Apresentar_todos_documentos_originais_em_uma_unidade_do_CREA___MS ? "col-md-6" : "hide col-md-6")">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.MunicipioID, x => x.MunicipioID, new { @for = "MunicipioID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(x => x.MunicipioID, Model.Municipios == null ? Enumerable.Empty<SelectListItem>() : new SelectList(Model.Municipios, "MunicipioID", "Nome"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.MunicipioID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    else if (Model.Solicitacao.ServicoID != (int)EServicoPF.Registro_Definitivo__________Diplomados_no_exterior && Model.Solicitacao.DeveSelecionarInspetoriaParaRetiradaDaCarteira())
+    {
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.MunicipioID, "SELECIONE O LOCAL PARA RETIRADA DA CARTEIRA PROFISSIONAL:", new { @for = "MunicipioID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(x => x.MunicipioID, Model.Municipios == null ? Enumerable.Empty<SelectListItem>() : new SelectList(Model.Municipios, "MunicipioID", "Nome"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.MunicipioID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="alert alert-info" role="alert">
+                <b>@Model.MensagemPadrao</b>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="form-group col-md-2">
+
+            @Html.LabelFor(model => model.DeclaracaoObrigatoria, model => model.DeclaracaoObrigatoria, new { @class = "control-label", @for = "DeclaracaoObrigatoria" })
+            <div class="controls">
+                <div class="btn-group" data-toggle="buttons">
+                    <label class="btn btn-default btn-xs">
+                        @Html.CheckBox("DeclaracaoObrigatoria", false, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DeclaracaoObrigatoria, string.Empty, new { @class = "text-danger" })
+                        <span class="glyphicon glyphicon-ok"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Senha, model => model.Senha)
+            <div class="controls">
+                @Html.PasswordFor(model => model.Senha, new { maxlength = "80", @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Senha, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <input type="submit" value="Finalizar" id="btnFinalizar" class="btn btn-primary" />
+            @Html.ActionLink("Cancelar", "Index", "SolicitacaoPF", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+
+</div>
+    <div id="modal"></div>
+    }
+    @section scripts {
+        @Scripts.Render("~/bundles/jqueryval")
+        @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+
+        <script type="text/javascript">
+        $(document).ready(function () {
+            $(".btn").tooltip();
+            $("#DeclaracaoObrigatoria").prop("checked", false)
+            $("#btnFinalizar").prop("disabled", true)
+        });
+
+        $("#TipoEntregaDocumentoValorID").on("change", function () {
+            if (Number(this.value) === Number("@((int)ETipoEntregaDocumento.Apresentar_todos_documentos_originais_em_uma_unidade_do_CREA___MS)")) {
+                $("#MunicipioID").select2("val", "");
+                $("#dvMunicipio").removeClass("hide");
+            } else {
+                $("#MunicipioID").select2("val", "@((int) EMunicipioMS.CAMPO_GRANDE)");
+                $("#dvMunicipio").addClass("hide");
+            }
+        });
+
+        $("#idViewPassword").on('click', function () {
+            habilitarSenha("Senha");
+        });
+
+        function habilitarSenha(input) {
+            var x = document.getElementById(input);
+            if (x.type === "password") {
+                x.type = "text";
+            } else {
+                x.type = "password";
+            }
+        }
+
+        $(document).on("change", "input[id='DeclaracaoObrigatoria']", function () {
+            $("#btnFinalizar").prop("disabled", !$(this).is(":checked"));
+        });
+
+        </script>
+    }

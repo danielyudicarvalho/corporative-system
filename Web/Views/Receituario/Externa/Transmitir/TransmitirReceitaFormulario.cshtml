@@ -1,0 +1,158 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Receituario.Externa.TransmitirReceitaFormularioViewModel
+
+<div class="page-header">
+    <h3>Transmitir Receitas</h3>
+</div>
+@using (Ajax.BeginForm("TransmitirReceitaFormulario", "ReceitaAgroExterna", null, new AjaxOptions
+{
+    HttpMethod = "POST",
+    InsertionMode = InsertionMode.Replace,
+    OnBegin = "iniciarRequisicaoAjax",
+    OnComplete = "finalizarRequisicaoAjax",
+    UpdateTargetId = "divresultadotransmissao"
+}, new { id = "formTransmitirReceitaFormulario" }))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.ChaveAcesso, model => model.ChaveAcesso, new { @for = "ChaveAcesso" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.ChaveAcesso, new { @class = "form-control", maxlength = 36 })
+                    @Html.ValidationMessageFor(model => model.ChaveAcesso, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.CpfProfissional, model => model.CpfProfissional, new { @for = "CpfProfissional" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.CpfProfissional, new { @class = "form-control", maxlength = 14 })
+                    @Html.ValidationMessageFor(model => model.CpfProfissional, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.NomeProfissional, model => model.NomeProfissional, new { @for = "NomeProfissional" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.NomeProfissional, new { @class = "form-control", maxlength = 200 })
+                    @Html.ValidationMessageFor(model => model.NomeProfissional, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.NumeroReceita, model => model.NumeroReceita, new { @for = "NumeroReceita" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.NumeroReceita, new { @class = "form-control", maxlength = 20 })
+                    @Html.ValidationMessageFor(model => model.NumeroReceita, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.DataEmissao, model => model.DataEmissao, new { @for = "DataEmissao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataEmissao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataEmissao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.LocalDescarteEmbalagemID, model => model.LocalDescarteEmbalagemID, new { @for = "LocalDescarteEmbalagemID" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.LocalDescarteEmbalagemID, new { @class = "form-control inteiro" })
+                    @Html.ValidationMessageFor(model => model.LocalDescarteEmbalagemID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.CulturaIDIAGRO, model => model.CulturaIDIAGRO, new { @for = "CulturaIDIAGRO" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.CulturaIDIAGRO, new { @class = "form-control inteiro" })
+                    @Html.ValidationMessageFor(model => model.CulturaIDIAGRO, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.CodigoIBGE, model => model.CodigoIBGE, new { @for = "CodigoIBGE" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.CodigoIBGE, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.CodigoIBGE, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.InscricaoEstadual, model => model.InscricaoEstadual, new { @for = "InscricaoEstadual" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.InscricaoEstadual, new { @class = "form-control", maxlength = 9 })
+                    @Html.ValidationMessageFor(model => model.InscricaoEstadual, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.CpfCnpjProdutor, model => model.CpfCnpjProdutor, new { @for = "CpfCnpjProdutor" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.CpfCnpjProdutor, new { @class = "form-control", maxlength = 18 })
+                    @Html.ValidationMessageFor(model => model.CpfCnpjProdutor, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.NomeProdutor, model => model.NomeProdutor, new { @for = "NomeProdutor" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.NomeProdutor, new { @class = "form-control", maxlength = 156 })
+                    @Html.ValidationMessageFor(model => model.NomeProdutor, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.LocalizacaoPropriedadeRural, model => model.LocalizacaoPropriedadeRural, new { @for = "LocalizacaoPropriedadeRural" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.LocalizacaoPropriedadeRural, new { @class = "form-control", maxlength = 156 })
+                    @Html.ValidationMessageFor(model => model.LocalizacaoPropriedadeRural, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.NomePropriedade, model => model.NomePropriedade, new { @for = "NomePropriedade" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.NomePropriedade, new { @class = "form-control", maxlength = 96 })
+                    @Html.ValidationMessageFor(model => model.NomePropriedade, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <button data-toggle="modal" data-target="#modalAdicionarRecomendacao" class="btn btn-info btnTooltip" type="button" title="Adicionar Recomendação" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone()) Adicionar Recomendação
+                </button>
+            </div>
+            <div class="col-md-12 form-group table-responsive" id="divRecomendacoes"></div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Transmitir" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Home", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Partial("~/Views/Receituario/Externa/Transmitir/_ModalAdicionarRecomendacao.cshtml", new Application.ViewModel.Receituario.Externa.TransmitirReceitaRecomendacaoFormularioViewModel())
+<div id="divresultadotransmissao"></div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataEmissao", Url)
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $(document).on("show.bs.modal", "#modalAdicionarRecomendacao", function () {
+                $("#formAdicionarRecomendaoTransmitirReceitaFormularioModal").get(0).reset();
+
+                limparAlertDismissible();
+            });
+        }(window.jQuery, window, document));
+
+        function fecharModalAdicionarRecomendacao() {
+            $("#formAdicionarRecomendaoTransmitirReceitaFormularioModal").get(0).reset();
+            $("#modalAdicionarRecomendacao").modal("hide");
+        }
+    </script>
+}

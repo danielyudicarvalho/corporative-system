@@ -1,0 +1,70 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Reuniao;
+@using MVC.Helpers
+@model Application.ViewModel.Reuniao.Votacao.GerenciarVotacaoViewModel
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.ParticipantesVotacao.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Participante</th>
+                            <th>Ação</th>
+                            <th>Data Voto</th>
+                            <th>Voto</th>
+                            <th>Situação</th>
+                            <th class="text-center">
+                                
+                                @if (Model.SituacaoValorID == ESituacaoReuniaoVotacao.EM_VOTAÇÃO || Model.PodePresidenteVotar)
+                                {
+                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone(), "RecarregarParticipantes", "Reuniao", new
+                                    {
+                                        id = Model.Codigo, Model.ReuniaoVotacaoID
+
+                                    }, new AjaxOptions {HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "participantes"}, new {@class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Atualizar"})
+                                }
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var participante in Model.ParticipantesVotacao.OrderByDescending(x=>x.AcaoValorID).ThenBy(c => c.Participante.Usuario))
+                        {
+                            <tr>
+                                <td>@Html.Raw(string.Format("{0} - <strong>{1}</strong>{2}", participante.Participante.Usuario, participante.Participante.Cargo, !string.IsNullOrWhiteSpace(participante.Participante.UsuarioEfetivo) ? string.Format("<br /> de <strong>{0}</strong>", participante.Participante.UsuarioEfetivo) : string.Empty))</td>
+                                <td class="text-center">@participante.AcaoValorID.Descricao()</td>
+                                <td> @participante.DataVoto</td>
+                                <td>
+                                    @if (Model.TipoVotacaoEhSecreata && !string.IsNullOrEmpty(participante.Voto))
+                                    {
+
+                                            @Html.Raw("Secreto");
+
+                                    }
+                                    else
+                                    {
+                                            @participante.Voto                                   
+                                                                            
+                                    }
+                                </td>
+                                <td>@participante.SituacaoValorID.Descricao()</td>
+                              
+                                <td class="text-center">
+                                   
+                                    
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <strong>Nenhum particiante cadastrado!</strong>
+        }
+    </div>
+</div>

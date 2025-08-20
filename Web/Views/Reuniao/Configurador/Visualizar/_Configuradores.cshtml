@@ -1,0 +1,37 @@
+﻿@using System.Linq;
+@model Application.ViewModel.Reuniao.Pauta.Configurador.Visualizar.VisualizarReuniaoConfiguradorPautaFinalidadeViewModel
+
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Configuradores.Any())
+{
+    <div class="col-lg-12 table-responsive">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Ordem</th>
+                    <th>Descrição</th>
+                    <th>Deve haver Votação</th>
+                    <th>Tipo Votação</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var configurador in Model.Configuradores.OrderBy(c => c.Sequencia))
+                {
+                    configurador.PermissoesPagina = Model.PermissoesPagina;
+
+                    <tr>@Html.Partial("~/Views/Reuniao/Configurador/Visualizar/_TdConfiguradores.cshtml", configurador)</tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <strong>Não existe configurador de pauta ativo para está finalidade!</strong>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

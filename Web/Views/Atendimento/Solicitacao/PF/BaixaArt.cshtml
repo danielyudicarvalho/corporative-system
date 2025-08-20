@@ -1,0 +1,94 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@model  Application.ViewModel.Atendimento.Solicitacao.PF.SolicitacaoPFViewModel
+
+<div class="page-header">
+    <h3>Solicitação de Serviço Pessoa Física > @(Model.ServicoID != null ? ((EServicoPF)Model.ServicoID).Descricao() : string.Empty)</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("BaixaArt", "SolicitacaoPF", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.Solicitacao.SolicitacaoID)
+    @Html.HiddenFor(x => x.Solicitacao.Pessoa.CpfCnpj)
+    @Html.HiddenFor(x => x.Solicitacao.Pessoa.Nome)
+    <div class="row-fluid">
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PF/_Solicitante.cshtml", Model)
+        @Html.Action("ExibirGeDocAjudaPorServico", "ProcedimentoOuManual", new { id = Model.ServicoID })
+        <div class="row">
+            
+            @if (Model.ServicoID == EServicoPF.Baixa_de_ART.ToInt32())
+            {
+                <div class="col-md-12 form-group">
+
+                    <div class="alert alert-info" role="alert">
+                        Você pode informar até <strong>@Model.Solicitacao.LimiteQuantidadeArtBaixa</strong> ARTs por solicitação de baixa.
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#modalpesquisaart"> Adicionar ART's</button>
+            </div>
+            <div class="col-md-12 form-group" id="dvResultado">
+                @Html.Partial("~/Views/Atendimento/Solicitacao/PF/_Arts.cshtml", Model)
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <input type="submit" value="Salvar e Avançar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "SolicitacaoPF", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+<div id="dvImpArt"></div>
+@Html.Partial("~/Views/Atendimento/Solicitacao/PF/_ModalPesquisaArt.cshtml", Model, new ViewDataDictionary { { "metodopesquisa", "PesquisarArtAtivas" }, { "ServicoID", (int)EServicoPF.Baixa_de_ART } })
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataConclusaoInicial", Url)
+    @Content.Calendario("DataConclusaoFinal", Url)
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#ComRegistroAtestado").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+            $("#Numero").mask("?9999999999999");
+
+            $(document).on("shown.bs.modal", "#modalpesquisaart", function () {
+                $('#btnLimparPesquisaART').click();
+                atribuirValorProfissional();
+            });
+            $(document).on("change", "#CpfCnpjContratante", function () {
+                if (verificaValor(this.value)) {
+                    this.value = this.value.replace(/\D/g, '');
+                    if (this.value.length == 11) {
+                        this.value = FormatarCpf(this.value);
+                    }
+                    else if (this.value.length == 14) {
+                        this.value = FormatarCnpj(this.value);
+                    }
+                }
+            });
+            $(document).on("click", "#btnLimparPesquisaART", function () {
+                $('#NumeroRegistroVistoProfissional').val('');
+                $('#Numero').val('');
+                $('#CpfCnpjContratante').val('');
+                $('#DataConclusaoInicial').val('');
+                $('#DataConclusaoFinal').val('');
+                atribuirValorProfissional();
+                $("#resultadoPesquisa").empty();
+            });
+        });
+
+        function atribuirValorProfissional() {
+            $("#CpfProfissional").val($("#Solicitacao_Pessoa_CpfCnpj").val()).mask("999.999.999-99");
+        }
+    </script>
+}

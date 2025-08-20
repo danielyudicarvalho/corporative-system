@@ -1,0 +1,272 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Art;
+@model Application.ViewModel.Art.Visualizar.VisualizarArtViewModel
+
+<div class="row-fluid">
+    @if (Model.EhAposteriori)
+    {
+        var labelAposteriore = Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.EhAposteriori, Model.ArtSubstituida.EhAposteriori) ? "danger" : "warning";
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-@labelAposteriore" role="alert">
+                    <strong>Atenção esta ART será classificada como a posteriori e, portanto deve ser feita a solicitação de registro para recolhimento de sua taxa!</strong>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Model.EhSubstituicaoLegado || Model.SubstituicaoDoSistemaLegado)
+    {
+        <div class="row">
+            <div class="form-group col-md-3">
+                @Html.Label("Data de Conclusão:")
+                <div class="controls">
+                    @Model.DataConclusao.DateToStr()
+                </div>
+            </div>
+
+            @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.ArtVinculadaID, Model.ArtSubstituida.ArtVinculadaID) || Model.ArtVinculadaID.HasValue)
+            {
+                <div class="form-group col-md-3">
+                    @Html.Label("Número da ART:")
+                    <div class="controls">
+                        @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.NumeroArtVinculada, Model.ArtSubstituida.NumeroArtVinculada))
+                        {
+                            <span class="labelDiferencaCampos">@Model.NumeroArtVinculada</span>
+                        }
+                        else
+                        {
+                            @Model.NumeroArtVinculada
+                        }
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    @Html.Label("Tipo do Vínculo:")
+                    <div class="controls">
+                        @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.TipoVinculoParticipacaoTecnicaValorID, Model.ArtSubstituida.TipoVinculoParticipacaoTecnicaValorID))
+                        {
+                            <span class="labelDiferencaCampos">@Model.TipoVinculoParticipacaoTecnicaValorID.Descricao()</span>
+                        }
+                        else
+                        {
+                            @Model.TipoVinculoParticipacaoTecnicaValorID.Descricao()
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.Label("Empresa Contratada:")
+            </div>
+            <div class="form-group col-md-3">
+                @Html.Label("CNPJ:")
+                <div class="controls">
+                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.CnpjEmpresaContratada, Model.ArtSubstituida.CnpjEmpresaContratada))
+                    {
+                        <span class="labelDiferencaCampos">@Model.CnpjEmpresaContratada.FormatarCNPJ()</span>
+                    }
+                    else
+                    {
+                        @Model.CnpjEmpresaContratada.FormatarCNPJ()
+                    }
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                @Html.Label("Nome:")
+                <div class="controls">
+                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.NomeEmpresaContratada, Model.ArtSubstituida.NomeEmpresaContratada))
+                    {
+                        <span class="labelDiferencaCampos">@Model.NomeEmpresaContratada</span>
+                    }
+                    else
+                    {
+                        @Model.NomeEmpresaContratada
+                    }
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                @Html.Label("Razão Social:")
+                <div class="controls">
+                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.RazaoSocialEmpresaContratada, Model.ArtSubstituida.RazaoSocialEmpresaContratada))
+                    {
+                        <span class="labelDiferencaCampos">@Model.RazaoSocialEmpresaContratada</span>
+                    }
+                    else
+                    {
+                        @Model.RazaoSocialEmpresaContratada
+                    }
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                @Html.Label("Número Registro/Visto:")
+                <div class="controls">
+                    @if (Model.ArtSubstituida != null && (Model.HouveAlteracaoDoCampo(Model.NumeroRegistroEmpresaContratada, Model.ArtSubstituida.NumeroRegistroEmpresaContratada) || Model.HouveAlteracaoDoCampo(Model.NumeroVistoEmpresaContratada, Model.ArtSubstituida.NumeroVistoEmpresaContratada)))
+                    {
+                        <span class="labelDiferencaCampos">@string.Format("{0}", Model.NumeroRegistroEmpresaContratada ?? Model.NumeroVistoEmpresaContratada)</span>
+                    }
+                    else
+                    {
+                        @Html.Raw(string.Format("{0}", Model.NumeroRegistroEmpresaContratada ?? Model.NumeroVistoEmpresaContratada))
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        var artVinculadaFoiAlterada = Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.ArtVinculadaID, Model.ArtSubstituida.ArtVinculadaID) || Model.ArtVinculadaID.HasValue;
+
+        <div class="row">
+            <div class="form-group col-md-3">
+                @Html.Label("Data de Conclusão:")
+                <div class="controls">
+                    @Model.DataConclusao.DateToStr()
+                </div>
+            </div>
+
+            @if (artVinculadaFoiAlterada)
+            {
+                <div class="form-group col-md-3">
+                    @Html.Label("Número da ART:")
+                    <div class="controls">
+                        @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.NumeroArtVinculada, Model.ArtSubstituida.NumeroArtVinculada))
+                        {
+                            <span class="labelDiferencaCampos">@Model.NumeroArtVinculada</span>
+                        }
+                        else
+                        {
+                            @Model.NumeroArtVinculada
+                        }
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    @Html.Label("Tipo do Vínculo:")
+                    <div class="controls">
+                        @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.TipoVinculoParticipacaoTecnicaValorID, Model.ArtSubstituida.TipoVinculoParticipacaoTecnicaValorID))
+                        {
+                            <span class="labelDiferencaCampos">@Model.TipoVinculoParticipacaoTecnicaValorID.Descricao()</span>
+                        }
+                        else
+                        {
+                            @Model.TipoVinculoParticipacaoTecnicaValorID.Descricao()
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="form-group col-md-@string.Format("{0}", artVinculadaFoiAlterada ? "3": "9")">
+                @Html.Label("Empresa Contratada:")
+                <div class="controls">
+                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.EmpresaContratadaID, Model.ArtSubstituida.EmpresaContratadaID))
+                    {
+                        <span class="labelDiferencaCampos">@string.Format("{0}", Model.EmpresaContratadaID.HasValue ? string.Format("{0} - {1}", Model.CnpjEmpresaContratada.FormatarCNPJ(), Model.RazaoSocialEmpresaContratada) : string.Empty)</span>
+                    }
+                    else
+                    {
+                        @Html.Raw(string.Format("{0}", Model.EmpresaContratadaID.HasValue ? string.Format("{0} - {1}", Model.CnpjEmpresaContratada.FormatarCNPJ(), Model.RazaoSocialEmpresaContratada) : string.Empty))
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.Label("Entidade Classe:")
+            <div class="controls">
+                @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.EntidadeClasseID, Model.ArtSubstituida.EntidadeClasseID))
+                {
+                    <span class="labelDiferencaCampos">@string.Format("{0}", Model.EntidadeClasseID.HasValue ? string.Format("{0} - {1}", Model.CnpjEntidadeClasse.FormatarIeCpfCnpj(), Model.RazaoSocialEntidadeClasse) : string.Empty)</span>
+                }
+                else
+                {
+                    @Html.Raw(string.Format("{0}", Model.EntidadeClasseID.HasValue ? string.Format("{0} - {1}", Model.CnpjEntidadeClasse.FormatarIeCpfCnpj(), Model.RazaoSocialEntidadeClasse) : string.Empty))
+                }
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.Label("Tipo de Participação Técnica:")
+            <div class="controls">
+                @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.TipoParticipacaoTecnicaValorID, Model.ArtSubstituida.TipoParticipacaoTecnicaValorID))
+                {
+                    <span class="labelDiferencaCampos">@Model.TipoParticipacaoTecnicaValorID.Descricao()</span>
+                }
+                else
+                {
+                    @Model.TipoParticipacaoTecnicaValorID.Descricao()
+                }
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.Label("Situação:")
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Html.Label("Observação:")
+            <div class="controls">
+                @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.Observacao, Model.ArtSubstituida.Observacao))
+                {
+                    <span class="labelDiferencaCampos">@Model.Observacao</span>
+                }
+                else
+                {
+                    @Model.Observacao
+                }
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-6">
+            <label class="control-label">Declaro atendimento às regras de acessibilidade previstas nas normas técnicas da ABNT, na legislação específica e no Decreto nº 5.296, de 2 de dezembro de 2004.</label>
+            <div class="controls">
+                @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.Decreto5296, Model.ArtSubstituida.Decreto5296))
+                {
+                    <span class="labelDiferencaCampos">@Model.Decreto5296.SimNao()</span>
+                }
+                else
+                {
+                    @Model.Decreto5296.SimNao()
+                }
+            </div>
+        </div>
+        <div class="form-group col-md-6">
+            <label class="control-label">
+                Qualquer conflito ou litígio originado do presente contrato, bem como sua interpretação ou execução, será resolvido por arbitragem,
+                de acordo com a Lei nº 9.307, de 23 de setembro de 1996, por meio do Centro de Mediação e Arbitragem - CMA vinculado ao Crea-MS,
+                nos termos do regulamento de arbitragem que, expressamente, as partes declaram concordar. O texto relativo à cláusula compromissória
+                relativa à arbitragem será disponibilizado para opção do profissional somente no caso da impressão da ART individualizada por contrato.
+                As assinaturas do profissional e do contratante são obrigatórias para caracterização da adesão à cláusula compromissória. Caso não opte
+                pela declaração, o texto relativo à cláusula compromissória não será impresso na ART.
+            </label>
+            <div class="controls">
+                @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(Model.Lei9307, Model.ArtSubstituida.Lei9307))
+                {
+                    <span class="labelDiferencaCampos">@Model.Lei9307.SimNao()</span>
+                }
+                else
+                {
+                    @Model.Lei9307.SimNao()
+                }
+            </div>
+        </div>
+    </div>
+
+    @switch (Model.TipoArtValorID)
+    {
+        case ETipoArt.OBRA_SERVIÇO:
+            @Html.Partial("~/Views/Art/ArtSubstituicao/_VisualizarArtSubstituicaoAnaliseObraServico.cshtml", Model)
+            break;
+        case ETipoArt.MULTIPLA_MENSAL:
+            @Html.Partial("~/Views/Art/ArtSubstituicao/_VisualizarArtSubstituicaoAnaliseMultiplaMensal.cshtml", Model)
+            break;
+        case ETipoArt.CARGO__FUNÇÃO:
+            @Html.Partial("~/Views/Art/ArtSubstituicao/_VisualizarArtSubstituicaoAnaliseCargoFuncao.cshtml", Model)
+            break;
+    }
+</div>

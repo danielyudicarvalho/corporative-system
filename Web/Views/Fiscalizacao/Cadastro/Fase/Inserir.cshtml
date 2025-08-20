@@ -1,0 +1,44 @@
+﻿@using MVC.Helpers
+@model Application.ViewModel.Fiscalizacao.Cadastro.Fase.FaseExecucaoFiscalizacaoViewModel
+<div class="page-header">
+    <h3>@(Model.FaseExecucaoFiscalizacaoID > 0 ? "Editar Fase de Execução" : "Nova Fase de Execução")</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row-fluid">
+        @Html.HiddenFor(x=>x.FaseExecucaoFiscalizacaoID)
+        <div class="row">
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Descricao, new {@class = "form-control"})
+                        @Html.ValidationMessageFor(model => model.Descricao, "", new {@class = "text-danger"})
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "FaseExecucaoFiscalizacao", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+    
+
+    <script type="text/javascript">
+       
+    </script>
+
+}

@@ -1,0 +1,68 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+@if (Model.CobrancasAtivas.Any(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.CADIN))
+{
+    var cadin = Model.CobrancasAtivas.First(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.CADIN);
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro(EPassoDividaAtiva.Passo_5________Informações_do_CADIN.Descricao(), "primary", false, true))
+            {
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Número do AR:")
+                            <div class="controls">
+                                @cadin.CADIN.NumeroAR
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Data da Postagem do AR:")
+                            <div class="controls">
+                                @cadin.CADIN.DataPostagemAR.DateToStr()
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Data do Recebimento do AR:")
+                            <div class="controls">
+                                @cadin.CADIN.DataRecebimentoAR.DateToStr()
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Data do Envio:")
+                            <div class="controls">
+                                @cadin.CADIN.DataEnvio.DateToStr()
+                            </div>
+                        </div>
+                        <div class="col-md-12 form-group">
+                            @using (Html.BeginFiltro("Histórico", "primary", false, false))
+                            {
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Tipo da Data</th>
+                                            <th>Data</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var historico in cadin.CADIN.Historicos.OrderByDescending(x => x.Data))
+                                        {
+                                            <tr>
+                                                <td>@historico.TipoDataValorID.Descricao()</td>
+                                                <td class="text-center">@historico.Data.DateToStr()</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

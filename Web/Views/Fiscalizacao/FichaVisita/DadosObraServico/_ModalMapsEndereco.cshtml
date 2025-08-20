@@ -1,0 +1,86 @@
+﻿@model Application.ViewModel.Fiscalizacao.FichaVisita.EnderecoFiscalizacaoViewModel
+@{
+    Layout = null;
+}
+
+<div class="modal fade" role="dialog" id="modalMapsEndereco">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Endereço Maps</h4>
+            </div>
+
+            @using (Ajax.BeginForm("EditarCoordenada", "FichaVisita",null ,new AjaxOptions
+            {
+                InsertionMode = InsertionMode.Replace,
+                HttpMethod = "POST",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnFailure = "error",
+                OnSuccess = "$('#modalMapsEndereco').modal('hide');",
+                UpdateTargetId = "EnderecosObraServico"
+            }, new {id = "frmMapsEndereco"}))
+            {
+
+        <div class="modal-body">
+
+            @Html.HiddenFor(model => model.EnderecoFiscalizacaoID)
+            @Html.HiddenFor(model => model.FichaVisitaID)
+            
+            <div class="row">
+                <div class="form-group col-md-3">
+                    @Html.LabelFor(model => model.Logradouro, model => model.Logradouro, new { @for = "Logradouro" })
+                    <div class="controls">
+                        @Model.Logradouro @Model.Numero
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    @Html.LabelFor(model => model.Bairro, model => model.Bairro, new { @for = "Bairro" })
+                    <div class="controls">
+                        @Model.Bairro
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    @Html.LabelFor(model => model.Complemento, model => model.Complemento, new { @for = "Complemento" })
+                    <div class="controls">
+                        @Model.Complemento
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    @Html.LabelFor(model => model.MunicipioNome, model => model.MunicipioNome, new { @for = "MunicipioNome" })
+                    <div class="controls">
+                        @Model.MunicipioNome
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.LatitudeMaps, model => model.LatitudeMaps, new { @for = "LatitudeMaps" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.LatitudeMaps, new { @class = "form-control", maxlength = 50 })
+                        @Html.ValidationMessageFor(model => model.LatitudeMaps, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.LongitudeMaps, model => model.LongitudeMaps, new { @for = "LongitudeMaps" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.LongitudeMaps, new { @class = "form-control", maxlength = 50 })
+                        @Html.ValidationMessageFor(model => model.LongitudeMaps, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-12" id="mapaEndereco" style="height: 200px; width: 100%"></div>
+            </div>
+
+
+        </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+            </div>
+    </div>
+</div>
+

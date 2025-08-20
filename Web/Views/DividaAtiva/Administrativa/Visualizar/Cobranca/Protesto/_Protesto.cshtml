@@ -1,0 +1,99 @@
+﻿@using Application.ViewModel.DividaAtiva.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers
+@model VisualizarDividaAtivaViewModel
+
+<br />
+
+@if (Model.AbaAtivaPainelVisualizacao == EAbaPainelVisualizacaoDividaAtiva.Protesto)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+@if (Model.CobrancasAtivas.Any(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.Protesto))
+{
+    var protesto = Model.CobrancasAtivas.First(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.Protesto);
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("InformarDataProtesto", "DividaAtivaAdministrativa"))
+            {
+                <button id="btnInformarDataProtesto" type="button" class="btn btn-info @string.Format("{0}", Model.PodeInformarDataProtesto ? string.Empty: "disabled") btnTooltip" title="Informar Cartório e Data Protesto" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw("<i class=\"fa fa-university\"></i>" + " " + EIcone.GLYPHICON__GLYPHICON_CALENDAR.MontarIcone())
+                </button>
+
+            }
+
+            @if (Model.TemPermissao("InformarDataPagamentoCartorio", "DividaAtivaAdministrativa"))
+            {
+                <button id="btnInformarDataPagamentoCartorio" type="button" class="btn btn-info @string.Format("{0}", Model.PodeInformarDataPagamentoCartorio ? string.Empty : "disabled") btnTooltip" title="Informar Data Pagamento Cartório" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_CALENDAR.MontarIcone() + " " + "<i class=\"fa fa-usd\"></i>")
+                </button>
+            }
+            
+            @if (Model.TemPermissao("CancelarProtesto", "DividaAtivaAdministrativa"))
+            {
+                if (Model.PodeCancelarProtesto)
+                {
+                    <button type="button" id="btnCancelarTermoInscricao" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Cancelar Protesto" data-mensagemconfirmacao="Deseja realmente cancelar o Protesto?" data-idbtnsubmit="btnSubmitCancelarProtesto">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "CancelarProtesto", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDividaAtivaAdm", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar Protesto", id = "btnSubmitCancelarProtesto" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar Protesto" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                }
+            }
+
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3 form-group">
+            @Html.Label("Cartório:")
+            <div class="controls">
+                @protesto.CertidaoDividaAtiva.Cartorio
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Data do Envio para Protesto:")
+            <div class="controls">
+                @protesto.CertidaoDividaAtiva.DataEnvioProtesto.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Data do Protesto:")
+            <div class="controls">
+                @protesto.CertidaoDividaAtiva.DataProtesto.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Data do Pagamento em Cartório:")
+            <div class="controls">
+                @protesto.CertidaoDividaAtiva.DataPagamentoCartorio.DateToStr()
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("EnviarProcessoParaProtesto", "DividaAtivaAdministrativa"))
+            {
+                <button id="btnEnviarProcessoParaProtesto" type="button" class="btn btn-info @string.Format("{0}", Model.PodeEnviarProcessoParaProtesto ? string.Empty: "disabled") btnTooltip" title="Enviar Processo para Protesto" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_SEND.MontarIcone())
+                </button>
+            }
+        </div>
+        <div class="col-md-12 form-group">
+            <strong>Não existe protesto gerado!</strong>
+        </div>
+    </div>
+}
+
+@Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Cancelada/_Cancelada.cshtml", new VisualizarDividaAtivaCobrancaCanceladaViewModel { TipoCobrancaValorID = ETipoCobrancaDividaAtiva.Protesto, CobrancasCanceladas = Model.CobrancasCanceladas })

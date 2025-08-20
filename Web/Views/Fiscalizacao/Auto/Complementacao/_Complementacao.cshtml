@@ -1,0 +1,63 @@
+﻿@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Fiscalizacao.Auto.ComplementarDefesaInstrucaoAIViewModel
+@Html.HiddenFor(x => x.AutoInfracaoID)
+<div class="modal-body">
+    <div class="form-group">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoResponsavel, model => model.TipoResponsavel, new { @for = "TipoResponsavel" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoResponsavel, model => model.TipoResponsavel, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoResponsavel, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div id="dvProfDefesa" class="col-md-6 hide">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.ProfissionalPessoaID, model => model.ProfissionalPessoaID)
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ProfissionalPessoaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ProfissionalPessoaID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div id="dvEmpDefesa" class="col-md-6 hide">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EmpresaPessoaID, model => model.EmpresaPessoaID)
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.EmpresaPessoaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.EmpresaPessoaID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.ArtID, model => model.ArtID)
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ArtID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ArtID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Observacao, model => model.Observacao, new { @class = "control-label", @for = "Observacao" })
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.Observacao, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.Observacao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+</div>

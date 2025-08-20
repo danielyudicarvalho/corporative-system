@@ -1,0 +1,49 @@
+﻿@using Domain.Logic.ConstantTypes.Processo.Administrativo
+@model Application.ViewModel.Processo.Administrativo.Documento.Assinatura.ConsultaAssinarDocumentoProcessoAdmViewModel
+
+@using (Ajax.BeginForm("AssinarCertificado", "ProcessoAdministrativo", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "finalizarAssinaturaCertificado",
+    UpdateTargetId = "dvDocumentos"
+}, new {id = "frmAssinarCertificadoDigital"}))
+{
+    <div class="col-md-12 table-responsive">
+        <table id="tbDocParaAssinatura">
+            <tbody>
+            @if (Model != null && Model.ValidarArquivosParaAssinaturaDigital())
+
+            {
+                var index = 0;
+
+                 foreach (var solicitacao in Model.Solicitacoes.Where(x => x.TipoAssinaturaValorID == ETipoAssinaturaDocumento.CERTIFICADO_DIGITAL))
+                 {
+                     <tr>
+                         <td>
+                             @Html.HiddenFor(x=>x.CargoID)
+                             @Html.HiddenFor(x => x.Solicitacoes[index].TipoAssinaturaValorID)
+                             @Html.HiddenFor(x => x.Solicitacoes[index].ArquivoID)
+                             @Html.HiddenFor(x => x.Solicitacoes[index].Titulo)
+                             @Html.HiddenFor(x => x.Solicitacoes[index].ProcessoAdmDocumentoID)
+                             @Html.HiddenFor(x => x.Solicitacoes[index].ProcessoAdministrativoID)
+                             @Html.HiddenFor(x => x.Solicitacoes[index].ProcessoAdmControleAssinaturaID)
+                             @Html.HiddenFor(x => x.Solicitacoes[index].ArquivoBase64, new {@class = "clArquivo64"})
+                             @Html.HiddenFor(x => x.Solicitacoes[index].ArquivoAssinadoBase64)
+
+                         </td>
+                     </tr>
+                     index ++;
+                 }
+
+                @Html.HiddenFor(x=>x.VersaoAssinador)
+            }
+            </tbody>
+        </table>
+    </div>
+
+}
+
+

@@ -1,0 +1,306 @@
+﻿@model Application.ViewModel.Fiscalizacao.Denuncia.DenunciaFiscalizacaoViewModel
+@{
+    if (Model.EhDenunciaExterna)
+    {
+        Layout = "~/Views/Shared/_LayoutExternoPersonalizado.cshtml";
+    }
+}
+
+<script type="text/javascript">
+    nomeArquivoBanner = "Fiscalizacao/banner_denuncia.jpg";
+    nomeArquivoBannerMobile = "Fiscalizacao/banner_denuncia_mobile.jpg";
+</script>
+
+<link href="@Url.Content("~/Content/bootstrap-fileinput/css/fileinput.css")" rel="stylesheet" />
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Nova Denúncia</h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+<div class="alert alert-info" role="alert">
+    <h3>
+        <strong>INFORMAÇÕES IMPORTANTES:</strong>
+    </h3>
+    <p>
+        O Conselho Regional de Engenharia e Agronomia do Mato Grosso do Sul - Crea-MS, é uma autarquia federal que presta serviço público de fiscalização do exercício profissional nas áreas da Engenharia, da Agronomia, da Geologia, da Geografia e da Meteorologia, em seus níveis superior e médio. Nossa responsabilidade institucional e legal de fiscalização é verificar se a obra e/ou serviço desenvolvido pelos profissionais, acima citados, está sendo executada(o) sob a responsabilidade técnica e acompanhamento de profissional habilitado.
+    </p>
+    <p> <strong> NÃO COMPETE À EQUIPE DO CREA-MS: </strong></p>
+    <ol>
+        <li>A fiscalização de trabalhadores sem Equipamentos de Segurança Individual - EPIs, falta de telas protetoras e/ou para-ciscos em obras. Nesses casos, a denúncia deve ser encaminhada à Delegacia Regional do Trabalho de sua cidade.</li>
+        <li>A fiscalização relativa a problemas com afastamento de obras, aberturas irregulares de janelas, construção invadindo calçadas ou áreas vizinhas, barulho e poeira em excesso, etc. Nesses casos a denúncia deve ser dirigida à Secretaria ou Departamento de Fiscalização de Obras da Prefeitura Municipal de sua cidade.</li>
+        <li>A fiscalização de situações de risco de desabamento de obras. Neste caso, a denúncia deve ser feita à Defesa Civil de sua cidade.</li>
+    </ol>
+</div>
+
+
+@using (Html.BeginForm("Inserir", "DenunciaFiscalizacao", FormMethod.Post, new { id = "formInserirDenuncia" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        @if (Model.EhDenunciaExterna)
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ValorCaptcha, model => model.ValorCaptcha, new { @for = "ValorCaptcha" })
+                    <div class="controls">
+                        <div class="col-md-10" style="padding-left:0;">
+                            <img id="imgCaptcha" class="img-responsive" src="@Url.Action("ObterCaptcha", "Shared")" />
+                        </div>
+                        <div class="col-md-2">
+                            <a href="#" id="btnNovaCaptcha" class="btn btn-default"><span class="glyphicon glyphicon-refresh"></span></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8 form-group">
+                    @Html.LabelFor(model => model.ValorCaptcha, model => model.ValorCaptcha, new { @for = "ValorCaptcha" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.ValorCaptcha, new { @class = "form-control inteiro", maxlength = 6 })
+                        @Html.ValidationMessageFor(model => model.ValorCaptcha, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Anonima, model => model.Anonima, new { @for = "Anonima" })
+                <div class="controls">
+                    @Html.CheckBoxFor(model => model.Anonima, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Anonima, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+
+            <div id="dvAnonimo" class="@(Model.Anonima ? "hide" : "")">
+
+                <div class="col-md-3 form-group">
+                    @Html.LabelFor(model => model.CPFDenunciante, model => model.CPFDenunciante, new { @for = "CPFDenunciante" })
+                    <div class="controls">
+                        @if (Model.BloquearCampos)
+                        {
+                            @Html.TextBoxFor(model => model.CPFDenunciante, new { @class = "form-control", @readonly = "readonly" })
+                        }
+                        else
+                        {
+                            @Html.TextBoxFor(model => model.CPFDenunciante, new { @class = "form-control" })
+                        }
+                        @Html.ValidationMessageFor(model => model.CPFDenunciante, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(model => model.NomeDenunciante, model => model.NomeDenunciante, new { @for = "NomeDenunciante" })
+                    <div class="controls">
+                        @if (Model.BloquearCampos)
+                        {
+                            @Html.TextBoxFor(model => model.NomeDenunciante, new { @class = "form-control", maxlength = 100, @readonly = "readonly" })
+                        }
+                        else
+                        {
+                            @Html.TextBoxFor(model => model.NomeDenunciante, new { @class = "form-control", maxlength = 100 })
+                        }
+                        @Html.ValidationMessageFor(model => model.NomeDenunciante, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+            </div>
+            <div class="col-md-3 form-group">
+                @Html.LabelFor(model => model.EmailDenunciante, model => model.EmailDenunciante, new { @for = "EmailDenunciante" })
+                <div class="controls">
+                    @if (Model.BloquearCampos)
+                    {
+                        @Html.TextBoxFor(model => model.EmailDenunciante, new { @class = "form-control", maxlength = 100, @readonly = "readonly" })
+                    }
+                    else
+                    {
+                        @Html.TextBoxFor(model => model.EmailDenunciante, new { @class = "form-control", maxlength = 100 })
+                    }
+                    @Html.ValidationMessageFor(model => model.EmailDenunciante, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control", rows = 6, maxlength = 500, cols = 4, onkeypress = "window.Contador(this)", onkeyup = "window.Contador(this)" })
+                    @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Endereço do Local da Denúncia</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Cep, model => model.Cep, new { @for = "Cep" })
+                                <div class="form-inline">
+                                    @Html.TextBoxFor(model => model.Cep, string.Empty, new { @class = "form-control", id = "Cep" })
+                                    <input id="btnPesquisarCep" type="button" name="btnPesquisarCep" value="Pesquisar" class="btn btn-info" />
+                                    <button id="btnLiberarCep" type="button" name="btnLiberarCep" class="btn hide">Liberar pesquisa</button>
+                                    <a href="http://www.buscacep.correios.com.br/sistemas/buscacep/" target="_blank">Não sei meu CEP</a>
+                                </div>
+                                @Html.ValidationMessageFor(model => model.Cep, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div id="resultadoEndereco">
+                            @if (Model.EnderecoLocalDenuncia != null)
+                            {
+                                Html.RenderPartial("~/Views/Fiscalizacao/Denuncia/Inserir/_Endereco.cshtml", Model);
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+}
+
+@using (Html.BeginForm("UploadAnexoNovaDenuncia", "DenunciaFiscalizacao", FormMethod.Post, new { id = "frmAnexoInserirDenuncia", enctype = "multipart/form-data" }))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group" id="divAnexosInserirDenuncia">
+                @{Html.RenderPartial("~/Views/Fiscalizacao/Denuncia/Inserir/_Anexos.cshtml", Model.Anexos);}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <label class="control-label">Selecione o(s) Arquivo(s)</label>
+                <div class="controls">
+                    <input id="inputAnexos" multiple name="inputAnexos" type="file" class="file-loading fileinputuploadautomatico" accept="image/*, application/pdf, .txt, .text, .docx, application/msword, .xlsx, application/excel, application/x-excel, application/x-msexcel">
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <button type="button" class="btn btn-primary" onclick="$('#formInserirDenuncia').submit();"> Salvar</button>
+            @if (Model.EhDenunciaExterna)
+            {
+                @Html.ActionLink("Cancelar", "Index", "Home", null, new { @class = "btn btn-default" })
+            }
+            else
+            {
+                @Html.ActionLink("Cancelar", "Index", "DenunciaFiscalizacao", null, new { @class = "btn btn-default" })
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#CPFDenunciante").mask("999.999.999-99");
+            $("#Descricao").ckeditor();
+            $("#Cep").mask("99999-999");
+            $("#Anonima").bootstrapSwitch();
+
+
+            $("#Anonima").on("switchChange.bootstrapSwitch", function (event, state) {
+                habilitarAnonimo(state);
+            });
+
+            function habilitarAnonimo(state) {
+                if (state) {
+
+                    $("#dvAnonimo").addClass("hide");
+                    $("#CPFDenunciante").val("");
+                    $("#NomeDenunciante").val("");
+
+                } else {
+                    $("#dvAnonimo").removeClass("hide");
+                }
+            }
+
+            var extensoesPadrao = obterExtensoesAnexo();
+            extensoesPadrao.push("txt", "text", "xls", "xlsx", "doc", "docx");
+            $("#inputAnexos").fileinput({ language: "pt-BR", maxFileSize: 5120, maxFileCount: 3, allowedFileExtensions: extensoesPadrao });
+
+            $(document).on("submit", "#frmAnexoInserirDenuncia", function (e) {
+                e.preventDefault();
+                var form = e.target;
+                var data = new FormData(form);
+                $.ajax({
+                    url: form.action,
+                    method: form.method,
+                    processData: false,
+                    contentType: false,
+                    data: data,
+                    success: function (data) {
+                        $("#divAnexosInserirDenuncia").empty().append(data);
+                        aplicarCSSModal();
+                    }
+                });
+            });
+            $("input[type=submit]").bind("click", function () {
+                $("#Descricao").ckeditorGet().updateElement();
+            });
+            $(document).on("click", "#btnLiberarCep", function () {
+                liberarCep();
+            });
+            $(document).on("click", "#btnPesquisarCep", function () {
+                var cep = $("#Cep").val();
+
+                if (!verificaValor(cep.replace(/\d/g, ''))) {
+                    bootbox.alert("Informe o CEP!");
+                    return;
+                }
+
+                $("#btnLiberarCep").removeClass("hide");
+                $("#Cep").prop("readonly", true);
+                $("#btnPesquisarCep").prop("disabled", true);
+
+                $('#resultadoEndereco').load("@Url.Action("ObterEnderecoLocalDenuncia", "DenunciaFiscalizacao")", { cep: cep }, function () {
+                    $('#resultadoEndereco').find("select").select2();
+                    $("#AdicionarEndereco").removeClass("hide");
+
+                    $(document).on("change", "#UnidadeFederativaID", function () {
+                        var selectedUF = $(this).val();
+
+                        if (verificaValor(selectedUF)) {
+                            $.get(contentRoot + "Municipio/ObterPorUnidadeFederativaID", { unidadeFederativaID: selectedUF }).success(function (data) {
+                                $('#MunicipioID').empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                            });
+                        }
+                    });
+                });
+            });
+            $(document).on("focus", "#ValorCaptcha", function () {
+                $(this).keypress(somenteNumeros);
+            });
+
+            $("#btnNovaCaptcha").on("click", function () {
+                var src = '@Url.Action("ObterCaptcha", "Shared")';
+                d = new Date();
+                $("#imgCaptcha").attr("src", src + "?" + d.getTime());
+            });
+        });
+
+        function liberarCep() {
+            $("#Cep").val("");
+            $("#resultadoEndereco").empty();
+            $("#btnLiberarCep").addClass("hide");
+            $("#Cep").prop('readonly', false);
+            $("#btnPesquisarCep").prop("disabled", false);
+        }
+    </script>
+}

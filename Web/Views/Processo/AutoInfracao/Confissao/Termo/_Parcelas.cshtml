@@ -1,0 +1,43 @@
+﻿@model Application.ViewModel.Processo.AutoInfracao.Confissao.ConfissaoDividaProcessoAIViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Parcelas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+
+            <tr>
+                <th>Nº</th>
+                <th>Valor</th>
+                <th>Data do Vencimento</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Parcelas.OrderBy(u => u.Numero).ToList())
+            {
+                <tr>
+                    <td width="5%" class="text-center">
+                        @item.Numero
+                    </td>
+                    <td>
+                        @item.Valor.Value.ToString("C")
+                    </td>
+                    <td>
+                        @item.DataVencimento.Value.ToShortDateString()
+                    </td>
+                </tr>
+            }
+        <tr>
+            <td width="5%" class="text-center">
+                Total
+            </td>
+            <td>
+                <b>  @Model.Parcelas.Sum(x => x.Valor ?? 0).ToString("C")</b>
+            </td>
+            
+            <td></td>
+        </tr>
+        
+
+        </tbody>
+    </table>
+}

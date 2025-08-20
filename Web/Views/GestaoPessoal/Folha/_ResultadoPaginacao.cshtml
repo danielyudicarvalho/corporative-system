@@ -1,0 +1,81 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers
+@model  Application.ViewModel.GestaoPessoal.Folha.ConsultaFolhaPagamentoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+        <tr>
+            <th>Nº</th>
+            <th>Código</th>
+            <th>Situação</th>
+            <th>Usuário</th>
+            <th>Dt Cadastro</th>
+            <th>Ações</th>
+        </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.FolhasPagamento)
+            {
+                <tr>
+                    <td>@item.FolhaPagamentoID</td>
+                    <td>@item.Codigo</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>@item.NomeUsuarioCadastro</td>
+                    <td>@item.DataCadastro.Value.ToShortDateString()</td>
+                    <td>@Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new {id = item.FolhaPagamentoID})
+                    @if (item.SituacaoValorID == ESituacaoFolhaPagamento.PENDENTE)
+                    {
+                        @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.ATIVAR, new
+                        {
+                            id = item.FolhaPagamentoID,
+                            Model.Codigo,
+                            Model.SituacaoValorID,
+                            Model.DataInicial,
+                            Model.DataFinal,
+                            Model.PaginaAtual
+                        }, new AjaxOptions {HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa",OnComplete = "finalizarRequisicaoAjax", Confirm = "Deseja Ativar a Folha de Pagamento de nº " + item.FolhaPagamentoID + "?"})
+                        
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.FolhaPagamentoID })
+                    }
+                    @if (item.SituacaoValorID != ESituacaoFolhaPagamento.CANCELADO)
+                    {
+                        @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new
+                        {
+                            id = item.FolhaPagamentoID,
+                            Model.Codigo,
+                            Model.SituacaoValorID,
+                            Model.DataInicial,
+                            Model.DataFinal,
+                            Model.PaginaAtual
+                        }, new AjaxOptions {HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa",OnComplete = "finalizarRequisicaoAjax", Confirm = "Deseja cancelar a Folha de Pagamento de nº " + item.FolhaPagamentoID + "?"})
+                    }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaFolhaPagamentoPaginacao", "FolhaPagamento",
+                                                                                               new
+                                                                                               {
+                                                                                                   Model.Codigo,
+                                                                                                   Model.SituacaoValorID,
+                                                                                                   Model.DataInicial,
+                                                                                                   Model.DataFinal,
+                                                                                                   paginaAtual = _
+                                                                                               }), "", "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong> Não existem Folhas para esta consulta!</strong>
+    <br />
+}

@@ -1,0 +1,60 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model List<Application.ViewModel.Receituario.Externa.TransmitirReceitaRecomendacaoFormularioViewModel>
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.Any())
+{
+    <table id="tbRecomendacao" class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Diagnóstico</th>
+                <th>Produto Comercial</th>
+                <th>Área a Tratar</th>
+                <th>Dose</th>
+                <th>Intervalo Segurança</th>
+                <th>Volume Calda</th>
+                <th>Modalidade IAGRO</th>
+                <th>Número Aplicação</th>
+                <th>Época Aplicação</th>
+                <th>Observação</th>
+                <th>Classe Agronômica IAGRO</th>
+                <th>Instruções Aplicação Aérea</th>
+                <th>Total</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@string.Format("{0} {1}", item.DiagnosticoIDIAGRO, !string.IsNullOrEmpty(item.NomePopularDiagnostico) ? "(" + item.NomePopularDiagnostico + ")" : string.Empty)</td>
+                    <td>@item.ProdutoIDIAGRO</td>
+                    <td>@item.AreaTratar</td>
+                    <td>@string.Format("{0} {1}", item.Dose, item.UnidadeMedidaDoseID)</td>
+                    <td>@item.IntervaloSeguranca</td>
+                    <td>@string.Format("{0} {1}", item.VolumeCalda, item.UnidadeMedidaVolumeCaldaID)</td>
+                    <td>@item.ModalidadeIDIAGRO</td>
+                    <td>@item.NumeroAplicacao</td>
+                    <td>@item.EpocaAplicacao</td>
+                    <td>@item.Observacao</td>
+                    <td>@item.ClasseAgronomicaIDIAGRO</td>
+                    <td>@item.InstrucoesAplicacaoAerea</td>
+                    <td>@string.Format("{0} {1}", item.QuantidadeTotal, item.UnidadeMedidaTotalID)</td>
+                    <td>
+                        @Ajax.RawAjaxActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone()).ToString(), "ExcluirRecomendaoTransmitirReceitaFormulario", "ReceitaAgroExterna", new { id = item.TransmitirReceitaRecomendacaoFormularioID } , new AjaxOptions
+                        {
+                            HttpMethod = "POST",
+                            InsertionMode = InsertionMode.Replace,
+                            OnBegin = "iniciarRequisicaoAjax",
+                            OnComplete = "inicializarComponentes",
+                            UpdateTargetId = "divRecomendacoes",
+                            Confirm = "Deseja remover esta recomendação técnica?"
+                        }, new { @class = "btn btn-default", title = "Excluir" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

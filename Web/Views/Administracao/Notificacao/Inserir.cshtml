@@ -1,0 +1,153 @@
+﻿@using Commons.Util
+@using Domain.Logic.Entities.Autenticacao
+@using Domain.Logic.ConstantTypes
+@using Application.ViewModel.Autenticacao.Perfil
+@model Application.ViewModel.Administracao.Notificacao.NotificacaoViewModel
+@{
+    ViewBag.Title = "Notificação";
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Nova Notificação</h3>
+    </div>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="alert alert-info">A notificação pode ser cadastrada para Perfil(s) ou Usuário(s)</div>
+
+@using (Html.BeginForm("Inserir", "Notificacao"))
+{
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.Titulo, x => x.Titulo)
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Titulo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Titulo, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.DataValidade, x => x.DataValidade)
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataValidade, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataValidade, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.Mensagem, x => x.Mensagem)
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.Mensagem, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Mensagem, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="form-group form-group-lg">
+                    @Html.LabelFor(model => model.UsuariosPermitidos, model => model.UsuariosPermitidos, new { @for = "UsuariosPermitidos" })
+                    <div class="controls">
+                        @Html.ListBoxFor(x => x.UsuariosPermitidos, Model.Usuarios != null ? new MultiSelectList(Model.Usuarios, "UsuarioID", "PessoaFisica.Nome") : Enumerable.Empty<SelectListItem>(), new { @class = "form-control input-lg" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <fieldset>
+                    <legend>Perfis</legend>
+                </fieldset>
+                <div class="">
+                    @foreach (var grupo in Model.Perfis.Select(x => x.GrupoPerfilID).Distinct())
+                    {
+                        <div class="col-md-3">
+                            <h3>@grupo.ToString().FormatarNomeEnum()</h3>
+                            @PerfilTree(Model.Perfis.Where(x => x.GrupoPerfilID == grupo && x.SituacaoID == ESituacaoPerfil.ATIVO))
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Notificacao", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+    @Content.Calendario("DataValidade", Url)
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            if ($('#Mensagem')) {
+                $('#Mensagem').ckeditor();
+                $('input[type=submit]').bind('click', function () {
+                    $('#Mensagem').ckeditorGet().updateElement();
+                });
+            }
+        });
+
+        $("#UsuariosPermitidos").select2({
+            language: "pt-BR",
+            
+            typeaheadNoMatchesText: "Usuário não encontrado",
+            allowClear: true,
+            multiple: true,
+            minimumInputLength: 3,
+            ajax: {
+                url: '@Url.Action("AutoCompleteUsuario", "Usuario")',
+                dataType: 'json',
+                delay: 500,
+                data: function (params) {
+                    return { nome: params.term };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data
+                    };
+                },
+                initSelection: function (element, callback) {
+                    callback({ text: "Selecione" });
+                },
+                cache: true
+            }
+        });
+
+    </script>
+
+}
+
+@helper PerfilTree(IEnumerable<ResultadoConsultaPerfilViewModel> perfis)
+{
+    <ul class="nav">
+        @foreach (var perfil in perfis.OrderBy(x => x.Nome))
+        {
+            var checado = "";
+            if (Model.PerfisSelecionado != null && Model.PerfisSelecionado.Contains(perfil.PerfilID))
+            {
+                checado = "checked";
+            }
+            <li class="dropdown">
+                <label class="checkbox-inline">
+                    <input type="checkbox" name="PerfisSelecionado" @checado value="@perfil.PerfilID" />@perfil.Nome
+                </label>
+            </li>
+        }
+    </ul>
+}

@@ -1,0 +1,30 @@
+﻿@using Domain.Logic.ConstantTypes.Atendimento;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.RelatoViewModel
+@{
+    Layout = null;
+}
+
+@if (new[]
+{
+    EServicoPessoaJuridica.Alteração_Contratual,
+    EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico,
+    EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica,
+    EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_Consórcio,
+    EServicoPessoaJuridica.Inclusão_de_Responsável_Técnico,
+    EServicoPessoaJuridica.Reabilitação_de_Registro_de_Pessoa_Jurídica,
+    EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial,
+    EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial
+}.Contains((EServicoPessoaJuridica)Model.ServicoID))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.LabelFor(model => model.RelatoPessoaJuridica.RestricaoPJ, model => model.RelatoPessoaJuridica.RestricaoPJ, new { @class = "control-label", @for = "RelatoPessoaJuridica_RestricaoPJ" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.RelatoPessoaJuridica.RestricaoPJ, new { @class = "form-control", rows = 6, cols = 4 })
+                    @Html.ValidationMessageFor(model => model.RelatoPessoaJuridica.RestricaoPJ, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+}

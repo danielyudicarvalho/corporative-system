@@ -1,0 +1,43 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Ação</th>
+                    <th>Usuário</th>
+                    <th>Data</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var historico in Model.Movimentos.OrderByDescending(x => x.ProfissionalSistemaMovimentoID))
+                {
+                    var acao = historico.AcaoValorID.HasValue ? historico.AcaoValorID.Descricao() : "Não Classificada";
+
+                    <tr>
+                        <td>@acao</td>
+                        <td>@historico.UsuarioCadastro</td>
+                        <td class="text-center">@historico.DataCadastro</td>
+                        <td>
+                            @if (historico.AcaoPodeSerDetalhada)
+                            {
+                                using (Html.BeginFiltro("Detalhar", "primary", false, true))
+                                {
+                                    @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/_DetalharMovimento.cshtml", historico)
+                                }
+                            }
+                            else
+                            {
+                                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Visualizar/_DetalharMovimento.cshtml", historico)
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

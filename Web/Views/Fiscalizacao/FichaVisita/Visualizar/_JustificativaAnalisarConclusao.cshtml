@@ -1,0 +1,39 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.Analise.AnalisarConclusaoFichaVisitaViewModel
+
+<div class="col-md-12 form-group">
+    @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Decisao" })
+    <div class="controls">
+        @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = "5" })
+        @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>
+<div class="form-group col-md-12">
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            <h3 class="panel-title">Motivos</h3>
+        </div>
+        <div class="panel-body">
+            @foreach (var motivo in Model.Motivos.OrderBy(a => a.Text))
+            {
+                var checado = "";
+                var active = "";
+                if (Model.MotivosIds != null && Model.MotivosIds.Any(x => x == motivo.Value.StrToInt32()))
+                {
+                    checado = "checked";
+                    active = "active";
+                }
+                <div class="form-group col-md-3">
+                    <div class="btn-group" data-toggle="buttons">
+                        <label class="btn btn-default btn-xs btncheckboxarea @active">
+                            <input type="checkbox" name="MotivosIds" id="@string.Format("Motivo{0}", motivo.Value)" value="@motivo.Value" @checado>
+                            <span class="glyphicon glyphicon-ok"></span>
+                        </label>&nbsp;@motivo.Text
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

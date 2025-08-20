@@ -1,0 +1,174 @@
+﻿
+@using Commons.Util
+@using Domain.Logic.ConstantTypes.Processo.AutoInfracao
+@model Application.ViewModel.Processo.AutoInfracao.Distribuir.Lote.Visualizar.VisualizarProcessoAIDistribuicaoLoteViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Visualizar Distribuição em Lote de Processos de Auto de Infração </h3>
+        </div>
+    </div>
+</div>
+<div class="row-fluid">
+    @using (Html.BeginFiltro("Filtros utilizados para distribuição", "primary", false, true))
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.NivelInstanciaValorID)
+                <div class="controls">
+                    @Model.NivelInstanciaValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ProcessoAIInstanciaJulgadoraID)
+                <div class="controls">
+                    @Model.InstanciaJulgadora
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.SituacaoProcessoAIValorID)
+                <div class="controls">
+                    @Model.SituacaoProcessoAIValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoDistribuicaoValorID)
+                <div class="controls">
+                    @Model.TipoDistribuicaoValorID.Descricao()
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ProfissionalSistema))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ProfissionalSistema)
+                    <div class="controls">
+                        @Model.ProfissionalSistema
+                    </div>
+                </div>
+            }
+            @if (Model.TipoDistribuicaoValorID == ETipoDistribuicao.Relato)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ProcessosComInstrucao)
+                    <div class="controls">
+                        @Model.ProcessosComInstrucao.SimNao()
+                    </div>
+                </div>
+            }
+
+        </div>
+        @*<div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Total de " + Model.LabelProfissional + ":")
+                <div class="controls">
+                    @Model.Conselheiros.Count
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Total de Processos:")
+                <div class="controls">
+                    @Model.Processos.Count
+                </div>
+            </div>
+        </div>*@
+
+    }
+    <br/>
+    <div class="row">
+        <div class="form-group col-md-12">
+            <ul class="nav nav-tabs" role="tablist" id="tabDistribuicao">
+                <li role="presentation"><a href="#conselheiros" aria-controls="conselheiros" role="tab" data-toggle="tab">@Model.LabelProfissional <span class="badge">@Model.Profissionais.Count</span></a></li>
+                <li role="presentation"><a href="#processos" aria-controls="processos" role="tab" data-toggle="tab">Processos <span class="badge">@Model.Processos.Count</span></a></li>
+
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane" id="conselheiros">
+                    @Html.Partial("~/Views/Processo/AutoInfracao/Distribuir/Lote/Visualizar/_Conselheiros.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane" id="processos">
+                    @Html.Partial("~/Views/Processo/AutoInfracao/Distribuir/Lote/Visualizar/_Processos.cshtml", Model)
+                </div>
+            </div>
+        </div>
+    </div>
+    <hr />
+    <div class="row">
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioCadastroID)
+                            <div class="controls">
+                                @Model.UsuarioCadastro
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataCadastro)
+                            <div class="controls">
+                                @Model.DataCadastro
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if (Model.UsuarioAtualizacao != null)
+        {
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.UsuarioAtualizacaoID)
+                                <div class="controls">
+                                    @Model.UsuarioAtualizacao
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.DataAtualizacao)
+                                <div class="controls">
+                                    @Model.DataAtualizacao
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            @Html.ActionLink("Voltar", "Index", "DistribuicaoLoteProcessoAI", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+
+</div>
+
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")    
+    <script type="text/javascript">
+        $("#tabDistribuicao a").click(function () {
+            $(".collapse").collapse("hide");
+        });
+
+    </script>
+}

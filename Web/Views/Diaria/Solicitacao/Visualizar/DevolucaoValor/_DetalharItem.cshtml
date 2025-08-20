@@ -1,0 +1,50 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaDevolucaoValorItemViewModel
+
+@if (Model.SumarioAnexoArquivoID.HasValue)
+{
+    <div class="col-md-6 form-group">
+        @Html.Label("Comprovante de Pagamento:")
+        <div class="controls">
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = Model.SumarioAnexoArquivoID }, new AjaxOptions
+            {
+                HttpMethod = "GET",
+                InsertionMode = InsertionMode.Replace,
+                OnBegin = "iniciarRequisicaoAjax",
+                OnComplete = "finalizarRequisicaoAjax",
+                UpdateTargetId = "divModal"
+            }, new { @class = "btn btn-info btn-sm", title = "Visualizar Comprovante de Pagamento", data_toggle = "tooltip", data_placement = "top" })
+        </div>
+    </div>
+}
+
+<div class="col-md-12 form-group">
+    @Html.Label("Observações:")
+    <div class="controls">
+        @Html.Raw(Model.Observacao)
+    </div>
+</div>
+
+@if (Model.SituacaoValorID == ESituacaoDiariaDevolucaoValorItem.REJEITADA)
+{
+    <div class="col-md-6 form-group">
+        @Html.Label("Motivo Rejeição:")
+        <div class="controls">
+            @Model.MotivoRejeicao
+        </div>
+    </div>
+    <div class="col-md-12 form-group">
+        @Html.Label("Justificativa Rejeição:")
+        <div class="controls">
+            @Html.Raw(Model.JustificativaRejeicao)
+        </div>
+    </div>
+    <div class="col-md-12 form-group">
+        @Html.Label("Observação Rejeição:")
+        <div class="controls">
+            @Html.Raw(Model.ObservacaoRejeicao)
+        </div>
+    </div>
+}

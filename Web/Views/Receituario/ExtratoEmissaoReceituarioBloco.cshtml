@@ -1,0 +1,78 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Receituario.GerarExtratoEmissaoReceituarioBlocoViewModel
+
+<div class="page-header">
+    <h3>Relatório de Extrato de Emissão de Receituário/Bloco</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("ExtratoEmissaoReceituarioBloco", "ReceitaAgronomica", FormMethod.Post, new { id = "formRelatorioExtratoSaldo" }))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.FormatoImpressao, model => model.FormatoImpressao, new { @for = "FormatoImpressao" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.FormatoImpressao, model => model.FormatoImpressao, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.FormatoImpressao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+
+            @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ProfissionalSistemaID, model => model.ProfissionalSistemaID, new { @for = "ProfissionalSistemaID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ProfissionalSistemaID, Model.Profissionais, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ProfissionalSistemaID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            }
+
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.PeriodoInicial, model => model.PeriodoInicial, new { @class = "label-form" })
+                <div class="controls">
+                    <div class="col-md-5" style="padding-left: 0">
+                        @Html.TextBoxFor(model => model.PeriodoInicial, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.PeriodoInicial, string.Empty, new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-2">
+                        <span>até</span>
+                    </div>
+                    <div class="col-md-5">
+                        @Html.TextBoxFor(model => model.PeriodoFinal, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.PeriodoFinal, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <button class="btn btn-primary" type="submit" name="Gerar">Gerar</button>
+                <input class="btn btn-default" type="reset" value="Limpar" />
+                @Html.ActionLink("Cancelar", "Index", "ReceitaAgronomica", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@using (Ajax.BeginForm("ExtratoEmissaoReceituarioBloco", "ReceitaAgronomica", null, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divRelatorio", OnFailure = "error" }, new { id = "formRelatorioExtratoSaldoPdf" }))
+{
+    @Html.HiddenFor(model => model.ProfissionalSistemaID)
+    @Html.HiddenFor(model => model.PeriodoInicial)
+    @Html.HiddenFor(model => model.PeriodoFinal)
+    @Html.Hidden("FormatoImpressao", (int)EFormatoImpressaoPdfExcel.PDF)
+}
+
+<div id="divRelatorio"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("PeriodoInicial", Url)
+    @Content.CalendarioComLimiteDataFinal("PeriodoFinal", DateTime.Today, Url)
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ReceitaAgronomica/RelatorioExtratoSaldo.js"))
+}

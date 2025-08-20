@@ -1,0 +1,118 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Tarefa.Visualizar.VisualizarTarefaViewModel
+
+@if (Model.Apontamentos.Any())
+{
+    var index = Model.Apontamentos.Count(x => x.SituacaoValorApontamentoID != ESituacao.AGUARDANDO_RESPOSTA);
+    var primeira = index;
+
+    <div class="row">
+        <br />
+        <div class="col-md-12">
+            <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                @foreach (var apontamento in Model.Apontamentos.Where(x => x.SituacaoValorApontamentoID != ESituacao.AGUARDANDO_RESPOSTA && x.ApontamentoPaiID == null).OrderByDescending(u => u.DataCadastro))
+                {
+                    if (Model.Apontamentos.Any(x => x.ApontamentoPaiID == apontamento.ApontamentoID))
+                    {
+                        var apontamentofilho = Model.Apontamentos.First(x => x.ApontamentoPaiID == apontamento.ApontamentoID);
+
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="@("heading" + index)">
+                                <a role="button" data-toggle="collapse" data-parent="#accordion" href="@("#collapse" + index)" aria-expanded="true" aria-controls="@("collapse" + index)">
+                                    Nº @index
+                                </a>
+                            </div>
+                            <div id="@("collapse" + index)" class="@(index == primeira ? "panel-collapse collapse in" : "panel-collapse collapse")" role="tabpanel" aria-labelledby="@("heading" + index)">
+                                <div class="panel-body">
+                                    <p> <b> Usuário Cadastro:</b> @apontamentofilho.UsuarioCadastro</p>
+
+                                    @if (apontamentofilho.Usuario != null)
+                                    {
+                                        <p> <b>Responsável:</b> @Html.Raw(apontamentofilho.Usuario)</p>
+                                    }
+
+                                    <p><b>Situação:</b> @apontamentofilho.SituacaoValorAcaoID.Descricao()</p>
+                                    <p><b>Data Cadastro:</b> @apontamentofilho.DataCadastro</p>
+
+                                    @if (!string.IsNullOrWhiteSpace(apontamentofilho.Descricao))
+                                    {
+                                        <p><b>Descrição:</b></p>
+                                        @Html.Raw(apontamentofilho.Descricao)
+                                    }
+
+                                    @if (apontamentofilho.ServicoID.HasValue)
+                                    {
+                                        <p><b>Serviço:</b> @apontamentofilho.Servico</p>
+                                    }
+
+                                    @*@if (apontamentofilho.ServicoAnteriorID.HasValue)
+                                        {
+                                            <p><b>Serviço Anterior:</b> @apontamentofilho.ServicoAnterior.Descricao</p>
+                                        }*@
+                                </div>
+                            </div>
+                        </div>
+
+                        index--;
+                    }
+
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab" id="@("heading" + index)">
+                            <a role="button" data-toggle="collapse" data-parent="#accordion" href="@("#collapse" + index)" aria-expanded="true" aria-controls="@("collapse" + index)">
+                                Nº @index
+                            </a>
+                        </div>
+                        <div id="@("collapse" + index)" class="@(index == primeira ? "panel-collapse collapse in" : "panel-collapse collapse")" role="tabpanel" aria-labelledby="@("heading" + index)">
+                            <div class="panel-body">
+                                <p> <b> Usuário Cadastro:</b> @apontamento.UsuarioCadastro</p>
+
+                                @if (apontamento.Usuario != null)
+                                {
+                                    <p> <b>Responsável:</b> @Html.Raw(apontamento.Usuario)</p>
+                                }
+
+                                <p><b>Situação:</b> @apontamento.SituacaoValorAcaoID.Descricao()</p>
+
+                                @if (apontamento.SituacaoValorAcaoID == ESituacaoAcaoApontamento.TRANSFERIDA)
+                                {
+                                    <p><b>Destino:</b> @apontamento.Area</p>
+                                }
+
+                                <p><b>Data Cadastro:</b> @apontamento.DataCadastro</p>
+
+                                @if (!string.IsNullOrWhiteSpace(apontamento.Descricao))
+                                {
+                                    <p><b>Descrição:</b></p>
+                                    @Html.Raw(apontamento.Descricao)
+                                }
+
+                                @if (apontamento.ServicoID.HasValue)
+                                {
+                                    <p><b>Serviço:</b> @apontamento.Servico</p>
+                                }
+
+                                @*@if (apontamento.ServicoAnteriorID.HasValue)
+                                    {
+                                        <p><b>Serviço Anterior:</b> @apontamento.ServicoAnterior.Descricao</p>
+                                    }*@
+
+                                @if (apontamento.Anexo != null && apontamento.Anexo.Anexos.Any())
+                                {
+                                    @Html.Partial("~/Views/Cadastro/Componentes/Anexo/Visualizar/_Anexos.cshtml", apontamento.Anexo)
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    index--;
+                }
+            </div>
+        </div>
+    </div>
+}
+
+else
+{
+    <p><strong>Não existe apontamentos para esta tarefa!</strong></p>
+}

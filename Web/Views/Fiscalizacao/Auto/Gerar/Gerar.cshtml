@@ -1,0 +1,481 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Auto.GerarAutoInfracaoViewModel
+
+<div class="page-header">
+    <h3>Gerar Auto(s) de Infração</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Ajax.BeginForm("Gerar", "AutoInfracao", null, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divprocessamentoirregularidadefichavisita", OnSuccess = "finalizarGeracaoAuto", OnFailure = "error" }, new { id = "formGerarAutoFiscalizacao" }))
+{
+    @Html.HiddenFor(model => model.FichaVisitaID)
+    var index = 0;
+    var indexIrregularidade = 0;
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.Label(" ")
+                <div class="controls">
+                    <input type="submit" value="Gerar Auto de Infração" class="btn btn-primary" />
+                </div>
+            </div>
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Ficha de Visita N° @Model.FichaVisitaID</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row-fluid">
+                            <div class="row">
+                                @foreach (var responsavel in Model.Responsaveis)
+                                {
+                                    var nameInputResponsavelFichaVisitaID = string.Format("EnderecosAuto[{0}].ResponsavelFichaVisitaID", index);
+                                    var divEnderecoAuto = string.Format("dvResultadoEnderecoResponsavel{0}", index);
+                                    var idAbaEndereco = string.Format("AbaEndereco{0}", index);
+                                    var idAbaIrregularidades = string.Format("AbaIrregularidades{0}", index);
+                                    var irregularidades = Model.Irregularidades.Where(i => !i.Comunicados.Any() && !i.AutosDeInfracao.Any() && i.AtividadeResponsavelFichaVisita.ResponsavelFichaVisitaID == responsavel.ResponsavelFichaVisitaID).ToList();
+
+                                    <div class="form-group col-md-12">
+                                        <div class="panel panel-primary">
+                                            <div class="panel-heading">
+                                                @if (responsavel.EhDoSistema)
+                                                {
+                                                    if (!string.IsNullOrWhiteSpace(responsavel.NumeroVisto))
+                                                    {
+                                                        <h3 class="panel-title">@string.Format("{0} - N° Registro: {1} - Nº Visto: {2}", responsavel.ResponsavelDescricao, string.Format("{0}{1}", responsavel.UFRegistroID.Descricao(), responsavel.NumeroRegistro), responsavel.NumeroVisto)</h3>
+                                                    }
+                                                    else
+                                                    {
+                                                        <h3 class="panel-title">@string.Format("{0} - N° Registro: {1}", responsavel.ResponsavelDescricao, string.Format("{0}{1}", responsavel.UFRegistroID.Descricao(), responsavel.NumeroRegistro))</h3>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <h3 class="panel-title">@responsavel.ResponsavelDescricao</h3>
+                                                }
+                                            </div>
+                                            <div class="panel-body">
+                                                @Html.Hidden(nameInputResponsavelFichaVisitaID, responsavel.ResponsavelFichaVisitaID)
+                                                <div class="row">
+                                                    <div class="form-group col-md-12">
+                                                        <div>
+                                                            <div class="tab-content">
+                                                                <div role="tabpanel" class="tab-pane fade in active" id="@idAbaIrregularidades">
+                                                                    <br />
+                                                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th>Gerar</th>
+                                                                                <th>Irregularidade</th>
+                                                                                <th>Descrição</th>
+                                                                                <th>Infração</th>
+                                                                                <th>Penalidade</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            @foreach (var item in irregularidades)
+                                                                            {
+                                                                                <tr>
+                                                                                    @Html.Hidden(string.Format("Irregularidades[{0}].AtividadeResponsavelFichaVisitaID", indexIrregularidade), item.AtividadeResponsavelFichaVisitaID)
+                                                                                    @Html.Hidden(string.Format("Irregularidades[{0}].IrregularidadeFiscalizadaID", indexIrregularidade), item.IrregularidadeFiscalizadaID)
+
+                                                                                    <td>@Html.CheckBox(string.Format("irregularidades[{0}].Selecionado", indexIrregularidade), item.Selecionado)</td>
+                                                                                    <td>@item.IrregularidadeFiscalizada.Nome</td>
+                                                                                    <td>@item.IrregularidadeFiscalizada.Descricao</td>
+                                                                                    <td>@item.IrregularidadeFiscalizada.Infracao.Nome</td>
+                                                                                    <td>@item.IrregularidadeFiscalizada.Penalidade.Nome</td>
+                                                                                </tr>
+                                                                                indexIrregularidade++;
+                                                                            }
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                                <div role="tabpanel" class="tab-pane fade in active" id="@idAbaEndereco">
+                                                                    <br />
+                                                                    <div class="row">
+                                                                        @if (!string.IsNullOrWhiteSpace(responsavel.ObservacaoEndereco))
+                                                                        {
+                                                                            <div class="form-group col-md-12">
+                                                                                @Html.Label("Observação Endereço:")
+                                                                                <div class="controls">
+                                                                                    @responsavel.ObservacaoEndereco
+                                                                                </div>
+                                                                            </div>
+                                                                        }
+
+                                                                        @if (responsavel.Pessoa != null && responsavel.Pessoa.EnderecosValidos.Any())
+                                                                        {
+                                                                            <div class="form-group col-md-12">
+                                                                                <div class="panel panel-primary">
+                                                                                    <div class="panel-heading">
+                                                                                        <h3 class="panel-title">Endereço e-Crea</h3>
+                                                                                    </div>
+                                                                                    <div class="panel-body">
+                                                                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                                                            <thead>
+                                                                                                <tr>
+                                                                                                    <th>CEP</th>
+
+                                                                                                    @if (responsavel.Pessoa.EnderecosValidos.Any(e => !e.EhCaixaPostal))
+                                                                                                    {
+                                                                                                        <th>Logradouro</th>
+                                                                                                        <th>Bairro</th>
+                                                                                                        <th>Número</th>
+                                                                                                    }
+
+                                                                                                    @if (responsavel.Pessoa.EnderecosValidos.Any(e => e.EhCaixaPostal))
+                                                                                                    {
+                                                                                                        <th>Caixa Postal</th>
+                                                                                                    }
+
+                                                                                                    <th>Município</th>
+                                                                                                    <th>Complemento</th>
+                                                                                                    <th></th>
+                                                                                                </tr>
+                                                                                            </thead>
+                                                                                            <tbody>
+                                                                                                @foreach (var item in responsavel.Pessoa.EnderecosValidos)
+                                                                                                {
+                                                                                                    <tr>
+                                                                                                        <td class="text-center">@item.Cep.FormatarCep()</td>
+
+                                                                                                        @if (responsavel.Pessoa.EnderecosValidos.Any(e => !e.EhCaixaPostal))
+                                                                                                        {
+                                                                                                            <td>@item.Logradouro</td>
+                                                                                                            <td>@item.Bairro</td>
+                                                                                                            <td class="text-center">@item.Numero</td>
+                                                                                                        }
+
+                                                                                                        @if (responsavel.Pessoa.EnderecosValidos.Any(e => e.EhCaixaPostal))
+                                                                                                        {
+                                                                                                            <td class="text-center">@item.CaixaPostal</td>
+                                                                                                        }
+
+                                                                                                        <td>@string.Format("{0}", item.Municipio != null ? string.Format("{0}/{1}", item.Municipio.Nome, item.Municipio.UnidadeFederativa.UF) : string.Empty)</td>
+                                                                                                        <td>@item.Complemento</td>
+                                                                                                        <td class="text-center">
+                                                                                                            @Ajax.RawAjaxActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_COPY.MontarIcone()).ToString(), "AdicionarEnderecoResponsavel", "AutoInfracao", new { Indice = index, item.Logradouro, item.Numero, item.Cep, item.Bairro, item.MunicipioID, item = item.Municipio != null ? item.Municipio.Nome : string.Empty, UnidadeFederativaID = item.Municipio != null ? item.Municipio.UnidadeFederativaID.ToString() : string.Empty, item.Complemento, item.CaixaPostal }, new AjaxOptions { InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = divEnderecoAuto }, new { @class = "btn btn-default", title = "Copiar Endereço", data_toggle = "tooltip", data_placement = "top" })
+                                                                                                        </td>
+                                                                                                    </tr>
+                                                                                                }
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        }
+                                                                        else if (responsavel.EhContratante && responsavel.FichaVisita.EnderecosContratante.Count > 1)
+                                                                        {
+                                                                            <div class="form-group col-md-12">
+                                                                                <div class="panel panel-primary">
+                                                                                    <div class="panel-heading">
+                                                                                        <h3 class="panel-title">Endereço Contratante</h3>
+                                                                                    </div>
+                                                                                    <div class="panel-body">
+                                                                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                                                            <thead>
+                                                                                                <tr>
+                                                                                                    <th>CEP</th>
+
+                                                                                                    @if (responsavel.FichaVisita.EnderecosContratante.Any(e => string.IsNullOrWhiteSpace(e.CaixaPostal)))
+                                                                                                    {
+                                                                                                        <th>Logradouro</th>
+                                                                                                        <th>Bairro</th>
+                                                                                                        <th>Número</th>
+                                                                                                    }
+
+                                                                                                    @if (responsavel.FichaVisita.EnderecosContratante.Any(e => !string.IsNullOrWhiteSpace(e.CaixaPostal)))
+                                                                                                    {
+                                                                                                        <th>Caixa Postal</th>
+                                                                                                    }
+
+                                                                                                    <th>Município</th>
+                                                                                                    <th>Complemento</th>
+                                                                                                    <th></th>
+                                                                                                </tr>
+                                                                                            </thead>
+                                                                                            <tbody>
+                                                                                                @foreach (var item in responsavel.FichaVisita.EnderecosContratante)
+                                                                                                {
+                                                                                                    <tr>
+                                                                                                        <td class="text-center">@item.Cep.FormatarCep()</td>
+
+                                                                                                        @if (responsavel.FichaVisita.EnderecosContratante.Any(e => string.IsNullOrWhiteSpace(e.CaixaPostal)))
+                                                                                                        {
+                                                                                                            <td>@item.Logradouro</td>
+                                                                                                            <td>@item.Bairro</td>
+                                                                                                            <td class="text-center">@item.Numero</td>
+                                                                                                        }
+
+                                                                                                        @if (responsavel.FichaVisita.EnderecosContratante.Any(e => !string.IsNullOrWhiteSpace(e.CaixaPostal)))
+                                                                                                        {
+                                                                                                            <td class="text-center">@item.CaixaPostal</td>
+                                                                                                        }
+
+                                                                                                        <td>@string.Format("{0}", item.Municipio != null ? string.Format("{0}/{1}", item.Municipio.Nome, item.Municipio.UnidadeFederativa.UF) : string.Empty)</td>
+                                                                                                        <td>@item.Complemento</td>
+                                                                                                        <td class="text-center">
+                                                                                                            @Ajax.RawAjaxActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_COPY.MontarIcone()).ToString(), "AdicionarEnderecoResponsavel", "AutoInfracao", new { Indice = index, item.Logradouro, item.Numero, item.Cep, item.Bairro, item.MunicipioID, item = item.Municipio != null ? item.Municipio.Nome : string.Empty, UnidadeFederativaID = item.Municipio != null ? item.Municipio.UnidadeFederativaID.ToString() : string.Empty, item.Complemento, item.CaixaPostal }, new AjaxOptions { InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = divEnderecoAuto }, new { @class = "btn btn-default", title = "Copiar Endereço", data_toggle = "tooltip", data_placement = "top" })
+                                                                                                        </td>
+                                                                                                    </tr>
+                                                                                                }
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        }
+
+                                                                        <div class="form-group col-md-12">
+                                                                            <div class="panel panel-primary">
+                                                                                <div class="panel-heading">
+                                                                                    <h3 class="panel-title">Endereço Autuado</h3>
+                                                                                </div>
+                                                                                <div class="panel-body">
+                                                                                    <div class="row">
+                                                                                        <div class="form-group col-md-12">
+                                                                                            @Html.Label(" ")
+                                                                                            <div class="controls">
+                                                                                                <input type="button" value="Informar Novo Endereço/Caixa Postal" class="btn btn-info" onclick="abrirModalEndereco(@index);" />
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div id="@divEnderecoAuto" class="form-group col-md-12">
+                                                                                            @if (responsavel.EnderecoFiscalizacaoID.HasValue)
+                                                                                            {
+                                                                                                var endereco = responsavel.Endereco;
+
+                                                                                                if (string.IsNullOrEmpty(endereco.CaixaPostal))
+                                                                                                {
+                                                                                                    Html.RenderAction("AdicionarEnderecoResponsavel", "AutoInfracao", new { Indice = index, endereco.Logradouro, endereco.Numero, endereco.Cep, endereco.Bairro, endereco.MunicipioID, item = endereco.Municipio != null ? endereco.Municipio.Nome : string.Empty, UnidadeFederativaID = endereco.Municipio != null ? endereco.Municipio.UnidadeFederativaID.ToString() : string.Empty, endereco.Complemento, endereco.CaixaPostal });
+                                                                                                }
+                                                                                                else
+                                                                                                {
+                                                                                                    Html.RenderAction("AdicionarCaixaPostalResponsavel", "AutoInfracao", new { Indice = index, endereco.Cep, endereco.CaixaPostal });
+                                                                                                }
+                                                                                            }
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    index++;
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-6">
+                @Html.ActionLink("Voltar", "SelecionarFichaVisita", "AutoInfracao", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+<div class="modal fade" id="modalEnderecoResponsavel" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">Cadastrar Novo Endereço ou Caixa Postal</h4>
+            </div>
+            <div class="modal-body">
+                @Html.Hidden("ResponsavelEnderecoIndice")
+                <div>
+                    @Html.LabelFor(model => model.CadastrarCaixaPostal, model => model.CadastrarCaixaPostal, new { @for = "CadastrarCaixaPostal" })
+                    @Html.CheckBoxFor(model => model.CadastrarCaixaPostal, new { @class = "form-control" })
+                </div>
+                <div id="divCadastrarNovoEndereco">
+                    @Html.LabelFor(model => model.Cep, model => model.Cep, new { @for = "Cep" })
+                    <div class="form-inline">
+                        @Html.TextBox("Cep", string.Empty, new { @class = "form-control", id = "Cep" })
+                        @Html.ValidationMessage("Cep")
+                        <input id="btnPesquisarCep" type="button" name="btnPesquisarCep" value="Pesquisar" class="btn btn-info" />
+                        <button id="btnLiberarCep" type="button" name="btnLiberarCep" class="btn hide">Liberar pesquisa</button>
+                        <a href="http://www.buscacep.correios.com.br/sistemas/buscacep/" target="_blank">Não sei meu CEP</a>
+                    </div>
+                </div>
+                <div id="divCadastrarNovaCaixaPostal" style="display: none;">
+                    <div class="row">
+                        <div class="col-md-3 form-group">
+                            @Html.LabelFor(model => model.Cep, model => model.Cep)
+                            @Html.TextBox("Cep", string.Empty, new { @class = "form-control", id = "cepCaixaPostal" })
+                        </div>
+                        <div class="col-md-3 form-group">
+                            @Html.LabelFor(model => model.CaixaPostal, model => model.CaixaPostal)
+                            @Html.TextBox("Nº Caixa Postal", string.Empty, new { @class = "form-control", id = "caixaPostal" })
+                        </div>
+                    </div>
+                    <div class="row form-group col-md-3">
+                        <input id="btnCadastrarCaixaPostal" type="button" name="btnCadastrarCaixaPostal" value="Cadastar Caixa Postal" class="btn btn-info" />
+                    </div>
+                </div>
+                <div id="resultadoEndereco"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success hide" id="AdicionarEndereco" onclick="$('#frmAdicionarEnderecoResponsavel').submit();">Adicionar endereço</button>
+                <button class="btn" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" role="dialog" aria-labelledby="labelmodalGerarAuto" id="modalGerarAuto" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="labelmodalGerarAuto">Aguarde <i class="fa fa-spinner fa-pulse"></i></h4>
+            </div>
+            <div class="modal-body" id="modalBodyGerarComunicados">
+                <div class="form-group col-md-12" id="divprogressoauto" style="display: none;">
+                    <div class="progress">
+                        <div id="progressogeracaoauto" class="progress-bar progress-bar-success progress-bar-striped active"></div>
+                    </div>
+                </div>
+                <div class="form-group col-md-12" id="divprocessamentoirregularidadefichavisita">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default hide" data-dismiss="modal" id="btnFecharModalGeraAutos">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("input[type='checkbox']").bootstrapSwitch();
+            $("#cepCaixaPostal").mask("99999-999");
+
+            $(document).on("hide.bs.modal", "#modalGerarAuto", function () {
+                $.get(contentRoot + "AutoInfracao/RedirecionarAuto", { id: $("#FichaVisitaID").val() }).success(function (data) {
+                    window.location.replace(window.contentRoot + "AutoInfracao/" + data);
+                });
+            });
+            $(document).on("focus", "#Cep", function () {
+                $(this).mask("99999-999");
+            });
+            $(document).on("click", "#btnLiberarCep", function () {
+                liberarCep();
+            });
+            $(document).on("click", "#btnPesquisarCep", function () {
+                var cep = $('#Cep').val();
+                var indice = $("#ResponsavelEnderecoIndice").val();
+
+                if (!verificaValor(cep.replace(/\d/g, ''))) {
+                    bootbox.alert("Informe o CEP!");
+                    return;
+                }
+
+                $('#btnLiberarCep').removeClass('hide');
+                $('#Cep').prop('readonly', true);
+                $("#btnPesquisarCep").prop("disabled", true);
+
+                $('#resultadoEndereco').load(window.contentRoot + "AutoInfracao/ObterEnderecoResponsavel", { 'cep': cep, indice: indice }, function () {
+                    $('#resultadoEndereco').find("select").select2();
+                    $("#AdicionarEndereco").removeClass("hide");
+
+                    $(document).on("change", "#UnidadeFederativaID", function () {
+                        var selectedUF = $(this).val();
+
+                        if (verificaValor(selectedUF)) {
+                            $.get(window.contentRoot + "Municipio/ObterPorUnidadeFederativaID", { unidadeFederativaID: selectedUF }).success(function (data) {
+                                $('#MunicipioID').empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                            });
+                        }
+                    });
+
+                    if ($("#frmAdicionarEnderecoResponsavel").length) {
+                        var $form = $("#frmAdicionarEnderecoResponsavel");
+                        $form.unbind();
+                        $form.data("validator", null);
+                        $.validator.unobtrusive.parse(document);
+                        $form.validate($form.data("unobtrusiveValidation").options);
+                    }
+                });
+            });
+            $('#CadastrarCaixaPostal').on('switchChange.bootstrapSwitch', function (event, state) {
+                if ($("#CadastrarCaixaPostal").is(':checked')) {
+                    $('#divCadastrarNovoEndereco').hide();
+                    $('#divCadastrarNovaCaixaPostal').show('slow');
+                    liberarCep();
+                } else {
+                    $('#divCadastrarNovoEndereco').show('slow');
+                    $('#divCadastrarNovaCaixaPostal').hide();
+                    liberarDadosCaixaPostal();
+                }
+            });
+            $(document).on('click', '#btnCadastrarCaixaPostal', function () {
+                var cepCaixaPostal = $('#cepCaixaPostal').val();
+                var caixaPostal = $('#caixaPostal').val();
+                var indice = $("#ResponsavelEnderecoIndice").val();
+                var divEnderecoComunicado = '#dvResultadoEnderecoResponsavel' + indice;
+
+                if (!verificaValor(cepCaixaPostal) || cepCaixaPostal === '_____-___') {
+                    bootbox.alert("Informe o CEP da Caixa Postal");
+                    return;
+                }
+
+                if (!verificaValor(caixaPostal)) {
+                    bootbox.alert("Informe a Caixa Postal");
+                    return;
+                }
+
+                $.getJSON(window.contentRoot + 'Endereco/ExisteCepNosCorreios', { "cep": cepCaixaPostal }).success(function (data) {
+                    if (data === true) {
+                        $(divEnderecoComunicado).load(window.contentRoot + "AutoInfracao/AdicionarCaixaPostalResponsavel", { indice: indice, cep: cepCaixaPostal, caixaPostal: caixaPostal }, function () {
+                            $('#modalEnderecoResponsavel').modal('hide');
+                            liberarDadosCaixaPostal();
+                            $("#CadastrarCaixaPostal").bootstrapSwitch('state', false);
+                        });
+
+                        return;
+                    }
+
+                    bootbox.alert("CEP da Caixa Postal não encontrado na base dos Correios");
+                });
+            });
+        });
+
+        function finalizarGeracaoAuto(data) {
+            bootbox.alert(data, function () { window.location = window.contentRoot + "AutoInfracao/SelecionarFichaVisita"; });
+        }
+        function abrirModalEndereco(indice) {
+            $("#ResponsavelEnderecoIndice").val(indice);
+            liberarCep();
+            liberarDadosCaixaPostal();
+            $("#CadastrarCaixaPostal").bootstrapSwitch('state', false);
+            $("#modalEnderecoResponsavel").modal("show");
+        }
+        function liberarCep() {
+            $("#Cep").val("");
+            $("#resultadoEndereco").empty();
+            $("#btnLiberarCep").addClass("hide");
+            $("#Cep").prop('readonly', false);
+            $("#btnPesquisarCep").prop("disabled", false);
+            $("#AdicionarEndereco").addClass("hide");
+        }
+        function liberarDadosCaixaPostal() {
+            $('#cepCaixaPostal').val('');
+            $('#caixaPostal').val('');
+        }
+    </script>
+}

@@ -1,0 +1,58 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Art.TOS.DeParaTipoObraServicoViewModelcs
+@Html.Action("ApresentarMensagem", "Home")
+<div class="col-md-12 form-group">
+    @if (Model != null && Model.ObrasServicos.Any())
+    {
+        int index = 0;
+
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Tos Atual</th>
+                    <th>Grupo/SubGrupo</th>
+                    <th>Obra/Serviço</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+
+                @foreach (var item in Model.ObrasServicos)
+                {
+                    <tr>
+                        <td>
+                            @Html.Hidden("TipoObraServicoID",item.Value, new { id = index + "_TipoObraServicoID" })
+                            @(index +1)) @item.Text
+                        </td>
+                        <td>
+                            @Html.DropDownList("GrupoAlvoID", Model.GruposAlvosTos ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new  { data_id = index ,id = index + "_GrupoAlvoID", @class = "form-control grupoAlvo" })
+                        </td>
+                        <td>
+                            @Html.DropDownList("NovoTipoObraServicoID", Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new {id= index+"_NovoTipoObraServicoID", @class = "form-control"})
+                        </td>
+                        <td>
+                            <input id="@(index)_btnSalvar" type="button" value="Salvar" data-id =@index class="btn btn-primary salvarTos"/>
+                            <input id="@(index)_btnCancelar" type="button" value="Cancelar" data-id =@index class="btn btn-danger cancelarTos hidden"/>
+                        </td>
+                    </tr>
+                    index ++;
+                }
+            <tr>
+                <td class="left" colspan="4">
+                    <b>Total: @Model.ObrasServicos.Count</b>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="row">
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info"> <p> Não existe obra/seriço para este Grupo/Subgrupo pendente de De X Para!</p> </div>
+    }
+
+</div>
+

@@ -1,0 +1,58 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Anexo
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.HistoricoRelatoViewModel
+
+<div class="modal fade" role="dialog" aria-labelledby="labelModalRelato" id="modalRelato" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="labelModalRelato">Resposta Diligência</h4>
+            </div>
+            <div class="modal-body" id="modalBodyRelato">
+
+                <div class="form-group col-md-12" style="padding-left:0;">
+                    @Html.Label("Motivo:")
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.DiligenciaRelato.Motivo, new { @class = "form-control", @readonly = "readonly", rows = 3, cols = 4 })
+                    </div>
+                </div>
+                <div class="form-group col-md-12" style="padding-left:0;">
+                    @Html.Label("Resposta:")
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.DiligenciaRelato.Resposta, new { @class = "form-control", @readonly = "readonly", rows = 3, cols = 4 })
+                    </div>
+                </div>
+
+                <div class="form-group col-md-12" style="padding-left:0;">
+                    @Html.Label("Anexos:")
+                    @if (!Model.DiligenciaRelato.Anexos.Any())
+                    {
+                        <div class="controls">
+                            SEM ANEXOS
+                        </div>
+                    }
+                    else
+                    {
+                        var anexoViewModel = new AnexoViewModel { Anexos = Model.DiligenciaRelato.Anexos };
+                        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $('#modalRelato').modal('show');
+    CKEDITOR.config.height = '50px';
+    CKEDITOR.config.readOnly = true;
+
+    $('#DiligenciaRelato_Motivo').ckeditor();
+    $('#DiligenciaRelato_Resposta').ckeditor();
+
+    $(document).on("shown.bs.modal", "#modalRelato", function () {
+        $(".componenteAnexo").treed({ openedClass: "glyphicon-folder-open", closedClass: "glyphicon-folder-close" });
+    });
+</script>

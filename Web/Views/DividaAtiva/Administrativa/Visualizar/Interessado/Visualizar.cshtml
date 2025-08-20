@@ -1,0 +1,33 @@
+﻿@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Visualizar Cobrança da Dívida Ativa Administrativa Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+        </div>
+    </div>
+    <div id="dvDadosDividaAtivaAdm">
+        @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Interessado/_Visualizar.cshtml", Model)
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.ActionLink("Voltar", "ConsultaInteressado", "DividaAtivaAdministrativa", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+</div>
+<div id="divModal"></div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    
+    <script type="text/javascript">
+        (function ($, window, document) {
+
+            $(function () {
+                $(".btnTooltip").tooltip();
+                $(".accordionfiltro").find(".collapse").collapse("hide");
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

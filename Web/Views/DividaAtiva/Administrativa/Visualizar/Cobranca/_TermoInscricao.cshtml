@@ -1,0 +1,157 @@
+﻿@using Application.ViewModel.DividaAtiva.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model VisualizarDividaAtivaViewModel
+<br />
+@if (Model.AbaAtivaPainelVisualizacao == EAbaPainelVisualizacaoDividaAtiva.Termo_de_Inscrição)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+@if (Model.CobrancasAtivas.Any(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.Termo_de_Inscrição))
+{
+    var termo = Model.CobrancasAtivas.First(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.Termo_de_Inscrição);
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("GerarTermoInscricao", "DividaAtivaAdministrativa"))
+            {
+                var iconeGerarCarta = EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone();
+                if (!Model.PodeInformarAnexoTermoInscricao && Model.PodeGerarTermoInscricao)
+                {
+                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone(), Model.PermissoesPagina, "GerarTermoInscricao", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Gerar Termo de Inscrição" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Termo de Inscrição" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(iconeGerarCarta)
+                    </button>
+                }
+            }
+            @if (Model.TemPermissao("CancelarTermoInscricao", "DividaAtivaAdministrativa"))
+            {
+                if (Model.PodeCancelarTermoInscricao)
+                {
+                    <button type="button" id="btnCancelarTermoInscricao" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Cancelar Termo de Inscrição" data-mensagemconfirmacao="Deseja realmente cancelar o Termo de Inscrição?" data-idbtnsubmit="btnSubmitCancelarTermoInscricao">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "CancelarTermoInscricao", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDividaAtivaAdm", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar Termo Inscrição", id = "btnSubmitCancelarTermoInscricao" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar Termo de Inscrição" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("GerarTermoInscricao", "DividaAtivaAdministrativa"))
+            {
+                var icone = EIcone.fa__fa_file_pdf_o.MontarIcone();
+                if (Model.PodeInformarAnexoTermoInscricao)
+                {
+                    <button type="button" id="btnInformarAnexoECriarVinculoDePostagemCartaCobranca" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Gerar PDF Termo de Inscrição" data-mensagemconfirmacao="Deseja realmente gerar o PDF do termo de inscrição?" data-idbtnsubmit="btnSubmitInformarAnexoECriarVinculoDePostagemCartaCobranca">
+                        @Html.Raw(icone)
+                    </button>
+                    @Ajax.RawAjaxActionLink(icone, "InformarAnexoTermoInscricao", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDividaAtivaAdm", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Gerar PDF Termo de Inscrição", id = "btnSubmitInformarAnexoECriarVinculoDePostagemCartaCobranca" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar PDF Termo de Inscrição" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+            @if (termo.TermoInscricao.SumarioAnexoArquivoID.HasValue)
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.fa__fa_file_pdf_o.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = termo.TermoInscricao.SumarioAnexoArquivoID }, new AjaxOptions
+                {
+                    HttpMethod = "GET",
+                    InsertionMode = InsertionMode.Replace,
+                    OnBegin = "iniciarRequisicaoAjax",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    UpdateTargetId = "divModal"
+                }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "rigth", title = "Visualizar Termo de Inscrição" })
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3 form-group">
+            @Html.Label("Número:")
+            <div class="controls">
+                @termo.TermoInscricao.Numero
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Data Emissão:")
+            <div class="controls">
+                @termo.TermoInscricao.DataEmissao.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Valor:")
+            <div class="controls">
+                @termo.Valor.ToString("C")
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Livro:")
+            <div class="controls">
+                @termo.TermoInscricao.Livro 
+                <br/>@Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), Model.PermissoesPagina, "Visualizar", "DividaAtivaLivro", new { id = termo.TermoInscricao.DividaAtivaLivroID }, new { @class = "btn btn-info", target ="_blank" , title = "Visualizar Livro", data_toggle = "tooltip", data_placement = "top" })
+            </div>
+        </div>
+
+    </div>
+
+    if (termo.MemoriasDeCalculos.Any())
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Memória de Cálculo:")
+                <div class="controls">
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirMemoriaCalculoCobranca", "DividaAtivaAdministrativa", new { id = termo.DividaAtivaCobrancaID }, new AjaxOptions
+                    {
+                        HttpMethod = "GET",
+                        InsertionMode = InsertionMode.Replace,
+                        OnBegin = "iniciarRequisicaoAjax",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        UpdateTargetId = "divModal",
+                        OnSuccess = "inicializarComponentes"
+                    }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Memória de Cálculo" })
+                </div>
+            </div>
+
+            @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/_ModalVisualizarMemoriaCalculo.cshtml", termo)
+        </div>
+    }
+}
+else
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("GerarTermoInscricao", "DividaAtivaAdministrativa"))
+            {
+                var icone = EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone();
+                if (Model.PodeGerarTermoInscricao)
+                {
+                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone(), Model.PermissoesPagina, "GerarTermoInscricao", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Gerar Termo de Inscrição" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Termo de Inscrição" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+        </div>
+        <div class="col-md-12 form-group">
+            <strong>Não existe termo de inscrição gerado!</strong>
+        </div>
+    </div>
+}
+
+@Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Cancelada/_Cancelada.cshtml", new VisualizarDividaAtivaCobrancaCanceladaViewModel { TipoCobrancaValorID = ETipoCobrancaDividaAtiva.Termo_de_Inscrição, CobrancasCanceladas = Model.CobrancasCanceladas })

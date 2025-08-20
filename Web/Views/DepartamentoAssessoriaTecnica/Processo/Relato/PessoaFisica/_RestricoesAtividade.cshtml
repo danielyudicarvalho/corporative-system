@@ -1,0 +1,243 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.RelatoViewModel
+@{
+    Layout = null;
+}
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <fieldset>
+                <legend>Restrições Atividades ART (Opcional)</legend>
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.AtividadeArtID, model => model.AtividadeArtID, new { @class = "control-label", @for = "AtividadeArtID" })
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.AtividadeArtID, Model.AtividadesArt, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.AtividadeArtID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.GrupoArtID, model => model.GrupoArtID, new { @class = "control-label", @for = "GrupoArtID" })
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.GrupoArtID, Model.GruposArt, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.GrupoArtID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.SubGrupoArtID, model => model.SubGrupoArtID, new { @class = "control-label", @for = "SubGrupoArtID" })
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.SubGrupoArtID, Model.SubGruposArt ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.SubGrupoArtID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.TipoObraServicoArtID, model => model.TipoObraServicoArtID, new { @class = "control-label", @for = "TipoObraServicoArtID" })
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.TipoObraServicoArtID, Model.TiposObraServico ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.TipoObraServicoArtID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.TipoObraServicoComplementoArtID, model => model.TipoObraServicoComplementoArtID, new { @class = "control-label", @for = "TipoObraServicoComplementoArtID" })
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.TipoObraServicoComplementoArtID, Model.Complementos ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.TipoObraServicoComplementoArtID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.Motivo, model => model.Motivo, new { @class = "control-label", @for = "Motivo" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.Motivo, new { @class = "form-control" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            <div class="controls">
+                                <button type="button" id="btnAdicionarRestricaoRelato" class="btn btn-info">Adicionar Restrição Atividade</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Restrições Cadastradas</legend>
+                <div id="divRestricoesRelato">
+                    @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaFisica/_RestricoesRelato.cshtml", Model)
+                </div>
+            </fieldset>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $(document).on("change", "#GrupoArtID", function () {
+        $("#SubGrupoArtID").empty();
+        $("#TipoObraServicoArtID").empty();
+        $("#TipoObraServicoArtID").select2("val", "");
+        $("#TipoObraServicoComplementoArtID").empty();
+        $("#TipoObraServicoComplementoArtID").select2("val", "");
+        var selected = $(this).val();
+        if (verificaValor(this.value)) {
+            $.getJSON(contentRoot + "Processo/ObterSubGrupo", { grupoArtID: selected }).success(function (data) {
+                $("#SubGrupoArtID").select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+            });
+        }
+        else
+            $("#SubGrupoArtID").select2("val", "");
+    });
+    $(document).on("change", "#SubGrupoArtID", function () {
+        $("#TipoObraServicoArtID").empty();
+        $("#TipoObraServicoComplementoArtID").empty();
+        $("#TipoObraServicoComplementoArtID").select2("val", "");
+        var selected = $(this).val();
+        if (verificaValor(this.value)) {
+            $.getJSON(contentRoot + "Processo/ObterTipoObraServico", { grupoArtID: selected }).success(function (data) {
+                $("#TipoObraServicoArtID").select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+            });
+        }
+        else
+            $("#TipoObraServicoArtID").select2("val", "");
+    });
+    $(document).on("change", "#TipoObraServicoArtID", function () {
+        $("#TipoObraServicoComplementoArtID").empty();
+        if (verificaValor(this.value)) {
+            $.getJSON(contentRoot + "Processo/ObterTipoObraServicoComplemento", { tipoObraServicoArtID: this.value }).success(function (data) {
+                var boleano = (data === undefined || data === null || data.length === 0);
+                console.log(boleano)
+                //$("#ComplementoArtID").rules('add', { required: !boleano });
+                $("#TipoObraServicoComplementoArtID").select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+            });
+        }
+        else
+            $("#TipoObraServicoComplementoArtID").select2("val", "");
+    });
+    $(document).on("click", "#btnAdicionarRestricaoRelato", function () {
+
+        var AtividadeArtID = $("#AtividadeArtID").val();
+        var GrupoArtID = $("#GrupoArtID").val();
+        var SubGrupoArtID = $("#SubGrupoArtID").val();
+        var TipoObraServicoArtID = $("#TipoObraServicoArtID").val();
+        var TipoObraServicoComplementoArtID = $("#TipoObraServicoComplementoArtID").val();
+        var Motivo = $("#Motivo").val();
+
+        if (!verificaValor(AtividadeArtID)) {
+            bootbox.alert("Informe a Atividade!")
+            return;
+        }
+
+        if (!verificaValor(GrupoArtID)) {
+            bootbox.alert("Informe o Grupo!")
+            return;
+        }
+
+        if (!verificaValor(SubGrupoArtID)) {
+            bootbox.alert("Informe o SubGrupo!")
+            return;
+        }
+
+        if (!verificaValor(TipoObraServicoArtID)) {
+            bootbox.alert("Informe a Obra/Serviço!")
+            return;
+        }
+
+        var totalComplemento = 0;
+
+        $("#ComplementoArtID option").each(function () {
+            totalComplemento++;
+        });
+
+        if (totalComplemento > 0) {
+            if (!verificaValor(TipoObraServicoComplementoArtID)) {
+                bootbox.alert("Informe o Complemento!")
+                return;
+            }
+        }
+
+        if (!verificaValor(Motivo)) {
+            bootbox.alert("Informe o Motivo!")
+            return;
+        }
+
+        var restricao = new Object();
+
+        restricao.AtividadeArtID = AtividadeArtID;
+        restricao.AtividadeArt = new Object();
+        restricao.AtividadeArt.Descricao = $("#AtividadeArtID").select2('data')[0].text.toUpperCase();;
+
+        restricao.TipoObraServicoArtID = TipoObraServicoArtID;
+        restricao.TipoObraServicoArt = new Object();
+        restricao.TipoObraServicoArt.Descricao = $("#TipoObraServicoArtID").select2('data')[0].text.toUpperCase();;
+
+        restricao.TipoObraServicoArt.GrupoArt = new Object();
+        restricao.TipoObraServicoArt.GrupoArt.GrupoArtID = SubGrupoArtID;
+        restricao.TipoObraServicoArt.GrupoArt.Descricao = $("#SubGrupoArtID").select2('data')[0].text.toUpperCase();;
+
+        restricao.TipoObraServicoArt.GrupoArt.GrupoArtPai = new Object();
+        restricao.TipoObraServicoArt.GrupoArt.GrupoArtPai.GrupoArtID = GrupoArtID;
+        restricao.TipoObraServicoArt.GrupoArt.GrupoArtPai.Descricao = $("#GrupoArtID").select2('data')[0].text.toUpperCase();;
+
+
+        restricao.TipoObraServicoComplementoArtID = TipoObraServicoComplementoArtID;
+        restricao.TipoObraServicoComplementoArt = new Object();
+
+        if (TipoObraServicoComplementoArtID != null && TipoObraServicoComplementoArtID != '') {
+            restricao.TipoObraServicoComplementoArt.Descricao = $("#TipoObraServicoComplementoArtID").select2('data')[0].text.toUpperCase();;
+        }
+
+        restricao.Motivo = Motivo;
+
+        $("#divRestricoesRelato").load(contentRoot + "Processo/AdicionarRestricaoRelato", { restricoes: getRestricoes(), restricao: JSON.stringify(restricao) }, function () {
+            $("#AtividadeArtID").select2("val", "")
+            $("#GrupoArtID").select2("val", "")
+            $("#Motivo").val("")
+        });
+
+    });
+    $(document).on("click", ".removerRestricaoRelato", function () {
+        var indice = this.id.replace(/\D/g, '');
+        $("#divRestricoesRelato").load(contentRoot + "Processo/RemoverRestricaoRelato", { restricoes: getRestricoes(), indice: indice });
+    });
+
+    function getRestricoes() {
+        var Items = new Object();
+        Items.Restricoes = new Array();
+        $("input[id ='RestricoesGrid']").each(function () {
+            var restricao = new Object();
+
+            restricao.RestricaoRelatoID = $(this).attr("RestricaoRelatoID");
+
+            restricao.AtividadeArtID = $(this).attr("AtividadeArtID");
+            restricao.AtividadeArt = new Object();
+            restricao.AtividadeArt.Descricao = $(this).attr("AtividadeArt-Descricao");
+
+            restricao.TipoObraServicoArtID = $(this).attr("TipoObraServicoArtID");
+            restricao.TipoObraServicoArt = new Object();
+            restricao.TipoObraServicoArt.Descricao = $(this).attr("TipoObraServicoArt-Descricao");
+
+            restricao.TipoObraServicoArt.GrupoArt = new Object();
+            restricao.TipoObraServicoArt.GrupoArt.GrupoArtID = $(this).attr("TipoObraServicoArt-GrupoArt-GrupoArtID");
+            restricao.TipoObraServicoArt.GrupoArt.Descricao = $(this).attr("TipoObraServicoArt-GrupoArt-Descricao");
+
+            restricao.TipoObraServicoArt.GrupoArt.GrupoArtPai = new Object();
+            restricao.TipoObraServicoArt.GrupoArt.GrupoArtPai.GrupoArtID = $(this).attr("TipoObraServicoArt-GrupoArt-GrupoArtPai-GrupoArtID");
+            restricao.TipoObraServicoArt.GrupoArt.GrupoArtPai.Descricao = $(this).attr("TipoObraServicoArt-GrupoArt-GrupoArtPai-Descricao");
+
+
+            restricao.TipoObraServicoComplementoArtID = $(this).attr("TipoObraServicoComplementoArtID");
+            restricao.TipoObraServicoComplementoArt = new Object();
+            restricao.TipoObraServicoComplementoArt.Descricao = $(this).attr("TipoObraServicoComplementoArt-Descricao");
+
+            restricao.Motivo = $(this).attr("Motivo")
+
+            Items.Restricoes.push(restricao);
+        });
+
+        if (Items.lenght <= 0)
+            return null;
+        else
+            return JSON.stringify(Items);
+    }
+</script>

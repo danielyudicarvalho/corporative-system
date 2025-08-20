@@ -1,0 +1,50 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Pauta.Configurador.Visualizar.VisualizarReuniaoConfiguradorPautaFinalidadeViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar Configurador de Pauta <strong>@Model.FinalidadeValorID.Descricao()</strong></h3>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("Inserir", "ReuniaoConfiguradorPauta"))
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone(), "CarregarModalInserir", "ReuniaoConfiguradorPauta", new { finalidadeValorID = Model.FinalidadeValorID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnSuccess = "onSuccessCarregarModalInserir", UpdateTargetId = "modalBodyInserir" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Novo Configurador" })
+            }
+        </div>
+        <div class="col-md-12 form-group">
+            <ul class="nav nav-tabs" role="tablist">
+                <li role="presentation" class="active"><a href="#configuradores" aria-controls="configuradores" role="tab" data-toggle="tab">Configurador Pauta</a></li>
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane active" id="configuradores">
+                    @Html.Partial("~/Views/Reuniao/Configurador/Visualizar/_Configuradores.cshtml", Model)
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.ActionLink("Voltar", "Index", "ReuniaoConfiguradorPauta", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+
+@if (Model.TemPermissao("Inserir", "ReuniaoConfiguradorPauta"))
+{
+    @Html.Partial("~/Views/Reuniao/Configurador/Visualizar/_ModalInserir.cshtml")
+}
+
+@if (Model.TemPermissao("Editar", "ReuniaoConfiguradorPauta"))
+{
+    @Html.Partial("~/Views/Reuniao/Configurador/Visualizar/_ModalEditar.cshtml")
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Reuniao/Pauta/Configurador/Visualizar.js"))
+}

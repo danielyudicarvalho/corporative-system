@@ -1,0 +1,215 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Cadastro.Arquivo;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.Administrativo.Documento.ProcessoAdmDocumentoViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null)
+{
+    <div role="tabpanel" class="tab-pane active" id="@("tab" + Model.ProcessoAdmDocumentoID)">
+        <div class="col-lg-12">
+            <div class="row">
+                <div class="col-lg-12">
+                    @if (Model.EhAnexo || Model.SumarioAnexoID.HasValue)
+                    {
+                        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_CLOUD_DOWNLOAD.MontarIcone(), "DownloadArquivo", "Anexo", new { arquivoID = Model.SumarioAnexo.ArquivoID }, new { @class = "btn btn-default", title = "Download", data_toggle = "tooltip", data_placement = "top" })
+                    }
+
+                    @if (Model.TemPermissao("Visualizar") && !string.IsNullOrWhiteSpace(Model.Texto))
+                    {
+                        @Ajax.RawAjaxActionLink(EIcone.fa__fa_file_pdf_o.MontarIcone(), "GerarPdfDocumentoTextoComCabecalhoCREA", "ProcessoAdministrativo", new { id = Model.ProcessoAdmDocumentoID }, new AjaxOptions { HttpMethod = "GET", UpdateTargetId = "dvResultado", OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error" }, new { @class = "btn btn-default", title = "Gerar Pdf", data_toggle = "tooltip", data_placement = "rigth" })
+                    }
+
+                    @if (Model.EhAnexo)
+                    {
+                        if (Model.SumarioAnexo.ObterTipoExtensaoDocumento() == ETipoExtensaoDocumento.IMAGEM)
+                        {
+                            <button class="btn btn-default btnRotacionar" title="Rotacionar" data-id-img="@("img" + Model.SumarioAnexo.ArquivoID)" data-toggle="tooltip" data-placement="top"> <i class="glyphicon glyphicon-repeat"></i> </button>
+                            <button class="btn btn-default btnAmpliarImagem" title="Ampliar Imagem" data-id-img="@("img" + Model.SumarioAnexo.ArquivoID)" data-src="@Url.Action("DownloadArquivo", "Anexo", new {arquivoID = Model.SumarioAnexoArquivoID})" data-alt="@Model.SumarioAnexo.NomeArquivo" data-toggle="tooltip" data-placement="top"> <i class="glyphicon glyphicon-zoom-in"></i> </button>
+                        }
+                        if (Model.TemPermissao("Visualizar"))
+                        {
+                            <button class="btn btn-default btnTooltip" type="button" title="Metadados" data-toggle="collapse" data-target="@("#collapseMetadado" + Model.ProcessoAdmDocumentoID)" aria-expanded="false" aria-controls="@("collapseMetadado" + Model.ProcessoAdmDocumentoID)">
+                                <i class="glyphicon glyphicon-th"></i>
+                            </button>
+                        }
+                    }
+
+                    @if (Model.TemPermissao("ExcluirDocumento"))
+                    {
+                        var mesagem = "Deseja excluir o " + Model.Titulo + "?";
+
+                        <button type="button" @(Model.PodeInteragirNoProcesso ? "" : "disabled = disabled") class="btn btn-default removerDocumento @(Model.PodeInteragirNoProcesso ?"":"disabled")" data-toggle="tooltip" data-placement="top" data-documento-id="@Model.ProcessoAdmDocumentoID" data-processo-id="@Model.ProcessoAdministrativoID" data-mensagem="@mesagem" title="Excluir Documento"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone()) </button>
+                    }
+
+                    @if (Model.TemPermissao("SolicitarAssinatura"))
+                    {
+                        <button type="button" @(Model.PodeInteragirNoProcesso ? "" : "disabled = disabled") class="btn btn-default solicitarAssinatura @(Model.PodeInteragirNoProcesso ?"":"disabled")" data-toggle="tooltip" data-placement="top" data-documento-id="@Model.ProcessoAdmDocumentoID" data-processo-id="@Model.ProcessoAdministrativoID" title="Solicitar Assinatura"> @Html.Raw(EIcone.fa__fa_pencil_square_o.MontarIcone()) </button>
+                    }
+
+                    @if (Model.Assinaturas.Any())
+                    {
+                        <button class="btn btn-default btnTooltip" type="button" title="Controle de Assinaturas" data-toggle="collapse" data-target="@("#collapseAssinatura" + Model.ProcessoAdmDocumentoID)" aria-expanded="false" aria-controls="@("collapseAssinatura" + Model.ProcessoAdmDocumentoID)">
+                            <i class="fa fa-id-card-o"></i>
+                        </button>
+                    }
+
+                    @if (Model.TemPermissao("SolicitarCiencia"))
+                    {
+                        var icone = EIcone.GLYPHICON__GLYPHICON_OK_CIRCLE.MontarIcone();
+                        @(Model.PodeSolicitarCiencia ? Html.PermissaoActionLink(icone, Model.PermissoesPagina, "SolicitarCiencia", new { id = Model.ProcessoAdministrativoID, processoAdmDocumentoID = Model.ProcessoAdmDocumentoID }, new { @class = "btn btn-default", title = "Solicitar Ciência", data_toggle = "tooltip", data_placement = "top" }) : Html.PermissaoActionLink(icone, Model.PermissoesPagina, "SolicitarCiencia", new { id = Model.ProcessoAdministrativoID, processoAdmDocumentoID = Model.ProcessoAdmDocumentoID }, new { @class = "btn btn-default disabled", title = "Solicitar Ciência", data_toggle = "tooltip", data_placement = "top", disabled = "disabled" }))
+                    }
+
+                    @if (Model.CienciasComSituacao(ESituacaoProcessoAdmDocumentoCiencia.ATIVO).Any())
+                    {
+                        <button class="btn btn-default btnTooltip" type="button" title="Controle de Ciências" data-toggle="collapse" data-target="@string.Format("#collapseCiencia{0}", Model.ProcessoAdmDocumentoID)" aria-expanded="false" aria-controls="@string.Format("collapseCiencia{0}", Model.ProcessoAdmDocumentoID)">
+                            <i class="fa fa-check-square"></i>
+                        </button>
+                    }
+
+                </div>
+            </div>
+            <br />
+            <div class="row">
+                @Html.Partial("~/Views/Processo/Administrativo/Visualizar/Documento/_Assinaturas.cshtml", Model)
+                <div id="divCiencias">
+                    @Html.Partial("~/Views/Processo/Administrativo/Visualizar/Documento/_Ciencias.cshtml", Model)
+                </div>
+                @if (!Model.EhAnexo)
+                {
+                    <div class="col-lg-12">
+                        @Html.Raw(Model.Texto)
+                    </div>
+                }
+                else
+                {
+
+                    if (Model.TemPermissao("Visualizar"))
+                    {
+
+                        <div class="col-lg-12">
+                            <div class="collapse" id="@("collapseMetadado" + Model.ProcessoAdmDocumentoID)">
+                                <ul class="list-group">
+
+                                    @foreach (var metdado in Model.Metadados)
+                                    {
+                                        <li class="list-group-item">
+                                            <b>@metdado.Metadado.Descricao:</b> @metdado.ObterValorPorTipoMetado()
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    }
+                    <div class="col-lg-12">
+                        @if (new[] { ETipoExtensaoDocumento.EXCEL, ETipoExtensaoDocumento.WORD }.Contains(Model.SumarioAnexo.ObterTipoExtensaoDocumento()))
+                        {
+                            <iframe src='https://view.officeapps.live.com/op/view.aspx?src=@Url.Action("DownloadArquivo", "Anexo", new {arquivoID = Model.SumarioAnexoArquivoID}, Request.Url.Scheme)' style="width: 100%;" height="500"></iframe>
+                        }
+                        else if (Model.SumarioAnexo.ObterTipoExtensaoDocumento() == ETipoExtensaoDocumento.ÁUDIO)
+                        {
+                            <audio controls="">
+                                <source src="@Url.Action("DownloadArquivo", "Anexo", new {arquivoID = Model.SumarioAnexoArquivoID})" type="@Model.SumarioAnexo.Extensao.ToLower().GetMimeTypeExtension()" />
+                            </audio>
+                        }
+                        else if (Model.SumarioAnexo.ObterTipoExtensaoDocumento() == ETipoExtensaoDocumento.VÍDEO)
+                        {
+                            <video controls="controls" style="width: 100%; height: 500px;">
+                                <source src="@Url.Action("DownloadArquivo", "Anexo", new {arquivoID = Model.SumarioAnexoArquivoID})" type="@Model.SumarioAnexo.Extensao.ToLower().GetMimeTypeExtension()" />
+                            </video>
+                        }
+                        else if (Model.SumarioAnexo.ObterTipoExtensaoDocumento() == ETipoExtensaoDocumento.IMAGEM)
+                        {
+                            <div style="width: 100%; overflow: no-display; height: 500px; position: relative;" align="center">
+                                <img id="@("img" + Model.SumarioAnexo.ArquivoID)"
+                                     style="max-width: 500px; max-height: 400px; margin: 0 auto; display: inline-block; vertical-align: middle;"
+                                     class="img-thumbnail"
+                                     src="@Url.Action("DownloadArquivo", "Anexo", new {arquivoID = Model.SumarioAnexoArquivoID})"
+                                     alt="@Model.SumarioAnexo.NomeArquivo"
+                                     data-toggle="modal"
+                                     data-target="#modalAmpliarImagem@(Model.SumarioAnexo.ArquivoID)" />
+
+                                <button type="button"
+                                        class="btn btn-primary"
+                                        style="margin-left: 15px; vertical-align: middle;"
+                                        data-toggle="modal"
+                                        data-target="#modalAmpliarImagem@(Model.SumarioAnexo.ArquivoID)">
+                                    Ampliar
+                                </button>
+
+                                <!-- Modal para imagem ampliada -->
+                                <div class="modal fade" id="modalAmpliarImagem@(Model.SumarioAnexo.ArquivoID)" tabindex="-1" role="dialog" aria-labelledby="modalAmpliarImagemLabel@(Model.SumarioAnexo.ArquivoID)" aria-hidden="true">
+                                    <div class="modal-dialog modal-lg" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="modalAmpliarImagemLabel@(Model.SumarioAnexo.ArquivoID)">Visualizar Imagem</h5>
+                                                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body" style="text-align:center;">
+                                                <img src="@Url.Action("DownloadArquivo", "Anexo", new {arquivoID = Model.SumarioAnexoArquivoID})"
+                                                     class="img-fluid"
+                                                     style="max-width: 100%; max-height: 80vh;"
+                                                     alt="Anexo imagem ampliada" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (Model.SumarioAnexo.ObterTipoExtensaoDocumento() == ETipoExtensaoDocumento.PDF)
+                        {
+                            <embed id="@("pdf" + Model.ProcessoAdmDocumentoID)" src="@Url.Action("PdfPorArquivoID", "Anexo", new {arquivoID = Model.SumarioAnexo.ArquivoID})" style="width: 100%; overflow: no-display;" height="500" type="@Model.SumarioAnexo.Extensao.ToLower().GetMimeTypeExtension()">
+                        }
+                        else
+                        {
+                            <iframe src="@Url.Action("DownloadArquivo", "Anexo", new {arquivoID = Model.SumarioAnexo.ArquivoID})" type="@Model.SumarioAnexo.Extensao.ToLower().GetMimeTypeExtension()" style="width: 100%; overflow: no-display;" height="500"></iframe>
+                        }
+
+
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum documento cadastrado!</strong></p>
+}
+
+<!-- Modal para ampliar imagem -->
+<div class="modal fade" id="modalAmpliarImagem" tabindex="-1" role="dialog" aria-labelledby="modalAmpliarImagemLabel">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title" id="modalAmpliarImagemLabel">Visualizar Imagem</h4>
+            </div>
+            <div class="modal-body text-center">
+                <img id="imagemAmpliada" src="" alt="" class="img-responsive" style="max-width: 100%; height: auto;" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('.btnAmpliarImagem, .btnAmpliarImagemSobreImagem').click(function () {
+            var src = $(this).data('src');
+            var alt = $(this).data('alt');
+
+            $('#imagemAmpliada').attr('src', src);
+            $('#imagemAmpliada').attr('alt', alt);
+            $('#modalAmpliarImagemLabel').text('Visualizar Imagem - ' + alt);
+
+            $('#modalAmpliarImagem').modal('show');
+        });
+    });
+</script>

@@ -1,0 +1,287 @@
+﻿@using System.Web.Mvc.Html;
+@using Application.ViewModel.Processo.AutoInfracao.Visualizar
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Processo.AutoInfracao;
+@model Application.ViewModel.Processo.AutoInfracao.Visualizar.VisualizarProcessoAutoInfracaoViewModel
+
+<div class="row-fluid">
+    @using (Html.BeginFiltro("Processo de Auto de Infração", "primary", false, true))
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.DataAutuacao)
+                <div class="controls">
+                    @Model.DataAutuacao.DateToStr()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.DataRecebimentoProcesso)
+                <div class="controls">
+                    @Model.DataRecebimentoProcesso.DateToStr()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.FiscalAutuacaoID)
+                <div class="controls">
+                    @Model.Fiscal.Nome
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoProcessoValorID)
+                <div class="controls">
+                    @Model.TipoProcessoValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.SituacaoPostagemValorID)
+                <div class="controls">
+                    @Model.SituacaoPostagemValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.SituacaoValorID)
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.BloquearEmissaoDeCertidao)
+                <div class="controls">
+                    @Model.BloquearEmissaoDeCertidao.SimNao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ModalidadeValorID)
+                <div class="controls">
+                    @Model.ModalidadeValorID.Descricao()
+                </div>
+            </div>
+
+            @if (Model.ProcessoAIInstanciaJulgadora != null)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ProcessoAIInstanciaJulgadoraID)
+                    <div class="controls">
+                        @Model.ProcessoAIInstanciaJulgadora.Descricao
+                    </div>
+                </div>
+            }
+
+            @if (Model.ProcessoMotivo != null)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ProcessoMotivoID)
+                    <div class="controls">
+                        @Model.ProcessoMotivo.Descricao
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Justificativa))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Justificativa)
+                    <div class="controls">
+                        @Model.Justificativa
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.AnalistaRelatorDiligenciaImpedimento))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.Label(string.Format("{0} Pelo {1}:", Model.SituacaoValorID == ESituacaoProcessoAutoInfracao.IMPEDIMENTO_OU_SUSPEIÇÃO ? "Declarado Imp/Susp" : "Diligenciado", Model.TipoDiligenciaImpedimentoValorID == ETipoDiligenciaImpedimentoProcessoAutoInfracao.Instrução_Técnica ? "Analista" : "Relator"))
+                    <div class="controls">
+                        @Model.AnalistaRelatorDiligenciaImpedimento
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.Label(string.Format("{0} Por:", Model.SituacaoValorID == ESituacaoProcessoAutoInfracao.IMPEDIMENTO_OU_SUSPEIÇÃO ? "Declarado Imp/Susp" : "Diligenciado"))
+                    <div class="controls">
+                        @Model.TipoDiligenciaImpedimentoValorID.Descricao()
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                @using (Html.BeginFiltro("Irregularidade Fiscalizada", "primary", false, true))
+                {
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @Model.IrregularidadeFiscalizada.Nome
+                        </div>
+                        <div class="col-md-6 form-group">
+                            @Html.Label("Penalidade:")
+                            <div class="controls">
+                                @Model.IrregularidadeFiscalizada.Penalidade.Nome
+                            </div>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            @Html.Label("Infração:")
+                            <div class="controls">
+                                @Model.IrregularidadeFiscalizada.Infracao.Nome
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="form-group col-md-12">
+                @using (Html.BeginFiltro("Autuado", "primary", false, true))
+                {
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.Label("CPF/CNPJ:")
+                            <div class="controls">
+                                @Model.ProcessoAdministrativo.InteressadosComSituacao(ESituacao.ATIVO).First().CpfCnpj.FormatarIeCpfCnpj()
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Nome:")
+                            <div class="controls">
+                                @Model.ProcessoAdministrativo.InteressadosComSituacao(ESituacao.ATIVO).First().Nome
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("E-mail:")
+                            <div class="controls">
+                                @Model.ProcessoAdministrativo.InteressadosComSituacao(ESituacao.ATIVO).First().Email
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">Endereço</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>CEP</th>
+                                                <th>Logradouro</th>
+                                                <th>Número</th>
+                                                <th>Município</th>
+                                                <th>Complemento</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>@Model.Endereco.Cep.FormatarCep()</td>
+                                                <td>@Model.Endereco.Logradouro</td>
+                                                <td>@Model.Endereco.Numero</td>
+                                                <td>@string.Format("{0}", Model.Endereco.MunicipioID.HasValue ? string.Format("{0}/{1}", Model.Endereco.MunicipioNome, Model.Endereco.UnidadeFederativaID.Descricao()) : string.Empty)</td>
+                                                <td>@Model.Endereco.Complemento</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="form-group col-md-12">
+            <ul class="nav nav-tabs" role="tablist" id="tabProcessoAutoInfracao">
+                <li role="presentation" class="@Model.AbaAtiva(EAbaVisualizarProcessoAutoInfracao.Histórico)"><a href="#historicos" aria-controls="historicos" role="tab" data-toggle="tab">Histórico</a></li>
+                <li role="presentation" class="@Model.AbaAtiva(EAbaVisualizarProcessoAutoInfracao.Julgamento)"><a href="#julgamentos" aria-controls="julgamentos" role="tab" data-toggle="tab">Julgamento</a></li>
+                <li role="presentation" class="@Model.AbaAtiva(EAbaVisualizarProcessoAutoInfracao.Recurso)"><a href="#recursos" aria-controls="recursos" role="tab" data-toggle="tab">Recurso</a></li>
+                <li role="presentation" class="@Model.AbaAtiva(EAbaVisualizarProcessoAutoInfracao.Controle_de_Assinatura)"><a href="#assinaturas" aria-controls="assinaturas" role="tab" data-toggle="tab">Controle de Assinatura</a></li>
+
+                @if (Model.UsuarioEstaLogado && Model.UsuarioLogado.EhFuncionarioDoCrea)
+                {
+                    <li role="presentation" class="@Model.AbaAtiva(EAbaVisualizarProcessoAutoInfracao.Processo_Reincidente)"><a href="#processosreincidente" aria-controls="processosreincidente" role="tab" data-toggle="tab">Processo Reincidente</a></li>
+                }
+
+                <li role="presentation" class="@Model.AbaAtiva(EAbaVisualizarProcessoAutoInfracao.Pagamento)"><a href="#pagamento" aria-controls="pagamento" role="tab" data-toggle="tab">Pagamento</a></li>
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane @Model.AbaAtiva(EAbaVisualizarProcessoAutoInfracao.Histórico)" id="historicos">
+                    @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/AbaHistorico/_AbaHistoricos.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane @Model.AbaAtiva(EAbaVisualizarProcessoAutoInfracao.Julgamento)" id="julgamentos">
+                    @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/AbaJulgamento/_AbaJulgamentos.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane @Model.AbaAtiva(EAbaVisualizarProcessoAutoInfracao.Recurso)" id="recursos">
+                    @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/AbaRecurso/_Recursos.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane @Model.AbaAtiva(EAbaVisualizarProcessoAutoInfracao.Controle_de_Assinatura)" id="assinaturas">
+                    @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/AbaAssinatura/_AbaAssinaturas.cshtml", Model)
+                </div>
+
+                @if (Model.UsuarioEstaLogado && Model.UsuarioLogado.EhFuncionarioDoCrea)
+                {
+                    <div role="tabpanel" class="tab-pane @Model.AbaAtiva(EAbaVisualizarProcessoAutoInfracao.Processo_Reincidente)" id="processosreincidente">
+                        @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/_AbaProcessoReincidente.cshtml", Model)
+                    </div>
+                }
+
+                <div role="tabpanel" class="tab-pane @Model.AbaAtiva(EAbaVisualizarProcessoAutoInfracao.Pagamento)" id="pagamento">
+                    @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/_Pagamento.cshtml", Model)
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioCadastro, new { @class = "control-label" })
+                            <div class="controls">
+                                @Model.UsuarioCadastro
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataCadastro, new { @class = "control-label" })
+                            <div class="controls">
+                                @Model.DataCadastro
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.UsuarioAtualizacao != null)
+        {
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.UsuarioAtualizacao, new { @class = "control-label" })
+                                <div class="controls">
+                                    @Model.UsuarioAtualizacao
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.DataAtualizacao, new { @class = "control-label" })
+                                <div class="controls">
+                                    @Model.DataAtualizacao
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

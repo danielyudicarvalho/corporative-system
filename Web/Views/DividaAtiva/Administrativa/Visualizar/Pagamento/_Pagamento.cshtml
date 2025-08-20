@@ -1,0 +1,328 @@
+﻿@using Application.ViewModel.DividaAtiva.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model VisualizarDividaAtivaViewModel
+
+<br />
+
+@if (Model.AbaAtivaPainelVisualizacao == EAbaPainelVisualizacaoDividaAtiva.Pagamento)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+@if (Model.DividaAtivaCobrancaValida != null && Model.DividaAtivaCobrancaValida.FaseValorID == EFaseDividaAtiva.Administrativa && Model.DividaAtivaCobrancaValida.ControlePagamentoValido != null && Model.DividaAtivaCobrancaValida.ControlePagamentoValido.SituacaoValorID == ESituacaoDividaAtivaCobrancaControlePagamento.ATIVO)
+{
+    var pagamento = Model.DividaAtivaCobrancaValida;
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("CancelarPagamento", "DividaAtivaAdministrativa"))
+            {
+                if (Model.PodeCancelarPagamento)
+                {
+                    var mensagemCancelamento = pagamento.ControlePagamentoValido.Pagamento.DividaAtivaTermoConfissao != null ?
+                        string.Format("O pagamento possui <b>termo de confissão gerado</b>. Caso opte pelo cancelamento do parcelamento o <b>termo de confissão será cancelado</b>. Deseja realmente cancelar o pagamento da cobrança {0}?", pagamento.TipoCobrancaValorID.Descricao()) :
+                        string.Format("Deseja realmente cancelar o pagamento da cobrança {0}?", pagamento.TipoCobrancaValorID.Descricao());
+
+                    <button type="button" id="btnCancelarPagamento" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Cancelar Pagamento" data-mensagemconfirmacao="@mensagemCancelamento" data-idbtnsubmit="btnSubmitCancelarPagamento">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "CancelarPagamento", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDividaAtivaAdm", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", id = "btnSubmitCancelarPagamento" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar Pagamento" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                }
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Tipo de Cobrança:")
+            <div class="controls">
+                @Html.Raw(pagamento.ControlePagamentoValido.ObterTipoCobrancaPagamento())
+            </div>
+        </div>
+
+        @if (pagamento.ControlePagamentoValido.Pagamento.MemoriasDeCalculos.Any())
+        {
+            <div class="col-md-4 form-group">
+                @Html.Label("Memória de Cálculo:")
+                <div class="controls">
+                    @if (pagamento.ControlePagamentoValido.Pagamento.BoletoID > 0)
+                    {
+
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirMemoriaCalculo", "DividaAtivaAdministrativa", new { id = pagamento.ControlePagamentoValido.DividaAtivaMemoriaCalculoID }, new AjaxOptions
+                   {
+                       HttpMethod = "GET",
+                       InsertionMode = InsertionMode.Replace,
+                       OnBegin = "iniciarRequisicaoAjax",
+                       OnComplete = "finalizarRequisicaoAjax",
+                       UpdateTargetId = "divModal",
+                       OnSuccess = "inicializarComponentes"
+                   }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Memória de Cálculo" })
+
+                    }
+                    else
+                    {
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirMemoriaCalculoPagamento", "DividaAtivaAdministrativa", new { id = pagamento.ControlePagamentoValido.DividaAtivaCobrancaPagamentoID }, new AjaxOptions
+                        {
+                            HttpMethod = "GET",
+                            InsertionMode = InsertionMode.Replace,
+                            OnBegin = "iniciarRequisicaoAjax",
+                            OnComplete = "finalizarRequisicaoAjax",
+                            UpdateTargetId = "divModal",
+                            OnSuccess = "inicializarComponentes"
+                        }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Memória de Cálculo" })
+                    }
+                </div>
+            </div>
+
+            @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Pagamento/_ModalVisualizarMemoriaCalculo.cshtml", pagamento.ControlePagamentoValido.Pagamento.MemoriasDeCalculos)
+        }
+
+        @if (pagamento.ControlePagamentoValido.Pagamento.DividaAtivaTermoConfissao != null)
+        {
+            <div class="col-md-12 form-group">
+                @using (Html.BeginFiltro("Termo de Confissão", "primary", false, true))
+                {
+                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                        <thead>
+                            <tr>
+                                <th>Número</th>
+                                <th>Situação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>@pagamento.ControlePagamentoValido.Pagamento.DividaAtivaTermoConfissao.Numero</td>
+                                <td>@pagamento.ControlePagamentoValido.Pagamento.DividaAtivaTermoConfissao.SituacaoValorID.Descricao()</td>
+                                <td class="text-center">
+                                    @if (Model.TemPermissao("Visualizar", "DividaAtivaTermoConfissao"))
+                                    {
+                                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "DividaAtivaTermoConfissao", new { id = pagamento.ControlePagamentoValido.Pagamento.DividaAtivaTermoConfissaoID }, new { @class = "btn btn-info", title = "Visualizar Termo de Confissão", data_toggle = "tooltip", data_placement = "top" })
+                                    }
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                }
+            </div>
+        }
+        else
+        {
+
+            <div class="col-md-12 form-group">
+
+                <table class="table table-bordered table-condensed table-hover table-responsive">
+                    <thead>
+                        <tr>
+                            <th>Nosso Número</th>
+                            <th>Pagador</th>
+                            <th>Data Vencimento</th>
+                            <th>Valor</th>
+                            <th>Data Pagamento</th>
+                            <th>Situação Boleto</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-center">@pagamento.ControlePagamentoValido.Pagamento.NossoNumero</td>
+                            <td>@pagamento.ControlePagamentoValido.Pagamento.PagadorFormatado</td>
+                            <td class="text-center">@pagamento.ControlePagamentoValido.Pagamento.DataVencimento.ToShortDateString()</td>
+                            <td class="text-right">@pagamento.ControlePagamentoValido.Pagamento.Valor.ToString("C")</td>
+                            <td class="text-right">@pagamento.ControlePagamentoValido.Pagamento.DataPagamento.DateToStr()</td>
+                            <td class="text-center">@pagamento.ControlePagamentoValido.Pagamento.SituacaoBoletoValorID.Descricao()</td>
+                            <td class="text-center">
+                                <div>
+                                    @if (pagamento.ControlePagamentoValido.Pagamento.PodeImprimirBoleto)
+                                    {
+                                        if (Model.UsuarioEstaLogado)
+                                        {
+                                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoleto", "Boleto", new { id = pagamento.ControlePagamentoValido.Pagamento.BoletoID }, new AjaxOptions
+                                            {
+                                                HttpMethod = "GET",
+                                                InsertionMode = InsertionMode.Replace,
+                                                OnBegin = "iniciarRequisicaoAjax",
+                                                OnComplete = "finalizarRequisicaoAjax",
+                                                UpdateTargetId = "divModal",
+                                                OnFailure = "error",
+                                                OnSuccess = "aplicarConfiguracaoCss"
+                                            }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+
+                                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_CREDIT_CARD.MontarIcone(), Model.PermissoesPagina, "BoletosEmAberto", "Boleto", new { id = Model.PessoaID }, new { @class = "btn btn-info btnTooltip", title = "Pagar com Cartão de Crédito" })
+
+                                        }
+                                        else
+                                        {
+                                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoletoModal", "ConsultaPublica", new { id = pagamento.ControlePagamentoValido.Pagamento.BoletoID, nossoNumero = pagamento.ControlePagamentoValido.Pagamento.NossoNumero }, new AjaxOptions
+                                            {
+                                                HttpMethod = "GET",
+                                                InsertionMode = InsertionMode.Replace,
+                                                OnBegin = "iniciarRequisicaoAjax",
+                                                OnComplete = "finalizarRequisicaoAjax",
+                                                UpdateTargetId = "divModal",
+                                                OnFailure = "error",
+                                                OnSuccess = "aplicarConfiguracaoCss"
+                                            }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+                                        }
+                                    }
+
+                                    @if (Model.TemPermissao("GerarBoletoCobranca", "DividaAtivaAdministrativa") && Model.PodeGerar2ViaBoletoCobrancaAdm && pagamento.ControlePagamentoValido.Pagamento.PossuiBoletoVencido)
+                                    {
+                                        <button type="button" class="btn btn-info btnTooltip btnGerar2ViaBoleto" title="Gerar 2ª Via do Boleto" data-boleto-id="@pagamento.ControlePagamentoValido.Pagamento.BoletoID" data-divida-id="@Model.DividaAtivaID" data-toggle="tooltip" data-placement="top">
+                                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone())
+                                        </button>
+                                    }
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        @if (pagamento.ControlePagamentoValido.Pagamento.BoletoEmolumentoCartorioID.HasValue)
+                        {
+                            <tr>
+                                <td class="text-center">@pagamento.ControlePagamentoValido.Pagamento.NossoNumeroEmolumentoCartorio</td>
+                                <td>@pagamento.ControlePagamentoValido.Pagamento.PagadorFormatado</td>
+                                <td class="text-center">@pagamento.ControlePagamentoValido.Pagamento.DataVencimento.ToShortDateString()</td>
+                                <td class="text-right">@string.Format("{0:C}", pagamento.ControlePagamentoValido.Pagamento.ValorEmolumentoCartorio ?? 0)</td>
+                                <td class="text-center">@pagamento.ControlePagamentoValido.Pagamento.SituacaoBoletoEmolumentoCartorioValorID.Descricao()</td>
+                                <td class="text-center">
+                                    @if (pagamento.ControlePagamentoValido.Pagamento.PodeImprimirBoletoEmolumentoCartorio)
+                                    {
+                                        if (Model.UsuarioEstaLogado)
+                                        {
+                                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoleto", "Boleto", new { id = pagamento.ControlePagamentoValido.Pagamento.BoletoEmolumentoCartorioID }, new AjaxOptions
+                                            {
+                                                HttpMethod = "GET",
+                                                InsertionMode = InsertionMode.Replace,
+                                                OnBegin = "iniciarRequisicaoAjax",
+                                                OnComplete = "finalizarRequisicaoAjax",
+                                                UpdateTargetId = "divModal",
+                                                OnFailure = "error",
+                                                OnSuccess = "aplicarConfiguracaoCss"
+                                            }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+                                        }
+                                        else
+                                        {
+                                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoletoModal", "ConsultaPublica", new { id = pagamento.ControlePagamentoValido.Pagamento.BoletoEmolumentoCartorioID, nossoNumero = pagamento.ControlePagamentoValido.Pagamento.NossoNumeroEmolumentoCartorio }, new AjaxOptions
+                                            {
+                                                HttpMethod = "GET",
+                                                InsertionMode = InsertionMode.Replace,
+                                                OnBegin = "iniciarRequisicaoAjax",
+                                                OnComplete = "finalizarRequisicaoAjax",
+                                                UpdateTargetId = "divModal",
+                                                OnFailure = "error",
+                                                OnSuccess = "aplicarConfiguracaoCss"
+                                            }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="row">
+        @if (Model.TemPermissao("GerarBoletoCobranca", "DividaAtivaAdministrativa"))
+        {
+            var iconeGerarBoleto = EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone();
+
+            <div class="col-md-12 form-group">
+                @if (Model.PodeGerarBoletoCobrancaAdm)
+                {
+                    <button id="btnGerarBoletoCobranca" data-tipocobranca="@Model.DividaAtivaCobrancaValida.TipoCobrancaValorID.Descricao()" type="button" class="btn btn-info btnTooltip" title="Gerar Boleto" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(iconeGerarBoleto)
+                    </button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info btnTooltip disabled" title="Gerar Boleto" data-placement="top" data-toggle="tooltip">
+                        @Html.Raw(iconeGerarBoleto)
+                    </button>
+                }
+            </div>
+        }
+        <div class="col-md-12 form-group">
+            <strong>Não existe pagamento!</strong>
+        </div>
+    </div>
+}
+
+@if (Model.Cobrancas.Any(c => c.FaseValorID == EFaseDividaAtiva.Administrativa && c.ControlesDePagamentosCancelados.Any()))
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Cancelados", "danger", false, false))
+            {
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Tipo Cobrança</th>
+                            <th>Data Cancelamento</th>
+                            <th>Usuário Cancelamento</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cobrancaPagamentoCancelado in Model.Cobrancas.Where(c => c.FaseValorID == EFaseDividaAtiva.Administrativa && c.ControlesDePagamentosCancelados.Any()).OrderByDescending(c => c.DataAtualizacao))
+                        {
+                            foreach (var pagamentoCancelado in cobrancaPagamentoCancelado.ControlesDePagamentosCancelados.OrderByDescending(c => c.DataAtualizacao))
+                            {
+                                <tr>
+                                    <td>@Html.Raw(pagamentoCancelado.ObterTipoCobrancaPagamento())</td>
+                                    <td class="text-center">@pagamentoCancelado.DataAtualizacao</td>
+                                    <td>@pagamentoCancelado.NomeUsuarioAtualizacao</td>
+                                    <td>
+                                        @using (Html.BeginFiltro("Detalhar", "primary", false, false))
+                                        {
+                                            var classValores = "col-md-6";
+
+                                            <div class="row">
+                                                @if (pagamentoCancelado.Pagamento.DividaAtivaTermoConfissao != null)
+                                                {
+                                                    classValores = "col-md-4";
+
+                                                    <div class="col-md-4 form-group">
+                                                        @Html.Label("Número:")
+                                                        <div class="controls">
+                                                            @pagamentoCancelado.Pagamento.DividaAtivaTermoConfissao.Numero
+                                                        </div>
+                                                    </div>
+                                                }
+
+                                                <div class="@classValores form-group">
+                                                    @Html.Label("Valor:")
+                                                    <div class="controls">
+                                                        @pagamentoCancelado.Pagamento.Valor.ToString("C")
+                                                    </div>
+                                                </div>
+                                                <div class="@classValores form-group">
+                                                    @Html.Label("Valor Emolumento Cartório:")
+                                                    <div class="controls">
+                                                        @string.Format("{0:C}", pagamentoCancelado.Pagamento.ValorEmolumentoCartorio ?? 0)
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}

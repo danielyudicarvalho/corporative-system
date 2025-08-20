@@ -1,0 +1,99 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Convocacao.VisualizarReuniaoConvocacaoViewModel
+
+<div class="col-md-12 form-group table-responsive">
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Data Envio</th>
+                <th>Usuário Envio</th>
+                <th>Confirmação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var convocado in Model.Convocados.Where(c => c.SituacaoValorID == ESituacaoReuniaoConvocado.ATIVO).OrderBy(c => c.Nome))
+            {
+                <tr>
+                    <td>@Html.Raw(string.Format("{0} - <strong>{1}</strong>{2}", convocado.Nome, string.IsNullOrWhiteSpace(convocado.Cargo) ? "Convidado" : convocado.Cargo, convocado.ReuniaoConvocadoEfetivoID.HasValue ? string.Format("<br /> de <strong>{0}</strong>", convocado.NomeConvocadoEfetivo) : string.Empty))</td>
+                    <td class="text-center">@convocado.DataEnvio</td>
+                    <td>@convocado.UsuarioEnvio</td>
+                    <td>@convocado.TipoConfirmacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacoesConvocado{0}", convocado.Id)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trInformacoesConvocado{0}", convocado.Id)">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                        </button>
+
+                        @if (Model.TemPermissao("CancelarConvocado", "ReuniaoConvocacao"))
+                        {
+                            if (convocado.PodeSerCancelado)
+                            {
+                                var btnSubmitCancelarConvocado = string.Format("btnSubmitCancelarConvocado_{0}", convocado.Id);
+
+                                <button type="button" class="btn btn-default btnTooltip btnCancelarConvocado" data-toggle="tooltip" data-placement="top" title="Cancelar Convocado" data-mensagemconfirmacao="@string.Format("Deseja realmente cancelar o convocado {0}?", convocado.Nome)" data-idbtnsubmit="@btnSubmitCancelarConvocado">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                                </button>
+
+                                @Ajax.RawAjaxActionLink(string.Empty, "CancelarConvocado", "ReuniaoConvocacao", new { reuniaoConvocacaoID = Model.ReuniaoConvocacaoID, id = convocado.Id }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvInfoPauta", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "hide", id = btnSubmitCancelarConvocado })
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-default btnTooltip disabled" data-toggle="tooltip" data-placement="top" title="Cancelar Convocado">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                                </button>
+                            }
+                        }
+
+                        @if (Model.TemPermissao("ReenviarConvocacao", "ReuniaoConvocacao"))
+                        {
+                            if (convocado.PodeReenviarConvocacao)
+                            {
+                                var btnSubmitReenviarConvocacao = string.Format("btnSubmitReenviarConvocacao_{0}", convocado.Id);
+
+                                <button type="button" class="btn btn-default btnTooltip btnReenviarConvocacao" data-toggle="tooltip" data-placement="top" title="Reenviar Convocação" data-mensagemconfirmacao="@string.Format("Deseja realmente reenviar a convocação para {0}?", convocado.Nome)" data-idbtnsubmit="@btnSubmitReenviarConvocacao">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone())
+                                </button>
+
+                                @Ajax.RawAjaxActionLink(string.Empty, "CarregarModalReenviarConvocacao", "ReuniaoConvocacao", new { reuniaoConvocacaoID = Model.ReuniaoConvocacaoID, id = convocado.Id }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "divModal", OnSuccess = "onSuccessCarregarModalReenviar", OnFailure = "error" }, new { @class = "hide", id = btnSubmitReenviarConvocacao })
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-default btnTooltip disabled" data-toggle="tooltip" data-placement="top" title="Reenviar Convocação">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone())
+                                </button>
+                            }
+                        }
+
+                        @if (Model.TemPermissao("SolicitarConvocacaoSuplente", "ReuniaoConvocacao"))
+                        {
+                            if (convocado.PodeSolicitarConvocacaoDoSuplente)
+                            {
+                                var btnSubmitSolicitarConvocacaoSuplente = string.Format("btnSubmitSolicitarConvocacaoSuplente_{0}", convocado.Id);
+
+                                <button type="button" class="btn btn-default btnTooltip btnSolicitarConvocacaoSuplente" data-toggle="tooltip" data-placement="top" title="Convocar Suplente" data-mensagemconfirmacao="@string.Format("Deseja realmente convocar o suplente do conselheiro <strong>{0}</strong>?", convocado.Nome)" data-idbtnsubmit="@btnSubmitSolicitarConvocacaoSuplente">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone())
+                                </button>
+
+                                @Ajax.RawAjaxActionLink(string.Empty, "SolicitarConvocacaoSuplente", "ReuniaoConvocacao", new { reuniaoConvocacaoID = Model.ReuniaoConvocacaoID, id = convocado.Id }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvInfoPauta", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "hide", id = btnSubmitSolicitarConvocacaoSuplente })
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-default btnTooltip disabled" data-toggle="tooltip" data-placement="top" title="Convocar Suplente">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone())
+                                </button>
+                            }
+                        }
+
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN, Model.PermissoesPagina, "Visualizar", "ReuniaoConvocado", new { id = convocado.Id }, new { @class = "btn btn-default", title = "Visualizar", data_toggle = "tooltip", data_placement = "top" })
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInformacoesConvocado{0}", convocado.Id)">
+                    <td colspan="5">@Html.Partial("~/Views/Reuniao/Pauta/Visualizar/Convocacao/_DetalharConvocado.cshtml", convocado)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

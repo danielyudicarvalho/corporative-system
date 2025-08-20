@@ -1,0 +1,57 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.DefesaRecurso.ApresentarDefesaRecursoViewModel
+@{
+    Layout = null;
+    bool ehComunicado = Model.Protocolo.Comunicados.Any();
+    bool ehAutoInfracao = Model.Protocolo.AutosDeInfracao.Any();
+}
+
+<div class="row">
+    <div class="form-group col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Responsável @string.Format("{0}", ehAutoInfracao ? "Autuado" : ehComunicado ? "Notificado" : string.Empty)</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-8 form-group">
+                            @if (ehComunicado)
+                            {
+                                var comunicado = Model.Protocolo.Comunicados.Last();
+                                if (comunicado.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Pessoa != null)
+                                {
+                                    @Html.Raw(string.Format("{0} - {1}", comunicado.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Pessoa.CpfCnpj.FormatarIeCpfCnpj(), comunicado.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Pessoa.Nome))
+                                }
+                                else
+                                {
+                                    @comunicado.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.ResponsavelDescricao
+                                }
+                            }
+                            else if (ehAutoInfracao)
+                            {
+                                var autoInfracao = Model.Protocolo.AutosDeInfracao.Last();
+                                if (autoInfracao.PessoaAutuada != null)
+                                {
+                                    @Html.Raw(string.Format("{0} - {1}", autoInfracao.PessoaAutuada.CpfCnpj.FormatarIeCpfCnpj(), autoInfracao.PessoaAutuada.Nome))
+                                }
+                                else
+                                {
+                                    @Html.Raw(string.Format("{0} - {1}", autoInfracao.CpfCnpj.FormatarIeCpfCnpj(), autoInfracao.NomeAutuado))
+                                }
+                            }
+                        </div>
+                        @if (Model.FichaVisitaID.HasValue)
+                        {
+                            <div class="col-md-4 form-group">
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirPorResponsavel", "FichaVisita", new { id = Model.FichaVisitaID, cpfCnpj = Model.CpfCnpjNotificadoAutuado }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "modal", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Ficha de Visita" })
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,197 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.Arquivo.Anexo.VisualizarAnexoViewModel
+@{
+    Layout = null;
+    Model.Anexos = Model.Anexos.Where(a => a != null && a.SituacaoValorID != ESituacao.CANCELADO).ToList();
+    var actionRemove = string.IsNullOrWhiteSpace(Model.ActionRemoverAnexo) ? "RemoverAnexo" : Model.ActionRemoverAnexo;
+    var controllerRemove = string.IsNullOrWhiteSpace(Model.ControllerRemoverAnexo) ? "Anexo" : Model.ControllerRemoverAnexo;
+    var temAnexosParaVisualizar = Model.Anexos.Any(a => a.PodeSerVisualizado);
+}
+
+@if (Model.ApresentarMensagem)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+@if (Model.Anexos.Any())
+{
+    var temAnexoParaBaixar = Model.Anexos.Any(a => a != null && !a.PodeSerVisualizado);
+    var item = Model.Anexos.FirstOrDefault(x => x != null && x.PodeSerVisualizado);
+    var displayimprimirrotacionar = item == null || item.EhPdf ? "style=display:none;" : string.Empty;
+
+    <div class="row">
+        <div class="@string.Format("col-md-{0}", temAnexosParaVisualizar ? 4 : 12)">
+            <ul class="componenteAnexo" id="@string.Format("componenteAnexo-{0}", Model.Identificador)">
+                @if (temAnexosParaVisualizar)
+                {
+                    <li>
+                        Arquivos
+                        <ul>
+                            @foreach (var anexos in Model.Anexos.Where(a => a != null && a.PodeSerVisualizado).GroupBy(i => i.DataCadastro.Date))
+                            {
+                                <li>
+                                    @anexos.First().DataCadastro.ToShortDateString()
+                                    <ul>
+                                        @foreach (var anexo in anexos)
+                                        {
+                                            var nome = anexo.NomeAnexo.Length > 60 ? anexo.NomeAnexo.Substring(0, 55) + "..." : anexo.NomeAnexo;
+                                            string src;
+                                            string type;
+                                            var ehImagem = false;
+                                            var selecionado = anexo.ArquivoID == item.ArquivoID;
+                                            var active = selecionado ? "active" : string.Empty;
+                                            var urlRemoverAnexo = string.Empty;
+
+                                            if (anexo.EhPdf)
+                                            {
+                                                type = "application/pdf";
+                                                src = Url.Action("PdfPorArquivoID", "Anexo", new { arquivoID = anexo.ArquivoID });
+                                            }
+                                            else
+                                            {
+                                                ehImagem = true;
+                                                type = "image/" + anexo.NomeAnexo.Split('.').Last();
+                                                src = Url.Action("DownloadArquivo", "Anexo", new { arquivoID = anexo.ArquivoID });
+                                            }
+
+                                            <li class="heading3 podeservisalizado" style="padding-bottom: 1%;">
+                                                <a class="btn btn-sm btnanexo btnanexoview @active"
+                                                   data-toggle="tooltip" data-placement="top" title="@anexo.NomeAnexo"
+                                                   data-src="@src"
+                                                   data-type="@type"
+                                                   data-ehimagem="@ehImagem.ToString().ToLower()"
+                                                   data-selecionado="@selecionado.ToString().ToLower()"
+                                                   data-arquivoid="@anexo.ArquivoID"
+                                                   data-identificador="@Model.Identificador"
+                                                   data-urlRemoverAnexo="@urlRemoverAnexo">
+                                                    @Html.Raw(string.Format("<i class='fa {0}' aria-hidden='true'> {1}</i>", ehImagem ? "fa-file-image-o" : "fa-file-pdf-o", nome))
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+
+                @if (temAnexoParaBaixar)
+                {
+                    <li>
+                        Anexos para download
+                        <ul>
+                            @foreach (var anexos in Model.Anexos.Where(a => a != null && !a.PodeSerVisualizado).GroupBy(i => i.DataCadastro.Date))
+                            {
+                                <li>
+                                    @anexos.First().DataCadastro.ToShortDateString()
+                                    <ul>
+                                        @foreach (var anexo in anexos)
+                                        {
+                                            var nome = anexo.NomeAnexo;
+                                            if (temAnexosParaVisualizar)
+                                            {
+                                                nome = anexo.NomeAnexo.Length > 50 ? anexo.NomeAnexo.Substring(0, 45) + "..." : anexo.NomeAnexo;
+                                            }
+
+                                            <li class="heading3" style="padding-bottom: 1%;">
+                                                @Html.RawActionLink(string.Format("<i class='fa fa-cloud-download' aria-hidden='true'> {0}</i>", nome), "DownloadArquivo", "Anexo", new { arquivoID = anexo.ArquivoID }, new { @class = "btn btn-xs btnanexo", title = anexo.NomeAnexo })
+                                                @if (Model.UsuarioLogado != null)
+                                                {
+
+                                                    @Ajax.RawAjaxActionLink("<i class='fa fa-trash' title='Excluir'></i>", actionRemove, controllerRemove, new { anexo.ArquivoID, anexo.ChavePrimariaTabela, anexo.NomeTabela }, new AjaxOptions
+                                                    {
+                                                        HttpMethod = "POST",
+                                                        InsertionMode = InsertionMode.Replace,
+                                                        OnBegin = "iniciarRequisicaoAjax",
+                                                        OnComplete = "finalizarRequisicaoAjax",
+                                                        UpdateTargetId = string.Format("grsectiongrhelp-{0}", Model.Identificador),
+                                                        OnSuccess = "atualizarCssModalAnexoEAplicarComponente",
+                                                        Confirm = string.Format("Deseja realmente excluir o anexo {0}?", anexo.NomeAnexo)
+                                                    }, new { title = "Excluir" })
+
+                                                }
+                                            </li>
+                                        }
+                                    </ul>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+            </ul>
+        </div>
+        @if (temAnexosParaVisualizar)
+        {
+            <div class="col-md-8" id="@string.Format("anexo-content-viwe-{0}", Model.Identificador)">
+                <div>
+                    <div id="@string.Format("anexo-title-{0}", Model.Identificador)">
+                        <div id="@string.Format("nav-buttons-anexo-{0}", Model.Identificador)" class="pull-right" style="padding: 8px;">
+                            <a id="@string.Format("btnprintanexo-{0}", Model.Identificador)" @displayimprimirrotacionar href="javascript:printImage('@Model.Identificador');">
+                                <i class="fa fa-print" data-toggle="tooltip" data-placement="top" title="Imprimir"></i>
+                            </a>
+                            <a id="@string.Format("btnrotateanexo-{0}", Model.Identificador)" @displayimprimirrotacionar href="javascript:rotateImage('@Model.Identificador');">
+                                <i class="fa fa-repeat" data-toggle="tooltip" data-placement="top" title="Rodar"></i>
+                            </a>
+                            <a class="btnvisualizaranexo">
+                                <i class="glyphicon glyphicon-eye-open" data-toggle="tooltip" data-placement="top" title="Visualizar"></i>
+                            </a>
+                            <a class="btnanexoanterior">
+                                <i class="fa fa-arrow-up" data-toggle="tooltip" data-placement="top" title="Anterior"></i>
+                            </a>
+                            <a class="btnanexoproximo">
+                                <i class="fa fa-arrow-down" data-toggle="tooltip" data-placement="top" title="Próximo"></i>
+                            </a>
+                            @if (item != null && Model.UsuarioLogado != null)
+                            {
+
+
+                                @Ajax.RawAjaxActionLink("<i class='fa fa-trash' title='Excluir'></i>", actionRemove, controllerRemove, new { item.ArquivoID, item.ChavePrimariaTabela, item.NomeTabela }, new AjaxOptions
+                                {
+                                    HttpMethod = "POST",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnBegin = "iniciarRequisicaoAjax",
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    UpdateTargetId = string.Format("grsectiongrhelp-{0}", Model.Identificador),
+                                    OnSuccess = "atualizarCssModalAnexoEAplicarComponente",
+                                    Confirm = string.Format("Deseja realmente excluir o anexo {0}?", item.NomeAnexo)
+                                }, new { title = "Excluir", id = string.Format("btnanexoexcluir-{0}", Model.Identificador) })
+
+                            }
+                        </div>
+                        <ol class="@string.Format("breadcrumb-{0}", Model.Identificador)">
+                            <li class="active">
+                                <a class="btn btn-sm btnanexo" data-toggle="tooltip" data-placement="top" title="@string.Format("{0}", item != null ? item.NomeAnexo : string.Empty)">
+                                    @if (item != null)
+                                    {
+                                        @Html.Raw(string.Format("<i class='fa {0}' aria-hidden='true'> {1}</i>", !item.EhPdf ? "fa-file-image-o" : "fa-file-pdf-o", item.NomeAnexo))
+                                    }
+                                </a>
+                            </li>
+                        </ol>
+                    </div>
+                    <div id="@string.Format("viwer-anexo-{0}", Model.Identificador)">
+                        @if (item != null)
+                        {
+                            if (item.EhPdf)
+                            {
+                                <embed id="@string.Format("embedanexo-{0}", Model.Identificador)" src="@Url.Action("PdfPorArquivoID", "Anexo", new {arquivoID = item.ArquivoID})" style="width: 100%;" height="500" type="application/pdf" />
+                            }
+                            else
+                            {
+                                <div style="width: 100%; overflow: auto" align="center">
+                                    <img data-rotatevalue="0" id="@string.Format("imganexo-{0}", Model.Identificador)" class="img-responsive" src="@Url.Action("DownloadArquivo", "Anexo", new {arquivoID = item.ArquivoID})" width="100%" height="500" />
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <script>
+        if (typeof jQuery !== 'undefined') {
+            atualizarCssModalAnexoEAplicarComponente("@Model.Identificador");
+        }
+    </script>
+}

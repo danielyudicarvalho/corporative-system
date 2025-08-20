@@ -1,0 +1,29 @@
+﻿@model Application.ViewModel.DividaAtiva.Administrativa.Passo2.DividaAtivaFisicaPasso2ViewModel
+
+@using (Ajax.BeginForm("AdicionarAnuidadePasso2", "DividaAtivaAdministrativa", null, new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "limparCamposAnuidade", UpdateTargetId = "divAnuidadesAdicionadas" }, new { id = "frmAdicionarAnuidadeInformacaoProcesso" }))
+{
+    @Html.HiddenFor(model => model.DataRecebimento)
+
+    <div class="row">
+        <div class="col-md-5 form-group">
+            @Html.LabelFor(model => model.ExercicioAnuidade, model => model.ExercicioAnuidade, new { @for = "ExercicioAnuidade" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.ExercicioAnuidade, new { @class = "form-control", min = 2000, max = DateTime.Now.Year - 1, type = "number" })
+                @Html.ValidationMessageFor(model => model.ExercicioAnuidade, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-5 form-group">
+            @Html.LabelFor(model => model.ValorDevidoAnuidade, model => model.ValorDevidoAnuidade, new { @for = "ValorDevidoAnuidade" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.ValorDevidoAnuidade, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.ValorDevidoAnuidade, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-2 form-group">
+            <label class="label-form">&nbsp;</label>
+            <div class="controls">
+                <button class="btn btn-info" type="submit">Adicionar</button>
+            </div>
+        </div>
+    </div>
+}

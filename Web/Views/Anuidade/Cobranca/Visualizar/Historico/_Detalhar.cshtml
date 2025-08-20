@@ -1,0 +1,53 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Anuidade.Cobranca.Visualizar.VisualizarAnuidadeCobrancaHistoricoViewModel
+@{
+    Layout = null;
+}
+
+@switch (Model.SituacaoValorID)
+{
+    case ESituacaoAnuidadeCobranca.ASSINADO:
+    case ESituacaoAnuidadeCobranca.AGUARDANDO_ASSINATURA:
+        <div class="row">
+            <div class="col-md-8 form-group">
+                @Html.LabelFor(model => model.SituacaoValorID)
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao() (<strong>@Model.TipoDocumentoValorID.Descricao().ToUpper()</strong>)
+                </div>
+            </div>
+        </div>
+        break;
+    default:
+        <div class="row">
+            <div class="col-md-8 form-group">
+                @Html.LabelFor(model => model.SituacaoValorID)
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.DescricaoProcessoMotivo))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DescricaoProcessoMotivo)
+                    <div class="controls">
+                        @Model.DescricaoProcessoMotivo
+                    </div>
+                </div>
+            }
+        </div>
+
+        if (!string.IsNullOrWhiteSpace(Model.Justificativa))
+        {
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(model => model.Justificativa)
+                    <div class="controls">
+                        @Model.Justificativa
+                    </div>
+                </div>
+            </div>
+        }
+        break;
+}

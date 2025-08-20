@@ -1,0 +1,72 @@
+﻿@using Application.ViewModel.Fiscalizacao.DefesaRecurso
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Fiscalizacao.Comunicado.VisualizarComunicadoFiscalizacaoViewModel
+<br />
+@if (Model.Comunicado.DataControleDefesa.HasValue)
+{
+    if (Model.Comunicado.SituacaoValorID == ESituacaoComunicado.AGUARDANDO_APROVAÇÃO_DA_DEFESA)
+    {
+        <div class="alert alert-info" role="alert">
+            <strong>Atenção!</strong><br />
+            O comunicado está aguardando aprovação da defesa. <br />
+            Nesse período não são contabilizados os dias para apresentar a defesa.<br />
+            Após realizada a analise da defesa, volta a contar os dias.<br />
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Prazo Para Apresentar Defesa:")
+                <div class="controls">
+                    @Model.Comunicado.PrazoParaApresentarDefesa Dias
+                </div>
+            </div>            
+        </div>
+    }
+    else if (Model.Comunicado.SituacaoValorID == ESituacaoComunicado.GERADO)
+    {
+        <div class="row">            
+            <div class="col-md-4 form-group">
+                @Html.Label("Prazo Final Para Apresentar Defesa:")
+                <div class="controls">
+                    @Model.Comunicado.PrazoFinalParaApresentarDefesa.ToShortDateString()
+                </div>
+            </div>
+        </div>
+    }    
+}
+
+@if (Model.Comunicado.Defesas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model.Comunicado.Defesas.OrderByDescending(x => x.DefesaRecurso.DataDefesa))
+            {
+                <tr>
+                    <td width="15%">@d.DefesaRecurso.DataDefesa</td>
+                    <td>
+                        @using (Html.BeginFiltro(string.Format("Detalhar Defesa / Protocolo: {0}", d.DefesaRecurso.Protocolo.ProtocoloFormatado), "primary", false, true))
+                        {
+                            @Html.Partial("~/Views/Fiscalizacao/DefesaRecurso/DetalharDefesaRecurso/_DetalharDefesaRecursoComunicadoFiscalizacao.cshtml", new DetalharDefesaViewModel { DefesaComunicadoFiscalizacao = d, DefesaAnalise = false, UsuarioLogado = Model.UsuarioLogado })
+                        }
+
+                        @if (d.SituacaoDefesaValorID.HasValue)
+                        {
+                            var colorPanelAnalise = d.SituacaoDefesaValorID == ESituacaoAnalisarDefesa.INDEFERIR ? "danger" : d.SituacaoDefesaValorID == ESituacaoAnalisarDefesa.DEFERIR ? "success" : "primary";
+
+                            using (Html.BeginFiltro(string.Format("Detalhar Análise / Protocolo: {0}", d.DefesaRecurso.Protocolo.ProtocoloFormatado), colorPanelAnalise, false, true))
+                            {
+                                @Html.Partial("~/Views/Fiscalizacao/DefesaRecurso/DetalharDefesaRecurso/_DetalharDefesaRecursoComunicadoFiscalizacao.cshtml", new DetalharDefesaViewModel { DefesaComunicadoFiscalizacao = d, DefesaAnalise = true, UsuarioLogado = Model.UsuarioLogado })
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+

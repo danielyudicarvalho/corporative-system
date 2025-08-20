@@ -1,0 +1,75 @@
+﻿@model Application.ViewModel.Atendimento.Certidao.PF.CertidaoComRegistroAtestadoPFViewModel
+<div class="page-header">
+    <h3>Certidão Pessoa Física - Informar Intervalo de Selos</h3>
+</div>
+@using (Html.BeginForm("InformarIntervaloSelos", "CertidaoPF", FormMethod.Post))
+{
+    @Html.HiddenFor(model => model.CertidaoPessoaFisicaID)
+    @Html.HiddenFor(model => model.NumeroProtocoloFormatado)
+    @Html.HiddenFor(model => model.UltimoIntervaloDeSelo)
+    @Html.AntiForgeryToken()
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Certidão</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.NumeroProtocoloFormatado, model => model.NumeroProtocoloFormatado, new { @for = "NumeroProtocoloFormatado", @class = "control-label" })
+                            <div class="controls">
+                                @Model.NumeroProtocoloFormatado
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.CertidaoPessoaFisicaID, model => model.CertidaoPessoaFisicaID, new { @for = "CertidaoPessoaFisicaID", @class = "control-label" })
+                            <div class="controls">
+                                @Model.CertidaoPessoaFisicaID
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.UltimoIntervaloDeSelo, model => model.UltimoIntervaloDeSelo, new { @for = "UltimoIntervaloDeSelo", @class = "control-label" })
+                            <div class="controls">
+                                @Model.UltimoIntervaloDeSelo
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <div class="col-md-2 form-group" style="padding-left:0;">
+                    @Html.LabelFor(model => model.SeloInicial, model => model.SeloInicial, new { @for = "SeloInicial", @class = "control-label" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.SeloInicial, new { @class = "form-control inteiro" })
+                        @Html.ValidationMessageFor(model => model.SeloInicial, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group" style="padding-left:0;">
+                    @Html.LabelFor(model => model.SeloFinal, model => model.SeloFinal, new { @for = "SeloFinal", @class = "control-label" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.SeloFinal, new { @class = "form-control inteiro" })
+                        @Html.ValidationMessageFor(model => model.SeloFinal, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12  form-group">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "CertidaoPF", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        $(document).on("focus", ".inteiro", function () {
+            $(this).keypress(somenteNumeros);
+        });
+    </script>
+}

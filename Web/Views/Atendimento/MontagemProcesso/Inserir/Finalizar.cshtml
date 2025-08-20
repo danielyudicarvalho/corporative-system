@@ -1,0 +1,636 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Anexo;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@using Domain.Logic.Entities.Cadastro.PF;
+@using Domain.Logic.Entities.Cadastro.PJ;
+@using MVC.Helpers;
+@model Application.ViewModel.Atendimento.MontagemProcesso.FinalizarViewModel
+@{
+    var fisica = Model.Solicitacao.Pessoa as PessoaFisica;
+    var tipoSexo = fisica != null ? ((PessoaFisica)Model.Solicitacao.Pessoa).TipoSexoID : null;
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Finalizar Montagem de Processo</h3>
+    </div>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+@Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+@Html.AntiForgeryToken()
+
+<div class="row-fluid">
+    @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_CabecalhoSolicitacao.cshtml", Model.Solicitacao)
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Informações Cadastrais</h3>
+                </div>
+                <div class="panel-body">
+                    @if (Model.PessoaJuridicaViewModel != null)
+                    {
+                        @Html.Partial("~/Views/Cadastro/Pessoa/PessoaJuridica/Visualizar/_Visualizar.cshtml", Model.PessoaJuridicaViewModel)
+                    }
+                    else if (Model.PessoaFisicaViewModel != null)
+                    {
+                        @Html.Partial("~/Views/Cadastro/Pessoa/PessoaFisica/Visualizar/_Visualizar.cshtml", Model.PessoaFisicaViewModel)
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Solicitacao.Itens.Any(x => x.SituacaoValorID == ESituacao.DOCUMENTO_CONFIRMADO && !x.SolicitacaoItemRegistroID.HasValue && !x.SolicitacaoPessoaJuridicaItemID.HasValue))
+    {
+        var anexos = Model.Solicitacao.Itens.Where(x => x.SituacaoValorID == ESituacao.DOCUMENTO_CONFIRMADO && !x.SolicitacaoItemRegistroID.HasValue && !x.SolicitacaoPessoaJuridicaItemID.HasValue).Select(i => i.Anexo).ToList();
+
+        if (anexos.Any())
+        {
+            var anexoViewModel = new AnexoViewModel { Anexos = anexos, TituloAnexo = "Anexos da Solicitação" };
+            @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+        }
+    }
+    else
+    {
+        <p><strong>Nenhum anexo cadastrado na solicitação!</strong></p>
+    }
+
+    @if (Model.Solicitacao.Processo.Anexos.Any())
+    {
+        var anexos = Model.Solicitacao.Processo.Anexos.Select(a => a.Anexo).ToList();
+
+        if (anexos.Any())
+        {
+            var anexoViewModel = new AnexoViewModel { Anexos = anexos, TituloAnexo = "Anexos Opcionais" };
+            @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+        }
+    }
+    else
+    {
+        <p><strong>Nenhum anexo opcional cadastrado!</strong></p>
+    }
+
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Informações Complementares</h3>
+                </div>
+                <div class="panel-body">
+                    @if (Model.PessoaFisicaViewModel != null)
+                    {
+                        if (new[] { EServicoPF.Registro, EServicoPF.Registro_Definitivo__________Diplomados_no_exterior, EServicoPF.Visto_Profissional_, EServicoPF.Inclusão_de_Novo_Título, EServicoPF.Regularização, EServicoPF.Regularização_de_Título__________Cadastrado_em_outro_Crea, EServicoPF.Anotação_de_Curso, EServicoPF.Conversão_de_Registro_Provisório_para_Registro_Definitivo, EServicoPF.Prorrogação_da_Validade_de_Registro_Provisório }.Contains((EServicoPF)Model.Solicitacao.ServicoID))
+                        {
+                            if (Model.Solicitacao.ServicoID == (int)EServicoPF.Visto_Profissional_)
+                            {
+                                <div class="row">
+                                    <div class="col-md-4 form-group">
+                                        @Html.LabelFor(model => model.MontagemPessoaFisicaViewModel.UFRegistroID, model => model.MontagemPessoaFisicaViewModel.UFRegistroID)
+                                        <div class="controls">
+                                            @Model.MontagemPessoaFisicaViewModel.UFRegistroID.Descricao()
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 form-group">
+                                        @Html.LabelFor(model => model.MontagemPessoaFisicaViewModel.NumeroRegistro, model => model.MontagemPessoaFisicaViewModel.NumeroRegistro)
+                                        <div class="controls">
+                                            @Model.MontagemPessoaFisicaViewModel.NumeroRegistro
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 form-group">
+                                        @Html.LabelFor(model => model.MontagemPessoaFisicaViewModel.RegistroNacionalProfissional, model => model.MontagemPessoaFisicaViewModel.RegistroNacionalProfissional)
+                                        <div class="controls">
+                                            @Model.MontagemPessoaFisicaViewModel.RegistroNacionalProfissional
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <br />
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">Títulos</h3>
+                                </div>
+                                <div class="panel-body">
+                                    @if (Model.Solicitacao.Servico.TipoPessoaValorID == ETipoPessoa.FÍSICA && Model.MontagemPessoaFisicaViewModel.Titulos != null && Model.MontagemPessoaFisicaViewModel.Titulos.Any())
+                                    {
+                                        var temInformacaoSolicitante = Model.MontagemPessoaFisicaViewModel.Titulos.Any(x => x.SolicitacaoItemRegistroID != null);
+                                        var temInformacaoModalidadeEnsino = Model.MontagemPessoaFisicaViewModel.Titulos.Any(x => x.ModalidadeEnsinoValorID.HasValue);
+                                        var possuiTituloProvisorio = Model.MontagemPessoaFisicaViewModel.Titulos.Any(x => x.DataFim.HasValue);
+
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    @if (temInformacaoSolicitante)
+                                                    {
+                                                        <th>Informação Cedida pelo Solicitante</th>
+                                                    }
+
+                                                    <th>Instituição</th>
+                                                    <th>Curso</th>
+                                                    <th>Título</th>
+
+                                                    @if (temInformacaoModalidadeEnsino)
+                                                    {
+                                                        <th>Modalidade</th>
+                                                    }
+
+                                                    <th>Data Colação/Conclusão</th>
+
+                                                    @if (possuiTituloProvisorio)
+                                                    {
+                                                        <th>Data Fim</th>
+                                                    }
+
+                                                    <th>Atribuição</th>
+                                                    <th>Restrição</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.MontagemPessoaFisicaViewModel.Titulos)
+                                                {
+                                                    var id_tr = string.Format("trAnexosTitulo{0}", item.TituloProcessoPessoaFisicaID);
+                                                    var temAnexos = Model.Solicitacao.Itens.Any(x => x.SituacaoValorID == ESituacao.DOCUMENTO_CONFIRMADO && x.SolicitacaoItemRegistroID.HasValue && x.SolicitacaoItemRegistro.TituloProfissionalID == item.TituloProfissionalID);
+                                                    var anexos = Model.Solicitacao.Itens.Where(i => i.SituacaoValorID == ESituacao.ATIVO && i.SolicitacaoItemRegistroID == item.SolicitacaoItemRegistroID && i.SolicitacaoItemRegistro.TituloProfissionalID == item.TituloProfissionalID).Select(i => i.Anexo).ToList();
+
+                                                    <tr>
+                                                        @if (temInformacaoSolicitante)
+                                                        {
+                                                            <td>
+                                                                @if (item.SolicitacaoItemRegistro != null)
+                                                                {
+                                                                    <ul>
+                                                                        <li>@string.Format("Instituição: {0}", item.SolicitacaoItemRegistro.InstituicaoCampusID.HasValue ? item.SolicitacaoItemRegistro.InstituicaoCampus.Nome : item.SolicitacaoItemRegistro.DescricaoInstituicao)</li>
+                                                                        <li>@string.Format("Curso: {0}", item.SolicitacaoItemRegistro.CursoID.HasValue ? item.SolicitacaoItemRegistro.Curso.Nome : item.SolicitacaoItemRegistro.DescricaoCurso)</li>
+                                                                        <li>@string.Format("Título: {0}", item.SolicitacaoItemRegistro.TituloProfissional.ObterDescricaoTitulo(tipoSexo))</li>
+                                                                        <li>Data Colação/Conclusão: @item.SolicitacaoItemRegistro.DataColacaoConclusao.ToShortDateString()</li>
+                                                                    </ul>
+                                                                }
+                                                            </td>
+                                                        }
+
+                                                        <td>
+                                                            <ul>
+                                                                <li>Instituição: @item.InstituicaoDescricao</li>
+                                                                <li>Campus: @item.CampusDescricao</li>
+                                                                <li>Município: @item.MunicipioDescricao</li>
+                                                            </ul>
+                                                        </td>
+                                                        <td>@item.CursoDescricao</td>
+                                                        <td>
+                                                            @item.TituloProfissionalDescricao
+                                                            @string.Format("{0}", new[] { (int)EServicoPF.Registro, (int)EServicoPF.Visto_Profissional_, (int)EServicoPF.Regularização }.Contains(Model.MontagemPessoaFisicaViewModel.ServicoID) ? "- Tipo Registro:" : string.Empty)
+                                                            @string.Format("{0}", item.TipoRegistroPessoaFisicaValorID == null ? string.Empty : ((ETipoRegistroPessoaFisica)item.TipoRegistroPessoaFisicaValorID).Descricao())
+                                                            @string.Format("{0}", !item.DataFim.HasValue ? string.Empty : string.Format(" - Data Fim: {0}", item.DataFim.DateToStr()))
+                                                        </td>
+
+                                                        @if (temInformacaoModalidadeEnsino)
+                                                        {
+                                                            <td>@item.ModalidadeEnsinoDescricao</td>
+                                                        }
+
+                                                        <td class="text-center">@item.DataColacaoConclusao.DateToStr()</td>
+
+                                                        @if (possuiTituloProvisorio)
+                                                        {
+                                                            <td class="text-center">@item.DataFim.DateToStr()</td>
+                                                        }
+
+                                                        <td>@item.Atribuicao</td>
+                                                        <td>@item.Restricao</td>
+                                                        <td class="text-center">
+                                                            @if (temAnexos)
+                                                            {
+                                                                <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="#@id_tr" title="Anexos do Título" aria-expanded="false" aria-controls="@id_tr">
+                                                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                                                                </button>
+                                                            }
+                                                        </td>
+                                                    </tr>
+
+                                                    if (temAnexos)
+                                                    {
+                                                        <tr class="collapse" id="@id_tr">
+                                                            <td colspan="@string.Format("{0}", !temInformacaoSolicitante && !temInformacaoModalidadeEnsino ? 8 : temInformacaoModalidadeEnsino && temInformacaoSolicitante? 10 : 9)">
+                                                                @if (anexos.Any())
+                                                                {
+                                                                    var anexoViewModel = new AnexoViewModel { Anexos = anexos };
+                                                                    @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        else if (new[] { EServicoPF.Baixa_de_ART, EServicoPF.Baixa_de_ART_com_Registro_de_Atestado, EServicoPF.Cancelamento_de_ART, EServicoPF.Cancelamento_de_ART_com_ressarcimento_do_valor_pago, EServicoPF.Registro_de_Atestado, EServicoPF.Registro_de_ART_a_Posteriori }.Contains((EServicoPF)Model.Solicitacao.ServicoID))
+                        {
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">ART's</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Número</th>
+                                                <th>Tipo</th>
+                                                <th>Contratante</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.MontagemPessoaFisicaViewModel.Arts)
+                                            {
+                                                <tr>
+                                                    <td width="10%" class="text-center">@item.NumeroArt</td>
+                                                    <td width="20%">@item.TipoArt</td>
+                                                    <td width="70%">@item.Contratante</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                        else if (EServicoPF.Revisão_de_Atribuição == (EServicoPF)Model.Solicitacao.ServicoID)
+                        {
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">Títulos</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Instituição</th>
+                                                    <th>Curso</th>
+                                                    <th>Título</th>
+                                                    <th>Data Colação/Conclusão</th>
+                                                    <th>Atribuição</th>
+                                                    <th>Restrição</th>
+
+                                                    @if (Model.Solicitacao.ServicoID == (int)EServicoPF.Revisão_de_Atribuição)
+                                                    {
+                                                        <th>Com Permissão de Georreferenciamento?</th>
+                                                    }
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.MontagemPessoaFisicaViewModel.Titulos)
+                                                {
+                                                    <tr>
+                                                        <td>@string.Format("{0}", item.SolicitacaoItemRegistro.InstituicaoCampusID.HasValue ? item.SolicitacaoItemRegistro.InstituicaoCampus.Nome : item.SolicitacaoItemRegistro.DescricaoInstituicao)</td>
+                                                        <td>@string.Format("{0}", item.SolicitacaoItemRegistro.CursoID.HasValue ? item.SolicitacaoItemRegistro.Curso.Nome : item.SolicitacaoItemRegistro.DescricaoCurso)</td>
+                                                        <td>@string.Format("{0}", item.SolicitacaoItemRegistro.TituloProfissional.ObterDescricaoTitulo(tipoSexo))</td>
+                                                        <td class="text-center">@item.SolicitacaoItemRegistro.DataColacaoConclusao.ToShortDateString()</td>
+                                                        <td width="10%">@item.Atribuicao</td>
+                                                        <td width="10%">@item.Restricao</td>
+                                                        @if (Model.Solicitacao.ServicoID == (int)EServicoPF.Revisão_de_Atribuição)
+                                                        {
+                                                            <td class="text-center">@item.SolicitacaoItemRegistro.ComPermissaoGeorreferenciamento.SimNao()</td>
+                                                        }
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (EServicoPF.Exclusão_de_Responsabilidade_Técnica == (EServicoPF)Model.Solicitacao.ServicoID)
+                        {
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">Responsabilidades Técnicas para Exclusão</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>ART</th>
+                                                    <th>Empresa Sistema</th>
+                                                    <th>Título</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.MontagemPessoaFisicaViewModel.ResponsabilidadesTecnicasExclusao)
+                                                {
+                                                    <tr>
+                                                        <td class="text-center">
+                                                            @item.NumeroArt
+                                                            @if (item.ArtID.HasValue)
+                                                            {
+                                                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "Art", new { id = item.ArtID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar ART", target = "_blank" })
+                                                                @Html.Raw("&nbsp;")
+                                                                if (item.ArtPodeSerImpressa)
+                                                                {
+                                                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = item.ArtID }, new AjaxOptions
+                                                                    {
+                                                                        HttpMethod = "GET",
+                                                                        InsertionMode = InsertionMode.Replace,
+                                                                        OnBegin = "iniciarRequisicaoAjax",
+                                                                        OnComplete = "finalizarRequisicaoAjax",
+                                                                        UpdateTargetId = "modal"
+                                                                    }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                                                                }
+                                                            }
+                                                        </td>
+                                                        <td>@item.EmpresaSistema.RazaoSocial</td>
+                                                        <td>@item.TituloProfissional.ObterDescricaoTitulo(tipoSexo)</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else if (Model.PessoaJuridicaViewModel != null)
+                    {
+                        var ehEmpresaEspecial = ((PessoaJuridica)Model.Solicitacao.Pessoa).TipoEmpresaValorID == ETipoEmpresa.Empresa_Especial_no_Sistema_CREA__CONFEA;
+                        if (new[] { EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços, EServicoPessoaJuridica.Visto_para_Licitação, EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica, EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial, EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_Consórcio, EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial, EServicoPessoaJuridica.Inclusão_de_Responsável_Técnico, EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico, EServicoPessoaJuridica.Regularização, EServicoPessoaJuridica.Reabilitação_de_Registro_de_Pessoa_Jurídica }.Contains((EServicoPessoaJuridica)Model.Solicitacao.ServicoID))
+                        {
+                            <div class="row">
+                                @if (new[] { EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços, EServicoPessoaJuridica.Visto_para_Licitação }.Contains((EServicoPessoaJuridica)Model.Solicitacao.ServicoID))
+                                {
+                                    <div class="col-md-4 form-group">
+                                        @Html.LabelFor(model => model.MontagemPessoaJuridicaViewModel.UFRegistroID)
+                                        <div class="controls">
+                                            @Model.MontagemPessoaJuridicaViewModel.UFRegistroID.Descricao()
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 form-group">
+                                        @Html.LabelFor(model => model.MontagemPessoaJuridicaViewModel.NumeroRegistro)
+                                        <div class="controls">
+                                            @Model.MontagemPessoaJuridicaViewModel.NumeroRegistro
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (ehEmpresaEspecial || Model.Solicitacao.ServicoID == (int)EServicoPessoaJuridica.Visto_para_Licitação)
+                                {
+                                    <div class="col-md-4 form-group">
+                                        @Html.LabelFor(model => model.MontagemPessoaJuridicaViewModel.DataValidadeVisto)
+                                        <div class="controls">
+                                            @Model.MontagemPessoaJuridicaViewModel.DataValidadeVisto.DateToStr()
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">Responsáveis Técnicos</h3>
+                                </div>
+                                <div class="panel-body">
+                                    @if (EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico == (EServicoPessoaJuridica)Model.Solicitacao.ServicoID)
+                                    {
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>CPF</th>
+                                                    <th>Nome</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica)
+                                                {
+                                                    <tr>
+                                                        <td class="text-center">@item.ResponsavelTecnico.CpfCnpj.FormatarCPF()</td>
+                                                        <td>@item.ResponsavelTecnico.Nome</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        var servicoPodeRequererExcepcionalidade = !new[] { EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial, EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial }.Contains((EServicoPessoaJuridica)Model.Solicitacao.ServicoID);
+
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>CPF</th>
+                                                    <th>Nome</th>
+                                                    <th>Título</th>
+                                                    <th>ART de Cargo/Função</th>
+
+                                                    @if (servicoPodeRequererExcepcionalidade)
+                                                    {
+                                                        <th>Requer Excepcionalidade</th>
+                                                    }
+
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica)
+                                                {
+                                                    var id_tr = string.Format("trInformacaoResponsavelTecnico{0}", item.ResponsavelTecnico.PessoaID);
+                                                    var anexos = Model.Solicitacao.Itens.Where(i => i.SituacaoValorID == ESituacao.ATIVO && i.SolicitacaoPessoaJuridicaItemID == item.SolicitacaoPessoaJuridicaItemID).Select(i => i.Anexo).ToList();
+
+                                                    <tr>
+                                                        <td class="text-center">@item.ResponsavelTecnico.CpfCnpj.FormatarCPF()</td>
+                                                        <td>@item.ResponsavelTecnico.Nome</td>
+                                                        <td>@string.Format("{0}", item.TituloProfissionalID.HasValue ? item.TituloProfissional.ObterDescricaoTitulo(item.ResponsavelTecnico.TipoSexoID) : string.Empty)</td>
+                                                        <td class="text-center">
+                                                            @if (!item.ProfissionalParaExclusao && !string.IsNullOrWhiteSpace(item.NumeroArt))
+                                                            {
+                                                                if (item.ArtID == null)
+                                                                {
+                                                                    @(item.NumeroArt + " (ART do sistema legado)")
+                                                                }
+                                                                else
+                                                                {
+                                                                    @item.NumeroArt
+                                                                    <text>&nbsp;</text>
+                                                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = item.ArtID }, new AjaxOptions
+                                                                    {
+                                                                        HttpMethod = "GET",
+                                                                        InsertionMode = InsertionMode.Replace,
+                                                                        OnBegin = "iniciarRequisicaoAjax",
+                                                                        OnComplete = "finalizarRequisicaoAjax",
+                                                                        UpdateTargetId = "modal"
+                                                                    }, new { @class = "btn btn-warning btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                                                                }
+                                                            }
+                                                        </td>
+
+                                                        @if (servicoPodeRequererExcepcionalidade)
+                                                        {
+                                                            <td class="text-center">@item.RequerExcepcionalidade.SimNao()</td>
+                                                        }
+
+                                                        <td class="text-center">
+                                                            @if (!item.ProfissionalParaExclusao)
+                                                            {
+                                                                <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="#@id_tr" title="Mais informações do Responsável Técnico" aria-expanded="false" aria-controls="@id_tr">
+                                                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                                                                </button>
+                                                            }
+                                                        </td>
+                                                    </tr>
+
+                                                    if (!item.ProfissionalParaExclusao)
+                                                    {
+                                                        <tr class="collapse" id="@id_tr">
+                                                            <td colspan="@string.Format("{0}", servicoPodeRequererExcepcionalidade ? 6 : 5)">
+                                                                @if (servicoPodeRequererExcepcionalidade && item.RequerExcepcionalidade && item.SolicitacaoExcepcionalidadeID.HasValue)
+                                                                {
+                                                                    <div class="panel panel-default">
+                                                                        <div class="panel-heading">
+                                                                            <h3 class="panel-title">Justificativa Excepcionalidade</h3>
+                                                                        </div>
+                                                                        <div class="panel-body">
+                                                                            @item.SolicitacaoExcepcionalidade.JustificativaExcepcionalidade
+                                                                        </div>
+                                                                    </div>
+                                                                }
+
+                                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th>Prolabore/Remuneração</th>
+                                                                            <th>Cargo que Desempenha</th>
+                                                                            <th>Carga Horária de Trabalho Diária</th>
+                                                                            <th>Forma de Contratação</th>
+                                                                            <th>Vínculo Empregatício</th>
+                                                                            <th>Profissional consta como Responsável Técnico na certidão da empresa do CREA de origem</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td class="text-right">@string.Format("{0:C}", item.ProlaboreRemuneracao.StrToDecimalNull() ?? 0)</td>
+                                                                            <td>@item.CargoDesempenhoValorID.Descricao()</td>
+                                                                            <td class="text-center">@item.CargaHorariaTrabalhoDiaria</td>
+                                                                            <td>@item.FormaContratacaoValorID.Descricao()</td>
+                                                                            <td>@item.VinculoEmpregaticioValorID.Descricao()</td>
+                                                                            <td class="text-center">@item.ConstaComoResponsavelNaCertidao.SimNao()</td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+
+                                                                @if (anexos.Any())
+                                                                {
+                                                                    var anexoViewModel = new AnexoViewModel { Anexos = anexos };
+                                                                    @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        if (EServicoPessoaJuridica.Regularização == (EServicoPessoaJuridica)Model.Solicitacao.ServicoID)
+                        {
+                            <div class="row">
+                                <div class="col-md-4 form-group">
+                                    @Html.LabelFor(model => model.MontagemPessoaJuridicaViewModel.DataValidadeVisto)
+                                    <div class="controls">
+                                        @Model.MontagemPessoaJuridicaViewModel.DataValidadeVisto.DateToStr()
+                                    </div>
+                                </div>
+                                <div class="col-md-12 form-group">
+                                    @Html.LabelFor(model => model.MontagemPessoaJuridicaViewModel.Restricao)
+                                    <div class="controls">
+                                        @Model.MontagemPessoaJuridicaViewModel.Restricao
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Instâncias</h3>
+                </div>
+                <div class="panel-body">
+                    @if (Model.Solicitacao.Processo.AreasResponsaveisAtivas != null && Model.Solicitacao.Processo.AreasResponsaveisAtivas.Any())
+                    {
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th width="30%">Instância</th>
+
+                                    @if (Model.Solicitacao.Processo.AreasResponsaveisAtivas.Any(x => x.TituloProfissionalID != null))
+                                    {
+                                        <th>Título</th>
+                                    }
+
+                                    <th width="8%">Situação</th>
+                                    <th>Relato</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Solicitacao.Processo.AreasResponsaveisAtivas)
+                                {
+                                    <tr>
+                                        <td>@string.Format("{0}", item.Area != null ? item.Area.DescricaoComSigla : string.Empty)</td>
+
+                                        @if (Model.Solicitacao.Processo.AreasResponsaveisAtivas.Any(x => x.TituloProfissionalID != null))
+                                        {
+                                            <td>@item.TituloProfissional.TituloMasculino</td>
+                                        }
+
+                                        <td>@item.SituacaoValorID.Descricao()</td>
+                                        <td>@item.Relato</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p><strong>Nenhuma instância cadastrada!</strong> </p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("Finalizar", "MontagemProcesso"))
+    {
+        @Html.HiddenFor(x => x.ProcessoID)
+
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <input type="submit" value="Finalizar" class="btn btn-primary" />
+                @Html.ActionLink("Voltar", "Inserir", "MontagemProcesso", new { id = Model.ProcessoID }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    }
+</div>
+<div id="modal"></div>
+
+@section scripts {
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".btn").tooltip();
+        });
+    </script>
+}

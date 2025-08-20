@@ -1,0 +1,74 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@model Application.ViewModel.Cadastro.Noticia.NoticiaViewModel
+@{ViewBag.Title = "Visualizar Notícia";}
+<link href="~/Content/css/noticia.css" rel="stylesheet" />
+<div class="row">
+    <div class="col-md-6 col-md-offset-2">
+        <div class="col-lg-12">
+            <h3 class="page-header"> @Model.Titulo</h3>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 col-md-offset-2">
+        @if (Model.PossuiImagem)
+        {
+            <div class="col-md-12">
+                <img class="img-noticia img-rounded img-responsive" src="@Url.Action("DownloadArquivo", "Anexo", new {arquivoID = Model.Anexo.ArquivoID})" />
+                <br/>
+            </div>
+        }
+        <div id="conteudo-noticia" class="col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    @Html.Raw(Model.Descricao)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-md-offset-2">
+        <div class="col-md-6">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Publicado em</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.DataAtivacao
+                </div>
+            </div>
+        </div>
+        @if (Model.DataAtualizacao != null)
+            {
+            <div class="col-md-6">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Atualizado em</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.DataAtualizacao
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<hr />
+<div class="row">
+    <div class="col-md-6 col-md-offset-2">
+        <div class="col-md-12">
+            @Html.BotaoVoltar()
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        $("#conteudo-noticia").find("img").addClass("img-responsive");
+    </script>
+}
+

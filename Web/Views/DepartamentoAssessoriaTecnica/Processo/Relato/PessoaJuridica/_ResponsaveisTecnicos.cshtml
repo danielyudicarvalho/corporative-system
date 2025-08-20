@@ -1,0 +1,50 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using MVC.Helpers;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.RelatoViewModel
+@{
+    Layout = null;
+}
+
+@if (new[]
+{
+    EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial,
+    EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica,
+    EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_Consórcio,
+    EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços,
+    EServicoPessoaJuridica.Inclusão_de_Responsável_Técnico,
+    EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico,
+    EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial,
+    EServicoPessoaJuridica.Reabilitação_de_Registro_de_Pessoa_Jurídica
+}.Contains((EServicoPessoaJuridica)Model.ServicoID))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <fieldset>
+                    <legend>Responsável(eis) Técnico(s)</legend>
+                    @foreach (var relatoItem in Model.RelatoPessoaJuridica.Itens)
+                    {
+                        var indice = Model.RelatoPessoaJuridica.Itens.FindIndex(i => i.ResponsavelTecnicoProcessoPessoaJuridicaID == relatoItem.ResponsavelTecnicoProcessoPessoaJuridicaID);
+                        <div class="row">
+                            <div class="form-group col-md-6">
+                                @Html.Label("Responsável Técnico:")
+                                <div class="controls">
+                                    @string.Format("{0} - {1}", relatoItem.ResponsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.CpfCnpj.FormatarIeCpfCnpj(), relatoItem.ResponsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.Nome)
+                                    @Html.Hidden(string.Format("RelatoPessoaJuridica.Itens[{0}].ResponsavelTecnicoProcessoPessoaJuridicaID", indice), relatoItem.ResponsavelTecnicoProcessoPessoaJuridicaID)
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.RelatoPessoaJuridica.Itens[indice].SituacaoValorID, model => model.RelatoPessoaJuridica.Itens[indice].SituacaoValorID)
+                                <div class="controls">
+                                    @Html.EnumDropDownListFor(model => model.RelatoPessoaJuridica.Itens[indice].SituacaoValorID, model => model.RelatoPessoaJuridica.Itens[indice].SituacaoValorID, EItemSelecionado.SELECIONE.ToString(), new { id = string.Format("RelatoPessoaJuridica.Itens[{0}].SituacaoValorID", indice), Name = string.Format("RelatoPessoaJuridica.Itens[{0}].SituacaoValorID", indice), @class = "form-control " })
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </fieldset>
+            </div>
+        </div>
+    </div>
+}

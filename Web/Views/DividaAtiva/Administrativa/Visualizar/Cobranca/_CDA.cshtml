@@ -1,0 +1,149 @@
+﻿@using Application.ViewModel.DividaAtiva.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model VisualizarDividaAtivaViewModel
+
+<br />
+
+@if (Model.AbaAtivaPainelVisualizacao == EAbaPainelVisualizacaoDividaAtiva.Certidão_de_Dívida_Ativa)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+@if (Model.CobrancasAtivas.Any(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.CDA))
+{
+    var cda = Model.CobrancasAtivas.First(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.CDA);
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("GerarCDA", "DividaAtivaAdministrativa"))
+            {
+                var iconeInformarAnexoCDA = EIcone.fa__fa_file_pdf_o.MontarIcone();
+                if (Model.PodeInformarAnexoCDA)
+                {
+                    <button type="button" id="btnInformarAnexoCDA" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Gerar PDF CDA" data-mensagemconfirmacao="Deseja realmente gerar o PDF da CDA?" data-idbtnsubmit="btnSubmitInformarAnexoCDA">
+                        @Html.Raw(iconeInformarAnexoCDA)
+                    </button>
+                    @Ajax.RawAjaxActionLink(iconeInformarAnexoCDA, "InformarAnexoCDA", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDividaAtivaAdm", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Gerar PDF CDA", id = "btnSubmitInformarAnexoCDA" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar PDF CDA" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(iconeInformarAnexoCDA)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("CancelarCDA", "DividaAtivaAdministrativa"))
+            {
+                if (Model.PodeCancelarCDA)
+                {
+                    <button type="button" id="btnCancelarCDA" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Cancelar Certidão de Dívida Ativa" data-mensagemconfirmacao="@string.Format("Deseja realmente cancelar a Certidão de Dívida Ativa n° {0}?", cda.CertidaoDividaAtiva.NumeroFormatado)" data-idbtnsubmit="btnSubmitCancelarCDA">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "CancelarCDA", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDividaAtivaAdm", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar Certidão de Dívida Ativa", id = "btnSubmitCancelarCDA" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar Certidão de Dívida Ativa" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                }
+            }
+
+            @if (cda.CertidaoDividaAtiva.SumarioAnexoArquivoID.HasValue)
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.fa__fa_file_pdf_o.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = cda.CertidaoDividaAtiva.SumarioAnexoArquivoID }, new AjaxOptions
+                {
+                    HttpMethod = "GET",
+                    InsertionMode = InsertionMode.Replace,
+                    OnBegin = "iniciarRequisicaoAjax",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    UpdateTargetId = "divModal"
+                }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "rigth", title = "Visualizar Certidão de Dívida Ativa" })
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Número:")
+            <div class="controls">
+                @cda.CertidaoDividaAtiva.NumeroFormatado
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Data da Emissão")
+            <div class="controls">
+                @cda.CertidaoDividaAtiva.DataEmissao.ToShortDateString()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Valor:")
+            <div class="controls">
+                @cda.Valor.ToString("C")
+            </div>
+        </div>
+    </div>
+
+    if (cda.CertidaoDividaAtiva.DataAssinatura.HasValue)
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Data da Assinatura:")
+                <div class="controls">
+                    @cda.CertidaoDividaAtiva.DataAssinatura.DateToStr()
+                </div>
+            </div>
+        </div>
+    }
+
+    if (cda.MemoriasDeCalculos.Any())
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Memória de Cálculo:")
+                <div class="controls">
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirMemoriaCalculoCobranca", "DividaAtivaAdministrativa", new { id = cda.DividaAtivaCobrancaID }, new AjaxOptions
+                    {
+                        HttpMethod = "GET",
+                        InsertionMode = InsertionMode.Replace,
+                        OnBegin = "iniciarRequisicaoAjax",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        UpdateTargetId = "divModal",
+                        OnSuccess = "inicializarComponentes"
+                    }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Memória de Cálculo" })
+                </div>
+            </div>
+
+            @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/_ModalVisualizarMemoriaCalculo.cshtml", cda)
+        </div>
+    }
+}
+else
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("GerarCDA", "DividaAtivaAdministrativa"))
+            {
+                var iconeGerarCDA = EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone();
+                if (Model.PodeGerarCDA)
+                {
+                    @Html.PermissaoActionLink(iconeGerarCDA, Model.PermissoesPagina, "GerarCDA", new { id = Model.DividaAtivaID }, new { @class = "btn btn-info", title = "Gerar CDA", data_toggle = "tooltip", data_placement = "top" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar CDA" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(iconeGerarCDA)
+                    </button>
+                }
+            }
+        </div>
+        <div class="col-md-12 form-group">
+            <strong>Não existe CDA gerada!</strong>
+        </div>
+    </div>
+}
+
+@Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Cancelada/_Cancelada.cshtml", new VisualizarDividaAtivaCobrancaCanceladaViewModel { TipoCobrancaValorID = ETipoCobrancaDividaAtiva.CDA, CobrancasCanceladas = Model.CobrancasCanceladas })

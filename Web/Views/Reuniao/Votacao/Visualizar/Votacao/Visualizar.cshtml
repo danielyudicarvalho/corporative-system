@@ -1,0 +1,29 @@
+﻿@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes.Reuniao;
+@using Application.ViewModel.Reuniao.Votacao;
+@model GerenciarVotacaoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Gerenciar Votação</h3>
+    </div>
+</div>
+<div class="row-fluid" id="dvInfoReuniaoVotacao">
+    @Html.Partial("~/Views/Reuniao/Votacao/Visualizar/Votacao/_Visualizar.cshtml", Model)
+</div>
+<div class="row">
+    <div class="col-md-12">
+        @Html.ActionLink("Voltar", "Visualizar", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-default" })
+    </div>
+</div>
+<div id="divModal"></div>
+
+@if (Model.TipoVotacaoEhPorOpcao)
+{
+    @Html.Partial("~/Views/Reuniao/Votacao/Visualizar/Votacao/_ModalAdicionarOpcao.cshtml", new AdicionarOpcaoVotacaoViewModel { Codigo = Model.Codigo })
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Reuniao/Votacao/Visualizar.js"))
+}

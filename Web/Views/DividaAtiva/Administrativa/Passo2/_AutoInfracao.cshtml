@@ -1,0 +1,173 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Administrativa.Passo2.DividaAtivaFisicaPasso2ViewModel
+
+<div class="row" id="dvEnderecoAutuado">
+    @{ Html.RenderPartial("~/Views/DividaAtiva/Administrativa/Passo2/Endereco/_EnderecoAutuado.cshtml", Model); };
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Auto Infração</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        @Html.LabelFor(x => x.DataAutuacao, x => x.DataAutuacao, new { @class = "control-label", @for = "DataAutuacao" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.DataAutuacao, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataAutuacao, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        @Html.LabelFor(x => x.ValorOriginal, x => x.ValorOriginal, new { @class = "control-label", @for = "ValorOriginal" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.ValorOriginal, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.ValorOriginal, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        @Html.LabelFor(model => model.IrregularidadeFiscalizadaID, model => model.IrregularidadeFiscalizadaID, new { @for = "IrregularidadeFiscalizadaID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.IrregularidadeFiscalizadaID, Model.Irregularidades, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.IrregularidadeFiscalizadaID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        @Html.LabelFor(model => model.TipoProcessoAutoInfracaoValorID, model => model.TipoProcessoAutoInfracaoValorID, new { @for = "TipoProcessoAutoInfracaoValorID" })
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(model => model.TipoProcessoAutoInfracaoValorID, model => model.TipoProcessoAutoInfracaoValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.TipoProcessoAutoInfracaoValorID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @Html.LabelFor(model => model.Resumo, model => model.Resumo, new { @for = "Resumo" })
+                        <div class="controls">
+                            @Html.TextAreaFor(model => model.Resumo, new { @class = "form-control", rows = "6" })
+                            @Html.ValidationMessageFor(model => model.Resumo, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Informações do Julgamento</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-3 form-group">
+                        @Html.LabelFor(model => model.AREnviado, model => model.AREnviado, new { @for = "AREnviado" })
+                        <div class="controls">
+                            @Html.CheckBoxFor(model => model.AREnviado, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.AREnviado, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-3 form-group divArEnviado" @Model.StyleDivEnviouAR>
+                        @Html.LabelFor(model => model.NumeroAR, model => model.NumeroAR, new { @for = "NumeroAR" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.NumeroAR, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.NumeroAR, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-3 form-group divArEnviado" @Model.StyleDivEnviouAR>
+                        @Html.LabelFor(model => model.DataRecebimentoAR, model => model.DataRecebimentoAR, new { @for = "DataRecebimentoAR" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.DataRecebimentoAR, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataRecebimentoAR, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-3 form-group">
+                        @Html.LabelFor(model => model.PublicadoEmDiarioOficial, model => model.PublicadoEmDiarioOficial, new { @for = "PublicadoEmDiarioOficial" })
+                        <div class="controls">
+                            @Html.CheckBoxFor(model => model.PublicadoEmDiarioOficial, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.PublicadoEmDiarioOficial, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-3 form-group divDataPublicacaoDiarioOficial" @Model.StyleDivDataPublicacaoDiarioOficial>
+                        @Html.LabelFor(model => model.TipoPublicacaoDiarioOficialValorID, model => model.TipoPublicacaoDiarioOficialValorID, new { @for = "TipoPublicacaoDiarioOficialValorID" })
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(model => model.TipoPublicacaoDiarioOficialValorID, model => model.TipoPublicacaoDiarioOficialValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.TipoPublicacaoDiarioOficialValorID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-3 form-group divDataPublicacaoDiarioOficial" @Model.StyleDivDataPublicacaoDiarioOficial>
+                        @Html.LabelFor(model => model.DataPublicacaoDiarioOficial, model => model.DataPublicacaoDiarioOficial, new { @for = "DataPublicacaoDiarioOficial" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.DataPublicacaoDiarioOficial, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataPublicacaoDiarioOficial, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        @Html.LabelFor(model => model.ProcessoAIInstanciaJulgadoraID, model => model.ProcessoAIInstanciaJulgadoraID, new { @for = "ProcessoAIInstanciaJulgadoraID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.ProcessoAIInstanciaJulgadoraID, Model.InstanciasJulgadoras, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.ProcessoAIInstanciaJulgadoraID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        @Html.LabelFor(model => model.SituacaoPenalidadeValorID, model => model.SituacaoPenalidadeValorID, new { @for = "SituacaoPenalidadeValorID" })
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(model => model.SituacaoPenalidadeValorID, model => model.SituacaoPenalidadeValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.SituacaoPenalidadeValorID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="alert alert-info" role="alert">
+            <h5>Após alterar os valores dos campos <strong>Data da Autuação, Valor da Multa ou Data do Termo Inicial</strong> o botão de atualizar o valor da multa deve ser clicado!</h5>
+            <h5>Após alterar os valores dos campos <strong>Data do Recebimento do AR ou Data da Publicação</strong> o botão de atualizar data do termo inicial deve ser clicado!</h5>
+            <h5>Após alterar o valore do campo <strong>Data do Termo Inicial</strong> o botão de atualizar data da prescrição deve ser clicado!</h5>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-3 form-group">
+        @Html.LabelFor(model => model.DataTermoInicial, model => model.DataTermoInicial, new { @for = "DataTermoInicial" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.DataTermoInicial, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.DataTermoInicial, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-3 form-group">
+        @Html.LabelFor(model => model.DataInicioJuros, model => model.DataInicioJuros, new { @for = "DataInicioJuros" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.DataInicioJuros, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.DataInicioJuros, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-3 form-group">
+        @Html.LabelFor(model => model.DataPrescricao, model => model.DataPrescricao, new { @for = "DataPrescricao" })
+        <div class="controls input-group">
+            @Html.TextBoxFor(model => model.DataPrescricao, new { @class = "form-control", @readonly = true })
+            <label id="btnAtualizarDataPrescricao" class="input-group-addon btn"><span class="glyphicon glyphicon-refresh"></span></label>
+            @Html.ValidationMessageFor(model => model.DataPrescricao, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-3 form-group">
+        @Html.LabelFor(x => x.ValorDevido, x => x.ValorDevido, new { @class = "control-label", @for = "ValorDevido" })
+        <div class="controls input-group">
+            @Html.TextBoxFor(model => model.ValorDevido, new { @class = "form-control" })
+            <label id="btnAtualizarValorMulta" class="input-group-addon btn"><span class="glyphicon glyphicon-refresh"></span></label>
+            @Html.ValidationMessageFor(model => model.ValorDevido, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+@{ Html.RenderPartial("~/Views/DividaAtiva/Administrativa/Passo2/Endereco/_ModalEnderecosECrea.cshtml", Model); }

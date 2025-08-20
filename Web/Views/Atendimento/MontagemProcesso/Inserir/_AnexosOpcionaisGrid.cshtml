@@ -1,0 +1,28 @@
+﻿@model Application.ViewModel.Atendimento.MontagemProcesso.MontagemProcessoViewModel
+@using Application.ViewModel.Cadastro.Arquivo.Anexo
+@using Domain.Logic.Entities.Cadastro;
+@using Domain.Logic.Entities.Cadastro.Arquivo
+@Html.HiddenFor(x => x.ProcessoID)
+@Html.HiddenFor(x => x.AbaAtual)
+
+<br />
+@{
+    var anexos = Model.AnexoOpcionalViewModel.Anexos.Select(a => a.Anexo).ToList();
+
+    if (anexos.Any())
+    {
+        var anexoViewModel = new AnexoViewModel
+        {
+            Anexos = anexos,
+            TituloAnexo = "Anexos Cadastrados",
+            ActionRemoverAnexo = "ExcluirAnexoOpcional",
+            ControllerRemoverAnexo = "MontagemProcesso",
+            UsuarioLogado = Model.UsuarioLogado
+        };
+        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+    }
+    else
+    {
+        <p><strong>Nenhum registro encontrado!</strong></p>
+    }
+}

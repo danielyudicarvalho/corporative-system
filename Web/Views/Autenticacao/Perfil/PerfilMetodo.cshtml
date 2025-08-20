@@ -1,0 +1,199 @@
+﻿@model Application.ViewModel.Autenticacao.Perfil.AssociarPerfilMetodoViewModel
+
+<style>
+    .btn-xs, .btn-group-xs > .btn {
+        padding: 0.5px 2px !important;
+        font-size: 8px !important;
+    }
+
+    ul, ol, li {
+        list-style: none;
+    }
+</style>
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">
+            Perfil e Metodos do @Model.Nome
+        </h3>
+    </div>
+</div>
+
+@using (Html.BeginForm())
+{
+    @Html.ValidationSummary(true)
+    @Html.HiddenFor(x => x.PerfilID)
+    @Html.HiddenFor(x => x.Nome)
+    var modulos = Model.MetodosAtivos.Select(x => x.Modulo).Distinct().OrderBy(x => x.Descricao);
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <ul class="nav nav-tabs" role="tablist">
+                    @foreach (var modulo in modulos)
+                    {
+                        var active = modulos.ToList().FindIndex(x => x.ModuloID == modulo.ModuloID) == 0 ? "active" : string.Empty;
+                        var idModulo = "modulo_" + modulo.ModuloID;
+
+                        <li role="presentation" class="@active"><a href="#@idModulo" aria-controls="@idModulo" role="tab" data-toggle="tab">@modulo.Descricao</a></li>
+                    }
+                </ul>
+                <div class="tab-content">
+                    @foreach (var modulo in modulos)
+                    {
+                        var active = modulos.ToList().FindIndex(x => x.ModuloID == modulo.ModuloID) == 0 ? "active" : string.Empty;
+                        var idModulo = string.Format("modulo_{0}", modulo.ModuloID);
+                        var metodosFilhos = modulo.MetodosAtivos.Where(x => x.MetodoPai == null);
+
+                        <div role="tabpanel" class="tab-pane @active" id="@idModulo">
+                            <br />
+                            <div class="row-fluid">
+                                <div class="row">
+                                    <div class="form-group col-md-12">
+                                        <li class="dropdown" style="padding: 0.5%;">
+                                            <div class="btn-group" data-toggle="buttons">
+                                                <label class="btn btn-default btn-xs @string.Format("{0}", Model.ModulosAcessoRapidoJaAssociados.Any(m => m.ModuloID == modulo.ModuloID) ? "active": string.Empty)">
+                                                    <input type="checkbox" name="ModulosAcessoRapidoPermitidos" value="@modulo.ModuloID" @string.Format("{0}", Model.ModulosAcessoRapidoJaAssociados.Any(m => m.ModuloID == modulo.ModuloID) ? "checked" : string.Empty)>
+                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                </label>&nbsp;Acesso rápido?
+                                            </div>
+                                        </li>
+                                    </div>
+                                </div>
+
+                                @if (metodosFilhos.Any())
+                                {
+                                    <div class="row">
+                                        @foreach (var metodo in metodosFilhos.OrderBy(m => m.NomeApresentacao))
+                                        {
+                                            var nomeCheckBox = string.Format("MetodosPermitidos[{0}].Permitir", Model.Index);
+                                            var nomeHidden = string.Format("MetodosPermitidos[{0}].MetodoID", Model.Index);
+                                            active = string.Empty;
+                                            if (Model.MetodosAtivosJaAssociados.Any(met => met.MetodoID == metodo.MetodoID))
+                                            {
+                                                active = "active";
+                                            }
+
+                                            <div class="form-group col-md-4">
+                                                <div class="panel panel-primary">
+                                                    <div class="panel-heading">
+                                                        <h3 class="panel-title">
+                                                            <li class="dropdown" style="padding: 0.5%;">
+                                                                <div class="btn-group" data-toggle="buttons">
+                                                                    <label class="btn btn-default btn-xs @active">
+                                                                        @Html.CheckBox(nomeCheckBox, Model.MetodosAtivosJaAssociados.Any(met => met.MetodoID == metodo.MetodoID))
+                                                                        @Html.Hidden(nomeHidden, metodo.MetodoID)
+                                                                        <span class="glyphicon glyphicon-ok"></span>
+                                                                    </label>&nbsp;@metodo.NomeApresentacao
+                                                                </div>
+
+                                                                @if (!string.IsNullOrWhiteSpace(metodo.Alias))
+                                                                {
+                                                                    nomeCheckBox = string.Format("MetodosPermitidos[{0}].AcessoRapido", Model.Index);
+                                                                    active = string.Empty;
+                                                                    if (Model.MetodosAtivosJaAssociados.Any(met => met.MetodoID == metodo.MetodoID && met.AcessoRapido))
+                                                                    {
+                                                                        active = "active";
+                                                                    }
+
+                                                                    <div class="btn-group" data-toggle="buttons">
+                                                                        <label class="btn btn-default btn-xs @active">
+                                                                            @Html.CheckBox(nomeCheckBox, Model.MetodosAtivosJaAssociados.Any(met => met.MetodoID == metodo.MetodoID && met.AcessoRapido))
+                                                                            <span class="glyphicon glyphicon-ok"></span>
+                                                                        </label>&nbsp;Acesso rápido?
+                                                                    </div>
+                                                                }
+                                                            </li>
+                                                        </h3>
+                                                    </div>
+                                                    <div class="panel-body">
+                                                        @if (metodo.MetodosFilhosAtivos.Any())
+                                                        {
+                                                            <ul>
+                                                                @foreach (var metodoFilho in metodo.MetodosFilhosAtivos.OrderBy(m => m.NomeApresentacao))
+                                                                {
+                                                                    Model.Index++;
+                                                                    active = string.Empty;
+                                                                    nomeCheckBox = string.Format("MetodosPermitidos[{0}].Permitir", Model.Index);
+                                                                    nomeHidden = string.Format("MetodosPermitidos[{0}].MetodoID", Model.Index);
+                                                                    if (Model.MetodosAtivosJaAssociados.Any(met => met.MetodoID == metodoFilho.MetodoID))
+                                                                    {
+                                                                        active = "active";
+                                                                    }
+
+                                                                    if (!string.IsNullOrWhiteSpace(metodoFilho.Alias))
+                                                                    {
+                                                                        <div class="panel panel-default">
+                                                                            <div class="panel-heading">
+                                                                                <h3 class="panel-title">@metodoFilho.NomeApresentacao</h3>
+                                                                            </div>
+                                                                            <div class="panel-body">
+                                                                                <li class="dropdown" style="padding: 0.5%;">
+                                                                                    <div class="btn-group" data-toggle="buttons">
+                                                                                        <label class="btn btn-default btn-xs @active">
+                                                                                            @Html.CheckBox(nomeCheckBox, Model.MetodosAtivosJaAssociados.Any(met => met.MetodoID == metodoFilho.MetodoID))
+                                                                                            @Html.Hidden(nomeHidden, metodoFilho.MetodoID)
+                                                                                            <span class="glyphicon glyphicon-ok"></span>
+                                                                                        </label>&nbsp;@metodoFilho.Alias
+                                                                                    </div>
+
+                                                                                    @if (!string.IsNullOrWhiteSpace(metodoFilho.Alias))
+                                                                                    {
+                                                                                        nomeCheckBox = string.Format("MetodosPermitidos[{0}].AcessoRapido", Model.Index);
+                                                                                        active = string.Empty;
+                                                                                        if (Model.MetodosAtivosJaAssociados.Any(met => met.MetodoID == metodoFilho.MetodoID && met.AcessoRapido))
+                                                                                        {
+                                                                                            active = "active";
+                                                                                        }
+
+                                                                                        <div class="btn-group" data-toggle="buttons">
+                                                                                            <label class="btn btn-default btn-xs @active">
+                                                                                                @Html.CheckBox(nomeCheckBox, Model.MetodosAtivosJaAssociados.Any(met => met.MetodoID == metodoFilho.MetodoID && met.AcessoRapido))
+                                                                                                <span class="glyphicon glyphicon-ok"></span>
+                                                                                            </label>&nbsp;Acesso rápido?
+                                                                                        </div>
+                                                                                    }
+                                                                                </li>
+                                                                            </div>
+                                                                        </div>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <li class="dropdown" style="padding: 0.5%;">
+                                                                            <div class="btn-group" data-toggle="buttons">
+                                                                                <label class="btn btn-default btn-xs @active">
+                                                                                    @Html.CheckBox(nomeCheckBox, Model.MetodosAtivosJaAssociados.Any(met => met.MetodoID == metodoFilho.MetodoID))
+                                                                                    @Html.Hidden(nomeHidden, metodoFilho.MetodoID)
+                                                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                                                </label>&nbsp;@metodoFilho.NomeApresentacao
+                                                                            </div>
+                                                                        </li>
+                                                                    }
+                                                                }
+                                                            </ul>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            Model.Index++;
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <button class="btn btn-primary" type="submit">Salvar</button>
+                <a href="@Url.Action("Index", "Perfil")" class="btn btn-default">Cancelar</a>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+}

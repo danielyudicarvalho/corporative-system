@@ -1,0 +1,73 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Fiscalizacao.Auto.AlterarSituacaoAutoViewModel
+    <div id="alterarSituacao-modal" class="modal fade">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Alterar a Situação do Auto de Infração</h4>
+                </div>
+
+                @using (Html.BeginForm("AlterarSituacao", "AutoInfracao", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                    @Html.HiddenFor(x => x.AutoInfracaoID)
+                    <div class="modal-body">
+                       
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.NumeroProtocolo, model => model.NumeroProtocolo, new {@class = "label-form"})
+                                        <div class="controls">
+                                            @Model.NumeroProtocolo
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.Situacao, model => model.Situacao)
+                                    <div class="controls">
+                                        @Html.EnumDropDownListFor(model => model.Situacao, model => model.Situacao, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.Situacao, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            </div>
+
+                            <div id="dvArquivamento" class="row" style="display: none">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.MotivoFiscalizacaoID, model => model.MotivoFiscalizacaoID)
+                                        <div class="controls">
+                                            @Html.DropDownListFor(model => model.MotivoFiscalizacaoID,Model.Motivos ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(),new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(model => model.MotivoFiscalizacaoID, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.JustificativaArquivamento, model => model.JustificativaArquivamento)
+                                        <div class="controls">
+                                            @Html.TextAreaFor(model => model.JustificativaArquivamento, new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(model => model.JustificativaArquivamento, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+                          
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Alterar</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>

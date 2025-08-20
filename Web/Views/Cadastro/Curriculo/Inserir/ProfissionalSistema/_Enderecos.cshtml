@@ -1,0 +1,47 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.Curriculo.Inserir.CurriculoViewModel
+
+<br />
+<fieldset>
+    <legend>Meus Endereços em MS: (Selecione um ou mais endereços que deseje apresentar no currículo)</legend>
+
+    <div class="row">
+        <div class="col-md-12">
+
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Logradouro</th>
+                        <th>Número</th>
+                        <th>Município</th>
+                        <th>CEP</th>
+                        <th>Selecione</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @foreach (var item in Model.ProfissionalSistema.ObterEnderecosValidosMS.OrderBy(x => x.Logradouro).ThenBy(x => x.Numero))
+                    {
+                        var checado = "";
+                        if (Model.EnderecoIDSelecionados.Any(x => x == item.EnderecoID))
+                        {
+                            checado = "checked";
+                        }
+                        <tr>
+                            <td>@item.Logradouro</td>
+                            <td>@item.Numero</td>
+                            <td>@item.Municipio.Nome/@item.Municipio.UnidadeFederativa.UF</td>
+                            <td>@item.Cep.FormatarCep()</td>
+                            <td>
+                                <input type="checkbox" name="EnderecoIDSelecionados" value="@item.EnderecoID" @checado>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</fieldset>

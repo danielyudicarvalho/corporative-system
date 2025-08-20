@@ -1,0 +1,155 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.RecuperacaoCredito.Visualizar.VisualizarRecuperacaoCreditoViewModel
+
+<br />
+@switch (Model.TipoDividaRecuperacaoCreditoValorID)
+{
+    case ETipoDividaRecuperacaoCredito.Anuidade:
+        @Html.Partial("~/Views/RecuperacaoCredito/Visualizar/Divida/_Anuidades.cshtml", Model)
+        break;
+    case ETipoDividaRecuperacaoCredito.Dívida_Ativa:
+        @Html.Partial("~/Views/RecuperacaoCredito/Visualizar/Divida/_DividasAtivas.cshtml", Model)
+        break;
+    case ETipoDividaRecuperacaoCredito.Processo_de_Auto_de_Infração:
+        @Html.Partial("~/Views/RecuperacaoCredito/Visualizar/Divida/_ProcessoAI.cshtml", Model)
+        break;
+}
+
+@if (Model.ValorTermoCelebrado.HasValue)
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Termo de Confissão", "primary", false, true))
+            {
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.NumeroTermo)
+                        <div class="controls">
+                            @Model.NumeroTermo
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DataCelebracaoTermo)
+                        <div class="controls">
+                            @Model.DataCelebracaoTermo.DateToStr()
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.ValorTermoCelebrado)
+                        <div class="controls">
+                            @string.Format("{0:C}", Model.ValorTermoCelebrado ?? 0)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.ValorTotalJurosTermo)
+                        <div class="controls">
+                            @string.Format("{0:C}", Model.ValorTotalJurosTermo ?? 0)
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.ValorParcelaTermo)
+                        <div class="controls">
+                            @string.Format("{0:C}", Model.ValorParcelaTermo ?? 0)
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.QuantidadeTotalParcelasTermo)
+                        <div class="controls">
+                            @Model.QuantidadeTotalParcelasTermo
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.QuantidadeTotalParcelasPagasTermo)
+                        <div class="controls">
+                            @Model.QuantidadeTotalParcelasPagasTermo
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Número</th>
+                                    <th>Data do Vencimento</th>
+                                    <th>Valor INPC</th>
+                                    <th>Valor Juros de Mora</th>
+                                    <th>Valor Devido</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var parcela in Model.ParcelasTermoConfissaoAtivas.OrderBy(p => p.Numero))
+                                {
+                                    <tr>
+                                        <td class="text-center">@parcela.Numero</td>
+                                        <td class="text-center">@parcela.DataVencimento.DateToStr()</td>
+                                        <td class="text-right">@parcela.ValorINPC.ToString("C")</td>
+                                        <td class="text-right">@parcela.ValorJurosMora.ToString("C")</td>
+                                        <td class="text-right">@parcela.ValorAtualDevido.ToString("C")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2">Total</td>
+                                    <td class="text-right">@Model.ParcelasTermoConfissaoAtivas.Sum(a => a.ValorINPC).ToString("C")</td>
+                                    <td class="text-right">@Model.ParcelasTermoConfissaoAtivas.Sum(a => a.ValorJurosMora).ToString("C")</td>
+                                    <td class="text-right">@Model.ParcelasTermoConfissaoAtivas.Sum(a => a.ValorAtualDevido).ToString("C")</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Valor Devido</th>
+                    <th>Valor Total de Juros</th>
+                    <th>Valor Total Devido</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="text-right">@Model.ValorDevido.ToString("C")</td>
+                    <td class="text-right">@Model.ValorTotalJuros.ToString("C")</td>
+                    <td class="text-right">@Model.ValorTotalDevido.ToString("C")</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.PorcentagemDescontoJuros.HasValue)
+    {
+        <div class="col-md-12 form-group">
+            <p><h3>Após desconto</h3></p>
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                <tr>
+                    <th>Valor Devido</th>
+                    <th>Valor Total de Juros</th>
+                    <th>Valor Total Devido</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="text-right">@Model.ValorDevido.ToString("C")</td>
+                    <td class="text-right">@Model.ValorTotalJurosComDesconto.ToString("C") <b>(@string.Format("{0}%", Model.PorcentagemDescontoJuros) de desconto sobre @Model.ValorTotalJuros.ToString("C"))</b></td>
+                    <td class="text-right">@Model.ValorTotalDevidoComDesconto.ToString("C")</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

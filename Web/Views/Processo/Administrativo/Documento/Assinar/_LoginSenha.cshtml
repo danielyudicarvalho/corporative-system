@@ -1,0 +1,148 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Processo.Administrativo;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.Administrativo.Documento.Assinatura.ConsultaAssinarDocumentoProcessoAdmViewModel
+
+<br />
+<div class=" row">
+    @using (Ajax.BeginForm("AssinarLogin", "ProcessoAdministrativo", null, new AjaxOptions
+    {
+        InsertionMode = InsertionMode.Replace,
+        HttpMethod = "POST",
+        OnComplete = "finalizarRequisicaoAjax",
+        OnFailure = "error",
+        OnSuccess = "finalizarAssinatura",
+        UpdateTargetId = "dvDocumentos"
+    }, new { id = "frmAssinarLogin" }))
+    {
+        var checadoTodasSolicitacoesLogin = string.Empty;
+        var activeTodasSolicitacoesLogin = string.Empty;
+        if (Model.SolicitacoesLogin.Any() && Model.SolicitacoesLogin.All(s => s.Selecionado))
+        {
+            
+            checadoTodasSolicitacoesLogin = "checked";
+            activeTodasSolicitacoesLogin = "active";
+        
+        }
+
+        <div class="form-group col-md-12">
+            <div class="alert alert-warning" role="alert">
+                <p>Para efetuar a assinatura por Login/Senha:</p>
+                <p>Selecione o(s) documento(s) que deseja assinar e informe sua senha para confirmar sua assinatura.</p>
+            </div>
+        </div>
+        <div class="form-group col-md-12 table-responsive">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th class="text-center">
+                            Marcar todos?
+                            <div class="btn-group" data-toggle="buttons">
+                                <label class="btn btn-default btn-xs @activeTodasSolicitacoesLogin">
+                                    <input type="checkbox" name="todasSolicitacoesLogin" @checadoTodasSolicitacoesLogin>
+                                    <span class="glyphicon glyphicon-ok"></span>
+                                </label>
+                            </div>
+                        </th>
+                        <th>Protocolo</th>
+                        <th>Documento</th>
+                        <th>Interessados</th>
+                        <th>Solicitante</th>
+                        <th>Data Solicitação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var solicitacao in Model.SolicitacoesLogin)
+                    {
+                        var index = Model.SolicitacoesLogin.FindIndex(x => x.ProcessoAdmDocumentoID == solicitacao.ProcessoAdmDocumentoID);
+
+                        <tr>
+                            <td width="8%" class="text-center">
+                                <div class="btn-group" data-toggle="buttons">
+                                    <label class="btn btn-default btn-xs">
+                                        @Html.CheckBoxFor(x => x.SolicitacoesLogin[index].Selecionado, new { @class = "cbSolicitacaoAssinaturaLogin" })
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td class="text-center">@solicitacao.NumeroProtocoloFormatado</td>
+                            <td>
+                                @solicitacao.Titulo (<b>ID:</b>@solicitacao.ProcessoAdmDocumentoID)
+
+                                @Html.HiddenFor(x => x.SolicitacoesLogin[index].TipoAssinaturaValorID)
+                                @Html.HiddenFor(x => x.SolicitacoesLogin[index].ProcessoAdmDocumentoID)
+                                @Html.HiddenFor(x => x.SolicitacoesLogin[index].ProcessoAdministrativoID)
+                                @Html.HiddenFor(x => x.SolicitacoesLogin[index].ProcessoAdmControleAssinaturaID)
+                            </td>
+                            <td>
+                                <ul>
+                                    @foreach (var interessado in solicitacao.Interessados)
+                                    {
+                                        <li>@interessado.InteressadoFormatado</li>
+                                    }
+                                </ul>
+                            </td>
+                            <td>@solicitacao.NomeUsuarioCadastro</td>
+                            <td class="text-center">@solicitacao.DataCadastro</td>
+                            <td class="text-center">
+                                @if (Model.TemPermissao("Visualizar"))
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = solicitacao.ProcessoAdministrativoID }, new { @class = "btn btn-default", title = "Visualizar Processo", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                                }
+
+                                @if (solicitacao.ArquivoID.HasValue)
+                                {
+                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() +" "+ EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo",new { arquivoID =solicitacao.ArquivoID }, new AjaxOptions
+                                    {
+                                        HttpMethod = "GET",
+                                        InsertionMode = InsertionMode.Replace,
+                                        OnBegin = "iniciarRequisicaoAjax",
+                                        OnComplete = "finalizarRequisicaoAjax",
+                                        UpdateTargetId = "dvDocumentos"
+                                    }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Documento" })
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-default visualizarDocumento" data-toggle="tooltip" data-placement="top" data-documento-titulo="@solicitacao.Titulo" data-documento-texto="@solicitacao.Texto" title="Visualizar documento">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone())</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        if (Model.Cargos.Any())
+        {
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.CargoLoginID, model => model.CargoLoginID)
+                <div class="controls">
+                    @if (Model.Cargos.Count > 1)
+                    {
+                        @Html.DropDownListFor(model => model.CargoLoginID, Model.Cargos, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CargoLoginID, string.Empty, new { @class = "text-danger" })
+                    }
+                    else
+                    {
+                        @Model.Cargos.First().Text
+                        @Html.Hidden("CargoLoginID", Model.Cargos.First().Value)
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.Senha, model => model.Senha)
+            <div class="controls">
+                @Html.PasswordFor(model => model.Senha, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Senha, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="form-group col-md-12">
+            <input type="submit" value="Assinar" class="btn btn-primary" />
+            @Html.ActionLink("Cancelar", "Index", "Home", null, new { @class = "btn btn-default" })
+        </div>
+    }
+</div>

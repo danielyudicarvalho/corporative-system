@@ -1,0 +1,247 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using Domain.Logic.ConstantTypes.Cadastro
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.Administrativo.Postagem.Consulta.ConsultaProcessoAdmPostagemViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Controle de Postagem do Processo Administrativo</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaPostagemPaginacao", "ProcessoAdmPostagem", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "onCompleteFinalizarAcao"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.NaturezaProcesso, new { @for = "NaturezaProcesso" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.NaturezaProcesso, model => model.NaturezaProcesso, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NaturezaProcesso, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-2">
+                    @Html.LabelFor(model => model.NumeroProtocolo, model => model.NumeroProtocolo)
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpjInteressado, model => model.CpfCnpjInteressado)
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpjInteressado, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpjInteressado, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeInteressado, model => model.NomeInteressado)
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeInteressado, new { @class = "form-control", maxlength = 200 })
+                        @Html.ValidationMessageFor(model => model.NomeInteressado, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoPostagemValorID, model => model.SituacaoPostagemValorID)
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoPostagemValorID, model => model.SituacaoPostagemValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoPostagemValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoProcesso, model => model.SituacaoProcesso)
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoProcesso, model => model.SituacaoProcesso, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoProcesso, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.MotivoDevolucaoARID, model => model.MotivoDevolucaoARID)
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.MotivoDevolucaoARID, Model.Motivos != null ? Model.Motivos : Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.MotivoDevolucaoARID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicioEmissaoProcesso, model => model.DataInicioEmissaoProcesso)
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataInicioEmissaoProcesso, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicioEmissaoProcesso, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFinalEmissaoProcesso, model => model.DataFinalEmissaoProcesso)
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFinalEmissaoProcesso, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFinalEmissaoProcesso, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicioPostagem, model => model.DataInicioPostagem, new { @for = "DataInicioPostagem" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataInicioPostagem, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicioPostagem, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFinalPostagem, model => model.DataFinalPostagem, new { @for = "DataFinalPostagem" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFinalPostagem, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFinalPostagem, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.UsuarioCadastroDocumentoID, model => model.UsuarioCadastroDocumentoID, new { @class = "control-label", @for = "UsuarioCadastroDocumentoID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.UsuarioCadastroDocumentoID, Model.Usuarios ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.UsuarioCadastroDocumentoID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+                <div class="form-group col-md-2">
+                    @Html.LabelFor(model => model.NumeroAR, model => model.NumeroAR, new { @class = "control-label", @for = "NumeroAR" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroAR, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroAR, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.UfID, model => model.UfID, new { @for = "UfID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.UfID, model => model.UfID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.UfID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.MunicipioID, model => model.MunicipioID, new { @class = "control-label", @for = "MunicipioID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.MunicipioID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.MunicipioID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.AreaID, model => model.AreaID, new { @class = "control-label", @for = "AreaID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.AreaID, Model.Areas ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.AreaID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row">
+    <div class="form-group col-md-12">
+        <div class="btn-toolbar">
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone(), Model.PermissoesPagina, "VincularControlePostagem", null, new { @class = "btn btn-info", title = "Vincular Controle de Postagem", data_toggle = "tooltip", data_placement = "top" })
+            @Html.PermissaoActionLink("Gerar Relatório", Model.PermissoesPagina, EOperacao.WIZARD, null, new { @class = "btn btn-info", title = "Gerar Relatório", data_toggle = "tooltip", data_placement = "top" })
+            @if (Model.TemPermissao("GerarRelatorioPostagem"))
+            {
+                @Html.ActionLink("Imprimir Relatório", "Index", "RelatorioPostagem", new { origemID = EConsultaRelatorioPostagemOrigem.Processo_Administrativo.ToInt32()}, new { @class = "btn btn-info", title = "Imprimir Relatório", data_toggle = "tooltip", data_placement = "top" })
+            }
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+<div id="gerarRelatorio"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicioEmissaoProcesso", Url)
+    @Content.Calendario("DataFinalEmissaoProcesso", Url)
+    @Content.Calendario("DataInicioPostagem", Url)
+    @Content.Calendario("DataFinalPostagem", Url)
+
+    <script type="text/javascript">
+        $(document).on("change",
+            "#NaturezaProcesso",
+            function() {
+                var numeroProtocolo = $("#NumeroProtocolo");
+
+                //Digital
+                if (Number(this.value) === 1)
+                    numeroProtocolo.mask("9999/999999-9");
+                else
+                    numeroProtocolo.unmask("9999/999999-9");
+            });
+        $(".btn").tooltip();
+
+        $(document).on("change",
+            "#CpfCnpj",
+            function() {
+                if (verificaValor(this.value)) {
+                    this.value = this.value.replace(/\D/g, '');
+                    if (this.value.length == 11) {
+                        this.value = FormatarCpf(this.value);
+                    } else if (this.value.length == 14) {
+                        this.value = FormatarCnpj(this.value);
+                    }
+                }
+            });
+
+        function onCompleteFinalizarAcao() {
+            $(".btn").tooltip();
+            finalizarRequisicaoAjax();
+        }
+
+        $('#UfID').on("change",
+            function() {
+                var selectedUF = $(this).val();
+
+                if (verificaValor(selectedUF)) {
+
+                    $('#MunicipioID').prop("disabled", false);
+
+                    $.get('@Url.Action("ObterPorUnidadeFederativaID", "Municipio")',
+                        { unidadeFederativaID: selectedUF }).success(function(data) {
+                        $('#MunicipioID').empty()
+                            .select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data })
+                            .select2("val", "");
+                    });
+                } else {
+                    $('#MunicipioID').prop("disabled", true);
+                }
+            });
+
+        $('#MunicipioID').prop("disabled", true);
+
+        $("#CpfCnpj").keypress(somenteNumeros);
+
+        $('#NumeroAR').mask('aa999999999aa');
+
+        $(function() {
+            $('#NumeroAR').focusout(function() {
+                this.value = this.value.toLocaleUpperCase();
+            });
+        });
+    </script>
+}

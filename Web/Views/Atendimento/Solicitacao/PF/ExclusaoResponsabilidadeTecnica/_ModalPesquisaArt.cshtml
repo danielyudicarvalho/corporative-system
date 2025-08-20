@@ -1,0 +1,87 @@
+﻿@model  Application.ViewModel.Atendimento.Solicitacao.PF.SolicitacaoPFViewModel
+@{
+    Layout = null;
+}
+
+<div class="modal fade" id="modalpesquisaart" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">Pesquisar ART de Cargo/Função</h4>
+            </div>
+            <div class="modal-body" id="modalbodypesquisaart">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @using (Html.BeginFiltro())
+                            {
+                                using (Ajax.BeginForm("PesquisarArtsAtivasExclusaoResponsabilidadeTecnica", "SolicitacaoPF", new { id = Model.SolicitacaoID }, new AjaxOptions
+                                {
+                                    HttpMethod = "Get",
+                                    InsertionMode = InsertionMode.Replace,
+                                    LoadingElementId = "progress",
+                                    UpdateTargetId = "resultadoPesquisaArt",
+                                    OnComplete = "finalizarRequisicaoAjax"
+                                }, new { id = "formPesquisaArt" }))
+                                {
+                                    <div class="row-fluid">
+                                        <div class="row">
+                                            <div class="form-group col-md-4">
+                                                @Html.Label("Número:", new { @for = "Numero" })
+                                                <div class="controls">
+                                                    @Html.TextBox("Numero", string.Empty, new { @class = "form-control", maxlength = 13, style = "text-transform:uppercase;" })
+                                                    @Html.ValidationMessage("Numero", "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 form-group">
+                                                @Html.Label("Cpf/Cnpj do Contratante:", new { @for = "CpfCnpjContratante" })
+                                                <div class="controls">
+                                                    @Html.TextBox("CpfCnpjContratante", string.Empty, new { @class = "form-control" })
+                                                    @Html.ValidationMessage("CpfCnpjContratante", "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 form-group">
+                                                @Html.Label("Data do Cadastro:")
+                                                <div class="controls">
+                                                    @Html.TextBox("DataCadastro", string.Empty, new { @class = "form-control" })
+                                                    @Html.ValidationMessage("DataCadastro", "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 form-group">
+                                                @Html.Label("Data da Atualização:")
+                                                <div class="controls">
+                                                    @Html.TextBox("DataAtualizacao", string.Empty, new { @class = "form-control" })
+                                                    @Html.ValidationMessage("DataAtualizacao", "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row-fluid">
+                                        <div class="row">
+                                            <div class="col-md-12 form-group">
+                                                <div class="form-group">
+                                                    <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                                                    <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive" id="resultadoPesquisaArt">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>

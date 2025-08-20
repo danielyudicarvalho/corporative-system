@@ -1,0 +1,72 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Receituario.BlocoReceitaAgronomica.InserirBlocoReceitaAgronomicaViewModel
+
+<div class="page-header">
+    <h3>Gerar Bloco de Receita</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Incluir", "BlocoReceitaAgronomica", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.NumeroArt, model => model.NumeroArt, new { @for = "NumeroArt" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.NumeroArt, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.NumeroArt, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            
+            @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+            {
+                <div class="col-md-8 form-group">
+                    @Html.LabelFor(model => model.ProfissionalSistemaID, model => model.ProfissionalSistemaID, new { @for = "ProfissionalSistemaID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ProfissionalSistemaID, Model.Profissionais, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ProfissionalSistemaID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "BlocoReceitaAgronomica", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#NumeroArt").mask("?9999999999999");
+
+            if ($("#ProfissionalSistemaID").length > 0) {
+                $("#ProfissionalSistemaID").select2({
+                    language: "pt-BR",
+                    placeholder: "Pesquise informando o CPF, Nome, Número de Registro ou de Visto",
+                    allowClear: true,
+                    minimumInputLength: 3,
+                    ajax: {
+                        url: window.contentRoot + "ProfissionalSistema/Select2QueryProfissionaisSistema",
+                        dataType: "json",
+                        delay: 500,
+                        data: function (params) {
+                            return { q: params.term, page: params.page };
+                        },
+                        processResults: function (data, page) { return { results: data }; },
+                        cache: true
+                    }
+                });
+            }
+        });
+    </script>
+}

@@ -1,0 +1,51 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Cadastro
+@model List<Application.ViewModel.Art.EnderecoArtViewModel>
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Logradouro</th>
+                <th>Número</th>
+                <th>Cep</th>
+                <th>País</th>
+                <th>Bairro</th>
+                <th>Estado</th>
+                <th>Município</th>
+                <th>Complemento</th>
+                <th>Coordenada</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody class="tbodyendereco" id="tbodyenderecoobraservico">
+            @foreach (var item in Model)
+            {
+                var btnexcluir = string.Format("btnexcluir{0}", item.EnderecoArtID);
+                var tr = "trEndereco" + item.EnderecoArtID;
+
+                <tr id="@tr">
+                    <td>@item.Logradouro</td>
+                    <td class="text-center">@item.Numero</td>
+                    <td class="text-center">@item.Cep.FormatarCep()</td>
+                    <td>@item.PaisID.Descricao()</td>
+                    <td>@item.Bairro</td>
+                    <td>@string.Format("{0}", EPais.Brasil != item.PaisID ? item.UnidadeFederativaNome : item.UnidadeFederativaID.Descricao())</td>
+                    <td>@item.MunicipioNome</td>
+                    <td>@item.Complemento</td>
+                    <td>@string.Format("{0}", item.Coordenada != null ? item.Coordenada.ToString() : string.Empty)</td>
+                    <td class="text-center">
+                        <button id="@btnexcluir" class="btn excluirEnderecoObraServico" type="button">
+                            <i class="glyphicon glyphicon-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

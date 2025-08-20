@@ -1,0 +1,48 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.Analise.AnalisarConclusaoFichaVisitaViewModel
+
+
+@using (Ajax.BeginForm("AnalisarConclusao", "FichaVisita", null, 
+    new AjaxOptions { 
+        InsertionMode = InsertionMode.Replace, 
+        HttpMethod = "POST", 
+        OnComplete = "finalizarRequisicaoAjax", 
+        OnFailure = "error", 
+        OnSuccess = "finalizarAnalisarConclusao", 
+        UpdateTargetId = "divDadosFichaVisita" }, new { id = "formModalAnalisarConclusao" }))
+{
+    @Html.HiddenFor(model => model.FichaVisitaID)
+
+    <div class="modal fade" id="modalAnalisarConclusao" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Analisar Conclusão</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-6 form-group" id="dvDecisao">
+                                @Html.LabelFor(model => model.Decisao, model => model.Decisao, new { @for = "Decisao" })
+                                <div class="controls">
+                                    @Html.EnumDropDownListFor(model => model.Decisao, model => model.Decisao, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.Decisao, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            
+                        </div>
+                        <div class="row" id="dvAnaliseJustificativa">                                                        
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

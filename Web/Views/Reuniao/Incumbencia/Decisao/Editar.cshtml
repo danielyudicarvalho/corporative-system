@@ -1,0 +1,106 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Incubencia.Decisao.EditarDecisaoReuniaoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header"> Editar decisão</h3>
+    </div>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("EditarDecisao", "Reuniao", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.ReuniaoDecisaoItemID)
+    @Html.HiddenFor(x => x.Codigo)
+    @Html.HiddenFor(x=>x.TipoProcesso)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Numero, model => model.Numero, new { @for = "Numero" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Numero, new { @class = "form-control", type = "number" })
+                    @Html.ValidationMessageFor(model => model.Numero, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Texto, model => model.Texto, new { @for = "Texto" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Texto, new { @class = "form-control", rows = 5 })
+                    @Html.ValidationMessageFor(model => model.Texto, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        @if (Model.SituacaoPenalidadeValorID.HasValue)
+        {
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(x => x.SituacaoPenalidadeValorID, x => x.SituacaoPenalidadeValorID, new { @for = "SituacaoPenalidadeValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(x => x.SituacaoPenalidadeValorID, x => x.SituacaoPenalidadeValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.SituacaoPenalidadeValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="col-md-6 form-group" @Model.StyleDivProcessoMotivo id="divProcessoMotivo">
+                    @Html.LabelFor(x => x.ProcessoMotivoID, x => x.ProcessoMotivoID, new { @class = "control-label", @for = "ProcessoMotivoID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ProcessoMotivoID, new SelectList(Model.Motivos, "ProcessoMotivoID", "Descricao"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.ProcessoMotivoID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Voltar", Model.ObterAcaoRetorno(), "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+
+            CKEDITOR.replace( 'Texto', {
+                // Reset toolbar settings, so full toolbar will be generated automatically.
+                toolbar: null,
+                toolbarGroups: null,
+                removeButtons: null,
+                height: null
+            } );
+
+        });
+
+        $(document).on("change", "#SituacaoPenalidadeValorID", function () {
+            //734 NULIDADE
+            //585 Arquivamento
+
+            if (verificaValor(this.value) && (Number(this.value) === 734 || Number(this.value) === 585)) {
+                $.get(window.contentRoot + "ProcessoAutoInfracao/Select2MotivosPorSituacaoProcessoAIJulgamentoRelator", { situacao: this.value }).success(function (data) {
+                    $("#ProcessoMotivoID").empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                });
+                $("#divProcessoMotivo").show("slow");
+            }
+            else {
+                $("#ProcessoMotivoID").select2("val", "");
+                $("#divProcessoMotivo").hide("slow");
+            }
+        });
+    </script>
+}

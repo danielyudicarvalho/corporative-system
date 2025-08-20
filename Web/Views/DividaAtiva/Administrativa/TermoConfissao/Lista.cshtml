@@ -1,0 +1,55 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model  IList<Application.ViewModel.DividaAtiva.TermoConfissao.Manutencao.ResultadoConsultaDividaAtivaTermoConfissaoViewModel>
+<div class="page-header">
+    <h3 class="headline">Gerar Processo de Dívida Ativa - Termo de Confissão</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="alert alert-info">
+                    <p>Não foi encontrado Termo de Confissão com a situação (RESCINDIDO)!</p>
+                </div>
+            }
+            else
+            {
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>CPF/CNPJ</th>
+                            <th>Nome</th>
+                            <th>Situação</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cobranca in Model)
+                        {
+                        <tr>
+                            <td>@cobranca.Numero</td>
+                            <td>@cobranca.CpfCnpjInteressado.FormatarIeCpfCnpj()</td>
+                            <td>@cobranca.NomeInteressado</td>
+                            <td>@cobranca.SituacaoValorID.Descricao()</td>
+                            <td>
+                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone(), "GerarProcessoDividaAtivaTermo", "DividaAtivaAdministrativa", new { id = cobranca.DividaAtivaTermoConfissaoID }, new { @class = "btn btn-info", target = "_blanck", data_toggle = "tooltip", data_placement = "top", title = "Gerar Processo de Dívida" })
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.ActionLink("Cancelar", "Index", "DividaAtivaAdministrativa", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>

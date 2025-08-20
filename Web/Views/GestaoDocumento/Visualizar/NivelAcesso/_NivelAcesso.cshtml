@@ -1,0 +1,59 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.GestaoDocumento.Visualizar.VisualizarGeDocViewModel
+
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-6 form-group">
+        @Html.LabelFor(model => model.PermiteConsultaExterna)
+        <div class="controls">
+            @Model.PermiteConsultaExterna.SimNao()
+        </div>
+    </div>
+    <div class="col-md-6 form-group">
+        @Html.LabelFor(model => model.ExibirNoAcessoRapido)
+        <div class="controls">
+            @Model.ExibirNoAcessoRapido.SimNao()
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.Niveis.Any())
+        {
+            var possuiNiveisAtivos = Model.Niveis.Any(n => n.SituacaoValorID == ESituacaoGeDocNivelAcesso.ATIVO);
+
+            <ul class="nav nav-tabs" role="tablist">
+                @if (possuiNiveisAtivos)
+                {
+                    <li role="presentation" class="active"><a href="#niveisativos" aria-controls="niveisativos" role="tab" data-toggle="tab">Ativos</a></li>
+                }
+
+                @if (Model.Niveis.Any(n => n.SituacaoValorID == ESituacaoGeDocNivelAcesso.CANCELADO))
+                {
+                    <li role="presentation" class="@string.Format("{0}", !possuiNiveisAtivos ? "active" : string.Empty)"><a href="#niveiscancelados" aria-controls="niveiscancelados" role="tab" data-toggle="tab">Cancelados</a></li>
+                }
+            </ul>
+            <div class="tab-content">
+                @if (possuiNiveisAtivos)
+                {
+                    <div role="tabpanel" class="tab-pane active" id="niveisativos">
+                        @Html.Partial("~/Views/GestaoDocumento/Visualizar/NivelAcesso/_Ativos.cshtml", Model)
+                    </div>
+                }
+
+                @if (Model.Niveis.Any(n => n.SituacaoValorID == ESituacaoGeDocNivelAcesso.CANCELADO))
+                {
+                    <div role="tabpanel" class="tab-pane @string.Format("{0}", !possuiNiveisAtivos ? "active" : string.Empty)" id="niveiscancelados">
+                        @Html.Partial("~/Views/GestaoDocumento/Visualizar/NivelAcesso/_Cancelados.cshtml", Model)
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <strong>Nenhum nível de acesso foi cadastrado!</strong>
+        }
+    </div>
+</div>

@@ -1,0 +1,50 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.Pessoa.Simplificada.PessoaSimplificadaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Enderecos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Tipo Endereço</th>
+                @if (Model.Enderecos.Any(e => !string.IsNullOrWhiteSpace(e.CaixaPostal)))
+                {
+                    <th>Caixa Postal</th>
+                }
+                <th>Cep</th>
+                <th>Logradouro</th>
+                <th>Número</th>
+                <th>Bairro</th>
+                <th>Município</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var endereco in Model.Enderecos)
+            {
+                <tr>
+                    <td>@endereco.TipoEnderecoValorID.Descricao()</td>
+                    @if (Model.Enderecos.Any(e => !string.IsNullOrWhiteSpace(e.CaixaPostal)))
+                    {
+                        <td>@endereco.CaixaPostal</td>
+                    }
+                    <td>@endereco.Cep</td>
+                    <td>@endereco.Logradouro</td>
+                    <td>@endereco.Numero</td>
+                    <td>@endereco.Bairro</td>
+                    <td>@endereco.MunicipioNome-@(endereco.UnidadeFederativaEnderecoID.HasValue ? endereco.UnidadeFederativaEnderecoID.Descricao() : endereco.UnidadeFederativaNome)</td>
+
+                    <td class="text-center">
+                        @if (Model.TemPermissao("ExcluirEndereco"))
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirEndereco", "PessoaSimplificada", new { guid = endereco.Guid }, new AjaxOptions { HttpMethod = "Get", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divlistaenderecos", Confirm = string.Format("Deseja realmente excluir o endereço {0}?", endereco) }, new { @class = "btn btn-default", title = "Excluir" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,84 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Processo.AutoInfracao.Manutencao.Julgado.ConsultaProcessoAutoInfracaoJulgadoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Autuado</th>
+                <th>Tipo</th>
+                <th>Infração/Penalidade</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var processoAutoInfracao in Model.Processos)
+            {
+                <tr>
+                    <td class="text-center">@processoAutoInfracao.NumeroProtocoloFormatado</td>
+                    <td width="20%">
+                        <ul>
+                            @foreach (var interessado in processoAutoInfracao.Interessados)
+                            {
+                                <li>@interessado.InteressadoFormatado</li>
+                            }
+                        </ul>
+                    </td>
+                    <td>@processoAutoInfracao.TipoProcessoValorID.Descricao()</td>
+                    <td>@processoAutoInfracao.InfracaoPenalidade</td>
+                    <td>@processoAutoInfracao.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trJulgamentos{0}", processoAutoInfracao.ProcessoAutoInfracaoID)" title="Exibir Julgamentos" aria-expanded="false" aria-controls="@string.Format("trJulgamentos{0}", processoAutoInfracao.ProcessoAutoInfracaoID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = processoAutoInfracao.ProcessoAutoInfracaoID })
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trJulgamentos{0}", processoAutoInfracao.ProcessoAutoInfracaoID)">
+                    <td colspan="6">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nível Instância</th>
+                                    <th>Instância Julgadora</th>
+                                    <th>Penalidade</th>
+                                    <th>Motivo</th>
+                                    <th>Data Decisão</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var julgamento in processoAutoInfracao.Julgamentos)
+                                {
+                                    <tr>
+                                        <td>@julgamento.NivelInstanciaDescricao</td>
+                                        <td class="text-center">@julgamento.SiglaArea</td>
+                                        <td>@julgamento.SituacaoPenalidadeValorID.Descricao()</td>
+                                        <td>@julgamento.Motivo</td>
+                                        <td class="text-center">@julgamento.DataDecisao.DateToStr()</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaProcessoJulgadoPaginacao", "ProcessoAutoInfracao", new { Model.NumeroProtocolo, Model.NivelInstancia, Model.ProcessoInstanciaID, Model.SituacaoPenalidadeValorID, Model.ProcessoMotivoID, Model.DataInicial, Model.DataFinal, Model.IrregularidadeFiscalizadaID, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong> Não existem processos para esta consulta!</strong>
+    <br />
+}

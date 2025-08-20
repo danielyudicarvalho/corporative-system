@@ -1,0 +1,307 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Fiscalizacao;
+@model Domain.Logic.Entities.Fiscalizacao.FichaVisita.FichaVisita
+@{
+    Layout = null;
+}
+
+<br />
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.Label("Data Visita:")
+            <div class="controls">
+                @Model.DataVisita.DateToStr()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.Label("Tipo Local:")
+            <div class="controls">
+                @string.Format("{0}", Model.TipoLocalMotivoFiscalizacaoID.HasValue ? Model.LocalObraServicoMotivoFiscalizacao.Descricao : string.Empty)
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.Label("É PropriedadeRural?")
+            <div class="controls">
+                @Model.EhPropriedadeRural.SimNao()
+            </div>
+        </div>
+    </div>
+
+    @if (Model.EhPropriedadeRural ?? false)
+    {
+        <div class="row">
+            <div class="form-group col-md-12">
+                @using (Html.BeginFiltro("Propriedade Rural", "primary", false, true))
+                {
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            @Html.Label("Nome:")
+                            <div class="controls">
+                                @Model.NomePropriedadeRural
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.Label("Endereço:")
+                            <div class="controls">
+                                @Model.EnderecoPropriedadeRural  
+                                @if (Model.PropriedadeRuralMunicipioID.HasValue)
+                                {
+                                    @Html.Raw(string.Format(" - ({0})", Model.MunicipioPropriedadeRural.ToString()))
+                                } 
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.Label("Inscrição Estadual:")
+                            <div class="controls">
+                                @Model.InscricaoEstadualPropriedadeRural
+                            </div>
+                        </div>
+                    </div>
+
+                    if (Model.CoordenadaGeograficaPropriedadeRural != null)
+                    {
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @Html.Label("Coordenada Geográfica:")
+                                <div class="controls">
+                                    @Model.CoordenadaGeograficaPropriedadeRural.ToString()
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+
+    @if (Model.TipoLocalMotivoFiscalizacaoID.HasValue)
+    {
+        switch ((ETipoLocalObraServico)Model.TipoLocalMotivoFiscalizacaoID)
+        {
+            case ETipoLocalObraServico.Cartório:
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.Label("Ano Inicial Safra:")
+                        <div class="controls">
+                            @Model.AnoInicialSafra
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.Label("Ano Final Safra:")
+                        <div class="controls">
+                            @Model.AnoFinalSafra
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        @using (Html.BeginFiltro("Cédula Rural", "primary", false, true))
+                        {
+                            <div class="row">
+                                <div class="form-group col-md-3">
+                                    @Html.Label("Número da Cédula Rural:")
+                                    <div class="controls">
+                                        @Model.CartorioNumeroCedulaRural
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-3">
+                                    @Html.Label("Valor da Cédula Rural:")
+                                    <div class="controls">
+                                        @string.Format("{0:C}", (Model.CartorioValorCedulaRural ?? 0))
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-3">
+                                    @Html.Label("Nome do Local:")
+                                    <div class="controls">
+                                        @Model.CartorioNomeLocal
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-3">
+                                    @Html.Label("Número Registro Cartório:")
+                                    <div class="controls">
+                                        @Model.CartorioNumeroRegistroCedula
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-md-3">
+                                    @Html.Label("Nome Cartório:")
+                                    <div class="controls">
+                                        @Model.CartorioNomeCartorio
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-3">
+                                    @Html.Label("UF Cartório:")
+                                    <div class="controls">
+                                        @string.Format("{0}", Model.CartorioMunicipio != null ? Model.CartorioMunicipio.UnidadeFederativa.UF : string.Empty)
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-3">
+                                    @Html.Label("Município Cartório:")
+                                    <div class="controls">
+                                        @string.Format("{0}", Model.CartorioMunicipio != null ? Model.CartorioMunicipio.Nome : string.Empty)
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-3">
+                                    @Html.Label("Data de Emissão:")
+                                    <div class="controls">
+                                        @Model.CartorioDataEmissao.DateToStr()
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-md-3">
+                                    @Html.Label("Data de Validade:")
+                                    <div class="controls">
+                                        @Model.CartorioDataValidade.DateToStr()
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-3">
+                                    @Html.Label("Instituição Financeira:")
+                                    <div class="controls">
+                                        @string.Format("{0}", Model.CartorioInstituicaoFinanceiraID.HasValue ? Model.CartorioInstituicaoFinanceira.Nome : string.Empty)
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-md-12">
+                                    @using (Html.BeginFiltro("Itens Cédula Rural", "primary", false, true))
+                                    {
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Finalidade</th>
+                                                    <th>Serviço</th>
+                                                    <th>Cultura</th>
+                                                    <th>Tipo Descrição</th>
+                                                    <th>Descrição</th>
+                                                    <th>Área</th>
+                                                    <th>Unidade de Medida</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.ItensCedulaRural)
+                                                {
+                                                    <tr>
+                                                        <td>@item.TipoFinalidade.Descricao</td>
+                                                        <td>@string.Format("{0}", item.TipoServicoFinalidadeID.HasValue ? item.TipoServicoFinalidade.Descricao : string.Empty)</td>
+                                                        <td>@string.Format("{0}", item.CulturaID.HasValue ? item.Cultura.Nome : string.Empty)</td>
+                                                        <td>@item.TipoDescricaoValorID.Descricao()</td>
+                                                        <td>@item.Descricao</td>
+                                                        <td>@string.Format("{0}", item.Area.HasValue ? item.Area.ToString() : string.Empty)</td>
+                                                        <td>@string.Format("{0}", item.UnidadeMedida != null ? item.UnidadeMedida.Descricao : string.Empty)</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                break;
+            case ETipoLocalObraServico.Decisão_de_Câmara_Especializada___________Plenário:
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.Label("Número da Decisão:")
+                        <div class="controls">
+                            @Model.NumeroDecisaoCamaraPlenario
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.Label("Ano Inicial Safra:")
+                        <div class="controls">
+                            @Model.AnoInicialSafra
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.Label("Ano Final Safra:")
+                        <div class="controls">
+                            @Model.AnoFinalSafra
+                        </div>
+                    </div>
+                </div>
+                break;
+            case ETipoLocalObraServico.Lavoura:
+            case ETipoLocalObraServico.Receituário_Agronômico:
+            case ETipoLocalObraServico.Revendas_de_Defensivos_Agricolas:
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.Label("Ano Inicial Safra:")
+                        <div class="controls">
+                            @Model.AnoInicialSafra
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.Label("Ano Final Safra:")
+                        <div class="controls">
+                            @Model.AnoFinalSafra
+                        </div>
+                    </div>
+                </div>
+                break;
+        }
+    }
+
+    <div class="row">
+        <div class="form-group col-md-12">
+            @using (Html.BeginFiltro("Endereços", "primary", false, true))
+            {
+                if (Model.EnderecosObraServico.Any())
+                {
+                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                        <thead>
+                            <tr>
+
+                                <th>Logradouro</th>
+                                <th>Número</th>
+                                <th>Cep</th>
+                                <th>Bairro</th>
+                                <th>Estado</th>
+                                <th>Município</th>
+                                <th>Complemento</th>
+                                <th>Coordenada</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.EnderecosObraServico)
+                            {
+                                <tr>
+                                    <td>@item.Logradouro</td>
+                                    <td class="text-center">@item.Numero</td>
+                                    <td class="text-center">@item.Cep.FormatarCep()</td>
+                                    <td>@item.Bairro</td>
+                                    <td>@item.Municipio.UnidadeFederativa.UF</td>
+                                    <td>@item.Municipio.Nome</td>
+                                    <td>@item.Complemento</td>
+                                    <td>@string.Format("{0}", item.CoordenadaGeografica != null ? item.CoordenadaGeografica.ToString() : string.Empty)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <strong>Nenhum endereço cadastrado.</strong>
+                }
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Observacao))
+    {
+        <div class="row">
+            @if (!string.IsNullOrWhiteSpace(Model.Observacao))
+            {
+                <div class="form-group col-md-12">
+                    @Html.Label("Observação:")
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.Observacao, new { @class = "form-control", @readonly = "readonly" })
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

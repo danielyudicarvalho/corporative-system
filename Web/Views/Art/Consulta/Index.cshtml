@@ -1,0 +1,272 @@
+﻿@using System.Linq;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Art.PesquisaArtViewModel
+
+<div class="page-header">
+    <h3>Consulta de ART (Anotação de Responsabilidade Técnica) </h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("Filtrar", "ConsultaArt", new { paginaAtual = 1 }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "finalizarRequisicaoAjax" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-2">
+                    @Html.LabelFor(model => model.Numero, model => model.Numero, new { @for = "Numero" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Numero, new { @class = "form-control", maxlength = 13, style = "text-transform:uppercase;" })
+                        @Html.ValidationMessageFor(model => model.Numero, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.CpfProfissional, model => model.CpfProfissional, new { @for = "CpfProfissional" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfProfissional, string.IsNullOrWhiteSpace(Model.CpfProfissional) ? (object)new { @class = "form-control", maxlength = 14 } : new { @class = "form-control", disabled = "disabled" })
+                        @Html.ValidationMessageFor(model => model.CpfProfissional, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeProfissional, model => model.NomeProfissional, new { @for = "NomeProfissional" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeProfissional, string.IsNullOrWhiteSpace(Model.NomeProfissional) ? (object)new { @class = "form-control", maxlength = 200 } : new { @class = "form-control", disabled = "disabled" })
+                        @Html.ValidationMessageFor(model => model.NomeProfissional, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroRegistroVistoProfissional, model => model.NumeroRegistroVistoProfissional, new { @for = "NumeroRegistroVistoProfissional" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroRegistroVistoProfissional, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroRegistroVistoProfissional, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.CpfCnpjContratante, model => model.CpfCnpjContratante, new { @for = "CpfCnpjContratante" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpjContratante, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpjContratante, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeContratante, model => model.NomeContratante, new { @for = "NomeContratante" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeContratante, new { @class = "form-control", maxlength = 200 })
+                        @Html.ValidationMessageFor(model => model.NomeContratante, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.CnpjContratada, model => model.CnpjContratada, new { @for = "CnpjContratada" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CnpjContratada, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CnpjContratada, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeContratada, model => model.NomeContratada, new { @for = "NomeContratada" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeContratada, new { @class = "form-control", maxlength = 200 })
+                        @Html.ValidationMessageFor(model => model.NomeContratada, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.AtividadeArtID, model => model.AtividadeArtID, new { @for = "AtividadeArtID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.AtividadeArtID, Model.AtividadesArt ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.AtividadeArtID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-8">
+                    @Html.LabelFor(model => model.TipoObraServicoArtID, model => model.TipoObraServicoArtID, new { @for = "TipoObraServicoArtID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.TipoObraServicoArtID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoObraServicoArtID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.EhAposteriori, model => model.EhAposteriori, new { @for = "EhAposteriori" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.EhAposteriori, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.EhAposteriori, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoArtValorID, model => model.TipoArtValorID, new { @for = "TipoArtValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoArtValorID, model => model.TipoArtValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoArtValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.Logradouro, model => model.Logradouro, new { @for = "Logradouro", data_toggle = "tooltip", data_placement = "top", title = "Para utilizar este filtro informe o tipo da ART!" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Logradouro, new { @class = "form-control enderecotipoart", disabled = true })
+                        @Html.ValidationMessageFor(model => model.Logradouro, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-2">
+                    @Html.LabelFor(model => model.NumeroLogradouro, model => model.NumeroLogradouro, new { @for = "NumeroLogradouro", data_toggle = "tooltip", data_placement = "top", title = "Para utilizar este filtro informe o tipo da ART!" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroLogradouro, new { @class = "form-control enderecotipoart", disabled = true })
+                        @Html.ValidationMessageFor(model => model.NumeroLogradouro, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-2">
+                    @Html.LabelFor(model => model.UFID, model => model.UFID, new { @for = "UFID", data_toggle = "tooltip", data_placement = "top", title = "Para utilizar este filtro informe o tipo da ART!" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.UFID, "SELECIONE", new { @class = "form-control select2 enderecotipoart", disabled = true })
+                        @Html.ValidationMessageFor(model => model.UFID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.MunicipioID, model => model.MunicipioID, new { @for = "MunicipioID", data_toggle = "tooltip", data_placement = "top", title = "Para utilizar este filtro informe o tipo da ART!" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.MunicipioID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control enderecotipoart", disabled = true })
+                        @Html.ValidationMessageFor(model => model.MunicipioID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.CpfCnpjProprietario, model => model.CpfCnpjProprietario, new { @for = "CpfCnpjProprietario" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpjProprietario, new { @class = "form-control enderecotipoart", disabled = true })
+                        @Html.ValidationMessageFor(model => model.CpfCnpjProprietario, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeProprietario, model => model.NomeProprietario, new { @for = "NomeProprietario" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeProprietario, new { @class = "form-control enderecotipoart", disabled = true, maxlength = 200 })
+                        @Html.ValidationMessageFor(model => model.NomeProprietario, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataConclusaoInicial)
+                    <div class="controls">
+                        <div class="col-md-5" style="padding-left: 0">
+                            @Html.TextBoxFor(model => model.DataConclusaoInicial, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataConclusaoInicial, string.Empty, new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-2">
+                            <span>até</span>
+                        </div>
+                        <div class="col-md-5">
+                            @Html.TextBoxFor(model => model.DataConclusaoFinal, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataConclusaoFinal, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group col-md-2">
+                    @Html.LabelFor(model => model.Bairro, model => model.Bairro, new { @for = "Bairro", data_toggle = "tooltip", data_placement = "top", title = "Para utilizar este filtro informe o tipo da ART!" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Bairro, new { @class = "form-control enderecotipoart", disabled = true })
+                        @Html.ValidationMessageFor(model => model.Bairro, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+        @if (Model.Pesquisa.Any())
+        {
+            Html.RenderPartial("~/Views/Art/Consulta/_Filtrar.cshtml", Model);
+        }
+    </div>
+</div>
+<div id="gerarRelatorio"></div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Art/Index.js"))
+    @Content.Calendario("DataConclusaoInicial", Url)
+    @Content.Calendario("DataConclusaoFinal", Url)
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+
+            $(function () {
+                $("#CnpjContratada").mask("99.999.999/9999-99");
+                $("#TipoObraServicoArtID").select2({
+                    language: "pt-BR",
+                    placeholder: "Digite pelo menos 3 caracteres do Grupo ou Subgrupo ou Obra/Serviço e/ou Complemento",
+                    allowClear: true,
+                    minimumInputLength: 3,
+                    ajax: {
+                        url: window.contentRoot + "ConsultaArt/ObterGrupoSubGrupoObraServicoComplementoAtividade",
+                        dataType: "json",
+                        delay: 500,
+                        data: function (params) { return { q: params.term, page: params.page }; },
+                        processResults: function (data, page) { return { results: data }; },
+                        cache: true
+                    }
+                });
+            });
+
+            $("#UFID").on("change",
+                function () {
+                    var selectedUF = $(this).val();
+
+                    if (verificaValor(selectedUF)) {
+                        $.get(window.contentRoot + "Municipio/ObterPorUnidadeFederativaID", { unidadeFederativaID: selectedUF }).success(function (data) {
+                            $("#MunicipioID").empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                        });
+                    } else
+                        $("#MunicipioID").empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: [] }).select2("val", "");
+                });
+            $(document).on("change",
+                "#TipoArtValorID",
+                function () {
+                    $(".enderecotipoart").prop("disabled", !verificaValor(this.value));
+                    $("#NumeroConvenio").prop("disabled", !verificaValor(this.value) || Number(this.value) === 197); //Cargo Função - 197
+
+                    $("#CpfCnpjProprietario").val("");
+                    $("#NomeProprietario").val("");
+
+                    $("#CpfCnpjProprietario").prop("disabled", !verificaValor(this.value) || Number(this.value) !== 195); //Obra e servico - 195
+                    $("#NomeProprietario").prop("disabled", !verificaValor(this.value) || Number(this.value) !== 195); //Obra e servico - 195
+
+                    if (!verificaValor(this.value) || Number(this.value) === 197) {
+                        if (!verificaValor(this.value)) {
+                            $("input.enderecotipoart").val("");
+                            $("select.enderecotipoart").select2("val", "");
+                        }
+
+                        $("#NumeroConvenio").val("");
+                        return;
+                    }
+                });
+        }(window.jQuery, window, document));
+    </script>
+}

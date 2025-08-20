@@ -1,0 +1,38 @@
+﻿@using Domain.Logic.ConstantTypes.Art;
+@model Application.ViewModel.Art.ResultadoPesquisaARTViewModel
+@{
+    Layout = null;
+}
+
+@if (Model.AtividadesTecnicas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Atividade</th>
+                <th>Unidade</th>
+                @if (Model.TipoArtValorID != ETipoArt.MULTIPLA_MENSAL)
+                {
+                    <th>Quantidade</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.AtividadesTecnicas)
+            {
+                <tr>
+                    <td>@string.Format("{0}", Model.TipoArtValorID == ETipoArt.CARGO__FUNÇÃO ? item.AtividadeArtDescricao : item.DescricaoObraServico)</td>
+                    <td>@item.UnidadeMedidaAtividadeArtDescricao</td>
+                    @if (Model.TipoArtValorID != ETipoArt.MULTIPLA_MENSAL)
+                    {
+                        <td align="right">@item.Quantidade.ToString("N4")</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhuma atividade cadastrada!</strong></p>
+}

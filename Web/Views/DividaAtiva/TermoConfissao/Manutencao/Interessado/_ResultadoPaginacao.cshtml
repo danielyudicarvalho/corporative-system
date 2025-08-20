@@ -1,0 +1,79 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.TermoConfissao.Manutencao.ConsultaInteressadoDividaAtivaTermoConfissaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº Termo</th>
+                <th>Situação</th>
+                <th>Processos</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var termo in Model.Termos)
+            {
+                <tr>
+                    <td class="text-center">@termo.Numero</td>
+                    <td>@termo.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    @if (termo.ExecucaoFiscal != null)
+                                    {
+                                        <th>Número do Processo Judicial</th>
+                                    }
+                                    else
+                                    {
+                                        <th>Nº Processo</th>
+                                    }
+                                    <th>Situação Pagamento</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (termo.ExecucaoFiscal != null)
+                                {
+                                    <tr>
+                                        <td class="text-center">@termo.ExecucaoFiscal.NumeroProcessoJudicial</td>
+                                        <td>@termo.ExecucaoFiscal.SituacaoPagamentoValorID.Descricao()</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    foreach (var processo in termo.Processos)
+                                    {
+                                        <tr>
+                                            <td class="text-center">@processo.NumeroProtocoloFormatado</td>
+                                            <td>@processo.SituacaoPagamentoValorID.Descricao()</td>
+                                        </tr>
+                                    }
+                                }
+
+                            </tbody>
+                        </table>
+                    </td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "VisualizarInteressado", "DividaAtivaTermoConfissao", new { id = termo.DividaAtivaTermoConfissaoID }, new { @class = "btn btn-default", title = "Visualizar", data_toggle = "tooltip", data_placement = "top" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaInteressadoDividaPaginacao", "DividaAtivaTermoConfissao", new { Model.SituacaoValorID, Model.SituacaoPagamentoValorID, Model.NumeroProtocolo, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong> Não existem Processos para esta consulta!</strong>
+    <br />
+}

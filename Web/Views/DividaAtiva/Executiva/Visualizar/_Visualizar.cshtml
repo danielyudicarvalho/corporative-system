@@ -1,0 +1,42 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Executiva.Visualizar.VisualizarDividaAtivaCobrancaExecucaoFiscalViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info", title = "Visualizar Processo Administrativo", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+        @*@Html.PermissaoActionLink(EIcone.fa__fa_file_pdf_o.MontarIcone(), Model.PermissoesPagina, "GerarPeticionamento", "DividaAtivaExecutiva", new { id = Model.DividaAtivaCobrancaExecucaoFiscalID }, new { @class = "btn btn-info", title = "Gerar Peticionamento", data_toggle = "tooltip", data_placement = "top" })*@
+
+        @if (Model.SituacaoValorID != ESituacaoDividaAtivaExecutiva.CANCELADA)
+        {
+
+
+            if (Model.TemPermissao("InserirOrgaoJulgador", "DividaAtivaExecutiva"))
+            {
+                <button id="btnOrgao" type="button" class="btn btn-info" title="Cadastrar Foro" data-placement="top" data-toggle="tooltip">
+                    <i class="glyphicon glyphicon-new-window"> </i>
+                </button>
+            }
+
+            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone() + " " + EIcone.fa__fa_balance_scale.MontarIcone(), Model.PermissoesPagina, "InformarDadosExecucaoFiscal", new { id = Model.DividaAtivaCobrancaExecucaoFiscalID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "divModal", OnFailure = "error", OnComplete = "finalizarCarregamentoDadosExecucao" }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Informar Dados da Execução Fiscal" })
+
+            if (Model.TemPermissao("InformarQuitacaoAcao", "DividaAtivaExecutiva"))
+            {
+                <button id="btnInformarQuitacao" type="button" class="btn btn-info btnTooltip" title="Informar Quitação da Ação" data-placement="top" data-toggle="tooltip">
+                    <span class="fa fa-money"></span>
+                    <span class="fa fa-handshake-o"></span>
+                </button>
+            }
+            if (Model.TemPermissao("AlterarSituacao", "DividaAtivaExecutiva"))
+            {
+                <button id="btnAlterarSituacao" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeAlterarSituacao ? string.Empty : "disabled")" title="Alterar Situação da Dívida" data-placement="top" data-toggle="tooltip">
+                    <span class="glyphicon glyphicon-refresh"></span>
+                </button>
+            }
+        }
+
+    </div>
+</div>
+@Html.Partial("~/Views/DividaAtiva/Executiva/Visualizar/_VisualizarDetalhado.cshtml", Model)

@@ -1,0 +1,253 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.Administrativa.GerarProcessoDividaAtivaAIViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+<div class="page-header">
+    <h3>Gerar Processo de Dívida Ativa</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("GerarProcessoDividaAtivaAI", "DividaAtivaAdministrativa", FormMethod.Post, new { id = "formGerarProcessoDividaAtiva" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+    @Html.HiddenFor(model => model.ValorOriginal)
+    @Html.HiddenFor(model => model.DataAutuacao)
+    @Html.HiddenFor(model => model.ProcessoAIInstanciaJulgadoraID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @if (Model.TemPermissao("Visualizar", "ProcessoAdministrativo"))
+                {
+                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Administrativo", target = "_blank" })
+                }
+
+                @if (Model.TemPermissao("Visualizar", "ProcessoAutoInfracao"))
+                {
+                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FONT.MontarIcone(), "Visualizar", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo de Auto de Infração", target = "_blank" })
+                }
+            </div>
+            <div class="form-group col-md-12">
+                @using (Html.BeginFiltro("Auto Infração", "primary", false, true))
+                {
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.CpfCnpjAutuado)
+                                <div class="controls">
+                                    @Model.CpfCnpjAutuado.FormatarIeCpfCnpj()
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.NomeAutuado)
+                                <div class="controls">
+                                    @Model.NomeAutuado
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.DataAutuacao)
+                                <div class="controls">
+                                    @Model.DataAutuacao.DateToStr()
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.TipoProcessoAutoInfracaoValorID)
+                                <div class="controls">
+                                    @Model.TipoProcessoAutoInfracaoValorID.Descricao()
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.NumeroAutoInfracao)
+                                <div class="controls">
+                                    @Model.NumeroAutoInfracao
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.NomeFiscal)
+                                <div class="controls">
+                                    @Model.NomeFiscal
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.IrregularidadeFiscalizadaID)
+                                <div class="controls">
+                                    @Model.IrregularidadeFiscalizadaNome
+                                    <br />
+                                    <label>Penalidade:</label> @Model.IrregularidadeFiscalizadaPenalidadeNome
+                                    <br />
+                                    <label>Infração:</label> @Model.IrregularidadeFiscalizadaInfracaoNome
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.ValorOriginal)
+                                <div class="controls">
+                                    @Model.ValorOriginal.ToString("C")
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @using (Html.BeginFiltro("Informações do Julgamento", "primary", false, true))
+                                {
+                                    <div class="row">
+                                        <div class="col-md-4 form-group">
+                                            @Html.LabelFor(model => model.ProcessoAIInstanciaJulgadoraID)
+                                            <div class="controls">
+                                                @Model.DescricaoInstanciaJulgadora
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            @Html.LabelFor(model => model.JulgamentoDataDecisaoInstancia)
+                                            <div class="controls">
+                                                @Model.JulgamentoDataDecisaoInstancia.DateToStr()
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            @Html.LabelFor(model => model.JulgamentoNumeroSessao)
+                                            <div class="controls">
+                                                @Model.JulgamentoNumeroSessao
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 form-group">
+                                            @Html.LabelFor(model => model.JulgamentoExercicioSessao)
+                                            <div class="controls">
+                                                @Model.JulgamentoExercicioSessao
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            @Html.LabelFor(model => model.JulgamentoTipoSessaoValorID)
+                                            <div class="controls">
+                                                @Model.JulgamentoTipoSessaoValorID.Descricao()
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            @Html.LabelFor(model => model.JulgamentoSituacaoPenalidadeValorID)
+                                            <div class="controls">
+                                                @Model.JulgamentoSituacaoPenalidadeValorID.Descricao()
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        @if (Model.JulgamentoDataPublicaoDiarioOficial.HasValue)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.JulgamentoDataPublicaoDiarioOficial)
+                                                <div class="controls">
+                                                    @Model.JulgamentoDataPublicaoDiarioOficial.DateToStr()
+                                                </div>
+                                            </div>
+                                        }
+                                        else if (Model.JulgamentoDataRecebimentoAR.HasValue)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.LabelFor(model => model.JulgamentoDataRecebimentoAR)
+                                                <div class="controls">
+                                                    @Model.JulgamentoDataRecebimentoAR.DateToStr()
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="form-group col-md-12">
+                                @using (Html.BeginFiltro("Endereço", "primary", false, true))
+                                {
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>CEP</th>
+                                                <th>Logradouro</th>
+                                                <th>Número</th>
+                                                <th>Município</th>
+                                                <th>Complemento</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>@Model.EnderecoAutuado.Cep.FormatarCep()</td>
+                                                <td>@Model.EnderecoAutuado.Logradouro</td>
+                                                <td>@Model.EnderecoAutuado.Numero</td>
+                                                <td>@string.Format("{0}", Model.EnderecoAutuado.MunicipioID.HasValue ? string.Format("{0}/{1}", Model.EnderecoAutuado.MunicipioNome, Model.EnderecoAutuado.UnidadeFederativaID.Descricao()) : string.Empty)</td>
+                                                <td>@Model.EnderecoAutuado.Complemento</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-3 form-group">
+                @Html.LabelFor(model => model.DataTermoInicial, model => model.DataTermoInicial, new { @for = "DataTermoInicial" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataTermoInicial, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataTermoInicial, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-3 form-group">
+                @Html.LabelFor(model => model.DataInicioJuros, model => model.DataInicioJuros)
+                <div class="controls">
+                    <span id="DataInicioJuros">@Model.DataInicioJuros.DateToStr()</span>
+                </div>
+            </div>
+            <div class="col-md-3 form-group">
+                @Html.LabelFor(model => model.DataPrescricao, model => model.DataPrescricao)
+                <div class="controls">
+                    <span id="DataPrescricao">@Model.DataPrescricao.DateToStr()</span>
+                </div>
+            </div>
+            <div class="col-md-3 form-group">
+                @Html.LabelFor(x => x.ValorAtualizadoMulta, x => x.ValorAtualizadoMulta, new { @class = "control-label", @for = "ValorAtualizadoMulta" })
+                <div class="controls">
+                    <span id="ValorAtualizadoMulta">@string.Format("{0}", Model.ValorAtualizadoMulta.HasValue ? Model.ValorAtualizadoMulta.Value.ToString("C") : string.Empty)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@using (Html.BeginForm("DevolverParaInstrucao", "DividaAtivaAdministrativa", FormMethod.Post, new { id = "formDevolverParaInstrucao" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+
+    @Html.Partial("~/Views/DividaAtiva/Administrativa/AutoInfracao/_ModalDevolverParaInstrucao.cshtml", new AtualizarSituacaoProcessoAIViewModel())
+}
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                <button type="button" class="btn btn-primary" id="btnGerarProcessoDividaAtiva">Gerar</button>
+                <button type="button" class="btn btn-primary" id="btnDevolverParaInstrucao">Devolver p/ instrução</button>
+                @Html.ActionLink("Cancelar", "ProcessosAIAguardandoGeracaoDividaAtiva", "DividaAtivaAdministrativa", false, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Scripts.Render("~/bundles/datepicker")
+    @Content.Calendario("DataTermoInicial", Url)
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/DividaAtiva/Administrativa/AutoInfracao/GerarProcessoDividaAtiva.js"))
+}

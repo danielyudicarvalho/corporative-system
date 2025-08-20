@@ -1,0 +1,109 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Financeiro;
+@using MVC.Helpers;
+@model  IEnumerable<Application.ViewModel.Financeiro.TitulosReceber.Visualizar.VisualizarTituloFinanceiroMovimentoViewModel>
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.Any())
+{
+    <br/>
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>N° Parcela</th>
+                <th>Descrição</th>
+                <th>Data de Crédito</th>
+                <th>Situação</th>
+                <th>Data Cadastro</th>
+                <th>Valor</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var movimento in Model)
+            {
+                <tr>
+                    <td class="text-center">@movimento.NumeroParcela</td>
+                    <td>@movimento.Descricao</td>
+                    <td class="text-center">@movimento.DataCredito.ToShortDateString()</td>
+                    <td>@movimento.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">@movimento.DataCadastro.ToShortDateString()</td>
+                    <td class="text-right">@movimento.Valor.ToString("C")</td>
+                    <td class="text-center">
+                        <button class="btn btn-default btnTooltip" type="button" data-target="@string.Format("#tritemovimento{0}", movimento.TituloMovimentoID)" data-toggle="collapse" title="Exibir/Ocultar Informações Movimento" aria-expanded="false" aria-controls="@string.Format("tritemovimento{0}", movimento.TituloMovimentoID)">
+                            <i class="glyphicon glyphicon-list-alt"></i>
+                        </button>
+
+                        @if (movimento.PodeSerCancelado)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), movimento.PermissoesPagina, "CancelarBaixaTitulo", new { id = movimento.TituloMovimentoID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "movimentos", OnComplete = "atualizarMovimentos", Confirm = string.Format("Deseja realmente cancelar o movimento do dia {0} no valor de {1:C}?", movimento.DataCredito.ToShortDateString(), movimento.Valor) })
+                        }
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("tritemovimento{0}", movimento.TituloMovimentoID)">
+                    <td colspan="7">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    @if (movimento.TipoBaixaValorID.HasValue)
+                                    {
+                                        <th>Tipo da Baixa</th>
+                                    }
+
+                                    <th>Valor Particionado CREA</th>
+                                    <th>Tipo do Movimento</th>
+                                    <th>Natureza</th>
+                                    <th>Data de Pagamento</th>
+                                    
+                                    @if (movimento.CreditoPlanoContasContabilID.HasValue || movimento.DebitoPlanoContasContabilID.HasValue)
+                                    {
+                                        <th>Conta Contábil Crédito</th>
+                                        <th>Conta Contábil Débito</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    @if (movimento.TipoBaixaValorID.HasValue)
+                                    {
+                                        <td>@movimento.TipoBaixaValorID.Descricao()</td>
+                                    }
+
+                                    <td class="text-right">@string.Format("{0:C}", movimento.ValorParticionadoCrea)</td>
+                                    <td class="text-center">@Html.Raw(string.Format("<span class='badge' data-toggle='tooltip' data-lacement='top' title='{1}'>{0}</span>&nbsp;", movimento.TipoMovimentoTituloValorID.Descricao().Substring(0, 1), movimento.TipoMovimentoTituloValorID.Descricao()))</td>
+                                    <td>@movimento.NaturezaFinanceira</td>
+                                    <td class="text-center">@movimento.DataPagamento.DateToStr()</td>
+                                    
+                                    @if (movimento.CreditoPlanoContasContabilID.HasValue || movimento.DebitoPlanoContasContabilID.HasValue)
+                                    {
+                                        <td class="text-center">@Html.Raw(movimento.CreditoPlanoContasContabilID.HasValue ? string.Format("<span class='badge' data-toggle='tooltip' data-lacement='top' title='{1}'>{0}</span>&nbsp;", movimento.CodigoContaContabilCredito, movimento.NomeContaContabilCredito) : string.Empty)</td>
+                                        <td class="text-center">@Html.Raw(movimento.DebitoPlanoContasContabilID.HasValue ? string.Format("<span class='badge' data-toggle='tooltip' data-lacement='top' title='{1}'>{0}</span>&nbsp;", movimento.CodigoContaContabilDebito, movimento.NomeContaContabilDebito) : string.Empty)</td>
+                                    }
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2">
+                    <b>Total Particionado CREA:</b> @Model.Sum(m => m.ValorParticionadoCrea).ToString("C")
+                </td>
+                <td colspan="2">
+                    <b>Total Movimento:</b> @Model.Sum(m => m.Valor).ToString("C")
+                </td>
+                <td colspan="3">
+                    <b>Total Pago:</b> @Model.Where(m => m.TipoBaixaValorID != ETipoBaixaTitulo.Desconto).Sum(m => m.Valor).ToString("C")
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+
+}

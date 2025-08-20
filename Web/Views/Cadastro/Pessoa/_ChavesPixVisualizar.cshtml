@@ -1,0 +1,27 @@
+﻿@using Commons.Util;
+@model List<Application.ViewModel.Financeiro.Pix.ResultadoConsultaChavePixViewModel>
+
+@if (Model.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Chave</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var chavePix in Model)
+            {
+                <tr>
+                    <td>@chavePix.TipoValorID.Descricao()</td>
+                    <td class="text-center">@chavePix.ChaveFormatada</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhuma chave pix cadastrada!</strong></p>
+}

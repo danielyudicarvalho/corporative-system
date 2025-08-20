@@ -1,0 +1,103 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Financeiro;
+@using Newtonsoft.Json.Linq;
+@model Application.ViewModel.RecuperacaoCredito.Passo1.RecuperacaoCreditoPasso1ViewModel
+@{
+    Layout = null;
+}
+
+<br />
+@if (Model != null && Model.AnuidadesProfissionalValidas.Any(x => !new[] { ESituacaoEnvioRecebimento.Recebida, ESituacaoEnvioRecebimento.Recebida_por_Solicitação_de_Baixa_de_Anuidade }.Contains(x.SituacaoEnvioRecebimentoValorID)))
+{
+    int index = 0;
+
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Exercício</th>
+                <th>Origem</th>
+                <th>Nível</th>
+                <th>Tipo</th>
+                <th>Total de Parcelas</th>
+                <th>Total de Par. Pagas</th>
+                <th>Dt Último Pagamento</th>
+                <th>Situação Pagamento</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.AnuidadesProfissionalValidas.Where(x => x.TotalParcelas != x.TotalParcelasPagas && !new[] { ESituacaoEnvioRecebimento.Recebida, ESituacaoEnvioRecebimento.Recebida_por_Solicitação_de_Baixa_de_Anuidade }.Contains(x.SituacaoEnvioRecebimentoValorID)).OrderByDescending(x => x.Ano).GroupBy(ap => ap.TituloID))
+            {
+                var anuidadeProfissional = item.OrderBy(x => x.Ano).Last();
+                var exercicios = string.Join(", ", item.Select(x => x.Ano));
+
+                <tr>
+                    <td>@Html.RadioButton("AnuidadeID", anuidadeProfissional.AnuidadeProfissionalID, new { id = "AnuidadesProfissionalValidas[" + index + "].AnuidadeProfissionalID", @class = "radio" }) </td>
+                    <td>@exercicios</td>
+                    <td>@anuidadeProfissional.Parcelas.First().Origem</td>
+                    <td>@string.Format("{0}", ((ETipoCriterioCobrancaAnuidade)anuidadeProfissional.TipoCriterioCobrancaID).Descricao().Replace("Anuidade PF - Nível ", string.Empty))</td>
+                    <td>@anuidadeProfissional.TipoAnuidadeValorID.Descricao()</td>
+                    <td>@anuidadeProfissional.TotalParcelas</td>
+                    <td>@anuidadeProfissional.TotalParcelasPagas</td>
+                    <td>@(anuidadeProfissional.DataPagamento.HasValue ? anuidadeProfissional.DataPagamento.Value.ToShortDateString() : "")</td>
+                    <td>@(anuidadeProfissional.TotalParcelas == anuidadeProfissional.TotalParcelasPagas ? "Quite" : "Aberto")</td>
+                    <td class="text-center">
+                        @if (anuidadeProfissional.TotalParcelasPagas > 0)
+                        {
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trParcelasAnuidadeEcrea{0}", item.Key)" title="Expandir Parcelas"
+                                    aria-expanded="false" aria-controls="@string.Format("trParcelasAnuidadeEcrea{0}", item.Key)">
+                                <i class="glyphicon glyphicon-th-list"></i>
+                            </button>
+                        }
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trParcelasAnuidadeEcrea{0}", item.Key)">
+                    <td colspan="10">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nº Parcela</th>
+                                    <th>Data do Vencimento</th>
+                                    <th>Data do Pagamento</th>
+                                    <th>Valor Devido</th>
+                                    <th>Valor Pago</th>
+                                    <th>Tipo Baixa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var parcela in anuidadeProfissional.Parcelas.OrderBy(p => p.NumeroParcela))
+                                {
+                                    var str = JObject.Parse("{ProfissionalSistemaID:" + anuidadeProfissional.ProfissionalSistemaID + ", TituloID:" + anuidadeProfissional.TituloID + ", NumeroParcela:" + parcela.NumeroParcela + ",Exercicio:'" + exercicios + "'}");
+
+                                    <tr>
+                                        <td>@parcela.NumeroParcela</td>
+                                        <td>@parcela.DataVencimento.ToShortDateString()</td>
+                                        <td>@string.Format("{0}", parcela.DataPagamento.HasValue ? parcela.DataPagamento.Value.ToShortDateString() : "")</td>
+                                        <td>@(parcela.BoletoID.HasValue ? parcela.Boleto.Valor.ToString("C") : "")</td>
+                                        <td>@parcela.ValorPago.ToString("C")</td>
+                                        <td>@(parcela.SituacaoBaixaValorID.HasValue ? parcela.SituacaoBaixaValorID.Value.Descricao() : "") </td>
+                                    </tr>
+                                }
+                                <tr class="info">
+                                    <td colspan="3"><b><p class="text-right">Total:</p></b></td>
+                                    <td><b> <span class="badge">@(anuidadeProfissional.Parcelas.Any(x => x.BoletoID.HasValue) ? anuidadeProfissional.Parcelas.Sum(t => t.Boleto.Valor).ToString("C") : "")</span></b></td>
+                                    <td colspan="4"><b> <span class="badge">@anuidadeProfissional.Parcelas.Sum(t => t.ValorPago).ToString("C")</span></b></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+
+                index++;
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>
+        <strong>Não existe anuidade em aberto para a recuperação de crédito</strong>
+    </p>
+}

@@ -1,0 +1,58 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers
+@model Application.ViewModel.Fiscalizacao.Comunicado.GerarComunicadoFiscalizacaoViewModel
+
+<div class="page-header">
+    <h3>Gerar Comunicados > Selecionar Ficha de Visita</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginFiltro("Pesquisar Fichas de Visita", "default", true, true))
+{
+    using (Ajax.BeginForm("PesquisarFichasDeVisitas", "ComunicadoFiscalizacao", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "GET",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-12">
+                    @Html.LabelFor(model => model.FiscalID, model => model.FiscalID, new { @class = "control-label", @for = "FiscalID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.FiscalID, Model.Fiscais, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.FiscalID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-6">
+            @Html.BotaoVoltar()
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    
+}

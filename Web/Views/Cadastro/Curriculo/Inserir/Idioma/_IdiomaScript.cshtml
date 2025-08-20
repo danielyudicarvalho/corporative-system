@@ -1,0 +1,101 @@
+﻿
+<script type="text/javascript">
+
+    $(document).on("click", ".btnRemoverIdioma", function () {
+        var indice = this.id.replace('btnRemoverIdioma', '');
+        if (indice != '') {
+            var url = $('#IdiomasCurriculo_' + indice + '__Idioma_Nome').val();
+            bootbox.dialog({
+                message: "Deseja mesmo remover esse Idioma? (" + url + ")",
+                buttons: {
+                    success: {
+                        label: "OK",
+                        className: "btn-primary",
+                        callback: function () {
+                            removerIdioma(indice);
+                        }
+                    },
+                    cancel: {
+                        label: "Cancelar",
+                        className: "btn-default",
+                        callback: function () {
+                            return;
+                        }
+                    }
+                }
+            });
+        }
+    });
+
+    function removerIdioma(indice) {
+        $.ajax({
+            url: "@Url.Action("RemoverIdioma", "CurriculoProfissional")",
+            data:
+        {
+            grid: getIdiomas(),
+            indice: indice
+        },
+            type: "POST",
+            dataType: "html",
+            success: function (data) {
+                $('#divIdiomas').empty();
+                $('#divIdiomas').html(data);
+                $(".btn").tooltip();
+            },
+            error: function (xhr) {
+                bootbox.alert(xhr.responseText);
+            }
+        });
+    }
+
+    $(document).on("click", "#btnAdicionarIdioma", function () {
+        $.ajax({
+            url: "@Url.Action("AdicionarIdioma", "CurriculoProfissional")",
+            data:
+        {
+            grid: getIdiomas(),
+            idioma: getModalIdioma()
+        },
+            type: "POST",
+            dataType: "html",
+            success: function (data) {
+                $('#divIdiomas').empty();
+                $('#divIdiomas').html(data);
+                fecharModal();
+            },
+            error: function (xhr) {
+                bootbox.alert(xhr.responseText);
+            }
+        });
+    });
+
+    function getIdiomas() {
+
+        var Items = new Object();
+
+        Items.Idiomas = new Array();
+        $("input[id ='IdiomaCurriculoGrid']").each(function () {
+            Items.Idiomas.push(new Object({
+
+                IdiomaCurriculoID: $(this).attr("IdiomaCurriculoID"),
+                IdiomaID: $(this).attr("IdiomaID"),
+                Idioma: new Object({ Nome: $(this).attr("Idioma_Nome") }),
+                NivelValorID: $(this).attr("NivelValorID"),
+
+            }));
+        });
+
+        if (Items == null || Items.lenght <= 0)
+            return null;
+        else
+            return JSON.stringify(Items);
+    }
+
+    function getModalIdioma() {
+        var idioma = new Object();
+        idioma.IdiomaID = $("#IdiomaID").select2('val');
+        idioma.NivelValorID = $("#NivelValorID").select2('val');
+        return JSON.stringify(idioma);
+    }
+
+</script>

@@ -1,0 +1,48 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.DeslocamentoTerrestre.Manutencao.ConsultaDiariaDeslocamentoTerrestreViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Deslocamentos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Município Origem</th>
+                <th>Município Destino</th>
+                <th>Quilometro</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var deslocamentoTerrestre in Model.Deslocamentos)
+            {
+                <tr>
+                    <td>@deslocamentoTerrestre.MunicipioOrigem</td>
+                    <td>@deslocamentoTerrestre.MunicipioDestino</td>
+                    <td>@deslocamentoTerrestre.Quilometro KM</td>
+                    <td>@deslocamentoTerrestre.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = deslocamentoTerrestre.DiariaDeslocamentoTerrestreID })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaDiariaDeslocamentoTerrestrePaginacao", "DiariaDeslocamentoTerrestre", new { Model.MunicipioOrigemID, Model.MunicipioDestinoID, Model.Quilometro, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem deslocamentos terrestres para esta consulta!</strong>
+    <br />
+}

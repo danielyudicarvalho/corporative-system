@@ -1,0 +1,39 @@
+﻿@using Commons.Util
+@model Application.ViewModel.Atendimento.Solicitacao.PF.SolicitanteViewModel
+@if (!string.IsNullOrWhiteSpace(Model.Nome))
+{
+    <div class="row">
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">CPF</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.CpfCnpj.FormatarCPF()
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Nome</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.Nome
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">E-mail</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.Email
+                </div>
+            </div>
+        </div>
+    </div>
+    @Html.HiddenFor(x => x.PessoaID)
+    @Html.HiddenFor(x => x.CpfCnpj)
+}

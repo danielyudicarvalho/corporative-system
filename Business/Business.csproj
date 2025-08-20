@@ -1,0 +1,368 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\EntityFramework.6.4.4\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.4.4\build\EntityFramework.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{3BF6AF37-4EE1-4D6C-A06B-1F66B0F1705A}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Business</RootNamespace>
+    <AssemblyName>Business</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Homologacao|AnyCPU'">
+    <OutputPath>bin\Homologacao\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Producao|AnyCPU'">
+    <OutputPath>bin\Producao\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Treinamento|AnyCPU'">
+    <OutputPath>bin\Treinamento\</OutputPath>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'HomologacaoReceita|AnyCPU'">
+    <OutputPath>bin\HomologacaoReceita\</OutputPath>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Validacao|AnyCPU'">
+    <OutputPath>bin\Validacao\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'prd 03|AnyCPU'">
+    <OutputPath>bin\prd 03\</OutputPath>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AutoMapper, Version=8.0.0.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
+      <HintPath>..\packages\AutoMapper.8.0.0\lib\net461\AutoMapper.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.4.4\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.4.4\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="FluentDateTime, Version=2.0.0.0, Culture=neutral, PublicKeyToken=6ccbc613702e6c71, processorArchitecture=MSIL">
+      <HintPath>..\packages\FluentDateTime.2.0.0\lib\netstandard2.0\FluentDateTime.dll</HintPath>
+    </Reference>
+    <Reference Include="LinqKit, Version=1.1.17.0, Culture=neutral, PublicKeyToken=bc217f8844052a91, processorArchitecture=MSIL">
+      <HintPath>..\packages\LinqKit.1.1.17\lib\net45\LinqKit.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ReportViewer.WebForms, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL" />
+    <Reference Include="MySql.Data, Version=6.9.10.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
+      <HintPath>..\packages\MySql.Data.6.9.10\lib\net45\MySql.Data.dll</HintPath>
+    </Reference>
+    <Reference Include="mysql.data.entity.EF6, Version=6.8.3.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
+      <HintPath>..\packages\MySql.Data.Entities.6.8.3.0\lib\net45\mysql.data.entity.EF6.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Transactions" />
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Architecture\BaseBusiness.cs" />
+    <Compile Include="Architecture\RelatorioBusiness.cs" />
+    <Compile Include="Logic\Administracao\AreaBusiness.cs" />
+    <Compile Include="Logic\Administracao\AuditoriaBusiness.cs" />
+    <Compile Include="Logic\Administracao\CargoBusiness.cs" />
+    <Compile Include="Logic\Administracao\LogSistemaBusiness.cs" />
+    <Compile Include="Logic\Administracao\Notificacao\NotificacaoBusiness.cs" />
+    <Compile Include="Logic\Administracao\Notificacao\NotificacaoLidaBusiness.cs" />
+    <Compile Include="Logic\Administracao\PessoaAreaBusiness.cs" />
+    <Compile Include="Logic\Administracao\ServicoBusiness.cs" />
+    <Compile Include="Logic\Art\GrupoArtBusiness.cs" />
+    <Compile Include="Logic\Art\TipoObraServicoArtBusiness.cs" />
+    <Compile Include="Logic\Atendimento\AnexoProcessoBusiness.cs" />
+    <Compile Include="Logic\Atendimento\Certidao\PF\CertidaoPessoaFisicaBusiness.cs" />
+    <Compile Include="Logic\Atendimento\Certidao\PF\ConsultaPublicaCertidaoPessoaFisicaBusiness.cs" />
+    <Compile Include="Logic\Atendimento\Certidao\PJ\CertidaoPessoaJuridicaBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaFisica\CarteiraProfissionalSistemaBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaFisica\ConsultaSolicitacaoPessoaFisicaBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaFisica\SolicitacaoItemArtBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaFisica\ARTSolicitacaoServicoPessoaFisicaBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaJuridica\ConsultaSolicitacaoPessoaJuridicaBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaJuridica\SolicitacaoCAOPessoaJuridicaBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaJuridica\SolicitacaoPessoaJuridicaBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaJuridica\SolicitacaoRegistroPessoaJuridicaRegimeEmpresaEspecialBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaJuridica\FinalizarSolicitacaoServicoPessoaJuridicaBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaJuridica\InserirSolicitacaoServicoPessoaJuridicaBusiness.cs" />
+    <Compile Include="Logic\Autenticacao\UsuarioLogAcessoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\Avaliacao\AvaliacaoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\Avaliacao\AvaliacaoPessoaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\Curriculo\ConsultaPublicaCurriculoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\Curriculo\IdiomaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\Curriculo\IdiomaCurriculoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\Curriculo\CursoCurriculoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\Curriculo\UrlCurriculoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\Curriculo\CurriculoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\EmpresaSistema\DesfazerAlteracoesDeferimentoEmpresaSistemaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\EmpresaSistema\FazerAlteracoesDeferimentoEmpresaSistemaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\EmpresaSistema\EmpresaSistemaEspecialBusiness.cs" />
+    <Compile Include="Logic\Cadastro\EntidadeClasseModalidadeBusiness.cs" />
+    <Compile Include="Logic\Cadastro\EntidadeClassePJBusiness.cs" />
+    <Compile Include="Logic\Cadastro\PessoaSimplificada\PessoaSimplificadaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\ProfissionalSistema\ExcepcionalidadeProfissionalSistemaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\ProfissionalSistema\FazerAlteracoesDeferimentoProfissionalSistemaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\ProfissionalSistema\DesfazerAlteracoesDeferimentoProfissionalSistemaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\RenovacaoTerco\CalendarioRenovacaoTercoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\RenovacaoTerco\EntidadeClasseCalendarioRenovacaoTercoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\RenovacaoTerco\OpcaoProfissionalRenovacaoTercoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\RenovacaoTerco\ProfissionalTituloRenovacaoTercoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\Correios\ConvenioCorreiosBusiness.cs" />
+    <Compile Include="Logic\Cadastro\MensagemPadraoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\Postagem\RelatorioPostagemBusiness.cs" />
+    <Compile Include="Logic\Cadastro\SumarioAnexoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\ConvenioBusiness.cs" />
+    <Compile Include="Logic\Cadastro\EmpresaSistema\ConsultaPublicaEmpresaSistemaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\MunicipioAgrupadorBusiness.cs" />
+    <Compile Include="Logic\Cadastro\EnqueteBusiness.cs" />
+    <Compile Include="Logic\Cadastro\RespostaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\PerguntaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\ProfissionalSistema\ConsultaPublicaProfissionalSistemaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\RestricaoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\SalarioMinimoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\VotacaoConselheiroFederalBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\ARTProcessoBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\RespostaPlenarioProcessoBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\RelatoProcessoBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\RespostaCamaraProcessoBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\AreaDiligenciaBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\BaseProcessoAtendimentoBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\BaixarArtAposterioreProcessoBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\AdReferendumProcessoBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\ProcessoInserirTramitarAreaBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\ResponsavelTecnicoProcessoPessoaJuridicaBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\RestricaoRelatoBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\HistoricoRelatoBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\ProcessoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\TipoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\ValorBusiness.cs" />
+    <Compile Include="Logic\Administracao\VersaoBusiness.cs" />
+    <Compile Include="Logic\Art\ArtBusiness.cs" />
+    <Compile Include="Logic\Atendimento\MontagemProcesso\MontagemProcessoBusiness.cs" />
+    <Compile Include="Logic\Atendimento\MontagemProcesso\ConsultaMontagemProcessoBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaJuridica\SolicitacaoPessoaJuridicaItemBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaJuridica\SolicitacaoServicoPessoaJuridicaBusiness.cs" />
+    <Compile Include="Logic\Atendimento\AreaResponsavelProcessoBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\ArtProcessoPessoaFisicaBusiness.cs" />
+    <Compile Include="Logic\DepartamentoAssessoriaTecnica\Processo\TituloProcessoPessoaFisicaBusiness.cs" />
+    <Compile Include="Logic\Atendimento\SolicitacaoItemRegistroBusiness.cs" />
+    <Compile Include="Logic\Atendimento\SolicitacaoBusiness.cs" />
+    <Compile Include="Logic\Atendimento\PessoaFisica\SolicitacaoServicoPessoaFisicaBusiness.cs" />
+    <Compile Include="Logic\Autenticacao\GrupoAcessoBusiness.cs" />
+    <Compile Include="Logic\Autenticacao\GrupoAcessoPerfilBusiness.cs" />
+    <Compile Include="Logic\Autenticacao\MetodoBusiness.cs" />
+    <Compile Include="Logic\Autenticacao\ModuloBusiness.cs" />
+    <Compile Include="Logic\Autenticacao\PerfilBusiness.cs" />
+    <Compile Include="Logic\Autenticacao\UsuarioEmpresaBusiness.cs" />
+    <Compile Include="Logic\Autenticacao\UsuarioBusiness.cs" />
+    <Compile Include="Logic\Cadastro\AnexoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\InstituicaoCampusBusiness.cs" />
+    <Compile Include="Logic\Cadastro\CursoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\InstituicaoCursoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\ProfissionalSistema\ProfissionalTituloBusiness.cs" />
+    <Compile Include="Logic\Cadastro\ProtocoloBusiness.cs" />
+    <Compile Include="Logic\Cadastro\TituloProfissionalBusiness.cs" />
+    <Compile Include="Logic\Cadastro\ComponenteEmpresaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\FeriadoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\CnaeBusiness.cs" />
+    <Compile Include="Logic\Cadastro\NaturezaJuridicaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\PaisBusiness.cs" />
+    <Compile Include="Logic\Cadastro\PessoaJuridicaExternoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\PessoaJuridicaBusiness.cs" />
+    <Compile Include="Logic\Art\ArtBaseBusiness.cs" />
+    <Compile Include="Logic\Cadastro\PessoaFisicaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\EmpresaSistema\EmpresaSistemaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\ProfissionalSistema\ProfissionalSistemaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\RegistroPessoaFisicaBusiness.cs" />
+    <Compile Include="Logic\Financeiro\TituloMovimentoBusiness.cs" />
+    <Compile Include="Logic\Financeiro\BoletoManualBusiness.cs" />
+    <Compile Include="Logic\Financeiro\BoletoBusiness.cs" />
+    <Compile Include="Logic\Financeiro\BancoBusiness.cs" />
+    <Compile Include="Logic\Financeiro\RemessaBusiness.cs" />
+    <Compile Include="Logic\Financeiro\TipoCriterioCobrancaBusiness.cs" />
+    <Compile Include="Logic\Financeiro\TituloPessoaFisicaBusiness.cs" />
+    <Compile Include="Logic\Financeiro\NaturezaFinanceiraBusiness.cs" />
+    <Compile Include="Logic\Financeiro\GrupoParticionamentoBusiness.cs" />
+    <Compile Include="Logic\Financeiro\TituloPessoaJuridicaBusiness.cs" />
+    <Compile Include="Logic\Financeiro\INPCBusiness.cs" />
+    <Compile Include="Logic\Financeiro\CriterioCobrancaBusiness.cs" />
+    <Compile Include="Logic\Financeiro\CaixaBusiness.cs" />
+    <Compile Include="Logic\Financeiro\GuiaBusiness.cs" />
+    <Compile Include="Logic\Financeiro\PlanoContasContabilBusiness.cs" />
+    <Compile Include="Logic\Financeiro\TituloBusiness.cs" />
+    <Compile Include="Logic\Cadastro\ConsultaPessoaJuridicaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\MunicipioBusiness.cs" />
+    <Compile Include="Logic\Cadastro\PessoaBusiness.cs" />
+    <Compile Include="Logic\Cadastro\EnderecoBusiness.cs" />
+    <Compile Include="Logic\Cadastro\TelefoneBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Auto\AutoInfracaoPorFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Auto\ConsultaPublicaAutoInfracaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Auto\ConsultaAutoInfracaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Auto\AutoInfracaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Auto\HistoricoAutoInfracaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Cadastro\AtividadeFiscalizadaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Cadastro\MotivoFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Cadastro\FaseExecucaoFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Comunicado\ComunicadoFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Comunicado\ConsultaComunicadoFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Comunicado\HistoricoComunicadoFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Comunicado\AcaoComunicadoFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Comunicado\RegularizaComunicadoFiscalizacaoAutomaticoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Denuncia\ConsultaPublicaDenunciaFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Denuncia\ApontamentoDenunciaFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Denuncia\HistoricoDenunciaFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Denuncia\DenunciaFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Denuncia\ConsultaDenunciaFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\AnexoFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\ArtRrtAtividadeResponsavelFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\AtividadeResponsavelFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\ConcluirFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\ConsultaFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\ContratanteFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\AtualizarSituacaoFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\FichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\FichaVisitaCedulaRuralItemBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\IrregularidadeAtividadeResponsavelFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\ObraServicoFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\ProprietarioFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\ValidarResponsavelFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\FichaVisita\ResponsavelFichaVisitaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\IrregularidadeFiscalizadaBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\Postagem\ControlePostagemAutoInfracaoBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\TipoFinalidadeBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\TipoServicoFinalidadeBusiness.cs" />
+    <Compile Include="Logic\Fiscalizacao\EnderecoFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Galera\ArtGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\AutoInfracaoProcessoGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\ConsultaArtGaleraFiscalizacaoBusiness.cs" />
+    <Compile Include="Logic\Galera\Financeiro\AnuidadeEmpresaGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\Financeiro\BoletoRetornoGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\Financeiro\AnuidadeParcelasGaleraBussines.cs" />
+    <Compile Include="Logic\Galera\Financeiro\RetnSegtuGaleraBussines.cs" />
+    <Compile Include="Logic\Galera\SituacaoProfissionalGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\ProfissionalEmpresaGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\Financeiro\BoletoGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\ArtAtividadeGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\Financeiro\AnuidadeProfissionalGaleraBusiness.cs" />
+    <Compile Include="Logic\IArt\IArtRelatorioBusiness.cs" />
+    <Compile Include="Logic\IArt\IArtMultiplaRelacaoContratosRelatorioBusiness.cs" />
+    <Compile Include="Logic\IAtendimento\ICertidaoPessoaJuridicaRelatorioBusiness.cs" />
+    <Compile Include="Logic\IAtendimento\IRegistroPessoaFisicaBusiness.cs" />
+    <Compile Include="Logic\IAtendimento\ICertidaoAcervoTecnicoSemRegistroBusiness.cs" />
+    <Compile Include="Logic\IAtendimento\IEtiquetaSolicitacaoRelatorioBusiness.cs" />
+    <Compile Include="Logic\IAtendimento\IRequerimentoProfissionalRelatorioBusiness.cs" />
+    <Compile Include="Logic\IAtendimento\ISolicitacaoBusiness.cs" />
+    <Compile Include="Logic\IAtendimento\ISolicitacaoInterrupcaoRegistroProfissionalBusiness.cs" />
+    <Compile Include="Logic\ICadastro\IApontamentoRelatorioBusiness.cs" />
+    <Compile Include="Logic\ICadastro\IAvaliacaoRelatorioBusiness.cs" />
+    <Compile Include="Logic\ICadastro\ITarefaRelatorioBusiness.cs" />
+    <Compile Include="Logic\Galera\DiagnosticoGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\CulturaGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\TituloGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\RaGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\ArtWebGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\ProfissionalGaleraBusiness.cs" />
+    <Compile Include="Logic\Galera\EmpresaGaleraBusiness.cs" />
+    <Compile Include="Logic\IFiscalizacao\IAutoInfracaoRelatorioBusiness.cs" />
+    <Compile Include="Logic\IFiscalizacao\IDenunciaFiscalizacaoRelatorioBusiness.cs" />
+    <Compile Include="Logic\IReceituario\IReceitaAgronomicaRelatorioBusiness.cs" />
+    <Compile Include="Logic\Mobile\PessoaBusiness.cs" />
+    <Compile Include="Logic\Mobile\AutenticacaoBusiness.cs" />
+    <Compile Include="Logic\Ouvidoria\ServicoManifestoBusiness.cs" />
+    <Compile Include="Logic\Ouvidoria\ManifestoBusiness.cs" />
+    <Compile Include="Logic\Receiturario\ClasseAgronomicaBusiness.cs" />
+    <Compile Include="Logic\Receiturario\ClasseToxicologicaBusiness.cs" />
+    <Compile Include="Logic\Receiturario\CulturaBusiness.cs" />
+    <Compile Include="Logic\Receiturario\DiagnosticoBusiness.cs" />
+    <Compile Include="Logic\Receiturario\ModalidadeAplicacaoBusiness.cs" />
+    <Compile Include="Logic\Receiturario\ProdutoComercialBusiness.cs" />
+    <Compile Include="Logic\Receiturario\ProdutoCulturaDiagnosticoBusiness.cs" />
+    <Compile Include="Logic\Receiturario\UnidadeMedidaAgrotoxicoBusiness.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="packages.config">
+      <SubType>Designer</SubType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Application\Application.csproj">
+      <Project>{672012c5-ae96-4e6d-b367-443e3c65fe4a}</Project>
+      <Name>Application</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Commons\Commons.csproj">
+      <Project>{c37263e7-ddcd-49c8-a970-1a3a686eebd0}</Project>
+      <Name>Commons</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Domain\Domain.csproj">
+      <Project>{16b3ce97-f1cf-47ad-9f9c-3dd1571d5535}</Project>
+      <Name>Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Repository\Repository.csproj">
+      <Project>{05800c9d-a490-4e38-a936-a36776d9988b}</Project>
+      <Name>Repository</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\EntityFramework.6.4.4\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.4.4\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.4.4\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.4.4\build\EntityFramework.targets'))" />
+  </Target>
+  <Import Project="..\packages\EntityFramework.6.4.4\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.4.4\build\EntityFramework.targets')" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

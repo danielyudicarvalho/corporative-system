@@ -1,0 +1,111 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Art.TOS.TipoObraServicoArtViewModel
+
+<div class="page-header">
+    <h3>@(Model.TipoObraServicoArtID > 0 ? "Editar Obra/Serviço ART" : "Nova Obra/Serviço ART")</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row-fluid">
+        @Html.HiddenFor(x => x.TipoObraServicoArtID)
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.GrupoAuxArtID, model => model.GrupoAuxArtID, new { @for = "GrupoArtID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.GrupoAuxArtID, Model.Grupos, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.GrupoAuxArtID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.GrupoArtID, model => model.GrupoArtID, new { @for = "GrupoArtID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.GrupoArtID, Model.SubGruposArt, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.GrupoArtID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.TipoObraServicoArtPaiID, model => model.TipoObraServicoArtPaiID, new { @for = "TipoObraServicoArtPaiID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.TipoObraServicoArtPaiID, Model.Tipos, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoObraServicoArtPaiID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.AreaID, model => model.AreaID, new { @for = "AreaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.AreaID, new SelectList(Model.Camaras, "AreaID", "DescricaoComSigla", Model.AreaID), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.AreaID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.NumeroDecisao, model => model.NumeroDecisao, new { @for = "NumeroDecisao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.NumeroDecisao, new { @class = "form-control", maxlength = 100 })
+                    @Html.ValidationMessageFor(model => model.NumeroDecisao, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "TipoObraServicoArt", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        $(document).on("change", "#GrupoAuxArtID", function () {
+            $("#GrupoArtID").empty();
+            $("#TipoObraServicoArtPaiID").empty();
+            $("#TipoObraServicoArtPaiID").select2("val", "");
+            var selected = $(this).val();
+            if (verificaValor(this.value)) {
+                $.getJSON('@Url.Action("ObterSubGrupo", "TipoObraServicoArt")', { grupoArtID: selected }).success(function (data) {
+                    $("#GrupoArtID").select2({
+                        language: "pt-BR",
+
+                        placeholder: "Selecione...",
+                        allowClear: true,
+                        data: data
+                    }).select2("val", "");
+                });
+            } else
+                $("#GrupoArtID").select2("val", "");
+        });
+        $(document).on("change", "#GrupoArtID", function () {
+            $("#TipoObraServicoArtPaiID").empty();
+            var selected = $(this).val();
+            if (verificaValor(this.value)) {
+                $.getJSON('@Url.Action("ObtemTipoObraServicoArtPorGrupo", "TipoObraServicoArt")', { grupoID: selected }).success(function (data) {
+                    $("#TipoObraServicoArtPaiID").select2({
+                        language: "pt-BR",
+
+                        placeholder: "Selecione...",
+                        allowClear: true,
+                        data: data
+                    }).select2("val", "");
+                });
+            } else
+                $("#TipoObraServicoArtPaiID").select2("val", "");
+        });
+    </script>
+}

@@ -1,0 +1,136 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Manutencao.ConsultaProfissionalSistemaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Profissional</th>
+                <th>Nº Registro</th>
+                <th>Data Registro</th>
+                <th>Nº Visto</th>
+                <th>Registro Nacional</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var profissional in Model.Profissionais)
+            {
+                <tr>
+                    <td>@profissional.CpfNome</td>
+                    <td class="text-center">@profissional.UFRegistroID@profissional.NumeroRegistro</td>
+                    <td class="text-center">@profissional.DataRegistro.DateToStr()</td>
+                    <td class="text-center">@profissional.NumeroVisto</td>
+                    <td class="text-center">@profissional.RegistroNacionalProfissional</td>
+                    <td>@profissional.SituacaoProfissionalValorID.Descricao()</td>
+                    <td class="text-center">
+                        @if (profissional.PodeGerarUsuario && Model.TemPermissao("GeraUsuario"))
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone(), "GeraUsuario", "ProfissionalSistema", new { id = profissional.PessoaID, Model.Cpf, Model.Nome, Model.SituacaoProfissionalValorID, Model.MotivoSituacaoValorID, Model.NumeroRegistroVisto, Model.RegistroNacionalProfissional, Model.TituloProfissionalID, Model.DataInicio, Model.DataFinal, Model.TipoProfissional, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", Confirm = string.Format("Deseja gerar usuário para {0} profissional {1}?", profissional.TipoSexoID == ETipoSexo.FEMININO ? "a" : "o", profissional.Nome) }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Gerar Usuário" })
+                        }
+
+                        @if (Model.TemPermissao("Inativar") && profissional.SituacaoProfissionalValorID == ESituacaoProfissionalSistema.ATIVO)
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), "Inativar", "ProfissionalSistema", new { id = profissional.PessoaID, profissionalNome = profissional.Nome, Model.TituloProfissionalID, Model.NumeroRegistroVisto, Model.RegistroNacionalProfissional, Model.Nome, Model.Cpf, Model.SituacaoProfissionalValorID, Model.MotivoSituacaoValorID, Model.TipoProfissional, Model.DataInicio, Model.DataFinal, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvRelatorio", OnBegin = "iniciarRequisicaoAjax", OnComplete = "abrirModalInativar", Confirm = string.Format("Deseja inativar {0} profissional {1}?", profissional.TipoSexoID == ETipoSexo.FEMININO ? "a" : "o", profissional.Nome) }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Inativar" })
+                        }
+
+                        @if (profissional.PodeAtivarPelaManutencao)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.ATIVAR, new { id = profissional.PessoaID, Model.Cpf, Model.Nome, Model.SituacaoProfissionalValorID, Model.MotivoSituacaoValorID, Model.NumeroRegistroVisto, Model.RegistroNacionalProfissional, Model.TituloProfissionalID, Model.DataInicio, Model.DataFinal, Model.TipoProfissional, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", OnSuccess = "fianlizarAtivacao", Confirm = string.Format("Deseja ativar {0} profissional {1}?", profissional.TipoSexoID == ETipoSexo.FEMININO ? "a" : "o", profissional.Nome) })
+                        }
+
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = profissional.PessoaID })
+
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trDetalharProfissional{0}", profissional.PessoaID)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trDetalharProfissional{0}", profissional.PessoaID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trDetalharProfissional{0}", profissional.PessoaID)">
+                    <td colspan="7">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Motivo Situação</th>
+                                    <th>Sexo</th>
+                                    <th>Município</th>
+                                    <th>Títulos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>@profissional.MotivoSituacaoValorID.Descricao()</td>
+                                    <td>@profissional.TipoSexoID.Descricao()</td>
+                                    <td>
+                                        @if (profissional.Municipios.Any())
+                                        {
+                                            if (profissional.Municipios.Count == 1)
+                                            {
+                                                @profissional.Municipios.First();
+                                            }
+                                            else
+                                            {
+                                                @Html.Raw(string.Format("<ul>{0}</ul>", string.Join(string.Empty, profissional.Municipios.Select(m => string.Format("<li>{0}</li>", m)))))
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <strong>Profissional não possui endereço ativo!</strong>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (profissional.Titulos.Any())
+                                        {
+                                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Título</th>
+                                                        <th>Modalidade</th>
+                                                        <th>Tipo</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var titulo in profissional.Titulos)
+                                                    {
+                                                        <tr>
+                                                            <td>@titulo.DescricaoTitulo</td>
+                                                            <td>@titulo.ModalidadeCursoValorID.Descricao()</td>
+                                                            <td>@titulo.Tipo</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        }
+                                        else
+                                        {
+                                            <strong>Profissional não possui título ativo!</strong>
+                                        }
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisaProfissional", "ProfissionalSistema", new { Model.TituloProfissionalID, Model.NumeroRegistroVisto, Model.RegistroNacionalProfissional, Model.Nome, Model.Cpf, Model.SituacaoProfissionalValorID, Model.MotivoSituacaoValorID, Model.TipoProfissional, Model.DataInicio, Model.DataFinal, Model.TipoSexoValorID, Model.TipoProfissionalProvisorioDefinitivoID, Model.ModalidadeCursoValorID, Model.Uf, Model.MunicipioID, PaginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

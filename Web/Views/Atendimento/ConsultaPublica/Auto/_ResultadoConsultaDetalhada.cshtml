@@ -1,0 +1,103 @@
+﻿@using MVC.Helpers;
+@model  Application.ViewModel.Fiscalizacao.Auto.ConsultaPublicaAutoInfracaoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.AutoInfracao != null)
+{
+    string texto;
+
+    <div class="row">
+        @if (Model.AutoInfracao.AutoJaFoiAssinado)
+        {
+            texto = "<span class=\"glyphicon glyphicon-print big\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-font\" aria-hidden=\"true\">";
+            <div class="col-md-3">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        @Ajax.RawAjaxActionLink(texto, "ImprimirAutoAssinado", "AutoInfracao", new { id = Model.AutoInfracao.Numero }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-info btn-lg btn-block", title = "Imprimir Auto de Infração", data_toggle = "tooltip", data_placement = "top" })
+                    </div>
+                    <div class="panel-heading">Imprimir Auto de Infração</div>
+                </div>
+            </div>
+        }
+
+        @if (Model.AutoInfracao.ComunicadoFiscalizacaoID.HasValue)
+        {
+            texto = "<span class=\"glyphicon glyphicon-list-alt big\" aria-hidden=\"true\">";
+            <div class="col-md-3">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        @Ajax.RawAjaxActionLink(texto, "ImprimirResponsavel", "ComunicadoFiscalizacao", new { id = Model.AutoInfracao.ComunicadoFiscalizacaoID, numero = Model.AutoInfracao.ComunicadoFiscalizacao.Numero }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-info btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Comunicado" })
+                    </div>
+                    <div class="panel-heading">Imprimir Comunicado</div>
+                </div>
+            </div>
+        }
+
+        @if (Model.AutoInfracao.PodeApresentarDefesa)
+        {
+            texto = "<span class=\"glyphicon glyphicon-copy big\" aria-hidden=\"true\">";
+            <div class="col-md-3">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        @Html.RawActionLink(texto, "Apresentar", "DefesaRecurso", new { id = Model.AutoInfracao.Protocolo.NumeroProtocolo, Model.AutoInfracao.Numero, Model.AutoInfracao.CpfCnpj }, new { @class = "btn btn-info btn-lg btn-block", title = "Apresentar Defesa", data_toggle = "tooltip", data_placement = "top" })
+                    </div>
+                    <div class="panel-heading">Apresentar Defesa</div>
+                </div>
+            </div>
+        }
+
+        <div class="col-md-3">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    @Ajax.RawAjaxActionLink("<span class=\"glyphicon glyphicon-print big\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-file\" aria-hidden=\"true\">", "ImprimirPorResponsavel", "FichaVisita", new { id = Model.AutoInfracao.ObterFichaVisitaID(), cpfCnpj = Model.AutoInfracao.CpfCnpj }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-info btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Imprimir" })
+                </div>
+                <div class="panel-heading">Imprimir Ficha de Visita</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            @if (Model.AutoInfracao.TituloID.HasValue)
+            {
+                if (Model.AutoInfracao.ExisteBoletoParaImpressao)
+                {
+                    var boleto = Model.AutoInfracao.TituloFinanceiro.Guias.First(x => x.Boleto.PermiteImpressaoBoleto()).Boleto;
+                    texto = " <span class=\"glyphicon glyphicon-print big\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-barcode\" aria-hidden=\"true\">";
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            @Ajax.RawAjaxActionLink(texto, "ImprimirBoletoModal", "ConsultaPublica", new { id = boleto.BoletoID, nossoNumero = boleto.NossoNumero }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-info btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Imprimir" })
+                        </div>
+                        <div class="panel-heading">Imprimir Boleto</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <button class="btn btn-default btn-block btn-lg" disabled="disabled">
+                                <span class="glyphicon glyphicon-barcode big" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                        <div class="panel-heading">Boleto vencido! Procure o CREA-MS para emitir a 2ª via.</div>
+                    </div>
+                }
+            }
+            else
+            {
+                texto = "<span class=\"glyphicon glyphicon-wrench big\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-barcode\" aria-hidden=\"true\">";
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        @Ajax.RawAjaxActionLink(texto, "GerarBoletoAuto", "ConsultaPublica", new { cpfCnpj = Model.AutoInfracao.CpfCnpj, numero = Model.AutoInfracao.Protocolo.NumeroProtocolo }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa" }, new { @class = "btn btn-success btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Gerar Boleto" })
+                    </div>
+                    <div class="panel-heading">Gerar Boleto</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    @Html.Partial("~/Views/Atendimento/ConsultaPublica/Auto/_AutoInfracao.cshtml", Model)
+}
+else
+{
+    <div class="alert alert-info">Nenhum Auto de infração encontrado!</div>
+}

@@ -1,0 +1,35 @@
+﻿@using Application.ViewModel.Reuniao.Convocacao.Convocado;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Convocacao.Convocado.VisualizarConvocacaoConvocadoReuniaoViewModel
+
+@Html.AntiForgeryToken()
+
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar Convocação</h3>
+    </div>
+</div>
+<div class="row-fluid" id="dvResultado">
+    @Html.Partial("~/Views/Reuniao/Convocacao/Convocado/Visualizar/_Visualizar.cshtml", Model)
+</div>
+<div class="row">
+    <div class="col-md-12">
+        @Html.ActionLink("Voltar", "Index", "ReuniaoConvocado", null, new { @class = "btn btn-default" })
+    </div>
+</div>
+<div id="divModal"></div>
+
+@Html.Partial("~/Views/Reuniao/Convocacao/Convocado/Visualizar/_JustificarAusenciaModal.cshtml", new JustificarAusenciaReuniaoConvocacaoViewModel { Id = Model.Id })
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/ckeditor.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/adapters/jquery.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/configuracao.js"))
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/Reuniao/Convocacao/Convocado/Visualizar.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+}

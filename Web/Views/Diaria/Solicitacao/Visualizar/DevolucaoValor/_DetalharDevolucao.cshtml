@@ -1,0 +1,34 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaDevolucaoValorViewModel
+
+@using (Html.BeginFiltro("Detalhar", "primary", false, false))
+{
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Valor:")
+            <div class="controls">
+                @Model.Valor.ToString("C")
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Prazo:")
+            <div class="controls">
+                @Model.PrazoDevolucao.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Motivo:")
+            <div class="controls">
+                @Model.MotivoDevolucao
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Justificativa:")
+            <div class="controls">
+                @Html.Raw(Model.Justificativa)
+            </div>
+        </div>
+    </div>
+}

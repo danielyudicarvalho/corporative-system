@@ -1,0 +1,113 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Diaria;
+@model Application.ViewModel.Diaria.Solicitacao.Passo.DemonstrativoDespesa.Passo6DemonstrativoDespesaViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 1%;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="col-md-12 form-group">
+    @if (Model.Roteiros.Any())
+    {
+        foreach (var roteiro in Model.Roteiros.OrderBy(r => r.Numero))
+        {
+            using (Html.BeginFiltro(roteiro.ToString(), "primary", false, true))
+            {
+                if (roteiro.Calculos.Any())
+                {
+                    var auxilioTraslado = roteiro.Calculos.FirstOrDefault(c => c.EspeciePagamentoValorID == EEspeciePagamento.Auxílio_Traslado);
+                    var deslocamentoTerrestre = roteiro.Calculos.FirstOrDefault(c => c.EspeciePagamentoValorID == EEspeciePagamento.Indenização_por_quilometro_rodado);
+                    var diariaInteira = roteiro.Calculos.FirstOrDefault(c => c.EspeciePagamentoValorID == EEspeciePagamento.Diária && !c.MeiaDiaria);
+                    var meiaDiaria = roteiro.Calculos.FirstOrDefault(c => c.EspeciePagamentoValorID == EEspeciePagamento.Diária && c.MeiaDiaria);
+
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Tipo</th>
+                                        <th>Quantidade</th>
+                                        <th>Valor Unitário</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (auxilioTraslado != null)
+                                    {
+                                        <tr>
+                                            <td>@EEspeciePagamento.Auxílio_Traslado.Descricao()</td>
+                                            <td class="text-center">@auxilioTraslado.Quantidade</td>
+                                            <td class="text-right">@auxilioTraslado.ValorUnitario.ToString("C")</td>
+                                            <td class="text-right">@auxilioTraslado.ValorTotal.ToString("C")</td>
+                                        </tr>
+                                    }
+
+                                    @if (deslocamentoTerrestre != null)
+                                    {
+                                        <tr>
+                                            <td>@EEspeciePagamento.Indenização_por_quilometro_rodado.Descricao()</td>
+                                            <td class="text-center">@deslocamentoTerrestre.Quantidade.ToString("N")</td>
+                                            <td class="text-right">@deslocamentoTerrestre.ValorUnitario.ToString("C")</td>
+                                            <td class="text-right">@deslocamentoTerrestre.ValorTotal.ToString("C")</td>
+                                        </tr>
+                                    }
+
+                                    @if (diariaInteira != null)
+                                    {
+                                        <tr>
+                                            <td>@EEspeciePagamento.Diária.Descricao()</td>
+                                            <td class="text-center">@diariaInteira.Quantidade</td>
+                                            <td class="text-right">@diariaInteira.ValorUnitario.ToString("C")</td>
+                                            <td class="text-right">@diariaInteira.ValorTotal.ToString("C")</td>
+                                        </tr>
+                                    }
+
+                                    @if (meiaDiaria != null)
+                                    {
+                                        <tr>
+                                            <td>@EEspeciePagamento.Diária.Descricao()</td>
+                                            <td class="text-center">@meiaDiaria.Quantidade.ToString("N1")</td>
+                                            <td class="text-right">@meiaDiaria.ValorUnitario.ToString("C")</td>
+                                            <td class="text-right">@meiaDiaria.ValorTotal.ToString("C")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th class="text-right" colspan="3">Subtotal a Pagar:</th>
+                                        <th class="text-right">@roteiro.Calculos.Sum(c => c.ValorTotal).ToString("C")</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p><strong> Não foi gerado cálculo para este roteiro!</strong></p>
+                }
+            }
+        }
+
+        <div class="row">
+            <div class="col-md-12 form-group text-right">
+                @Html.Label("Total a Pagar:")
+                <div class="controls">
+                    <b>@Model.Roteiros.Sum(r => r.Calculos.Sum(c => c.ValorTotal)).ToString("C")</b>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <p><strong> Não existe roteiro cadastrado!</strong></p>
+    }
+</div>

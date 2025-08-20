@@ -1,0 +1,20 @@
+﻿@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Executiva.Visualizar.VisualizarDividaAtivaCobrancaExecucaoFiscalViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-3 form-group">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    @Ajax.RawAjaxActionLink("<span class=\"glyphicon glyphicon-print big\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-file\" aria-hidden=\"true\">", "GerarPdfProcessoAdministrativoPorInteressado", "ConsultaPublica", new { processoAdministrativoID = Model.ProcessoAdministrativoID, numeroProtocolo = Model.NumeroProtocoloFormatado, cpfCnpj = Model.CpfCnpjInteressado }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal", OnFailure = "error" }, new { @class = "btn btn-info btn-lg btn-block", title = "Imprimir Processo", data_toggle = "tooltip", data_placement = "bottom" })
+                </div>
+                <div class="panel-heading">Imprimir Processo</div>
+            </div>
+        </div>
+    </div>
+    @Html.Partial("~/Views/DividaAtiva/Executiva/Visualizar/_VisualizarDetalhado.cshtml", Model)
+</div>

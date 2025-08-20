@@ -1,0 +1,121 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Administracao.Notificacao.ConsultaNotificacaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+
+    @{
+        int index = 0;
+
+        if (Model.ListaNotificacoes == null || !Model.ListaNotificacoes.Any())
+        {
+            <div class="alert alert-info">Você não tem novas notificações!</div>
+        }
+        else
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th colspan="2">
+
+                            Marcar todas?
+                            @Html.CheckBox("todasNotificacoes")
+                        </th>
+                        <th>
+                            @if (Model.PossuiNotificacaoNaoLida)
+                            {
+                                <button class="btn btn-default" id="btnLidaSelecionadas" title="Marcar como lida selecionadas" data-toggle="tooltip" data-placement="top"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_OK.MontarIcone()) </button>
+                            }
+                            <button class="btn btn-default" id="btnExcluirSelecionadas" title="Excluir selecionados" data-toggle="tooltip" data-placement="top"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone()) </button>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var notificacao in Model.ListaNotificacoes.OrderByDescending(x => x.DataCadastro))
+                {
+
+                    var idH = "heading" + index;
+                    var idC = "collapse" + index;
+                    var cls = notificacao.NotificacoesLidas.Any(x => x.NotificacaoID == notificacao.NotificacaoID && x.UsuarioID == Model.UsuarioID) ? "panel panel-default" : "panel panel-warning";
+
+                    <tr>
+
+                        <td width="2%;" align="center">
+                            <div class="btn-group" data-toggle="buttons">
+                                <label class="btn btn-default btn-xs">
+                                    <input type="checkbox" value="@notificacao.NotificacaoID" name="ckbNotificacao" class="ckb">
+                                    <span class="glyphicon glyphicon-ok"></span>
+                                </label>
+                            </div>
+                        </td>
+                        <td>
+                            <div id="@(notificacao.NotificacaoID)_dvPanel" class="@cls">
+                                <div class="panel-heading" role="tab" id="@idH">
+                                    <h4 class="panel-title">
+                                        <a role="button" data-toggle="collapse" data-parent="#accordion" href="#@idC" aria-expanded="false" aria-controls="@idC">
+                                            @notificacao.Titulo - @notificacao.DataCadastro
+                                        </a>
+                                    </h4>
+                                </div>
+                                <div id="@idC" class="panel-collapse collapse" role="tabpanel" aria-labelledby="@idH" data-id-notificaco="@notificacao.NotificacaoID">
+                                    <div class="panel-body">
+                                        @if (Model.TipoPublicacao != ETipoPublicacao.PRODUÇÃO)
+                                        {
+                                            switch (Model.TipoPublicacao)
+                                            {
+                                                case ETipoPublicacao.HOMOLOGAÇÃO:
+                                                    @Html.Raw(notificacao.Mensagem.Replace("http://ecrea.creams.org.br", "http://homologacao.creams.org.br"))
+                                                    ;
+                                                    break;
+                                                case ETipoPublicacao.TESTE:
+                                                    @Html.Raw(notificacao.Mensagem.Replace("http://ecrea.creams.org.br", "http://teste.creams.org.br"))
+                                                    ;
+                                                    break;
+                                                case ETipoPublicacao.TREINAMENTO:
+                                                    @Html.Raw(notificacao.Mensagem.Replace("http://ecrea.creams.org.br", "http://treinamento.creams.org.br"))
+                                                    ;
+                                                    break;
+                                                case ETipoPublicacao.DESENVOLVIMENTO:
+                                                    @Html.Raw(notificacao.Mensagem.Replace("http://ecrea.creams.org.br", "http://localhost:3330/"))
+                                                    ;
+                                                    break;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            @Html.Raw(notificacao.Mensagem)
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "Remover", "Notificacao", new {id = notificacao.NotificacaoID}, new AjaxOptions
+                       {
+                           Confirm = "Deseja remover a mensagem " + notificacao.Titulo + "?",
+                           UpdateTargetId = "dvGridNotificacoes",
+                           OnBegin = "iniciarRequisicaoAjax",
+                           OnComplete = "finalizarConsultaNotificacaoCaixaEntrda"
+                       }, new {@class = "btn btn-danger btn-small", title = "Remover", data_toggle = "tooltip", data_placement = "top" })
+                        </td>
+                    </tr>
+
+                    index++;
+
+                }
+                </tbody>
+            </table>
+
+            @Html.Raw(Model.MensagemQuantidadeRegistro)
+            <nav>
+                <ul class="pagination">
+                    @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaCaixaEntradaPaginacao", "Notificacao", new { paginaAtual = _ }), "dvGridNotificacoes", "POST", "finalizarConsultaNotificacaoCaixaEntrda")
+                </ul>
+            </nav>
+        }
+    }
+</div>
+

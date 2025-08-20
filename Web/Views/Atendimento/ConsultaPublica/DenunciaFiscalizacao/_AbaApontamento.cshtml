@@ -1,0 +1,66 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.Fiscalizacao.Denuncia.ConsultaPublicaDenunciaFiscalizacaoViewModel
+@{
+    Layout = null;
+}
+<br/>
+@if (!Model.Denuncia.Apontamentos.Any())
+{
+    <div class="alert alert-info">Nenhum apontamento cadastrado para esta denúncia!</div>
+}
+else
+{
+    foreach (var apontamento in Model.Denuncia.Apontamentos.OrderByDescending(x => x.DataCadastro))
+    {
+        var idH = "heading" + apontamento.ApontamentoDenunciaFiscalizacaoID;
+        var idC = "collapse" + apontamento.ApontamentoDenunciaFiscalizacaoID;
+
+        <div class="panel panel-primary">
+            <div class="panel-heading" role="tab" id="@idH">
+                <h4 class="panel-title">
+                    <a role="button" data-toggle="collapse" href="#@idC" aria-expanded="false" aria-controls="@idC">
+                        @apontamento.DataCadastro
+                    </a>
+                </h4>
+            </div>
+            <div id="@idC" class="panel-collapse collapse" role="tabpanel" aria-labelledby="@idH">
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.Label("Data da Ocorrência:")
+                                <div class="controls">
+                                    @apontamento.DataOcorrencia.ToShortDateString()
+                                </div>
+                            </div>
+
+                            @if (apontamento.RealizouFiscalizacao.HasValue)
+                            {
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Foi realizada fiscalização no local?:")
+                                    <div class="controls">
+                                        @apontamento.RealizouFiscalizacao.SimNao()
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Nº Ficha Visita:")
+                                    <div class="controls">
+                                        @apontamento.FichaVisitaID
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @Html.Label("Descritivo:")
+                                <div class="controls">
+                                    @Html.TextArea("Descricao", apontamento.Descricao, new { @class = "form-control DescricaoApontamentoTextArea", @readonly = "readonly", rows = 5 })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}

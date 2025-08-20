@@ -1,0 +1,38 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+@if (Model.CobrancasAtivas.Any(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.Protesto))
+{
+    var protesto = Model.CobrancasAtivas.First(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.Protesto);
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro(EPassoDividaAtiva.Passo_6________Informações_do_Protesto.Descricao(), "primary", false, true))
+            {
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            @Html.Label("Cartório:")
+                            <div class="controls">
+                                @protesto.CertidaoDividaAtiva.Cartorio
+                            </div>
+                        </div>
+                        <div class="col-md-3 form-group">
+                            @Html.Label("Data do Envio para Protesto:", new {@class = "label-form"})
+                            <div class="controls">
+                                @protesto.CertidaoDividaAtiva.DataEnvioProtesto.DateToStr()
+                            </div>
+                        </div>
+                        <div class="col-md-3 form-group">
+                            @Html.Label("Data do Protesto:", new {@class = "label-form"})
+                            <div class="controls">
+                                @protesto.CertidaoDividaAtiva.DataProtesto.DateToStr()
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

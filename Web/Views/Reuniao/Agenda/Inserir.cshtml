@@ -1,0 +1,151 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Reuniao.Agenda.AgendaReuniaoViewModel
+
+<div class="page-header">
+    <h3>Agendar Reunião</h3>
+</div>
+
+<link href="~/Content/bootstrap-timepicker.css" rel="stylesheet" />
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Inserir", "AgendaReuniao", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.FinalidadeValorID, model => model.FinalidadeValorID, new { @for = "FinalidadeValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.FinalidadeValorID, model => model.FinalidadeValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.FinalidadeValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div id="dvArea" class="col-md-4 form-group @(Model.FinalidadeValorID == EFinalidadeReuniao.Câmara_especializada || Model.FinalidadeValorID == EFinalidadeReuniao.Comissão ? "":"hide")">
+                @Html.LabelFor(model => model.AreaID, model => model.AreaID, new { @for = "AreaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.AreaID, Model.Areas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.AreaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div id="dvTipoReuniao" class="row @(Model.HabilitarTipoReuniao() ? "":"hide")">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoReuniaoValorID, model => model.TipoReuniaoValorID, new { @for = "TipoReuniaoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoReuniaoValorID, model => model.TipoReuniaoValorID, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoReuniaoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.Numero, model => model.Numero, new { @for = "Numero" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Numero, new { @class = "form-control valor" })
+                    @Html.ValidationMessageFor(model => model.Numero, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.Exercicio, model => model.Exercicio, new { @for = "Exercicio" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Exercicio, new { @class = "form-control valor" })
+                    @Html.ValidationMessageFor(model => model.Exercicio, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataInicio, model => model.DataInicio, new { @for = "DataInicio" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataInicio, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.HoraInicio, model => model.HoraInicio, new { @for = "HoraInicio" })
+                <div class="controls">
+                    <div class="input-group bootstrap-timepicker timepicker">
+                        @Html.TextBoxFor(model => model.HoraInicio, new { @class = "form-control" })
+                        <span class="input-group-addon"><i class="glyphicon glyphicon-time"></i></span>
+                    </div>
+                    @Html.ValidationMessageFor(model => model.HoraInicio, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataFim, model => model.DataFim, new { @for = "DataFim" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataFim, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataFim, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.HoraFim, model => model.HoraFim, new { @for = "HoraFim" })
+                <div class="controls">
+                    <div class="input-group bootstrap-timepicker timepicker">
+                        @Html.TextBoxFor(model => model.HoraFim, new { @class = "form-control" })
+                        <span class="input-group-addon"><i class="glyphicon glyphicon-time"></i></span>
+                    </div>
+                    @Html.ValidationMessageFor(model => model.HoraFim, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Index", "AgendaReuniao", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    <script src="~/Scripts/bootstrap-timepicker.js"></script>
+    @Content.Calendario("DataInicio", Url)
+    @Content.Calendario("DataFim", Url)
+
+    <script type="text/javascript">
+        $(document).on("focus", ".valor", function () {
+            $(this).keypress(somenteNumeros);
+        });
+
+        $(function () {
+            $('#HoraInicio').timepicker({ defaultTime: null });
+            $('#HoraFim').timepicker({ defaultTime: null });
+        });
+
+        $(document).on("change", "#FinalidadeValorID", function () {
+
+            $('#dvArea').addClass("hide");
+            $('#dvTipoReuniao').addClass("hide");
+
+            $("#Numero").val("");
+            $("#Exercicio").val("");
+            $("#AreaID").select2("val", "");
+            $("#TipoReuniaoValorID").select2("val", "");
+
+            var selected = this.value;
+            if (!verificaValor(selected)) return;
+
+            switch (selected) {
+                case '850':
+                case '851':
+                    $('#dvArea').removeClass("hide");
+                    $('#dvTipoReuniao').removeClass("hide");
+                    $("#Exercicio").val(new Date().getFullYear());
+                    break;
+                case '852':
+                case '853':
+                    $('#dvTipoReuniao').removeClass("hide");
+                    break;
+                default:
+            }
+        });
+
+    </script>
+}

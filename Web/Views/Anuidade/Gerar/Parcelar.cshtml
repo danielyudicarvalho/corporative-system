@@ -1,0 +1,178 @@
+﻿@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.Entities.Cadastro.PF.Profissional;
+@using Domain.Logic.Entities.Cadastro.PJ.Empresa;
+@model Application.ViewModel.Anuidade.ParcelarAnuidadeViewModel
+@{
+    Model.QuantidadeDeParcelas = Model.QuantidadeDeParcelas ?? 2;
+    var empresaSistema = Model.Pessoa as EmpresaSistema;
+    var profissionalSistema = Model.Pessoa as ProfissionalSistema;
+}
+
+<style>
+    .btn-default:active, .btn-default.active, .open > .dropdown-toggle.btn-default {
+        color: #fff;
+        background-color: #337ab7;
+        border-color: #337ab7;
+    }
+</style>
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Parcelamento de Anuidade</h3>
+    </div>
+</div>
+@using (Html.BeginForm("Parcelar", "Anuidade", FormMethod.Post, new { id = "formParcelar" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.TituloID)
+    @Html.HiddenFor(model => model.TipoCriterioCobrancaID)
+    @Html.HiddenFor(model => model.PessoaID)
+    @Html.HiddenFor(model => model.Pessoa.CpfCnpj)
+    @Html.HiddenFor(model => model.Pessoa.Nome)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">@string.Format("{0}", profissionalSistema != null ? "Profissional" : "Empresa") Sistema</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.Pessoa.CpfCnpj.FormatarIeCpfCnpj() - @string.Format("{0}", empresaSistema != null ? empresaSistema.RazaoSocial : Model.Pessoa.Nome)
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-12">
+                <div class="alert alert-info" role="alert">
+                    <strong>Atenção!</strong>
+
+                    @if (Model.ParcelamentoNaoPodeUltrapassarExercicio)
+                    {
+                        <p>Para o parcelamento de anuidade de registro, reabilitação ou complementar o vencimento das parcelas não pode ultrapassar a data de @Model.UltimoDiaDoAno.ToShortDateString() e o valor da parcela não pode ser inferior a @Model.ValorMinimoParcela.ToString("C")!</p>
+                    }
+
+                    <p>@*Uma vez escolhida a forma de parcelamento, está não poderá ser alterada.*@</p>
+                    <p>Quaisquer descontos concedidos para pagamento à vista não serão aplicados no parcelamento.</p>
+                </div>
+                <h2>
+                    <span class="label label-primary">@Model.Valor.ToString("C")</span>
+                    <div class="btn-group" data-toggle="buttons">
+                        @foreach (var item in Model.Parcelas)
+                        {
+                            var selecionado = item.Key == Model.QuantidadeDeParcelas;
+                            var _checked = selecionado ? "checked=\"checked\"" : string.Empty;
+
+                            <label class="btn btn-default btnqtdparcela @string.Format("{0}", selecionado ? "active" : string.Empty)" @string.Format("{0}", selecionado ? "checked" : string.Empty)>
+                                <input type="radio" name="QuantidadeDeParcelas" autocomplete="off" value="@item.Key" @_checked> @string.Format("{0}X", item.Key)
+                            </label>
+                        }
+                    </div>
+                </h2>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="row form-group col-md-12" id="divparcela" style="display: none;" data-selecionado="">
+            </div>
+
+            @foreach (var item in Model.Parcelas)
+            {
+                <div style="display: none;" class="divvaloresparcelas @string.Format("divvaloresparcelas{0}", item.Key)">
+                    @foreach (var parcela in item.Value.OrderBy(v => v.Parcela))
+                    {
+                        <div class="col-md-2 form-group">
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">@string.Format("{0}ª", parcela.Parcela)</div>
+                                <div class="panel-body">
+                                    <div class="row">
+                                        <div class="col-md-6 form-group">
+                                            <label>Vencimento:</label>
+                                            <div class="controls">
+                                                @parcela.DataVencimento.ToShortDateString()
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 form-group">
+                                            <label>Valor:</label>
+                                            <div class="controls">
+                                                @parcela.Valor.ToString("C")
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-12 form-group">
+                        <label>Total:</label>
+                        <div class="controls">
+                            @item.Value.Sum(p => p.Valor).ToString("C")
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="form-group col-md-12">
+                <div class="controls">
+                    <button type="button" class="btn btn-primary" @(Model.QuantidadeDeParcelas > 0 ? "" : "disabled") id="btnSalvarParcelamento">Salvar</button>
+                    @Html.ActionLink("Voltar", "VisualizarAnuidades", "Anuidade", new { pessoaID = Model.PessoaID }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded",
+            function() {
+                if (verificaValor($($(".btnqtdparcela.active > input")).val()))
+                    carregarParcelas($($(".btnqtdparcela.active > input")).val());
+
+                $(document).on("click",
+                    ".btnqtdparcela",
+                    function() {
+                        carregarParcelas($($(this).find("input")).val());
+                    });
+                $(document).on("click",
+                    "#btnSalvarParcelamento",
+                    function() {
+                        salvarParcelamento();
+                    });
+
+                function salvarParcelamento() {
+
+                    if (!verificaValor($($(".btnqtdparcela.active > input")).val())) {
+
+                        bootbox.alert("Informe a quantidade de parcelas!");
+                        return;
+                    }
+
+                    bootbox.confirm({
+                        message:
+                            "<b>Atenção!</b> Quaisquer descontos concedidos para pagamento à vista não serão aplicados no parcelamento. Deseja realmente optar pelo parcelamento em <b>" +
+                                $(".btnqtdparcela.active").find("input").val() +
+                                "X</b>?",
+                        buttons: {
+                            confirm: { label: 'Sim', className: 'btn-success' },
+                            cancel: { label: 'Não', className: 'btn-danger' }
+                        },
+                        callback: function(result) { if (result) $("#formParcelar").submit(); }
+                    });
+                }
+
+                function carregarParcelas(value) {
+                    if ($("#divparcela").data("selecionado") !== value) {
+                        $("#divparcela").empty().hide().append($(".divvaloresparcelas" + value).html()).show();
+                        $("#divparcela").data("selecionado", value);
+                    }
+
+                    $("#btnSalvarParcelamento").prop("disabled", !verificaValor(value));
+                }
+            });
+    </script>
+}

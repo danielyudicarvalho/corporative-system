@@ -1,0 +1,127 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.RenovacaoTerco.OpcaoProfissionalRenovacaoTerco.OpcaoProfissionalRenovacaoTercoViewModel
+
+@Html.HiddenFor(model => model.OpcaoProfissionalRenovacaoTercoID)
+@Html.HiddenFor(model => model.CalendarioRenovacaoTercoID)
+@Html.HiddenFor(model => model.ExercicioQuitacaoAnuidade)
+@Html.HiddenFor(model => model.DataFim)
+@Html.HiddenFor(model => model.DataLimiteQuitacaoAnuidade)
+@Html.HiddenFor(model => model.TipoOpcaoValorID)
+
+<style>
+    .btn-xs, .btn-group-xs > .btn {
+        padding: 0.5px 2px !important;
+        font-size: 8px !important;
+    }
+</style>
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.TipoOpcaoValorID == ETipoRenovacaoTerco.OPÇÃO_DA_ENTIDADE_DE_CLASSE)
+        {
+            <div class="alert alert-info" role="alert">                
+                <p><b>Profissional</b>, em conformidade ao disposto no <b>artigo 43 da Lei n. 5.194/66</b> que "Regula o exercício das profissões de Engenheiro e Engenheiro Agrônomo, e dá outras providências", e artigo 10, parágrafo 4º da Resolução n. 1.145/2024 do Confea, o Plenário do CREA-MS renova-se anualmente em um terço de seus membros.</p>
+                <p>Os conselheiros integrantes do Plenário são profissionais da Engenharia e Agronomia eleitos nas entidades de classe e instituições de ensino registradas no Conselho, sendo que o número de representantes por modalidade, no caso específico das Entidades de Classe, é definido pelo cálculo da proporcionalidade do quantitativo de profissionais quites de cada modalidade, utilizando como data base o dia <b>@Model.DataLimiteQuitacaoAnuidade.DateToStr()</b>.</p>
+                <p>Para distribuição da proporção de vagas por entidade de classe, faz-se necessário que, ao logar Portal de Serviços do CREA-MS, o profissional selecione a opção contendo o nome da entidade de classe pela qual deseja ser representado no Plenário do Conselho, conforme sua categoria, modalidade ou campo de atuação.</p>
+                <p>Contamos com sua participação e colaboração, optando por urna entidade de classe na listagem disponibilizada na sequência. O prazo final para opção será <b>@Model.DataFim.ToShortDateString()</b>.</p>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info" role="alert">
+                <b>Profissional,</b>
+                <p>A cada novo exercício o Plenário do Crea-MS passa pelo procedimento de renovação em um terço de seus representantes, ou seja, parte de seus conselheiros são substituídos para entrada de novos membros, denominando-se tal procedimento como RENOVAÇÃO DO TERÇO.</p>
+                <p>Desta maneira, faz-se necessário que , até o dia <b>@Model.DataFim.ToShortDateString()</b>, os profissionais com visto ou registro no Crea-MS, efetuem a escolha do título profissional conforme dispõe o <b>artigo 10, parágrafo 2º, da Resolução n. 1.145/2024 do Confea</b>, que disciplina os procedimentos, composições e competências da Comissão de Renovação do Terço do Plenário dos Creas.</p>
+                <p>"<b>Art. 10.</b> O número total de representações das entidades de classe de profissionais de nível superior é definido pelo Crea, cuja proporcionalidade é realizada da seguinte forma:</p>
+                <p><b>§ 1°</b> O Crea deverá computar o profissional uma única vez, na categoria, modalidade profissional ou câmara especializada correspondente ao primeiro título de seu registro, anotado de acordo com a Tabela de Títulos Profissionais do Sistema Confea/Crea.</p>
+                <p><b>§ 2°</b> Caso seja de seu interesse, o profissional que possuir mais de um título profissional circunscrito ao Sistema Confea/Crea poderá formalizar opção junto ao Crea pelo título que deseja ser representado no plenário do Regional.</p>
+            </div>
+        }
+    </div>
+    <div class="form-group col-md-12">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            @if (Model.TipoOpcaoValorID == ETipoRenovacaoTerco.OPÇÃO_DA_ENTIDADE_DE_CLASSE)
+            {
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Entidade Classe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td width="5%" class="text-center">
+                            <div class="btn-group" data-toggle="buttons">
+                                <label class="btn btn-default btn-xs btnopcaocalendario @string.Format("{0}", Model.OptarPelaEntidadeClasse ? string.Empty : "active")">
+                                    <input type="radio" name="OptarPelaEntidadeClasse" class="btnopcaocalendario" value="false" @string.Format("{0}", Model.OptarPelaEntidadeClasse ? string.Empty : "checked")>
+                                    <span class="glyphicon glyphicon-ok"></span>
+                                </label>
+                            </div>
+                        </td>
+                        <td>NENHUMA ENTIDADE DE CLASSE</td>
+                    </tr>
+
+                    @foreach (var entidadeClasse in Model.EntidadesClasse.OrderBy(e => e.EntidadeClasse.RazaoSocial))
+                    {
+                        var checado = string.Empty;
+                        var active = string.Empty;
+                        if (Model.EntidadeClasseCalendarioRenovacaoTercoID.HasValue && entidadeClasse.EntidadeClasseCalendarioRenovacaoTercoID == Model.EntidadeClasseCalendarioRenovacaoTercoID)
+                        {
+                            checado = "checked";
+                            active = "active";
+                        }
+
+                        <tr>
+                            <td width="5%" class="text-center">
+                                <div class="btn-group" data-toggle="buttons">
+                                    <label class="btn btn-default btn-xs btnopcaocalendario @active">
+                                        <input type="radio" name="EntidadeClasseCalendarioRenovacaoTercoID" value="@entidadeClasse.EntidadeClasseCalendarioRenovacaoTercoID" class="btnopcaocalendario" @checado>
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>@string.Format("{0} - {1}", entidadeClasse.EntidadeClasse.CpfCnpj.FormatarCNPJ(), entidadeClasse.EntidadeClasse.RazaoSocial)</td>
+                        </tr>
+                    }
+                </tbody>
+
+                @Html.ValidationMessageFor(model => model.EntidadeClasseCalendarioRenovacaoTercoID, string.Empty, new { @class = "text-danger" })
+            }
+            else
+            {
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Título</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var titulo in Model.Titulos)
+                    {
+                        var checado = string.Empty;
+                        var active = string.Empty;
+                        if (Model.ProfissionalTituloRenovacaoTercoID.HasValue && titulo.ProfissionalTituloRenovacaoTercoID == Model.ProfissionalTituloRenovacaoTercoID)
+                        {
+                            checado = "checked";
+                            active = "active";
+                        }
+
+                        <tr>
+                            <td width="5%" class="text-center">
+                                <div class="btn-group" data-toggle="buttons">
+                                    <label class="btn btn-default btn-xs btnopcaocalendario @active">
+                                        <input type="radio" name="ProfissionalTituloRenovacaoTercoID" value="@titulo.ProfissionalTituloRenovacaoTercoID" class="btnopcaocalendario" @checado>
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>@titulo.TituloProfissional.ObterDescricaoTitulo(titulo.ProfissionalSistema.TipoSexoID)</td>
+                        </tr>
+                    }
+                </tbody>
+
+                @Html.ValidationMessageFor(model => model.ProfissionalTituloRenovacaoTercoID, string.Empty, new { @class = "text-danger" })
+            }
+        </table>
+    </div>
+</div>

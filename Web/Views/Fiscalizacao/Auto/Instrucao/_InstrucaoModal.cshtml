@@ -1,0 +1,69 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Fiscalizacao.Auto.InstrucaoAtuoInfracaoViewModel
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+<div id="instrucao-modal" class="modal fade">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Instruir Auto de Infração</h4>
+            </div>
+
+            @using (Ajax.BeginForm("Instruir", "AutoInfracao"
+                    , null, new AjaxOptions
+                    {
+                        InsertionMode = InsertionMode.Replace,
+                        HttpMethod = "POST",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        OnFailure = "error",
+                        OnSuccess = "finalizarInstrucao",
+                        UpdateTargetId = "dvGridInstrucao"
+                    },
+
+                   new { id = "frmrInstruir" }))
+            {
+                @Html.HiddenFor(x => x.AutoInfracaoID)
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.NumeroProtocolo, model => model.NumeroProtocolo)
+                                    <div class="controls">
+                                        @Model.NumeroProtocolo
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @class = "control-label", @for = "Descricao" })
+                                    <div class="controls">
+                                        @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(x => x.Descricao, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Anexos, model => model.Anexos, new { @for = "Anexos" })
+                                <div class="controls">
+                                    <input multiple type="file" accept="image/*, .pdf" name="Anexos" id="Anexos" class="multiple fileinputuploadautomatico">
+                                    @Html.ValidationMessageFor(model => model.Anexos, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

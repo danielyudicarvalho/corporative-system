@@ -1,0 +1,50 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.Administrativa.Manutencao.ConsultaInteressadoDividaAtivaAdministrativaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Tipo do Processo</th>
+                <th>Interessado/Autuado</th>
+                <th>Situação</th>
+                <th>Situação do Pagamento</th>               
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var dividaAtiva in Model.Dividas)
+            {
+                <tr>
+                    <td>@dividaAtiva.NumeroProtocoloFormatado</td>
+                    <td>@dividaAtiva.TipoProcessoValorID.Descricao()</td>
+                    <td>@string.Format("{0} - {1}", dividaAtiva.CpfCnpjInteressado.FormatarIeCpfCnpj(), dividaAtiva.NomeInteressado)</td>
+                    <td>@dividaAtiva.SituacaoValorID.Descricao()</td>
+                    <td>@dividaAtiva.SituacaoPagamentoValorID.Descricao()</td>                   
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "VisualizarInteressado", "DividaAtivaAdministrativa", new { id = dividaAtiva.DividaAtivaID }, new { @class = "btn btn-default", title = "Visualizar", data_toggle = "tooltip", data_placement = "top" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaInteressadoDividaPaginacao", "DividaAtivaAdministrativa", new { Model.SituacaoValorID, Model.SituacaoPagamentoValorID, Model.NumeroProtocolo, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem Processos para esta consulta!</strong>
+    <br />
+}

@@ -1,0 +1,40 @@
+﻿@using Application.ViewModel.Processo.Administrativo.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model MenuDocumentoVisualizarProcessoAdmViewModel
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.MenuDocumentosAtivos.Any())
+{
+    foreach (var documento in Model.MenuDocumentosAtivos)
+    {
+        <li role="presentation">
+            <a href="@("#tab"+documento.ProcessoAdmDocumentoID)" aria-controls="@("tab"+documento.ProcessoAdmDocumentoID)" role="tab" data-toggle="tab" class="docProcesso" data-id="@documento.ProcessoAdmDocumentoID" data-codigo="@documento.CodigoVerificador" data-page="@Model.PaginaAtual">
+                @Html.Raw(documento.EhAnexo ? documento.Icone.MontarIcone() : EIcone.fa__fa_file_text_o.MontarIcone()) @documento.IdentificacaoVisualizacao
+                @if (documento.PossuiSolicitacaoAssinaturaAtiva)
+                {
+                    @Html.Raw(documento.JaFoiAssinado ? EIcone.fa__fa_pencil.MontarIcone() : EIcone.fa__fa_pencil_square_o.MontarIcone())
+                }
+                @if (documento.PossuiSolicitacaoCienciaAtiva)
+                {
+                    @Html.Raw(documento.DataVisto.HasValue ? EIcone.GLYPHICON__GLYPHICON_OK.MontarIcone() : EIcone.GLYPHICON__GLYPHICON_OK_CIRCLE.MontarIcone())
+                }
+            </a>
+        </li>
+    }
+}
+else
+{
+    if (Model != null && Model.PaginaAtual > 0)
+    {
+        <li>
+            <strong>Não existem mais documentos para serem exibidos!</strong>
+        </li>
+    }
+    else
+    {
+        <p><strong>Nenhum documento cadastrado!</strong></p>
+
+    }
+
+}

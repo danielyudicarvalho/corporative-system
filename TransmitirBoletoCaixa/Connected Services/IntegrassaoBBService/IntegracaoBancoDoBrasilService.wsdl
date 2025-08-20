@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:tns="http://tempuri.org/" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:wsx="http://schemas.xmlsoap.org/ws/2004/09/mex" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" name="IntegracaoBancoDoBrasilService" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsp:Policy wsu:Id="BasicHttpsBinding_IIntegracaoBancoDoBrasilService_policy">
+    <wsp:ExactlyOne>
+      <wsp:All>
+        <sp:TransportBinding xmlns:sp="http://schemas.xmlsoap.org/ws/2005/07/securitypolicy">
+          <wsp:Policy>
+            <sp:TransportToken>
+              <wsp:Policy>
+                <sp:HttpsToken RequireClientCertificate="false" />
+              </wsp:Policy>
+            </sp:TransportToken>
+            <sp:AlgorithmSuite>
+              <wsp:Policy>
+                <sp:Basic256 />
+              </wsp:Policy>
+            </sp:AlgorithmSuite>
+            <sp:Layout>
+              <wsp:Policy>
+                <sp:Strict />
+              </wsp:Policy>
+            </sp:Layout>
+          </wsp:Policy>
+        </sp:TransportBinding>
+      </wsp:All>
+    </wsp:ExactlyOne>
+  </wsp:Policy>
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://tempuri.org/Imports">
+      <xsd:import schemaLocation="https://devwcf.creams.org.br/Financeiro/Boleto/BB/IntegracaoBancoDoBrasilService.svc?xsd=xsd0" namespace="http://tempuri.org/" />
+      <xsd:import schemaLocation="https://devwcf.creams.org.br/Financeiro/Boleto/BB/IntegracaoBancoDoBrasilService.svc?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_TransmitirRegistroBoletos_InputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirRegistroBoletos" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_TransmitirRegistroBoletos_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirRegistroBoletosResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_TransmitirRegistroBoleto_InputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirRegistroBoleto" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_TransmitirRegistroBoleto_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirRegistroBoletoResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_TransmitirBaixaBoletos_InputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBaixaBoletos" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_TransmitirBaixaBoletos_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBaixaBoletosResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_TransmitirBaixaBoleto_InputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBaixaBoleto" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_TransmitirBaixaBoleto_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBaixaBoletoResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_ConsultaIntradiaria_InputMessage">
+    <wsdl:part name="parameters" element="tns:ConsultaIntradiaria" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_ConsultaIntradiaria_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ConsultaIntradiariaResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_ConsultaBoletosLiquidados_InputMessage">
+    <wsdl:part name="parameters" element="tns:ConsultaBoletosLiquidados" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_ConsultaBoletosLiquidados_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ConsultaBoletosLiquidadosResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_LiquidarBoletosAgendadosOuLiquidados_InputMessage">
+    <wsdl:part name="parameters" element="tns:LiquidarBoletosAgendadosOuLiquidados" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_LiquidarBoletosAgendadosOuLiquidados_OutputMessage">
+    <wsdl:part name="parameters" element="tns:LiquidarBoletosAgendadosOuLiquidadosResponse" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_LiquidarBoletoAgendadoOuLiquidado_InputMessage">
+    <wsdl:part name="parameters" element="tns:LiquidarBoletoAgendadoOuLiquidado" />
+  </wsdl:message>
+  <wsdl:message name="IIntegracaoBancoDoBrasilService_LiquidarBoletoAgendadoOuLiquidado_OutputMessage">
+    <wsdl:part name="parameters" element="tns:LiquidarBoletoAgendadoOuLiquidadoResponse" />
+  </wsdl:message>
+  <wsdl:portType name="IIntegracaoBancoDoBrasilService">
+    <wsdl:operation name="TransmitirRegistroBoletos">
+      <wsdl:input wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirRegistroBoletos" message="tns:IIntegracaoBancoDoBrasilService_TransmitirRegistroBoletos_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirRegistroBoletosResponse" message="tns:IIntegracaoBancoDoBrasilService_TransmitirRegistroBoletos_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirRegistroBoleto">
+      <wsdl:input wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirRegistroBoleto" message="tns:IIntegracaoBancoDoBrasilService_TransmitirRegistroBoleto_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirRegistroBoletoResponse" message="tns:IIntegracaoBancoDoBrasilService_TransmitirRegistroBoleto_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBaixaBoletos">
+      <wsdl:input wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirBaixaBoletos" message="tns:IIntegracaoBancoDoBrasilService_TransmitirBaixaBoletos_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirBaixaBoletosResponse" message="tns:IIntegracaoBancoDoBrasilService_TransmitirBaixaBoletos_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBaixaBoleto">
+      <wsdl:input wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirBaixaBoleto" message="tns:IIntegracaoBancoDoBrasilService_TransmitirBaixaBoleto_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirBaixaBoletoResponse" message="tns:IIntegracaoBancoDoBrasilService_TransmitirBaixaBoleto_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ConsultaIntradiaria">
+      <wsdl:input wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/ConsultaIntradiaria" message="tns:IIntegracaoBancoDoBrasilService_ConsultaIntradiaria_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/ConsultaIntradiariaResponse" message="tns:IIntegracaoBancoDoBrasilService_ConsultaIntradiaria_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ConsultaBoletosLiquidados">
+      <wsdl:input wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/ConsultaBoletosLiquidados" message="tns:IIntegracaoBancoDoBrasilService_ConsultaBoletosLiquidados_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/ConsultaBoletosLiquidadosResponse" message="tns:IIntegracaoBancoDoBrasilService_ConsultaBoletosLiquidados_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="LiquidarBoletosAgendadosOuLiquidados">
+      <wsdl:input wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/LiquidarBoletosAgendadosOuLiquidados" message="tns:IIntegracaoBancoDoBrasilService_LiquidarBoletosAgendadosOuLiquidados_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/LiquidarBoletosAgendadosOuLiquidadosResponse" message="tns:IIntegracaoBancoDoBrasilService_LiquidarBoletosAgendadosOuLiquidados_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="LiquidarBoletoAgendadoOuLiquidado">
+      <wsdl:input wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/LiquidarBoletoAgendadoOuLiquidado" message="tns:IIntegracaoBancoDoBrasilService_LiquidarBoletoAgendadoOuLiquidado_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IIntegracaoBancoDoBrasilService/LiquidarBoletoAgendadoOuLiquidadoResponse" message="tns:IIntegracaoBancoDoBrasilService_LiquidarBoletoAgendadoOuLiquidado_OutputMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="BasicHttpBinding_IIntegracaoBancoDoBrasilService" type="tns:IIntegracaoBancoDoBrasilService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="TransmitirRegistroBoletos">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirRegistroBoletos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirRegistroBoleto">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirRegistroBoleto" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBaixaBoletos">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirBaixaBoletos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBaixaBoleto">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirBaixaBoleto" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConsultaIntradiaria">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/ConsultaIntradiaria" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConsultaBoletosLiquidados">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/ConsultaBoletosLiquidados" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="LiquidarBoletosAgendadosOuLiquidados">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/LiquidarBoletosAgendadosOuLiquidados" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="LiquidarBoletoAgendadoOuLiquidado">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/LiquidarBoletoAgendadoOuLiquidado" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="BasicHttpsBinding_IIntegracaoBancoDoBrasilService" type="tns:IIntegracaoBancoDoBrasilService">
+    <wsp:PolicyReference URI="#BasicHttpsBinding_IIntegracaoBancoDoBrasilService_policy" />
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="TransmitirRegistroBoletos">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirRegistroBoletos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirRegistroBoleto">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirRegistroBoleto" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBaixaBoletos">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirBaixaBoletos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBaixaBoleto">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/TransmitirBaixaBoleto" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConsultaIntradiaria">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/ConsultaIntradiaria" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConsultaBoletosLiquidados">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/ConsultaBoletosLiquidados" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="LiquidarBoletosAgendadosOuLiquidados">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/LiquidarBoletosAgendadosOuLiquidados" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="LiquidarBoletoAgendadoOuLiquidado">
+      <soap:operation soapAction="http://tempuri.org/IIntegracaoBancoDoBrasilService/LiquidarBoletoAgendadoOuLiquidado" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="IntegracaoBancoDoBrasilService">
+    <wsdl:port name="BasicHttpBinding_IIntegracaoBancoDoBrasilService" binding="tns:BasicHttpBinding_IIntegracaoBancoDoBrasilService">
+      <soap:address location="http://devwcf.creams.org.br/Financeiro/Boleto/BB/IntegracaoBancoDoBrasilService.svc" />
+    </wsdl:port>
+    <wsdl:port name="BasicHttpsBinding_IIntegracaoBancoDoBrasilService" binding="tns:BasicHttpsBinding_IIntegracaoBancoDoBrasilService">
+      <soap:address location="https://devwcf.creams.org.br/Financeiro/Boleto/BB/IntegracaoBancoDoBrasilService.svc" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

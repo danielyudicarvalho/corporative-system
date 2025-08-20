@@ -1,0 +1,53 @@
+﻿@model Application.ViewModel.Processo.Administrativo.Visualizar.ConfirmarVisualizarProcessoAdministrativoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Processo Administrativo Nº @Model.NumeroProtocoloFormatado</h3>
+        </div>
+        <div class="col-md-12">
+            <div class="alert alert-warning" role="alert">
+                Informe sua senha para continuar a visualizar o processo!
+            </div>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("VisualizarRestrito", "ProcessoAdministrativo"))
+    {
+        @Html.HiddenFor(x => x.ProcessoAdministrativoID)
+        @Html.HiddenFor(x => x.NumeroProtocoloFormatado)
+        @Html.HiddenFor(x => x.NivelAcessoValorID)
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Senha, model => model.Senha, new {@class = "label-form"})
+                <div class="controls">
+                    @Html.PasswordFor(model => model.Senha, new {@class = "form-control"})
+                    @Html.ValidationMessageFor(model => model.Senha, "", new {@class = "text-danger"})
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.NivelAcessoValorID, model => model.NivelAcessoValorID, new { @class = "control-label", @for = "NivelAcessoValorID" })
+                <div class="controls">
+                    @Model.NivelAcessoValorID
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Confirmar e Avançar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "ProcessoAdministrativo", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+
+    }
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+}
+
+
+

@@ -1,0 +1,63 @@
+﻿@model Application.ViewModel.Diaria.Solicitacao.Autorizacao.AutorizarIndeferirDiariaSolicitacaoViewModel
+
+@using (Ajax.BeginForm("AutorizarBloqueada", "DiariaSolicitacao", null, new AjaxOptions
+{
+    HttpMethod = "POST",
+    UpdateTargetId = "resultadoPesquisa",
+    OnSuccess = "fecharModalAutorizacao",
+    OnFailure = "error"
+}, new { id = "frmAutorizarSolicitacao" }))
+{
+    @Html.HiddenFor(model => model.DiariaSolicitacaoID)
+
+    <div class="modal fade" id="modal-autorizar-solicitacao" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Autorizar Solicitação de diária</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row-fluid">
+                        
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.SituacaoMotivo, model => model.SituacaoMotivo, new { @for = "SituacaoMotivo" })
+                                <div class="controls">
+                                    <span id="SituacaoMotivo"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.NumeroProtocoloFormatado, model => model.NumeroProtocoloFormatado, new {@for = "NumeroProtocoloFormatado"})
+                                <div class="controls">
+                                    <span id="NumeroProtocoloFormatado"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.Beneficiario, model => model.Beneficiario, new {@for = "Beneficiario"})
+                                <div class="controls">
+                                    <span id="Beneficiario"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.JustificativaAutorizacao, model => model.JustificativaAutorizacao, new {@for = "JustificativaAutorizacao"})
+                                <div class="controls">
+                                    @Html.TextAreaFor(model => model.JustificativaAutorizacao, new {@class = "form-control", rows = 5})
+                                    @Html.ValidationMessageFor(model => model.JustificativaAutorizacao, string.Empty, new {@class = "text-danger"})
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,28 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Cadastro.Pessoa.Simplificada.PessoaSimplificadaViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Telefones</h3>
+            </div>
+            <div class="panel-body" id="panelbodytelefone">
+                <div class="row">
+                    @if (Model.TemPermissao("InserirTelefone"))
+                    {
+                        <div class="col-md-12 form-group">
+                            <button data-toggle="modal" data-target="#telefone-dialog-modal" class="btn btn-info btnTooltip" type="button" title="Novo Telefone" data-placement="top">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone()) Novo Telefone
+                            </button>
+                        </div>
+                    }
+                    <div class="col-md-12 form-group" id="divlistatelefones">
+                        @Html.Partial("~/Views/Cadastro/Pessoa/Simplificada/Telefone/_Telefones.cshtml", Model)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

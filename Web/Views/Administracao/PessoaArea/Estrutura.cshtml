@@ -1,0 +1,59 @@
+﻿@using Domain.Logic.Entities.Administracao
+@using MVC.Helpers
+@model List<Area>
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Estrutura</h3>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <ul>
+            @foreach (var area in Model.Where(u => u.AreaPaiID == null))
+            {
+                <li>
+                    <span class="glyphicon glyphicon-home" aria-hidden="true"></span>
+                    <b> @area.DescricaoComSigla</b>
+                    <ul>
+                        @foreach (var pa in area.PessoasAreas.Where(x => x.DataFinal == null))
+                        {
+                            <li class="">
+                                <i class="glyphicon glyphicon-user"></i>  @pa.PessoaNome - @pa.Cargo.Nome.ToUpper()
+                            </li>
+                        }
+                    </ul>
+                    @Niveis(Model.Where(x => x.AreaPaiID == area.AreaID))
+                </li>
+            }
+        </ul>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.BotaoVoltar()
+        </div>
+    </div>
+</div>
+
+@helper Niveis(IEnumerable<Area> areasFilhas)
+{
+    <ul>
+        @foreach (var area in areasFilhas)
+        {
+            <li>
+                <span class="glyphicon glyphicon-home" aria-hidden="true"></span>
+                <b> @area.DescricaoComSigla</b>
+                <ul>
+                    @foreach (var pa in area.PessoasAreas.Where(x => x.DataFinal == null).OrderBy(t => t.PessoaNome))
+                    {
+                        <li class="no-border-radius">
+                            <i class="glyphicon glyphicon-user"></i>
+                            @pa.PessoaNome - @pa.Cargo.Nome
+                        </li>
+                    }
+                </ul>
+                @Niveis(Model.Where(x => x.AreaPaiID == area.AreaID))
+            </li>
+        }
+    </ul>
+}

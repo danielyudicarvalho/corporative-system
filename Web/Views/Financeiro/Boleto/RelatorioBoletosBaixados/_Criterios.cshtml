@@ -1,0 +1,56 @@
+﻿@using Domain.Logic.ConstantTypes.Cadastro;
+@model List<Application.ViewModel.Financeiro.TipoCriterioCobrancaViewModel>
+@{
+    Layout = null;
+}
+
+@if (Model != null && Model.Any())
+{
+    if (Model.Any(t => t.TipoPessoaValorID == ETipoPessoa.FÍSICA))
+    {
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Tipos de Critérios - Pessoa Física</h3>
+                </div>
+                <div class="panel-body">
+                    @foreach (var item in Model.Where(t => t.TipoPessoaValorID == ETipoPessoa.FÍSICA).OrderBy(x => x.Descricao))
+                    {
+                        <div class="form-group col-md-4">
+                            <div class="btn-group" data-toggle="buttons">
+                                <label class="btn btn-default btn-xs">
+                                    <input type="checkbox" name="TiposDeCriterioCobranca" value="@item.TipoCriterioCobrancaID">
+                                    <span class="glyphicon glyphicon-ok"></span>
+                                </label>&nbsp;@item.Descricao
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    if (Model.Any(t => t.TipoPessoaValorID == ETipoPessoa.JURÍDICA))
+    {
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Tipos de Critérios - Pessoa Jurídica</h3>
+                </div>
+                <div class="panel-body">
+                    @foreach (var item in Model.Where(t => t.TipoPessoaValorID == ETipoPessoa.JURÍDICA).OrderBy(x => x.Descricao))
+                    {
+                        <div class="form-group col-md-4">
+                            <div class="btn-group" data-toggle="buttons">
+                                <label class="btn btn-default btn-xs">
+                                    <input type="checkbox" name="TiposDeCriterioCobranca" value="@item.TipoCriterioCobrancaID">
+                                    <span class="glyphicon glyphicon-ok"></span>
+                                </label>&nbsp;@item.Descricao
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}

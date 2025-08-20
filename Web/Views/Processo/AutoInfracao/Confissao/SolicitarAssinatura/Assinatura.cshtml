@@ -1,0 +1,84 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.AutoInfracao.Confissao.ConfissaoDividaProcessoAIViewModel
+<div class="page-header">
+    <h3>Solicitar Assinatura de Confissão da Dívida - Processo de Auto de Infração Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("SolicitarAssinaturaConfissao", "ProcessoAutoInfracao", FormMethod.Post, new { id = "formSolicitar" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+    @Html.HiddenFor(model => model.NumeroProtocoloFormatado)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-body">
+                        Atenção
+                    </div>
+                    <div class="panel-footer">
+                        Para solicitar a assinatura do termo de confissão da dívida é necessário selecionar o usuário representante do CREA-MS, caso o termo pertença a uma pessoa jurídica também é necessário selecionar o usuário que é representante legal da PJ.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.CpfCnpjAutuado, model => model.CpfCnpjAutuado)
+                <div class="controls">
+                    @Model.CpfCnpjAutuado.FormatarIeCpfCnpj()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.NomeAutuado, model => model.NomeAutuado)
+                <div class="controls">
+                    @Model.NomeAutuado
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.UsuarioRepresentanteCreaID, model => model.UsuarioRepresentanteCreaID)
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.UsuarioRepresentanteCreaID, Model.SelectListUsuariosCrea, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.UsuarioRepresentanteCreaID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            @if (Model.CpfCnpjAutuado.ValidarCnpj())
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.UsuarioRepresentanteAutuadoID, model => model.UsuarioRepresentanteAutuadoID)
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.UsuarioRepresentanteAutuadoID, Model.SelectListUsuariosEmpresa, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.UsuarioRepresentanteAutuadoID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <input id="btnSolicitar" type="button" value="Solicitar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Visualizar", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        $(document).on("click", "#btnSolicitar", function () {
+            bootbox.confirm("Deseja realmente solicitar a assinatura do Termo de Confissão da Dívida!", function (result) {
+                if (result) {
+                    $('#formSolicitar').submit();
+                }
+            });
+        });
+    </script>
+}

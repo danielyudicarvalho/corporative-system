@@ -1,0 +1,82 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Processo.Administrativo.Postagem.Vincular.VincularControlePostagemPesquisaViewModel
+
+<div class="page-header">
+    <h3>Vincular Controle de Postagem ao Processo Administrativo</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaProcessoVincularControlePostagemPaginacao", "ProcessoAdmPostagem", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.NumeroProtocolo, model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control", maxlength = 20 })
+                            @Html.ValidationMessageFor(model => model.NumeroProtocolo)
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpjInteressado, model => model.CpfCnpjInteressado, new { @for = "CpfCnpjInteressado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpjInteressado, new { @class = "form-control", maxlength = 18 })
+                        @Html.ValidationMessageFor(model => model.CpfCnpjInteressado, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeInteressado, model => model.NomeInteressado, new { @for = "NomeInteressado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeInteressado, new { @class = "form-control", maxlength = 200 })
+                        @Html.ValidationMessageFor(model => model.NomeInteressado, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ServicoID, new { @for = "ServicoID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ServicoID, Model.Servicos ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ServicoID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AreaAtualID, new { @for = "AreaAtualID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.AreaAtualID, Model.AreasAtuais ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.AreaAtualID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar">Pesquisar</button>
+        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        <div class="controls">
+            @Html.ActionLink("Cancelar", "Index", "ProcessoAdmPostagem", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,47 @@
+﻿@model  Application.ViewModel.Administracao.LogSistemaViewModel
+<div class="page-header">
+    <h3>BI</h3>
+</div>
+<style>
+    #ifBi {
+display:block;
+width:100%;
+height: 600px;
+border:none;
+}
+
+</style>
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12">
+
+            <ul class="nav nav-pills">
+
+
+                @foreach (var metodo in Model.PermissoesPagina.Where(x => !x.Visivel))
+                {
+                    <li role="presentation" class="Aba"><a itemscope itemid="@metodo.Acao" href="@metodo.Acao"  target = "_blank">@metodo.NomeApresentacao</a></li>
+                }
+
+            </ul>
+        </div>
+    </div>
+    <br/>
+    @*<div class="row">
+        <div class="col-lg-12">
+            <iframe id="ifBi" src="about:blank" frameborder="0" allowFullScreen="true"></iframe>
+        </div>
+    </div>*@
+</div>
+@section scripts {
+    @*<script type="text/javascript">
+        $(document).on("click", ".Aba", function () {
+
+            var urIf = $(this).find('a').attr("itemid");
+
+            document.getElementById('ifBi').src = urIf;
+
+        });
+
+    </script>*@
+}

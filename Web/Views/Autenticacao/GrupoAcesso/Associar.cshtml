@@ -1,0 +1,101 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using Application.ViewModel.Autenticacao.Perfil
+@model Application.ViewModel.Autenticacao.GrupoAcesso.GrupoAcessoAssociarPerfilViewModel
+@{
+    ViewBag.Title = "Associar perfil ao Grupo Acesso";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Associar perfil ao Grupo Acesso</h3>
+        </div>
+        <!-- /.col-lg-12 -->
+    </div>
+    <div class="row-fluid">
+
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        @Html.HiddenFor(x => x.GrupoAcessoID)
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.Label("Nome:", htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.HiddenFor(model => model.Nome)
+                        @Model.Nome
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.Label("Empresa:",new { @class = "label-form" })
+                    <div class="controls">
+                        @(Model.GrupoAcesso.PessoaJuridicaID.HasValue ? Model.GrupoAcesso.PessoaJuridica.RazaoSocial :"")
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+            <div class="row">
+                <div class="col-md-12">
+
+                    <fieldset>
+                        <legend>Perfis</legend>
+                    </fieldset>
+
+                    <div class="">
+                        @foreach (var grupo in Model.Perfis.Select(x => x.GrupoPerfilID).Distinct())
+                        {
+
+                            <div class="col-md-3">
+                                <h3>@grupo.ToString().FormatarNomeEnum()</h3>
+                                    @PerfilTree(Model.Perfis.Where(x => x.GrupoPerfilID == grupo && x.SituacaoID == ESituacaoPerfil.ATIVO))
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        <hr />
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "GrupoAcesso",null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+
+    </script>
+}
+
+
+@helper PerfilTree(IEnumerable<ResultadoConsultaPerfilViewModel> perfis)
+{
+    <ul class="nav">
+        @foreach (var perfil in perfis.OrderBy(x => x.Nome))
+        {
+            var checado = "";
+            if (Model.PerfisPermitidos.Contains(perfil.PerfilID))
+            {
+                checado = "checked";
+            }
+            <li class="dropdown">
+                <label class="checkbox-inline">
+                    <input type="checkbox" name="PerfisPermitidos" @checado value="@perfil.PerfilID" />@perfil.Nome
+                </label>
+            </li>
+        }
+    </ul>
+}

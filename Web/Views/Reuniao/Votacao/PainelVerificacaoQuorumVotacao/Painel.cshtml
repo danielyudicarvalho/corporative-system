@@ -1,0 +1,103 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using MVC.Helpers;
+@model  Application.ViewModel.Reuniao.Votacao.PainelVerificacaoQuorumVotacaoViewModel
+
+<style type="text/css">
+    body {
+        padding-top: 0 !important;
+    }
+
+    .display-1 {
+        font-size: 4.5rem;
+        line-height: 1.2;
+    }
+
+    .display-2 {
+        font-size: 3.5rem;
+        line-height: 1.2;
+    }
+
+    .display-3 {
+        font-size: 2.5rem;
+        line-height: 1.2;
+    }
+
+    .display-4 {
+        font-size: 1.5rem;
+    }
+
+    .display-4-participante {
+        font-size: 2rem;
+    }
+</style>
+<div class="row-fluid">
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(x => x.Codigo)
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row text-right" style="padding-top: 0.5%;">
+        <div class="col-md-12 form-group">
+            <button type="button" class="btn btn-info btnTooltip" title="Atualizar Página" data-toggle="tooltip" data-placement="left" onclick="window.location.reload(true);">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone())
+            </button>
+        </div>
+    </div>
+
+    @if (Model.SituacaoValorID == ESituacaoReuniao.AGUARDANDO_VERIFICAÇÃO_DE_QUÓRUM)
+    {
+        @Html.Partial("~/Views/Reuniao/Votacao/PainelVerificacaoQuorumVotacao/_AcompanharVerificacaoQuorum.cshtml", Model)
+    }
+    else if (Model.SituacaoValorID == ESituacaoReuniao.EM_ANDAMENTO)
+    {
+        @Html.Partial("~/Views/Reuniao/Votacao/PainelVerificacaoQuorumVotacao/_AcompanharVotacao.cshtml", Model)
+    }
+    else
+    {
+        using (Html.BeginFiltro("Reunião", "primary", false, true))
+        {
+            <div class="row">
+                <div class="form-group col-md-3">
+                    @Html.LabelFor(x => x.Agenda.TipoReuniaoValorID)
+                    <div class="controls">
+                        @Model.Agenda.TipoReuniaoValorID.Descricao()
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    @Html.LabelFor(x => x.Agenda.Numero)
+                    <div class="controls">
+                        @Model.Agenda.Numero
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    @Html.LabelFor(x => x.Agenda.Exercicio)
+                    <div class="controls">
+                        @Model.Agenda.Exercicio
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(x => x.Agenda.FinalidadeValorID)
+                    <div class="controls">
+                        @Model.Agenda.FinalidadeValorID.Descricao()
+
+                        @if (Model.Agenda.AreaID.HasValue)
+                        {
+                            <text> - <strong>@Model.Agenda.Area</strong></text>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row text-center">
+            <h1>Reunião não está <strong>@ESituacaoReuniao.AGUARDANDO_VERIFICAÇÃO_DE_QUÓRUM.Descricao()</strong> ou <strong>@ESituacaoReuniao.EM_ANDAMENTO.Descricao()</strong>!</h1>
+        </div>
+    }
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Reuniao/Votacao/PainelVerificacaoQuorumVotacao.js"))
+}

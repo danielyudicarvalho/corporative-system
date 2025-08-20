@@ -1,0 +1,97 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.TermoConfissao.Novo.DividaAtivaTermoConfissaoNovoViewModel
+
+<div class="page-header">
+    <h3>Gerar Termo de Confissão de Dívida</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro("Pesquisar Processos", "default", true, true))
+{
+    using (Ajax.BeginForm("PesquisarProcessos", "DividaAtivaTermoConfissao", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "GET",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax",
+        OnSuccess = "inicializarComponentes"
+    }, new { id = "formPesquisarProcessos" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NumeroProtocolo, model => model.NumeroProtocolo, new { @class = "control-label", @for = "NumeroProtocolo" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.CpfCnpjInteressado, model => model.CpfCnpjInteressado, new { @class = "control-label", @for = "CpfCnpjInteressado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpjInteressado, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpjInteressado, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NomeInteressado, model => model.NomeInteressado, new { @class = "control-label", @for = "NomeInteressado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeInteressado, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NomeInteressado, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID, new { @class = "control-label", @for = "TipoProcessoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoProcessoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <button class="btn btn-default" id="btnLimparFormularioPesquisarProcessos" type="button">Limpar Pesquisa</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@using (Html.BeginForm("Incluir", "DividaAtivaTermoConfissao", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+                @if (Model.Processos.Any())
+                {
+                    @Html.Partial("~/Views/DividaAtiva/TermoConfissao/Novo/InformarProcesso/_Processos.cshtml", Model)
+                }
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    @Html.ActionLink("Cancelar", "RetornarParaIndex", "DividaAtivaTermoConfissao", false, new { @class = "btn btn-default" })
+                    <button type="submit" class="btn btn-primary">Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/DividaAtiva/TermoConfissao/Novo/InformarProcesso.js"))
+}

@@ -1,0 +1,45 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Auto.GerarAutoInfracaoViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Fichas != null && Model.Fichas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº FV</th>
+                <th>Contratante</th>
+                <th>Tipo obra</th>
+                <th>Fiscal</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Fichas)
+            {
+                <tr>
+                    <td class="text-center">@item.FichaVisitaID</td>
+                    <td>@string.Format("{0} - {1}", item.CpfCnpjProprietario.FormatarIeCpfCnpj(), item.NomeProprietario)</td>
+                    <td>@item.LocalObraServicoMotivoFiscalizacaoDescricao</td>
+                    <td>@item.NomeFiscal</td>
+                    <td width="10%" class="text-center">
+                        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "FichaVisita", new { id = item.FichaVisitaID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", target = "_blank", title = "Visualizar Ficha de Visita" })
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT, Model.PermissoesPagina, "Gerar", new { id = item.FichaVisitaID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-info", title = "Gerar Auto" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

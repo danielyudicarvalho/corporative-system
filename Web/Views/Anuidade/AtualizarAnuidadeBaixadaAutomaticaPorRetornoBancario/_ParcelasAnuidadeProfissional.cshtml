@@ -1,0 +1,23 @@
+﻿@model IQueryable<Application.ViewModel.Anuidade.Profissional.AnuidadeProfissionalParcelaViewModel>
+
+@if (Model != null && Model.Any())
+{
+    <tr class="info">
+        <th colspan="5">Profissionais</th>
+    </tr>
+
+    foreach (var parcela in Model.OrderBy(p => p.AnuidadeProfissional.ProfissionalSistema.Nome))
+    {
+        string statusProcessamento = "statusprocessmanetoparcelaprofissional" + parcela.AnuidadeProfissionalParcelaID;
+
+        <tr>
+            <td>@string.Format("{0}", parcela.AnuidadeProfissional.ProfissionalSistema.Nome)</td>
+            <td class="text-center">@parcela.AnuidadeProfissional.Ano</td>
+            <td class="text-center">@parcela.NumeroParcela</td>
+            <td class="text-center">@string.Format("{0}", parcela.Boleto != null ? parcela.Boleto.NossoNumero : string.Empty)</td>
+            <td class="text-center">
+                <i class="fa fa-spinner hide fa-pulse statusprocessmanetoparcela @statusProcessamento" data-trigger="hover"></i>
+            </td>
+        </tr>
+    }
+}

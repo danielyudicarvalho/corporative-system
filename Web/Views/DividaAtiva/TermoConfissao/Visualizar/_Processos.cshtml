@@ -1,0 +1,70 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaTermoConfissaoViewModel
+
+<br />
+@if (Model.ExecucaoFiscal != null || Model.Processos.Any())
+{
+    var action = Model.UsuarioLogado.EhFuncionarioDoCrea ? "Visualizar" : "VisualizarInteressado";
+
+    <div class="row">
+        <div class="form-group col-md-12">
+            @if (Model.ExecucaoFiscal != null)
+            {
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Número do Processo Judicial</th>
+                            <th>Tipo Processo</th>
+                            <th>Situação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-center">@Model.ExecucaoFiscal.NumeroProcessoJudicial</td>
+                            <td>@Model.ExecucaoFiscal.TipoProcessoValorID.Descricao()</td>
+                            <td>@Model.ExecucaoFiscal.SituacaoValorID.Descricao()</td>
+                            <td class="text-center">
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, action, "DividaAtivaExecutiva", new { id = Model.ExecucaoFiscal.DividaAtivaCobrancaExecucaoFiscalID }, new { @class = "btn btn-info", title = "Visualizar Dívida Ativa Executiva", data_toggle = "tooltip", data_placement = "top" })
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Tipo</th>
+                            <th>Fase</th>
+                            <th>Situação</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var processo in Model.Processos.OrderBy(x => x.NumeroProtocoloFormatado))
+                        {
+                            <tr>
+                                <td class="text-center">@processo.NumeroProtocoloFormatado</td>
+                                <td>@processo.TipoProcessoValorID.Descricao()</td>
+                                <td>@processo.FaseValorID.Descricao()</td>
+                                <td>@processo.SituacaoValorID.Descricao()</td>
+                                <td class="text-center">
+                                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, action, "DividaAtivaAdministrativa", new { id = processo.DividaAtivaID }, new { @class = "btn btn-info", title = "Visualizar Dívida Ativa Administrativa", data_toggle = "tooltip", data_placement = "top" })
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum processo cadastrado!</strong></p>
+}

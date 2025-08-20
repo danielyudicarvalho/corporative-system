@@ -1,0 +1,66 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.ProprietarioViewModel
+
+<div class="row">
+    <div class="col-md-2 form-group">
+        @Html.LabelFor(model => model.CpfCnpjProprietario, model => model.CpfCnpjProprietario, new { @for = "CpfCnpjProprietario" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.CpfCnpjProprietario, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.CpfCnpjProprietario, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-5 form-group">
+        @Html.LabelFor(model => model.NomeProprietario, model => model.NomeProprietario, new { @for = "NomeProprietario" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.NomeProprietario, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.NomeProprietario, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-5 form-group">
+        @Html.LabelFor(model => model.Email, model => model.Email, new { @for = "Email" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.Email, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2 form-group">
+        @Html.LabelFor(model => model.CepCaixaPostalProprietario, model => model.CepCaixaPostalProprietario, new { @for = "CepCaixaPostalProprietario" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.CepCaixaPostalProprietario, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.CepCaixaPostalProprietario, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-5 form-group">
+        @Html.LabelFor(model => model.CaixaPostalProprietario, model => model.CaixaPostalProprietario, new { @for = "CaixaPostalProprietario" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.CaixaPostalProprietario, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.CaixaPostalProprietario, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Proprietario/Telefone/_Telefone.cshtml", Model.TelefoneFichaViewModel)
+    </div>
+    <div class="form-group col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Endereços</div>
+            <div class="panel-body">
+                <div id="endereco">
+                    <button id="btnInserirEndereco" data-toggle="modal" data-target="#endereco-dialog-modal" class="btn btn-info" type="button">
+                        <i class="icon-share icon-white"></i> Novo Endereço
+                    </button>
+                    <button id="btnCopiarEnderecoProprietarioEcrea" data-toggle="tooltip" class="btn btn-info" type="button">
+                        Copiar Endereço e-Crea @Html.Raw(EIcone.GLYPHICON__GLYPHICON_COPY.MontarIcone())
+                    </button>
+                    <div id="GridEndereco">
+                        @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Proprietario/Endereco/_GridEndereco.cshtml", Model.EnderecoFiscalizacaoViewModel)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

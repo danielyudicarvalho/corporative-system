@@ -1,0 +1,66 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Receituario.Produto.ProdutoCulturaDiagnosticoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (Model.CulturasDiagnosticos != null && Model.CulturasDiagnosticos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Cultura</th>
+                <th>Diagnóstico</th>
+                <th>Dt cadastro</th>
+                <th>Usuário cadastro</th>
+                <th>Dt atualização</th>
+                <th>Usuário atualização</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (var item in Model.CulturasDiagnosticos.OrderBy(x=>x.Cultura.Nome))
+            {
+                <tr>
+
+                    <td>@item.Cultura.Nome</td>
+                    <td>@item.Diagnostico.Nome</td>
+                    <td>@item.DataCadastro.ToShortDateString()</td>
+                    <td>@item.UsuarioCadastro.PessoaFisica.Nome</td>
+                    <td>@(item.DataAtualizacao.HasValue ? item.DataAtualizacao.Value.ToShortDateString() : "")</td>
+                    <td>@(item.UsuarioAtualizacaoID.HasValue ? item.UsuarioAtualizacao.PessoaFisica.Nome :"")</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>
+
+                        @if (item.ProdutoComercial.SituacaoValorID != ESituacao.CANCELADO)
+                            {
+
+                                var situacao = item.SituacaoValorID == ESituacao.CANCELADO ? "Ativar" : "Cancelar";
+                                var texto = item.SituacaoValorID == ESituacao.CANCELADO ? "<i class=\"glyphicon  glyphicon-thumbs-up\"></i>" : "<i class=\"glyphicon  glyphicon-thumbs-down\"></i>";
+
+                                @Ajax.RawAjaxActionLink(texto, "AtivarCancelarCulturaDiagnostico","ProdutoComercial", new
+                                {
+
+                                    item.CodigoProdutoIagroID,
+                                    item.CodigoCulturaIagroID,
+                                    item.CodigoDiagnosticoIagroID
+
+                                }, new AjaxOptions {HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja "+situacao+" a cultura "+item.Cultura.Nome+"/ diagnóstico "+item.Diagnostico.Nome+"?"}, new {@class = "btn btn-default",  data_toggle = "tooltip", data_placement = "top", title = situacao})
+
+                           
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

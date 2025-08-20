@@ -1,0 +1,46 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Administrativa.Passo2.DividaAtivaFisicaPasso2ViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Anuidades.Any())
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Exercício</th>
+                        <th>Data Prescrição</th>
+                        <th>Valor Devido</th>
+                        <th>Valor Corrigido</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var anuidade in Model.Anuidades.OrderByDescending(a => a.ExercicioAnuidade))
+                    {
+                        <tr>
+                            <td class="text-center">@anuidade.ExercicioAnuidade</td>
+                            <td class="text-center">@anuidade.DataPrescricao.ToShortDateString()</td>
+                            <td class="text-right">@anuidade.ValorDevidoAnuidade.ToString("C")</td>
+                            <td class="text-right">@anuidade.ValorCorrigido.ToString("C")</td>
+                            <td class="text-center">
+                                @Ajax.RawAjaxActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone()).ToString(), "RemoverAnuidadePasso2", "DividaAtivaAdministrativa", new { id = anuidade.DividaAtivaAnuidadeID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divAnuidadesAdicionadas", Confirm = string.Format("Deseja remover a anuidade de {0}?", anuidade.ExercicioAnuidade) }, new { @class = "btn btn-default btn-sm", title = "Excluir", data_toggle = "tooltip", data_placement = "top" })
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2">Total</td>
+                        <td class="text-right">@Model.Anuidades.Sum(a => a.ValorDevidoAnuidade).ToString("C")</td>
+                        <td class="text-right">@Model.Anuidades.Sum(a => a.ValorCorrigido).ToString("C")</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+}

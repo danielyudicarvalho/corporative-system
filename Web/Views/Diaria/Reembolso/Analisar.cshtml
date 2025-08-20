@@ -1,0 +1,113 @@
+﻿@using Application.ViewModel.Diaria.Solicitacao.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Reembolso.AnalisarReembolsoDiariaViewModel
+
+<style>
+    .btn-xs, .btn-group-xs > .btn {
+        padding: 0.5px 2px !important;
+        font-size: 8px !important;
+    }
+</style>
+<div class="page-header">
+    <h3>Analisar Reembolso Nº <strong>@Model.NumeroProtocoloReembolsoFormatado</strong> da Solicitação Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("AnalisarReembolso", "DiariaSolicitacao", FormMethod.Post, new { id = "formAnalisarReembolso" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Codigo)
+    @Html.HiddenFor(model => model.DiariaReembolsoID)
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Reembolso", "primary", false, true))
+            {
+                <div class="col-md-6 form-group">
+                    @Html.Label("Valor Total para Reembolso:")
+                    <div class="controls">
+                        @Model.Reembolso.Valor.ToString("C")
+                    </div>
+                </div>
+                <div class="col-md-6 form-group">
+                    @Html.Label("Anexo:")
+                    <div class="controls">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = Model.Reembolso.SumarioAnexoArquivoID }, new AjaxOptions
+                        {
+                            HttpMethod = "GET",
+                            InsertionMode = InsertionMode.Replace,
+                            OnBegin = "iniciarRequisicaoAjax",
+                            OnComplete = "finalizarRequisicaoAjax",
+                            UpdateTargetId = "divModal"
+                        }, new { @class = "btn btn-info btn-sm", title = "Visualizar Anexo", data_toggle = "tooltip", data_placement = "top" })
+                    </div>
+                </div>
+                <div class="col-md-12 form-group">
+                    @Html.Label("Justificativa:")
+                    <div class="controls">
+                        @Html.Raw(Model.Reembolso.Justificativa)
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.SituacaoAnaliseValorID, model => model.SituacaoAnaliseValorID, new { @for = "SituacaoAnaliseValorID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.SituacaoAnaliseValorID, model => model.SituacaoAnaliseValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.SituacaoAnaliseValorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row" id="divMotivosRejeicao" @Model.StyleDivMotivoRejeicao>
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.MotivosID, model => model.MotivosID, new { @for = "MotivosID" })
+            <div class="controls">
+                @foreach (var motivo in Model.Motivos)
+                {
+                    var checado = string.Empty;
+                    var active = string.Empty;
+                    if (Model.MotivosID.Any(motivoID => motivoID.ToString() == motivo.Value))
+                    {
+                        checado = "checked";
+                        active = "active";
+                    }
+
+                    <div class="col-md-4 form-group">
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-default btn-xs @active">
+                                <input type="checkbox" name="MotivosID" value="@motivo.Value" @checado>
+                                <span class="glyphicon glyphicon-ok"></span>
+                            </label>&nbsp;@motivo.Text
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.JustificativaAnalise, model => model.JustificativaAnalise, new { @for = "JustificativaAnalise" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.JustificativaAnalise, new { @class = "form-control", rows = 10 })
+                @Html.ValidationMessageFor(model => model.JustificativaAnalise, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.RawActionLink("Cancelar", "Visualizar", "DiariaSolicitacao", new { id = Model.Codigo, urlRetorno = string.Empty, abaAtiva = EAbaPainelVisualizacaoDiaria.Reembolso }, new { @class = "btn btn-default" })
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+        </div>
+    </div>
+}
+<div id="divModal"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Diaria/Reembolso/Analisar.js"))
+}

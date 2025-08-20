@@ -1,0 +1,31 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.GestaoDocumento.Passo.GeDocMenuViewModel
+@{
+    var metodoLinkHref = "javascript:void(0)";
+}
+
+<div class="col-lg-3" style="height: 500px; max-height: 500px; overflow: auto;">
+    <ul class="nav nav-pills nav-stacked">
+        @foreach (var item in typeof(EPassoGeDoc).GetEnumValues().Cast<EPassoGeDoc>().OrderBy(c => c.ToString().Substring(0, 7)))
+        {
+            var url = metodoLinkHref;
+            if (Model.LiberarMenu(item))
+            {
+                url = Url.Action(item.ToString().Substring(0, 7).RemoveMascara(), "GeDoc", new { id = Model.Codigo });
+            }
+
+            var css = Model.PassoAtual == item ? "active" : string.Empty;
+            if (url == metodoLinkHref)
+            {
+                css += " disabled";
+            }
+
+            <li class="@css">
+                <a title="@item.ToString().FormatarNomeEnum()" href="@url">
+                    @item.ToString().FormatarNomeEnum()
+                </a>
+            </li>
+        }
+    </ul>
+</div>

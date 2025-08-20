@@ -1,0 +1,15 @@
+﻿@using Application.ViewModel.Cadastro.Componentes.Endereco;
+
+@using (Ajax.BeginForm("InserirEndereco", "PessoaSimplificada", null, new AjaxOptions
+{
+    HttpMethod = "GET",
+    InsertionMode = InsertionMode.Replace,
+    OnBegin = "iniciarRequisicaoAjax",
+    OnComplete = "finalizarRequisicaoAjax",
+    UpdateTargetId = "divlistaenderecos",
+    OnFailure = "error",
+    OnSuccess = "fecharModalEndereco"
+}, new { id = "formInserirEnderecoModal" }))
+{
+    @Html.Partial("~/Views/Cadastro/Componentes/Endereco/_EnderecoModal.cshtml", new EnderecoViewModel())
+}

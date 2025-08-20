@@ -1,0 +1,24 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.Administrativo.ArquivarDesarquivarProcessoAdmViewModel
+
+@Html.HiddenFor(model => model.ProcessoAdministrativoID)
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.ProcessoMotivoID, model => model.ProcessoMotivoID, new { @class = "control-label", @for = "ProcessoMotivoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.ProcessoMotivoID, new SelectList(Model.Motivos, "ProcessoMotivoID", "Descricao"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.ProcessoMotivoID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @class = "control-label", @for = "Descricao" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control", rows = 4, cols = 4 })
+                @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</div>

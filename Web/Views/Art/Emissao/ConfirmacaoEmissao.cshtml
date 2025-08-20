@@ -1,0 +1,35 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Art;
+@using MVC.Helpers;
+@model Application.ViewModel.Art.Visualizar.VisualizarArtViewModel
+@{
+    var passo = Model.TipoArtValorID == ETipoArt.CARGO__FUNÇÃO ? (int)EPassoArtCargoFuncao.Passo_5________Confirmação_Emissão : Model.TipoArtValorID == ETipoArt.OBRA_SERVIÇO ? (int)EPassoArtObraServico.Passo_8________Confirmação_Emissão : (int)EPassoArtMultiplaMensal.Passo_6________Confirmação_Emissão;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "Art", new { id = Model.ArtID, passo })
+        <div class="col-lg-9">
+            <h3>Emissão de ART @Model.TipoArtValorID.Descricao()</h3>
+            <hr />
+
+            @using (Html.BeginForm("ConfirmacaoEmissao", "Art", FormMethod.Post, new { role = "form" }))
+            {
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        @Html.ActionLink("Cancelar", "Index", "Art", null, new { @class = "btn btn-default" })
+                        @Html.ActionLink("Salvar Rascunho", "SalvarRascunho", "ART", new { id = Model.ArtID }, new { @class = "btn btn-primary" })
+                        @Html.ActionLink("Salvar e Concluir", "Finalizar", "ART", new { id = Model.ArtID }, new { @class = "btn btn-primary" })
+                    </div>
+                    @Html.Partial("~/Views/Art/_Visualizar.cshtml", Model)
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Art/ConfirmacaoEmissao.js"))
+}

@@ -1,0 +1,233 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Anexo;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Fiscalizacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.DefesaRecurso.DetalharDefesaViewModel
+@{
+    Layout = null;
+}
+
+@if (Model.DefesaComunicadoFiscalizacao != null)
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "DefesaRecurso", new { id = Model.DefesaComunicadoFiscalizacao.DefesaRecursoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Defesa" })
+        </div>
+    </div>
+
+    if (Model.DefesaAnalise)
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Situação:")
+                <div class="controls">
+                    @Model.DefesaComunicadoFiscalizacao.SituacaoDefesaValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Data Análise:")
+                <div class="controls">
+                    @Model.DefesaComunicadoFiscalizacao.DataAnalise.DateTimeToStr()
+                </div>
+            </div>
+
+            @if (Model.UsuarioLogado != null && Model.UsuarioLogado.EhFuncionarioDoCrea)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.Label("Usuário Análise:")
+                    <div class="controls">
+                        @string.Format("{0}", Model.DefesaComunicadoFiscalizacao.UsuarioAnalise != null ? Model.DefesaComunicadoFiscalizacao.UsuarioAnalise.PessoaFisica.Nome : string.Empty)
+                    </div>
+                </div>
+            }
+
+            @if (Model.DefesaComunicadoFiscalizacao.SituacaoDefesaValorID == ESituacaoAnalisarDefesa.PRORROGAR)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.Label("Prazo:")
+                    <div class="controls">
+                        @Model.DefesaComunicadoFiscalizacao.Prazo
+                    </div>
+                </div>
+            }
+        </div>
+
+        if (Model.DefesaComunicadoFiscalizacao.SituacaoDefesaValorID == ESituacaoAnalisarDefesa.INDEFERIR)
+        {
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    @Html.Label("Motivo:")
+                    <div class="controls">
+                        @Model.DefesaComunicadoFiscalizacao.MotivoFiscalizacao.Descricao
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    @Html.Label("Justificativa Indeferimento:")
+                    <div class="controls">
+                        @Html.TextArea("JustificativaIndeferimento", Model.DefesaComunicadoFiscalizacao.JustificativaIndeferimento, new { @class = "form-control JustificativaTextArea", @readonly = "readonly", rows = 6, cols = 4 })
+                    </div>
+                </div>
+            </div>
+        }
+
+        if (Model.DefesaComunicadoFiscalizacao.Anexos.Any())
+        {
+            var anexoViewModel = new AnexoViewModel { Anexos = Model.DefesaComunicadoFiscalizacao.Anexos };
+            @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+        }
+    }
+    else
+    {
+        if (!string.IsNullOrEmpty(Model.DefesaComunicadoFiscalizacao.DefesaRecurso.CpfCnpj))
+        {
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Responsável Por Apresentar a Defesa</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-md-6 form-group">
+                                    @Html.Label("Cpf do Responsável por Apresentar a Defesa:")
+                                    <div class="controls">
+                                        @Model.DefesaComunicadoFiscalizacao.DefesaRecurso.CpfCnpj.FormatarCPF()
+                                    </div>
+                                </div>
+                                <div class="col-md-6 form-group">
+                                    @Html.Label("Nomde do Responsável por Apresentar a Defesa:")
+                                    <div class="controls">
+                                        @Model.DefesaComunicadoFiscalizacao.DefesaRecurso.Nome
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.Label("E-mail para acompanhamento da defesa:")
+                <div class="controls">
+                    @Model.DefesaComunicadoFiscalizacao.DefesaRecurso.Email
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                @Html.Label("Justificativa:")
+                <div class="controls">
+                    @Html.TextArea("Justificativa", Model.DefesaComunicadoFiscalizacao.DefesaRecurso.Justificativa, new { @class = "form-control JustificativaTextArea", @readonly = "readonly", rows = 6, cols = 4 })
+                </div>
+            </div>
+        </div>
+
+        if (Model.DefesaComunicadoFiscalizacao.DefesaRecurso.TipoRegistroValorID.HasValue)
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.Label("Tipo do Registro:")
+                    <div class="controls">
+                        @Model.DefesaComunicadoFiscalizacao.DefesaRecurso.TipoRegistroValorID.Descricao()
+                    </div>
+                </div>
+                @if (Model.DefesaComunicadoFiscalizacao.DefesaRecurso.ProfissionalPessoaID.HasValue)
+                {
+                    <div class="col-md-8 form-group">
+                        @Html.Label("Profissional do Sistema:")
+                        <div class="controls">
+                            @string.Format("{0} - {1}", Model.DefesaComunicadoFiscalizacao.DefesaRecurso.Profissional.CpfCnpj.FormatarCPF(), Model.DefesaComunicadoFiscalizacao.DefesaRecurso.Profissional.Nome)
+                        </div>
+                    </div>
+                }
+                else if (Model.DefesaComunicadoFiscalizacao.DefesaRecurso.EmpresaPessoaID.HasValue)
+                {
+                    <div class="col-md-8 form-group">
+                        @Html.Label("Empresa do Sistema:")
+                        <div class="controls">
+                            @string.Format("{0} - {1}", Model.DefesaComunicadoFiscalizacao.DefesaRecurso.Empresa.CpfCnpj.FormatarCNPJ(), Model.DefesaComunicadoFiscalizacao.DefesaRecurso.Empresa.Nome)
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Número do Registro:")
+                        <div class="controls">
+                            @Model.DefesaComunicadoFiscalizacao.DefesaRecurso.NumeroRegistro
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("UF do Registro:")
+                        <div class="controls">
+                            @Model.DefesaComunicadoFiscalizacao.DefesaRecurso.UFRegistroID.Descricao()
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        if (Model.DefesaComunicadoFiscalizacao.DefesaRecurso.ArtsRrts.Any())
+        {
+            var labelArtRrt = Model.DefesaComunicadoFiscalizacao.DefesaRecurso.TipoRegistroValorID == ETipoResponsavelDefesaFiscalizacao.CAU ? "RRTs" : "ARTs";
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">@labelArtRrt</h3>
+                        </div>
+                        <div class="panel-body">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        @if (Model.DefesaComunicadoFiscalizacao.DefesaRecurso.ArtsRrts.Any(x => x.TipoArtValorID.HasValue))
+                                        {
+                                            <th>Tipo</th>
+                                        }
+                                        <th>Número</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.DefesaComunicadoFiscalizacao.DefesaRecurso.ArtsRrts)
+                                    {
+                                        <tr>
+                                            @if (item.TipoArtValorID.HasValue)
+                                            {
+                                                <td>@item.TipoArtValorID.Descricao()</td>
+                                            }
+                                            <td>
+                                                @if (item.ArtID == null && item.TipoArtValorID.HasValue)
+                                                {
+                                                    @(item.Numero + " (ART do sistema legado)")
+                                                }
+                                                else
+                                                {
+                                                    @item.Numero
+
+                                                    if (item.ArtID.HasValue)
+                                                    {
+                                                        <text>&nbsp;</text>
+                                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = item.ArtID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-warning btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                                                    }
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        if (Model.DefesaComunicadoFiscalizacao.DefesaRecurso.Anexos.Any())
+        {
+            var anexoViewModel = new AnexoViewModel { Anexos = Model.DefesaComunicadoFiscalizacao.DefesaRecurso.Anexos };
+            @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+        }
+    }
+}

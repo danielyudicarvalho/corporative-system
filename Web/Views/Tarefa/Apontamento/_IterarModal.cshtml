@@ -1,0 +1,97 @@
+﻿@using MVC.Helpers
+@model Application.ViewModel.Tarefa.Apontamento.IterarApontamentoViewModel
+<div id="iterar-apontamento-modal" class="modal fade">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Inteirar ocorrência</h4>
+            </div>
+
+            @using (Ajax.BeginForm("Iterar", "Apontamento"
+                , new AjaxOptions
+                {
+                    InsertionMode = InsertionMode.Replace,
+                    HttpMethod = "POST",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    OnFailure = "error",
+                    OnSuccess = "retornarIndex",
+                    UpdateTargetId = "dvResultado"
+                },
+
+               new { id = "frmIterar" }))
+            {
+                @Html.HiddenFor(x => x.TarefaID)
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.Descricao, model => model.Descricao, htmlAttributes: new { @class = "label-form" })
+                                    <div class="controls">
+                                        @Html.TextAreaFor(model => model.Descricao)
+                                        @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.DataApontamento, model => model.DataApontamento, htmlAttributes: new {@class = "label-form"})
+                                    <div class="controls">
+                                        @Html.EditorFor(model => model.DataApontamento, new {htmlAttributes = new {@class = "form-control"}})
+                                        @Html.ValidationMessageFor(model => model.DataApontamento, "", new {@class = "text-danger"})
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.HoraGastaApontamento, model => model.HoraGastaApontamento, htmlAttributes: new {@class = "label-form"})
+                                    <div class="controls">
+                                        @Html.EditorFor(model => model.HoraGastaApontamento, new {htmlAttributes = new {@class = "form-control"}})
+                                        @Html.ValidationMessageFor(model => model.HoraGastaApontamento, "", new {@class = "text-danger"})
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.PrioridadeValorID, model => model.PrioridadeValorID, htmlAttributes: new {@class = "label-form"})
+                                    <div class="controls">
+                                        @Html.EnumDropDownListFor(model => model.PrioridadeValorID, model => Model.PrioridadeValorID, "SELECIONE", new {@class = "form-control"}, false)
+                                        @Html.ValidationMessageFor(model => model.PrioridadeValorID, "", new {@class = "text-danger"})
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.SituacaoValorAcaoID, model => model.SituacaoValorAcaoID, htmlAttributes: new { @class = "label-form" })
+                                    <div class="controls">
+                                        @Html.EnumDropDownListFor(model => model.SituacaoValorAcaoID, model => Model.SituacaoValorAcaoID, "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.SituacaoValorAcaoID, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <label class="control-label">Selecione o(s) Arquivo(s) máximo 5</label>
+                                    <div id="kv-error-2" style="margin-top: 10px; display: none"></div>
+                                    <div id="kv-success-2" class="alert alert-success fade in" style="margin-top:10px;display:none"></div>
+                                    <input id="input-pt-br" type="file" multiple class="file-loading">
+                                </div>
+                            </div>
+                        </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

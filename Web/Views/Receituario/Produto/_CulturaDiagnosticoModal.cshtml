@@ -1,0 +1,58 @@
+﻿@model Application.ViewModel.Receituario.Produto.ProdutoCulturaDiagnosticoViewModel
+<div id="culturaDiagnostico-modal" class="modal fade">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Associar Cultura e Diagnóstico ao Produto</h4>
+            </div>
+
+            @using (Ajax.BeginForm("AssociarCulturaDiagnostico", "ProdutoComercial",null
+                        , new AjaxOptions
+                        {
+                            InsertionMode = InsertionMode.Replace,
+                            HttpMethod = "POST",
+                            OnComplete = "finalizarRequisicaoAjax",
+                            OnFailure = "error",
+                            OnSuccess = "limparCampos",
+                            UpdateTargetId = "resultadoPesquisa"
+                        }, new { id = "frmReco" }))
+            {
+
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-12">
+                                @Html.HiddenFor(x => x.CodigoProdutoIagroID)
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.CodigoCulturaIagroID, model => model.CodigoCulturaIagroID)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.CodigoCulturaIagroID, Model.CulturasAgronomicas == null ? Enumerable.Empty<SelectListItem>() : new SelectList(Model.CulturasAgronomicas, "CodigoCulturaIagroID", "Nome"), "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.CodigoCulturaIagroID, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.CodigoDiagnosticoIagroID, model => model.CodigoDiagnosticoIagroID)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.CodigoDiagnosticoIagroID, Model.Diagnosticos == null ? Enumerable.Empty<SelectListItem>() : new SelectList(Model.Diagnosticos, "CodigoDiagnosticoIagroID", "Nome"), "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.CodigoDiagnosticoIagroID, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Adicionar</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                    </div>
+                </div>
+            }
+
+
+        </div>
+    </div>
+</div>

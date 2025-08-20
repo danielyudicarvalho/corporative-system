@@ -1,0 +1,48 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model List<Application.ViewModel.Fiscalizacao.FichaVisita.EnderecoFiscalizacaoViewModel>
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Any())
+{
+    <p>
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Logradouro</th>
+                    <th>Número</th>
+                    <th>Cep</th>
+                    <th>Bairro</th>
+                    <th>Estado</th>
+                    <th>Município</th>
+                    <th>Complemento</th>
+                    <th>Coordenada</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody class="tbodyendereco" id="tbodyenderecoobraservico">
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Logradouro</td>
+                        <td class="text-center">@item.Numero</td>
+                        <td class="text-center">@item.Cep.FormatarCep()</td>
+                        <td>@item.Bairro</td>
+                        <td>@item.UnidadeFederativaID.Descricao()</td>
+                        <td>@item.MunicipioNome</td>
+                        <td>@item.Complemento</td>
+                        <td>@string.Format("{0}", item.Coordenada != null ? item.Coordenada.ToString() : string.Empty)</td>
+                        <td class="text-center">
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_MAP_MARKER.MontarIcone(), "EditarCoordenada", "FichaVisita", new { id = item.EnderecoFiscalizacaoID, fichaID = item.FichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "carregarModalCoordenada", UpdateTargetId = "modal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Informar/Atualizar Coordenada" })
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), "EditarEndereco", "FichaVisita", new { id = item.EnderecoFiscalizacaoID, fichaVisitaID = item.FichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "bindFormDadosObraServico('frmPesquisaEnderecoObraServico')", UpdateTargetId = "modal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Atualizar Endereço" })
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverEndereco", "FichaVisita", new { id = item.FichaVisitaID, enderecoFiscalizacaoID = item.EnderecoFiscalizacaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "EnderecosObraServico", Confirm = "Deseja realmente excluir este Endereço?" }, new { @class = "btn btn-default", title = "Excluir" })
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </p>
+}

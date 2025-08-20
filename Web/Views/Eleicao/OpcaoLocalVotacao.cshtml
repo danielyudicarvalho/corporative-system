@@ -1,0 +1,105 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Eleicao.RealizarOpcaoLocalVotacaoViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+}
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">@Model.Calendario.TipoCalendarioEleitoralValorID.Descricao()</h3>
+    </div>
+</div>
+
+@using (Html.BeginForm("RealizarOpcao", "OpcaoLocalVotacao", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <p>@Model.Calendario.Descricao</p>
+            </div>
+
+            <div class="form-group col-md-6">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                    <tr>
+                        <th></th>
+                        <th>Local</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var local in Model.Loscais)
+                    {
+                        var checado = "";
+                        var active = "";
+                        if (Model.UltimaOpcao != null)
+                        {
+                            if (Model.UltimaOpcao.LocalVotacaoID.ToString().Equals(local.Value))
+                            {
+                                checado = "checked";
+                                active = "active";
+                            }
+                        }
+
+                        <tr>
+                            <td width="5%" align="center">
+                                <div class="btn-group" data-toggle="buttons">
+                                    <label class="btn btn-default btn-xs btnopcaocalendario @active">
+                                        <input type="radio" name="LocalVotacaoID" value="@local.Value" class="btnopcaocalendario" @checado>
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>@local.Text</td>
+                        </tr>
+
+                    }
+                    @Html.ValidationMessageFor(model => model.LocalVotacaoID, "", new {@class = "text-danger"})
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-6">
+                @if (Model.UltimaOpcao != null)
+                {
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Última Opção</h3>
+                        </div>
+                        <div class="panel-body">
+                            @Model.UltimaOpcao.NomeLocal
+                            @Model.UltimaOpcao.ProtocoloFormatado
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Home", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded",
+            function () {
+                $(document).on("click", ".btnopcaocalendario", function () {
+                    var selecionado = this;
+
+                    $(".btnopcaocalendario").each(function () {
+                        if (this !== selecionado) {
+                            $(this).removeClass("active");
+                            $(this).find("input").removeAttr("checked");
+                        }
+                    });
+                });
+            });
+    </script>
+}

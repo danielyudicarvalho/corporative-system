@@ -1,0 +1,31 @@
+﻿@using Domain.Logic.ConstantTypes
+@model Application.ViewModel.Administracao.Area.Visualizar.VisualizarAreaViewModel
+<div class="col-md-12 form-group">
+    <ul class="nav nav-tabs" role="tablist">
+        <li role="presentation" class="active"><a href="#ativos" aria-controls="ativos" role="tab" data-toggle="tab">Cargos Ativos</a></li>
+        <li role="presentation"><a href="#cancelados" aria-controls="cancelados" role="tab" data-toggle="tab">Cargos Cancelados</a></li>
+    </ul>
+    <div class="tab-content">
+        <div role="tabpanel" class="tab-pane active" id="ativos">
+
+            @if (Model.TemPermissao("Inserir", "Area") && Model.SituacaoValorID == ESituacaoArea.ATIVA)
+            {
+
+                <br/>
+                <button id="btnNovoCargo" type="button" class="btn btn-info btnTooltip" data-id="@Model.AreaID" title="Inserir Cargo"
+                        data-toggle="tooltip" data-placement="top">
+                    <span class="glyphicon glyphicon-plus"></span>
+                </button>
+
+
+            }
+            <div id="dvCargosAtivos">
+                @Html.Partial("~/Views/Administracao/Area/Visualizar/_CargosAtivos.cshtml", Model)
+            </div>
+        </div>
+
+        <div role="tabpanel" class="tab-pane" id="cancelados">
+            @Html.Partial("~/Views/Administracao/Area/Visualizar/_CargosCancelados.cshtml", Model)
+        </div>
+    </div>
+</div>

@@ -1,0 +1,67 @@
+@model Domain.Logic.Entities.Diaria.Solicitacao.DiariaSolicitacaoRoteiro
+@using Domain.Logic.ConstantTypes.Diaria
+
+@if (Model.MeioTransporteValorID == EMeioTransporte.Aéreo && Model.TipoTrechoPassagemValorID != ETipoTrechoPassagem.Ida_e_Volta)
+{
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            <h4 class="panel-title">
+                <i class="fa fa-plane"></i>
+                Informações do Trecho Específico - Roteiro @Model.Numero
+            </h4>
+        </div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <strong>Tipo de Trecho:</strong>
+                    <span class="badge @GetBadgeClass(Model.TipoTrechoPassagemValorID)">
+                        @Model.ObterDescricaoTipoTrecho()
+                    </span>
+                </div>
+                <div class="col-md-6">
+                    <strong>Roteiro:</strong>
+                    @Model.MunicipioOrigem?.Descricao → @Model.MunicipioDestino?.Descricao
+                </div>
+            </div>
+            
+            <div class="row" style="margin-top: 10px;">
+                <div class="col-md-6">
+                    <strong>Data Prevista do Voo:</strong>
+                    @(Model.DataPrevisaoVoo?.ToString("dd/MM/yyyy HH:mm") ?? "Não informada")
+                </div>
+                <div class="col-md-6">
+                    <strong>Período de Permanência:</strong>
+                    @Model.DataHoraInicio.ToString("dd/MM/yyyy HH:mm") até @Model.DataHoraFim.ToString("dd/MM/yyyy HH:mm")
+                </div>
+            </div>
+            
+            @if (Model.TipoTrechoPassagemValorID == ETipoTrechoPassagem.Apenas_Ida)
+            {
+                <div class="alert alert-info" style="margin-top: 15px; margin-bottom: 0;">
+                    <i class="fa fa-info-circle"></i>
+                    <strong>Atenção:</strong> Será cotada apenas a passagem de ida. O beneficiário deve providenciar o trecho de volta por conta própria.
+                </div>
+            }
+            else if (Model.TipoTrechoPassagemValorID == ETipoTrechoPassagem.Apenas_Volta)
+            {
+                <div class="alert alert-warning" style="margin-top: 15px; margin-bottom: 0;">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    <strong>Atenção:</strong> Será cotada apenas a passagem de volta. O beneficiário deve providenciar o trecho de ida por conta própria.
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@functions {
+    private string GetBadgeClass(ETipoTrechoPassagem tipoTrecho)
+    {
+        return tipoTrecho switch
+        {
+            ETipoTrechoPassagem.Apenas_Ida => "badge-info",
+            ETipoTrechoPassagem.Apenas_Volta => "badge-warning",
+            ETipoTrechoPassagem.Ida_e_Volta => "badge-success",
+            _ => "badge-secondary"
+        };
+    }
+}

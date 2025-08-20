@@ -1,0 +1,59 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Autenticacao.Perfil.PesquisarPerfilViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Grupo perfil</th>
+                <th>Peso</th>
+                <th>Bloqueia acesso fora expediente?</th>
+                <th>Bloqueia acesso por afastamento?</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Perfils)
+            {
+                <tr>
+                    <td>@item.Nome</td>
+                    <td>@item.GrupoPerfilID.Descricao()</td>
+                    <td>@item.Peso</td>
+                    <td>@item.ValidaHorarioAcesso.SimNao()</td>
+                    <td>@item.ValidaAfastamento.SimNao()</td>
+                    <td>@item.SituacaoID.Descricao()</td>
+                    <td class="text-center">
+                        @if (item.SituacaoID != ESituacaoPerfil.CANCELADO)
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.PerfilID })
+                            <text></text>
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.MENU, new { id = item.PerfilID })
+                            <text></text>
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new { id = item.PerfilID, Model.Nome, Model.SituacaoID, Model.GrupoPerfilID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar o perfil " + item.Nome + "?" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarPerfilMnt", "Perfil", new { Model.Nome, Model.SituacaoID, Model.GrupoPerfilID, paginaAtual = _ }), "", "")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

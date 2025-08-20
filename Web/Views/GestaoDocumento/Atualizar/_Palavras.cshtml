@@ -1,0 +1,32 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.GestaoDocumento.AtualizarOuRevisarGeDocViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Palavras.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Descrição</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var palavra in Model.Palavras.OrderBy(p => p.Descricao))
+            {
+                <tr>
+                    <td>@palavra.Descricao</td>
+                    <td class="text-center">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverPalavraChaveAtualizacao", "GeDoc", new { id = palavra.GeDocPalavraChaveID }, new AjaxOptions { Confirm = "Deseja remover a palavra chave " + palavra.Descricao + "?", UpdateTargetId = "divPalavras", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes", OnFailure = "error" }, new { @class = "btn btn-default btn-small", title = "Remover", data_toggle = "tooltip", data_placement = "top" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Não existe palavra cadastrada!</strong></p>
+}

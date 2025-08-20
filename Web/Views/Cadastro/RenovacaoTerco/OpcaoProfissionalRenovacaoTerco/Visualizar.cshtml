@@ -1,0 +1,150 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.RenovacaoTerco.OpcaoProfissionalRenovacaoTerco.VisualizarOpcaoProfissionalRenovacaoTercoViewModel
+@{
+    var opcaoTitulo = Model.Opcoes.LastOrDefault(o => o.Calendario.TipoOpcaoValorID == ETipoRenovacaoTerco.OPÇÃO_DO_TÍTULO);
+    var opcaoEntidadeClasse = Model.Opcoes.LastOrDefault(o => o.Calendario.TipoOpcaoValorID == ETipoRenovacaoTerco.OPÇÃO_DA_ENTIDADE_DE_CLASSE);
+}
+
+<div class="page-header">
+    <h3>Visualizar Opções da Renovação do Terço</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-2 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">CPF</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.CPF.FormatarCPF()
+                </div>
+            </div>
+        </div>
+        <div class="col-md-10 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Nome</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.Nome
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.PodeRealizarOpcaoTitulo && opcaoTitulo == null || Model.PodeRealizarOpcaoEntidadeClasse && opcaoEntidadeClasse == null)
+    {
+        var tituloBotao = string.Format("Realizar Opção {0}", opcaoTitulo == null && Model.PodeRealizarOpcaoTitulo ? "do Título" : "de Entidade Classe");
+
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.PermissaoActionLink(tituloBotao + " " + EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone(), Model.PermissoesPagina, "OpcaoRenovacaoTerco", null, new { @class = "btn btn-info" })
+            </div>
+        </div>
+    }
+
+    @if (opcaoTitulo != null || opcaoEntidadeClasse != null)
+    {
+        <div class="row">
+            @if (opcaoTitulo != null)
+            {
+                <div class="col-md-12 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Opção do Título</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    @Html.Label("Título:")
+                                    <div class="controls">
+                                        @opcaoTitulo.Titulo.TituloProfissional.ObterDescricaoTitulo(opcaoTitulo.ProfissionalSistema.TipoSexoID)
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    @Html.Label("Protocolo:")
+                                    <div class="controls">
+                                        @opcaoTitulo.Protocolo.ProtocoloFormatado
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    @Html.Label("Data da Opção:")
+                                    <div class="controls">
+                                        @opcaoTitulo.DataCadastro
+                                    </div>
+                                </div>
+
+                                @if (opcaoTitulo.Calendario.PodeEditar)
+                                {
+                                    <div class="col-md-2">
+                                        <label class="control-label"></label>
+                                        <div class="controls">
+                                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), Model.PermissoesPagina, "AlterarOpcaoRenovacaoTerco", new { id = opcaoTitulo.OpcaoProfissionalRenovacaoTercoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Alterar Opção do Título" })
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (opcaoEntidadeClasse != null)
+            {
+                <div class="col-md-12 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Opção de Entidade Classe</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row">
+                                @if (opcaoEntidadeClasse.NaoOptouValorID.HasValue)
+                                {
+                                    <div class="col-md-4">
+                                        <strong>NENHUMA ENTIDADE DE CLASSE</strong>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="col-md-4">
+                                        @Html.Label("Entidade de Classe:")
+                                        <div class="controls">
+                                            @string.Format("{0} - {1}", opcaoEntidadeClasse.EntidadeClasse.EntidadeClasse.CpfCnpj.FormatarCNPJ(), opcaoEntidadeClasse.EntidadeClasse.EntidadeClasse.RazaoSocial)
+                                        </div>
+                                    </div>
+                                }
+
+                                <div class="col-md-4">
+                                    @Html.Label("Protocolo:")
+                                    <div class="controls">
+                                        @opcaoEntidadeClasse.Protocolo.ProtocoloFormatado
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    @Html.Label("Data da Opção:")
+                                    <div class="controls">
+                                        @opcaoEntidadeClasse.DataCadastro
+                                    </div>
+                                </div>
+
+                                @if (opcaoEntidadeClasse.Calendario.PodeEditar)
+                                {
+                                    <div class="col-md-2">
+                                        <label class="control-label"></label>
+                                        <div class="controls">
+                                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), Model.PermissoesPagina, "AlterarOpcaoRenovacaoTerco", new { id = opcaoEntidadeClasse.OpcaoProfissionalRenovacaoTercoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Alterar Opção de Entidade Classe" })
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

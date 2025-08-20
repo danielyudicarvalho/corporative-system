@@ -1,0 +1,75 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaCobrancaViewModel
+
+<div class="modal fade" id="@Model.IdModalVisualizarMemoriaCalculo" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Memória de Cálculo em <strong>@Model.MemoriasDeCalculos.Min(m => m.DataCadastro).ToShortDateString()</strong></h4>
+            </div>
+            <div class="modal-body">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <div class="controls">
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirDocumentoSomenteTexto", "Home", new { texto = string.Join("<br />", Model.MemoriasDeCalculos.Select(m => m.CalculoMemoriaCalculo)) }, new AjaxOptions
+                                {
+                                    HttpMethod = "GET",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnBegin = "iniciarRequisicaoAjax",
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    UpdateTargetId = "divRelatorio",
+                                    OnSuccess = "inicializarComponentes"
+                                }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Impimir Memória de Cálculo" })
+                            </div>
+                        </div>
+                    </div>
+
+                    @foreach (var calculo in Model.MemoriasDeCalculos)
+                    {
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                @Html.Label("Valor Original:")
+                                <div class="controls">
+                                    @string.Format("{0:C}", calculo.ValorOriginalMemoriaCalculo ?? 0)
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                @Html.Label("Valor Atualizado:")
+                                <div class="controls">
+                                    @string.Format("{0:C}", calculo.ValorAtualizadoMemoriaCalculo ?? 0)
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.Label("Memória:")
+                                <div class="controls">
+                                    @Html.Raw(calculo.CalculoMemoriaCalculo)
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.MemoriasDeCalculos.Count > 1)
+                    {
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.Label("Valor Total Atualizado")
+                                <div class="controls">
+                                    @Model.MemoriasDeCalculos.Sum(x => x.ValorAtualizadoMemoriaCalculo ?? 0).ToString("C")
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>

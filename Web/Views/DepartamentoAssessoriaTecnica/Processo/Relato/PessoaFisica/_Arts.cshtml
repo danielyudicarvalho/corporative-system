@@ -1,0 +1,234 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento
+@using MVC.Helpers;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.RelatoViewModel
+@{
+    Layout = null;
+}
+
+@if (new[]
+{
+    EServicoPF.Registro_de_ART_a_Posteriori,
+    EServicoPF.Baixa_de_ART,
+    EServicoPF.Baixa_de_ART_com_Registro_de_Atestado,
+    EServicoPF.Cancelamento_de_ART,
+    EServicoPF.Cancelamento_de_ART_com_ressarcimento_do_valor_pago,
+    EServicoPF.Registro_de_Atestado
+}.Contains((EServicoPF)Model.ServicoID))
+{
+    switch ((EServicoPF)Model.ServicoID)
+    {
+        case EServicoPF.Registro_de_Atestado:
+            <div class="row-fluid">
+                <div class="row">
+                    @foreach (var relatoItem in Model.RelatoPessoaFisica.Itens)
+                    {
+                        var indice = Model.RelatoPessoaFisica.Itens.FindIndex(i => i.NumeroArt == relatoItem.NumeroArt);
+                        var classrestricao = string.Format("restricaoItemRelato{0}", relatoItem.NumeroArt);
+                        var classcheckboxrestricao = string.Format("checkboxrestricao{0}", relatoItem.NumeroArt);
+                        var inputrestricaoid = string.Format("RelatoRelatoPessoaFisicaItensRestricao{0}", relatoItem.NumeroArt);
+
+                        <div class="form-group col-md-12" style="padding-left: 0;">
+                            <div class="form-group col-md-2">
+                                @Html.LabelFor(model => model.RelatoPessoaFisica.Itens[indice].NumeroArt, model => model.RelatoPessoaFisica.Itens[indice].NumeroArt)
+                                <div class="controls">
+                                    @relatoItem.NumeroArt
+                                    @Html.Hidden(string.Format("RelatoPessoaFisica.Itens[{0}].NumeroArt", indice), relatoItem.NumeroArt)
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.RelatoPessoaFisica.Itens[indice].AtestadoPossuiRestricao, model => model.RelatoPessoaFisica.Itens[indice].AtestadoPossuiRestricao)
+                                <div class="controls">
+                                    @Html.CheckBoxFor(model => model.RelatoPessoaFisica.Itens[indice].AtestadoPossuiRestricao, new { id = string.Format("RelatoPessoaFisica.Itens[{0}].AtestadoPossuiRestricao", indice), Name = string.Format("RelatoPessoaFisica.Itens[{0}].AtestadoPossuiRestricao", indice), @class = "form-control " + classcheckboxrestricao })
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.RelatoPessoaFisica.Itens[indice].Restricao, model => model.RelatoPessoaFisica.Itens[indice].Restricao)<span style="display: inline-block; font-size: 0.8em" id="RelatoRelatoPessoaFisicaItensRestricaoCounter">(<i>500</i> caracteres restantes)</span>
+                                <div class="controls">
+                                    @if (relatoItem.AtestadoPossuiRestricao)
+                                    {
+                                        @Html.TextAreaFor(model => model.RelatoPessoaFisica.Itens[indice].Restricao, new { id = inputrestricaoid, Name = string.Format("RelatoPessoaFisica.Itens[{0}].Restricao", indice), @class = "form-control " + classrestricao, maxlength = 500, rows = 3, cols = 4, onkeypress = "window.Contador(this)", onkeyup = "window.Contador(this)" })
+                                    }
+                                    else
+                                    {
+                                        @Html.TextAreaFor(model => model.RelatoPessoaFisica.Itens[indice].Restricao, new { @readonly = "readonly", id = inputrestricaoid, Name = string.Format("RelatoPessoaFisica.Itens[{0}].Restricao", indice), @class = "form-control " + classrestricao, maxlength = 500, rows = 3, cols = 4, onkeypress = "window.Contador(this)", onkeyup = "window.Contador(this)" })
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <script type="text/javascript">
+                            $(".@classcheckboxrestricao").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+
+                            $(document).on("switchChange.bootstrapSwitch", ".@classcheckboxrestricao", function() {
+                                if ($(this).bootstrapSwitch('state'))
+                                    $(".@classrestricao").prop("readonly", false);
+                                else {
+                                    $(".@classrestricao").val("");
+                                    $(".@classrestricao").prop("readonly", true);
+                                }
+                            });
+                        </script>
+                    }
+                </div>
+            </div>
+            break;
+        case EServicoPF.Baixa_de_ART:
+        case EServicoPF.Baixa_de_ART_com_Registro_de_Atestado:
+        case EServicoPF.Registro_de_ART_a_Posteriori:
+            <div class="row-fluid">
+                <div class="row">
+                    @foreach (var relatoItem in Model.RelatoPessoaFisica.Itens)
+                    {
+                        var indice = Model.RelatoPessoaFisica.Itens.FindIndex(i => i.NumeroArt == relatoItem.NumeroArt);
+                        var classrestricao = string.Format("restricaoItemRelato{0}", relatoItem.NumeroArt);
+                        var classsituacao = string.Format("situacaoItemRelato{0}", relatoItem.NumeroArt);
+                        var classdivmotivo = string.Format("motivo{0}", relatoItem.NumeroArt);
+                        var classdivmotivoIndeferimento = string.Format("motivoIndeferimento{0}", relatoItem.NumeroArt);
+                        var classdivdeferimento = string.Format("deferimento{0}", relatoItem.NumeroArt);
+                        var classcheckboxatestado = string.Format("checkboxatestado{0}", relatoItem.NumeroArt);
+                        var classcheckboxrestricao = string.Format("checkboxrestricao{0}", relatoItem.NumeroArt);
+                        var styledivmotivo = relatoItem.SituacaoValorID.HasValue && relatoItem.SituacaoValorID == ESituacaoRelatoPessoaFisicaItem.INDEFERIR ? string.Empty : "style=display:none;";
+                        var styledivdeferimento = relatoItem.SituacaoValorID == ESituacaoRelatoPessoaFisicaItem.DEFERIR ? string.Empty : "style=display:none;";
+                        var inputrestricaoid = string.Format("RelatoRelatoPessoaFisicaItensRestricao{0}", relatoItem.NumeroArt);
+
+                        <div class="form-group col-md-12" style="padding-left: 0;">
+                            <div class="form-group col-md-2">
+                                @Html.LabelFor(model => model.RelatoPessoaFisica.Itens[indice].NumeroArt, model => model.RelatoPessoaFisica.Itens[indice].NumeroArt)
+                                <div class="controls">
+                                    @relatoItem.NumeroArt
+                                    @Html.Hidden(string.Format("RelatoPessoaFisica.Itens[{0}].NumeroArt", indice), relatoItem.NumeroArt)
+                                </div>
+                            </div>
+                            <div class="form-group col-md-2" style="padding-left: 0;">
+                                @Html.LabelFor(model => model.RelatoPessoaFisica.Itens[indice].SituacaoValorID, model => model.RelatoPessoaFisica.Itens[indice].SituacaoValorID)
+                                <div class="controls">
+                                    @Html.EnumDropDownListFor(model => model.RelatoPessoaFisica.Itens[indice].SituacaoValorID, model => model.RelatoPessoaFisica.Itens[indice].SituacaoValorID, EItemSelecionado.SELECIONE.ToString(), new { id = string.Format("RelatoPessoaFisica.Itens[{0}].SituacaoValorID", indice), Name = string.Format("RelatoPessoaFisica.Itens[{0}].SituacaoValorID", indice), @class = "form-control " + classsituacao })
+                                </div>
+                            </div>
+                            <div class="form-group col-md-8 @classdivmotivo">
+                                <div class="@classdivmotivoIndeferimento" @styledivmotivo>
+                                    @Html.LabelFor(model => model.RelatoPessoaFisica.Itens[indice].MotivoIndeferimentoValorID, model => model.RelatoPessoaFisica.Itens[indice].MotivoIndeferimentoValorID)
+                                    <div class="controls">
+                                        @Html.EnumDropDownListFor(model => model.RelatoPessoaFisica.Itens[indice].MotivoIndeferimentoValorID, model => model.RelatoPessoaFisica.Itens[indice].MotivoIndeferimentoValorID, EItemSelecionado.SELECIONE.ToString(), new { id = string.Format("RelatoPessoaFisica.Itens[{0}].MotivoIndeferimentoValorID", indice), Name = string.Format("RelatoPessoaFisica.Itens[{0}].MotivoIndeferimentoValorID", indice), @class = "form-control" })
+                                    </div>
+                                </div>
+                                <div class="@classdivdeferimento" @styledivdeferimento>
+                                    <div class="form-group col-md-4">
+                                        @Html.LabelFor(model => model.RelatoPessoaFisica.Itens[indice].AtestadoVinculadoAoProcesso, model => model.RelatoPessoaFisica.Itens[indice].AtestadoVinculadoAoProcesso)
+                                        <div class="controls">
+                                            @Html.CheckBoxFor(model => model.RelatoPessoaFisica.Itens[indice].AtestadoVinculadoAoProcesso, new { id = string.Format("RelatoPessoaFisica.Itens[{0}].AtestadoVinculadoAoProcesso", indice), Name = string.Format("RelatoPessoaFisica.Itens[{0}].AtestadoVinculadoAoProcesso", indice), @class = "form-control " + classcheckboxatestado })
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.LabelFor(model => model.RelatoPessoaFisica.Itens[indice].AtestadoPossuiRestricao, model => model.RelatoPessoaFisica.Itens[indice].AtestadoPossuiRestricao)
+                                        <div class="controls">
+                                            @Html.CheckBoxFor(model => model.RelatoPessoaFisica.Itens[indice].AtestadoPossuiRestricao, new { id = string.Format("RelatoPessoaFisica.Itens[{0}].AtestadoPossuiRestricao", indice), Name = string.Format("RelatoPessoaFisica.Itens[{0}].AtestadoPossuiRestricao", indice), @class = "form-control " + classcheckboxrestricao })
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.LabelFor(model => model.RelatoPessoaFisica.Itens[indice].Restricao, model => model.RelatoPessoaFisica.Itens[indice].Restricao)<span style="display: inline-block; font-size: 0.8em" id="RelatoRelatoPessoaFisicaItensRestricaoCounter">(<i>500</i> caracteres restantes)</span>
+                                        <div class="controls">
+                                            @if (relatoItem.AtestadoPossuiRestricao)
+                                            {
+                                                @Html.TextAreaFor(model => model.RelatoPessoaFisica.Itens[indice].Restricao, new { id = inputrestricaoid, Name = string.Format("RelatoPessoaFisica.Itens[{0}].Restricao", indice), @class = "form-control " + classrestricao, maxlength = 500, rows = 3, cols = 4, onkeypress = "window.Contador(this)", onkeyup = "window.Contador(this)" })
+                                            }
+                                            else
+                                            {
+                                                @Html.TextAreaFor(model => model.RelatoPessoaFisica.Itens[indice].Restricao, new { @readonly = "readonly", id = inputrestricaoid, Name = string.Format("RelatoPessoaFisica.Itens[{0}].Restricao", indice), @class = "form-control " + classrestricao, maxlength = 500, rows = 3, cols = 4, onkeypress = "window.Contador(this)", onkeyup = "window.Contador(this)" })
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <script type="text/javascript">
+                                $(document).on("shown.bs.modal", "#modalRelatar", function() {
+                                    $(".@classsituacao").trigger("change");
+                                });
+                                $(document).on("change", ".@classsituacao", function() {
+                                    //INDEFERIR = 278
+                                    //DEFERIR = 277
+                                    switch (Number(this.value)) {
+                                    case 277:
+                                        $(".@classdivmotivo").show("fast");
+                                        $(".@classdivmotivoIndeferimento").hide("fast");
+                                        $(".@classdivmotivoIndeferimento").find("select").select2("val", "");
+                                        $(".@classdivdeferimento").find(".@classcheckboxatestado").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+                                        $(".@classdivdeferimento").find(".@classcheckboxrestricao").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+                                        $(".@classdivdeferimento").find(".bootstrap-switch").addClass(" bootstrap-switch-id-switch-size bootstrap-switch-mini bootstrap-switch-animate");
+                                        $(".@classdivdeferimento").find(".bootstrap-switch-handle-on").text("Sim");
+                                        $(".@classdivdeferimento").find(".bootstrap-switch-handle-off").text("Não");
+                                        $(".@classdivdeferimento").find(".@classcheckboxrestricao").bootstrapSwitch('disabled', true);
+                                        $(".@classdivdeferimento").show("fast");
+                                        $(".@classcheckboxatestado").trigger("switchChange.bootstrapSwitch");
+                                        break;
+                                    case 278:
+                                        $(".@classdivmotivo").show("fast");
+                                        $(".@classdivdeferimento").hide("fast");
+                                        $(".@classdivdeferimento").find(".@classcheckboxatestado").bootstrapSwitch('state', false, true);
+                                        $(".@classdivdeferimento").find(".@classcheckboxrestricao").bootstrapSwitch('state', false, true);
+                                        $(".@classdivdeferimento").find(".@classcheckboxrestricao").bootstrapSwitch('disabled', true);
+                                        $(".@classdivdeferimento").find(".@classrestricao").val("");
+                                        $(".@classdivdeferimento").find(".@classrestricao").prop("readonly", true);
+                                        $(".@classdivmotivoIndeferimento").show("fast");
+                                        break;
+                                    default:
+                                        $(".@classdivmotivoIndeferimento").hide("fast");
+                                        $(".@classdivmotivoIndeferimento").find("select").select2("val", "");
+                                        $(".@classdivdeferimento").hide("fast");
+                                        $(".@classdivdeferimento").find(".@classcheckboxatestado").bootstrapSwitch('state', false, true);
+                                        $(".@classdivdeferimento").find(".@classcheckboxrestricao").bootstrapSwitch('state', false, true);
+                                        $(".@classdivdeferimento").find(".@classcheckboxrestricao").bootstrapSwitch('disabled', true);
+                                        $(".@classdivdeferimento").find(".@classrestricao").val("");
+                                        $(".@classdivdeferimento").find(".@classrestricao").prop("readonly", true);
+                                        $(".@classdivmotivo").hide("fast");
+                                        break;
+                                    }
+                                });
+                                $(document).on("switchChange.bootstrapSwitch", ".@classcheckboxatestado", function() {
+                                    if ($(this).bootstrapSwitch('state'))
+                                        $(".@classdivdeferimento").find(".@classcheckboxrestricao").bootstrapSwitch('disabled', false);
+                                    else {
+                                        $(".@classdivdeferimento").find(".@classcheckboxrestricao").bootstrapSwitch('state', false, true);
+                                        $(".@classdivdeferimento").find(".@classcheckboxrestricao").bootstrapSwitch('disabled', true);
+                                        $(".@classdivdeferimento").find(".@classrestricao").val("");
+                                        $(".@classdivdeferimento").find(".@classrestricao").prop("readonly", true);
+                                    }
+                                });
+                                $(document).on("switchChange.bootstrapSwitch", ".@classcheckboxrestricao", function() {
+                                    $(".@classdivdeferimento").find(".@classrestricao").prop("readonly", !$(this).bootstrapSwitch('state'));
+                                });
+                            </script>
+                        </div>
+                    }
+                </div>
+            </div>
+            break;
+        case EServicoPF.Cancelamento_de_ART:
+        case EServicoPF.Cancelamento_de_ART_com_ressarcimento_do_valor_pago:
+            <div class="row-fluid">
+                <div class="row">
+                    @foreach (var relatoItem in Model.RelatoPessoaFisica.Itens)
+                    {
+                        var indice = Model.RelatoPessoaFisica.Itens.FindIndex(i => i.NumeroArt == relatoItem.NumeroArt);
+                        <div class="form-group col-md-12" style="padding-left: 0;">
+                            <div class="form-group col-md-2">
+                                @Html.LabelFor(model => model.RelatoPessoaFisica.Itens[indice].NumeroArt, model => model.RelatoPessoaFisica.Itens[indice].NumeroArt)
+                                <div class="controls">
+                                    @relatoItem.NumeroArt
+                                    @Html.Hidden(string.Format("RelatoPessoaFisica.Itens[{0}].NumeroArt", indice), relatoItem.NumeroArt)
+                                </div>
+                            </div>
+                            <div class="form-group col-md-10">
+                                @Html.LabelFor(model => model.RelatoPessoaFisica.Itens[indice].MotivoCancelamentoValorID, model => model.RelatoPessoaFisica.Itens[indice].MotivoCancelamentoValorID)
+                                <div class="controls">
+                                    @Html.EnumDropDownListFor(model => model.RelatoPessoaFisica.Itens[indice].MotivoCancelamentoValorID, model => model.RelatoPessoaFisica.Itens[indice].MotivoCancelamentoValorID, EItemSelecionado.SELECIONE.ToString(), new { id = string.Format("RelatoPessoaFisica.Itens[{0}].MotivoCancelamentoValorID", indice), Name = string.Format("RelatoPessoaFisica.Itens[{0}].MotivoCancelamentoValorID", indice), @class = "form-control" })
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            break;
+    }
+}

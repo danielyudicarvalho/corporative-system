@@ -1,0 +1,172 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.Administrativo.Visualizar.VisualizarProcessoAdministrativoViewModel
+
+@{
+    Layout = null;
+}
+
+@Html.HiddenFor(model => model.IdGuid)
+@Html.HiddenFor(model => model.ProcessoAdministrativoID)
+@Html.Hidden("SituacaoValorID", (int)Model.SituacaoValorID)
+@Html.HiddenFor(x => x.ServicoID)
+@Html.HiddenFor(x => x.AreaAtualID)
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+
+            @if (Model.TemPermissao("Tramitar"))
+            {
+                <button id="btnTramitar" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeSerTramitado ? string.Empty : "disabled")" title="Tramitar Processo" data-toggle="tooltip" data-placement="top">
+                    <span class="glyphicon glyphicon-transfer"></span>
+                </button>
+            }
+            @if (Model.TemPermissao("AtualizarAndamento"))
+            {
+                <button id="btnApontamento" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeInteragirNoProcesso ? string.Empty : "disabled")" title="Atualizar Andamento do Processo" data-placement="top" data-toggle="tooltip">
+                    <span class="glyphicon glyphicon-refresh"></span>
+                </button>
+            }
+            @if (Model.TemPermissao("Atribuir"))
+            {
+                <button id="btnAtribuir" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeSerAtribuido ? string.Empty : "disabled")" title="Atribuir Processo" data-placement="top" data-toggle="tooltip">
+                    <span class="glyphicon glyphicon-user"></span>
+                </button>
+            }
+            @if (Model.TemPermissao("Receber"))
+            {
+                <button id="btnReceber" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeSerRecebido ? string.Empty : "disabled")" title="Receber" data-toggle="tooltip" data-placement="top">
+                    <span class="glyphicon glyphicon-hand-down"></span>
+                </button>
+            }
+            @if (Model.TemPermissao("Alterar"))
+            {
+                var icone = EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone();
+                if (Model.PodeSerAlterado)
+                {
+                    @Html.PermissaoActionLink(icone, Model.PermissoesPagina, "Alterar", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info", title = "Alterar", data_toggle = "tooltip", data_placement = "top" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Alterar" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("InterromperRemoverImpedimento"))
+            {
+                <button id="btnInterromperRemoverImpedimento" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeInterromperRemoverImpedimento ? string.Empty : "disabled")" title="@string.Format("{0}", Model.SituacaoValorID == ESituacaoProcessoAdministrativo.INTERROMPIDO ? "Remover Impedimento" : "Interromper")" data-placement="top" data-toggle="tooltip">
+                    <span class="fa fa-@string.Format("{0}", Model.SituacaoValorID == ESituacaoProcessoAdministrativo.INTERROMPIDO ? "unlock":"lock")"></span>
+                </button>
+            }
+            @if (Model.TemPermissao("ArquivarDesarquivar"))
+            {
+                if (Model.SituacaoValorID == ESituacaoProcessoAdministrativo.ARQUIVADO)
+                {
+                    <button id="btnDesarquivar" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeSerArquivadoDesarquivado ? string.Empty : "disabled")" title="Desarquivar" data-placement="top" data-toggle="tooltip">
+                        <span class="fa fa-archive"></span>
+                    </button>
+                }
+                else
+                {
+                    <button id="btnArquivar" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeSerArquivadoDesarquivado ? string.Empty : "disabled")" title="Arquivar" data-placement="top" data-toggle="tooltip">
+                        <span class="fa fa-archive"></span>
+                    </button>
+                }
+            }
+            @if (Model.TemPermissao("Anexar") && Model.PodeAnexar)
+            {
+                var icone = EIcone.GLYPHICON__GLYPHICON_CLOUD_UPLOAD.MontarIcone();
+                if (Model.PodeAnexar)
+                {
+                    @Html.PermissaoActionLink(icone, Model.PermissoesPagina, "Anexar", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info", title = "Anexar", data_toggle = "tooltip", data_placement = "top" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Anexar" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("AnexarProcesso"))
+            {
+                <button id="btnAnexarProcesso" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeInteragirNoProcesso ? string.Empty : "disabled")" title="Anexar Processo" data-placement="top" data-toggle="tooltip">
+                    <span class="glyphicon glyphicon-paperclip"></span>
+                </button>
+            }
+
+            @if (Model.TemPermissao("NovoDocumento"))
+            {
+                var icone = EIcone.GLYPHICON__GLYPHICON_OPEN_FILE.MontarIcone();
+                if (Model.PodeIncluirOuAlterarDocumento)
+                {
+                    @Html.PermissaoActionLink(icone, Model.PermissoesPagina, "NovoDocumento", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info", title = "Novo Documento", data_toggle = "tooltip", data_placement = "top" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Novo Documento" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+            @if (Model.TemPermissao("GerarPdf"))
+            {
+                var icone = "<i class='fa fa-file-pdf-o'></i>";
+                if (Model.PodeGerarPdf)
+                {
+                    @Html.PermissaoActionLink(icone, Model.PermissoesPagina, "GerarPdf", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info", title = "Gerar Pdf", data_toggle = "tooltip", data_placement = "top" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Pdf" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("SolicitarAssinaturaEmLote"))
+            {
+                var icone =  EIcone.fa__fa_pencil_square_o.MontarIcone() +' '+EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone();
+                if (Model.PodeInteragirNoProcesso)
+                {
+                    @Html.RawActionLink(icone, "SolicitarAssinaturaEmLote", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info", title = "Solicitar Assinatura em Lote", data_toggle = "tooltip", data_placement = "top" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Solicitar Assinatura em Lote" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("NovaClassificacao"))
+            {
+                var icone = "<i class='glyphicon glyphicon-new-window'></i> <i class='glyphicon glyphicon-sort-by-alphabet'></i>";
+
+                @Html.PermissaoActionLink(icone, Model.PermissoesPagina, "NovaClassificacao", new { id = Model.ProcessoAdministrativoID, servicoID = Model.ServicoID }, new { @class = "btn btn-info", title = "Nova classificação", data_toggle = "tooltip", data_placement = "top" })
+
+            }
+
+            @if (Model.TemPermissao("Classificar"))
+            {
+                <button id="btnClassificar" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeInteragirNoProcesso && Model.EstaAtivo ? string.Empty : "disabled")" title="Classificar Processo" data-placement="top" data-toggle="tooltip">
+                    <span class="glyphicon glyphicon-sort"></span>
+                </button>
+            }
+
+
+        </div>
+    </div>
+    @Html.Partial("~/Views/Processo/Administrativo/Visualizar/_VisualizarDetalhado.cshtml", Model)
+    <div class="row">
+        <div class="col-lg-12">
+            @Html.ActionLink("Voltar", "Index", "ProcessoAdministrativo", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>

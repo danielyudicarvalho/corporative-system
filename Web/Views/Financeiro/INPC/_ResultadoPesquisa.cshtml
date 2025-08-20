@@ -1,0 +1,85 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Domain.Architecture
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@using Commons.Util
+
+@model Application.ViewModel.Financeiro.INPC.ConsultaINPCViewModel
+<br />
+@if (Model.QtdItens != 0 && Model.INPCs != null)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Ano Referência</th>
+                <th>Mês Referência</th>
+                <th>Porcentagem(%)</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                var dataReferenciaAnterior = new DateTime(DateTime.Now.AddMonths(-1).Year, DateTime.Now.AddMonths(-1).Month, 1);
+                var dataReferenciaAtual = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+            }
+            @foreach (var item in Model.INPCs)
+            {
+                <tr>
+                    <td>@item.AnoReferencia</td>
+                    <td>@((EMes)item.MesReferencia)</td>
+                    <td>@item.Porcentagem</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>
+                        @if (item.SituacaoValorID == ESituacaoINPC.ATIVO)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_REMOVE_CIRCLE.MontarIcone(), Model.PermissoesPagina, "Cancelar",
+                                                          new { id = item.INPCID, Model.AnoReferencia, Model.MesReferencia, Model.SituacaoValorID, Model.PaginaAtual },
+                                                          new AjaxOptions
+                                                          {
+                                                              HttpMethod = "GET",
+                                                              InsertionMode = InsertionMode.Replace,
+                                                              LoadingElementId = "progress",
+                                                              UpdateTargetId = "resultadoPesquisa",
+                                                              Confirm = "Deseja realmente cancelar o INPC?"
+                                                          })
+                        }
+
+                        @{ var itemData = new DateTime(item.AnoReferencia, item.MesReferencia, 1); }
+                        @if (item.SituacaoValorID == ESituacaoINPC.ATIVO && (itemData == dataReferenciaAnterior || itemData == dataReferenciaAtual))
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT, Model.PermissoesPagina, "Editar",
+                                                      new { id = item.INPCID },
+                                                      new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default btnTooltip", title = "Editar" })
+                        }
+                    </td>
+                </tr>
+                            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+                            @Html.Raw(Model.MensagemQuantidadeRegistro)
+                            <nav>
+                                <ul class="pagination">
+                                    @Html.Paginacao(Model.Paginacao, _ => Url.Action("Index", "INPC", new
+                               {
+                                   Model.AnoReferencia,
+                                   Model.MesReferencia,
+                                   Model.SituacaoValorID,
+                                   paginaAtual = _
+                               }), "", "POST")
+                                </ul>
+                            </nav>
+                            }
+                            else
+                            {
+                                <p>
+                                    <strong>Nenhum registro encontrado!</strong>
+                                </p>
+                            }
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $(".btnTooltip").tooltip();
+    });
+</script>

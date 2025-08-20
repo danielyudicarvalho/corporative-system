@@ -1,0 +1,85 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Art.Emissao.AtividadeTecnica.NovaAtividadeTecnicaArtViewModel
+
+@using (Ajax.BeginForm("InserirAtividadeComplementarSubstituicao", "ArtObraServico", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "limparCampos",
+    UpdateTargetId = "dvResultado"
+}, new { id = "frmAtividade" }))
+{
+    @Html.HiddenFor(model => model.ArtID)
+    @Html.HiddenFor(model => model.TipoArtValorID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="alert alert-info" role="alert">
+                    <h4>Digite pelo menos 3 caracteres do <strong>Grupo ou Subgrupo ou Obra/Serviço e/ou Complemento!</strong></h4>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.NivelOperacaoArtID, model => model.NivelOperacaoArtID, new { @class = "control-label", @for = "NivelOperacaoArtID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.NivelOperacaoArtID, Model.Niveis, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.NivelOperacaoArtID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.AtividadeArtID, model => model.AtividadeArtID, new { @class = "control-label", @for = "AtividadeArtID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.AtividadeArtID, Model.AtividadesArt, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.AtividadeArtID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-12">
+                @Html.LabelFor(model => model.TipoObraServicoArtID, model => model.TipoObraServicoArtID, new { @class = "control-label", @for = "TipoObraServicoArtID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.TipoObraServicoArtID, Model.TiposObraServico ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoObraServicoArtID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.Quantidade, model => model.Quantidade, new { @class = "control-label", @for = "Quantidade" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Quantidade, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Quantidade, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.UnidadeMedidaAtividadeArtID, model => model.UnidadeMedidaAtividadeArtID, new { @class = "control-label", @for = "UnidadeMedidaAtividadeArtID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.UnidadeMedidaAtividadeArtID, Model.UnidadesMedidasAtividadeArt, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.UnidadeMedidaAtividadeArtID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <button type="submit" class="btn btn-info">Adicionar atividade</button>
+            </div>
+        </div>
+    </div>
+}
+
+<div id="dvResultado" class="row-fluid">
+    @Html.Partial("~/Views/Art/Emissao/ObraServico/_AtividadesComplementarSubstituicao.cshtml", Model)
+</div>
+<script>
+    function limparCampos() {
+        // class dos select
+        $('.select2-hidden-accessible').each(function () {
+            $(this).select2("val", "");
+        });
+
+        if ($("#Quantidade").length)
+            $("#Quantidade").val('');
+    }
+</script>

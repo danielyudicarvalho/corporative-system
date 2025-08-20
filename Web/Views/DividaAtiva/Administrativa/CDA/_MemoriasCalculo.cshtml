@@ -1,0 +1,69 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.DividaAtiva.Administrativa.GerarCDADividaAtivaAdmViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.MemoriasDeCalculos.Count == 1)
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.Label("Termo Inicial:")
+                    <div class="controls">
+                        @Model.MemoriasDeCalculos.Last().DataTermoInicial.DateToStr()
+                        @Html.Hidden("MemoriasDeCalculos[0].DataTermoInicial", Model.MemoriasDeCalculos.Last().DataTermoInicial)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.Label("Valor Originário:")
+                    <div class="controls">
+                        @string.Format("{0:C}", Model.MemoriasDeCalculos.Last().ValorOriginalMemoriaCalculo ?? 0)
+                        @Html.Hidden("MemoriasDeCalculos[0].ValorOriginalMemoriaCalculo", Model.MemoriasDeCalculos.Last().ValorOriginalMemoriaCalculo)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.Label("Valor Atualizado:")
+                    <div class="controls">
+                        @string.Format("{0:C}", Model.MemoriasDeCalculos.Last().ValorAtualizadoMemoriaCalculo ?? 0)
+                        @Html.Hidden("MemoriasDeCalculos[0].ValorAtualizadoMemoriaCalculo", Model.MemoriasDeCalculos.Last().ValorAtualizadoMemoriaCalculo)
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th class="text-center">Exercício</th>
+                        <th class="text-center">Valor Originário</th>
+                        <th class="text-center">Termo Inicial</th>
+                        <th class="text-center">Valor Atualizado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var memoriaCalculo in Model.MemoriasDeCalculos)
+                    {
+                        <tr>
+                            <td class="text-center">@memoriaCalculo.ExercicioDividaAtivaAnuidade</td>
+                            <td class="text-right">@string.Format("{0:C}", memoriaCalculo.ValorOriginalMemoriaCalculo ?? 0)</td>
+                            <td class="text-center">@memoriaCalculo.DataTermoInicialDividaAtivaAnuidade.DateToStr()</td>
+                            <td class="text-right">@string.Format("{0:C}", memoriaCalculo.ValorAtualizadoMemoriaCalculo ?? 0)</td>
+                        </tr>
+
+                        var indice = Model.MemoriasDeCalculos.FindIndex(m => m == memoriaCalculo);
+                        @Html.Hidden(string.Format("MemoriasDeCalculos[{0}].ExercicioDividaAtivaAnuidade", indice), memoriaCalculo.ExercicioDividaAtivaAnuidade)
+                        @Html.Hidden(string.Format("MemoriasDeCalculos[{0}].ValorOriginalMemoriaCalculo", indice), memoriaCalculo.ValorOriginalMemoriaCalculo)
+                        @Html.Hidden(string.Format("MemoriasDeCalculos[{0}].DataTermoInicialDividaAtivaAnuidade", indice), memoriaCalculo.DataTermoInicialDividaAtivaAnuidade)
+                        @Html.Hidden(string.Format("MemoriasDeCalculos[{0}].ValorAtualizadoMemoriaCalculo", indice), memoriaCalculo.ValorAtualizadoMemoriaCalculo)
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-right"><b>Valor Atualizado Total:</b></td>
+                        <td class="text-right"><b>@string.Format("{0:C}", Model.MemoriasDeCalculos.Sum(m => m.ValorAtualizadoMemoriaCalculo) ?? 0)</b></td>
+                    </tr>
+                </tfoot>
+            </table>
+        }
+    </div>
+</div>

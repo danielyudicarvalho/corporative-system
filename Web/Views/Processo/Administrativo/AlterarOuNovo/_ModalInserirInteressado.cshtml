@@ -1,0 +1,50 @@
+﻿@model Application.ViewModel.Processo.Administrativo.NovoAlterar.NovoProcessoAdmInteressadoViewModel
+@{
+    Layout = null;
+}
+
+<div class="modal fade" id="modalInserirInteressado" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Inserir Interessado</h4>
+            </div>
+            <div class="modal-body" id="modalBodyInserirInteressado">
+                <form id="formModalInserirInteressado">
+                    @Html.HiddenFor(model => model.PessoaID)
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, new { @class = "control-label", @for = "CpfCnpj" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control inteiro", maxlength = 18 })
+                                    @Html.ValidationMessageFor(x => x.CpfCnpj, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.Nome, model => model.Nome, new { @class = "control-label", @for = "Nome" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.Nome, new { @class = "form-control", maxlength = 200 })
+                                    @Html.ValidationMessageFor(x => x.Nome, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.Email, model => model.Email, new { @class = "control-label", @for = "Email" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.Email, new { @class = "form-control", maxlength = 200 })
+                                    @Html.ValidationMessageFor(x => x.Email, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="inserirInteressado">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>

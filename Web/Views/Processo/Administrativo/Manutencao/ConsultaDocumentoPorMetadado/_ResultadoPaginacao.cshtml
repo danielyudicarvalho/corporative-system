@@ -1,0 +1,74 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Newtonsoft.Json;
+@model  Application.ViewModel.Processo.Administrativo.Manutencao.Documento.ConsultaConsultaDocumentoPorMetadadoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Processo</th>
+                <th>Título</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var documento in Model.Documentos)
+            {
+                <tr>
+                    <td>@documento.NumeroProtocoloFormatado</td>
+                    <td>@documento.Titulo</td>
+                    <td class="text-center">
+                        @if (documento.PodeSerVisualizado(Model.UsuarioLogado.UsuarioID))
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = documento.ProcessoAdministrativoID }, new { @class = "btn btn-default", title = "Visualizar Processo", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                            <text></text>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "VisualizarDocumentoConsultaDocumentoPorMetadado", "ProcessoAdministrativo", new { id = documento.ProcessoAdmDocumentoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvDocumentos" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Documento" })
+
+                            if (documento.Metadados.Any())
+                            {
+                                var nomeBtnMetadado = string.Format("collapseMetadado{0}", documento.ProcessoAdmDocumentoID);
+
+                                <button class="btn btn-default btnTooltip" type="button" title="Metadados" data-toggle="collapse" data-target="@string.Format("#{0}", nomeBtnMetadado)" aria-expanded="false" aria-controls="@nomeBtnMetadado">
+                                    <i class="glyphicon glyphicon-th"></i>
+                                </button>
+                                <div class="collapse text-left" id="@nomeBtnMetadado">
+                                    <br />
+                                    <ul class="list-group">
+                                        @foreach (var metdado in documento.Metadados)
+                                        {
+                                            <li class="list-group-item">
+                                                <b>@metdado.Metadado.Descricao:</b> @metdado.ObterValorPorTipoMetado()
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <strong>Este documento pertence a um processo restrito. O usuário logado não está no nível de acesso do processo!</strong>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaDocumentoPorMetadadoPaginacao", "ProcessoAdministrativo", new { Model.DocumentoID, Model.ServicoID, DocumentoStr = JsonConvert.SerializeObject(Model.Documento), paginaAtual = _ }), "", "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem documentos para esta consulta!</strong>
+    <br />
+}

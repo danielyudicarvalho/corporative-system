@@ -1,0 +1,26 @@
+﻿namespace Domain.Logic.ConstantTypes.Financeiro.BancoBrasil
+{
+    public enum EEstadoTituloCobrancaBancoBrasil
+    {
+        NORMAL = 1,
+        MOVIMENTO_CARTORIO = 2,
+        EM_CARTORIO = 3,
+        TITULO_COM_OCORRENCIA_DE_CARTORIO = 4,
+        PROTESTADO_ELETRONICO = 5,
+        LIQUIDADO = 6,
+        BAIXADO = 7,
+        TITULO_COM_PENDENCIA_DE_CARTORIO = 8,
+        TITULO_PROTESTADO_MANUAL = 9,
+        TITULO_BAIXADO__PAGO_EM_CARTORIO = 10,
+        TITULO_LIQUIDADO__PROTESTADO = 11,
+        TITULO_LIQUID__PGCRTO = 12,
+        TITULO_PROTESTADO_AGUARDANDO_BAIXA = 13,
+        TITULO_EM_LIQUIDACAO = 14,
+        TITULO_AGENDADO = 15,
+        TITULO_CREDITADO = 16,
+        PAGO_EM_CHEQUE________AGUARD__________LIQUIDACAO = 17,
+        PAGO_PARCIALMENTE = 18,
+        PAGO_PARCIALMENTE_CREDITADO = 19,
+        TITULO_AGENDADO_COMPE = 21
+    }
+}

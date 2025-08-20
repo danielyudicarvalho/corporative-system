@@ -1,0 +1,52 @@
+﻿@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@model  Application.ViewModel.Cadastro.ProfissionalSistema.Conselheiro.Manutencao.ConsultaConselheiroViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Conselheiro</th>
+                <th>Câmara/Plenário</th>
+                <th>Período</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var conselheiro in Model.Conselheiros)
+            {
+                <tr>
+                    <td>
+                        @string.Format("{0} - {1}", conselheiro.CpfProfissional.FormatarCPF(), conselheiro.NomeProfissional)
+
+                        <p>
+                            <strong>Suplente:</strong> @string.Format("{0}", string.IsNullOrWhiteSpace(conselheiro.CpfProfissionalSuplente) ? "Nenhum suplente informado!" : string.Format("{0} - {1}", conselheiro.CpfProfissionalSuplente.FormatarCPF(), conselheiro.NomeProfissionalSuplente))
+                        </p>
+                    </td>
+                    <td>@conselheiro.Area</td>
+                    <td class="text-center">@string.Format("{0} - {1}", conselheiro.DataInicioMandato.DateToStr(), conselheiro.DataFinalMandato.DateToStr())</td>
+                    <td>@conselheiro.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = conselheiro.ProfissionalSistemaConselheiroID })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaConselheiroPaginacao", "Conselheiro", new { Model.Cpf, Model.Nome, Model.AreaID, Model.SituacaoValorID, Model.ExercicioMandato, PaginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

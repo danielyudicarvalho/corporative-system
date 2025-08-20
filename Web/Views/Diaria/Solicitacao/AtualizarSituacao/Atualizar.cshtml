@@ -1,0 +1,41 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+
+<div class="page-header">
+    <h3 class="page-header">Atualizar Situação de Diárias</h3>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone(), "AtualizarSituacaoDiarias", "DiariaSolicitacao", null, new AjaxOptions
+            {
+                HttpMethod = "POST",
+                InsertionMode = InsertionMode.Replace,
+                LoadingElementId = "progress",
+                OnBegin = "verificarAtualizarProcesso"
+            }, new { id = "btnAtualizarProcesso", @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Atualizar Situações" })
+        </div>
+        <div class="form-group col-md-12">
+            <div class="progress" id="progres">
+                <div id="progressAtualizarProcesso" class="progress-bar progress-bar-striped active" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="alert alert-info" role="alert" id="divMensagem" style="display: none;">
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.BotaoVoltar()
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Diaria/Solicitacao/AtualizarSituacao/Atualizar.js"))
+}

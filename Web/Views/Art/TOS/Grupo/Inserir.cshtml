@@ -1,0 +1,84 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Art.TOS.GrupoArtViewModel
+
+<div class="page-header">
+    <h3>@(Model.GrupoArtID > 0 ? "Editar Grupo/Subgrupo ART" : "Novo  Grupo/Subgrupo ART")</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row-fluid">
+        @Html.HiddenFor(x => x.GrupoArtID)
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.GrupoArtPaiID, model => model.GrupoArtPaiID, new { @for = "GrupoArtPaiID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.GrupoArtPaiID, Model.GruposArt, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.GrupoArtPaiID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.AreaID, model => model.AreaID, new { @for = "AreaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.AreaID, new SelectList(Model.Camaras, "AreaID", "DescricaoComSigla", Model.AreaID), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.AreaID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.NumeroDecisao, model => model.NumeroDecisao, new { @for = "NumeroDecisao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.NumeroDecisao, new { @class = "form-control", maxlength = 100 })
+                    @Html.ValidationMessageFor(model => model.NumeroDecisao, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "GrupoArt", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+       $("#GrupoArtPaiID").select2({
+            language: "pt-BR",
+            typeaheadNoMatchesText: "GrupoArt não encontrado",
+            allowClear: true,
+            minimumInputLength: 3,
+            ajax: {
+                url: '@Url.Action("ObterGrupo", "GrupoArt")',
+                dataType: 'json',
+                delay: 500,
+                data: function (params) {
+                    return { descricao: params.term };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data
+                    };
+                },
+                initSelection: function (element, callback) {
+                    callback({ text: "Selecione" });
+                },
+                cache: true
+            }
+        });
+    </script>
+}

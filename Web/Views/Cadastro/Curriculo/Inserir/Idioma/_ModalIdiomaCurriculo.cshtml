@@ -1,0 +1,39 @@
+﻿@using MVC.Helpers
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.Curriculo.Inserir.IdiomaCurriculoViewModel
+<div class="modal fade" id="modal">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">Adicionar Idioma</h4>
+            </div>
+            <div class="modal-body" id="modalBodyAdicionarIdioma">
+                <div class="row-fluid">             
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.IdiomaID, model => model.IdiomaID, new { @class = "control-label", @for = "IdiomaID" })
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.IdiomaID, Model.Idiomas, EItemSelecionado.SELECIONE.ToString(), 
+                                                      new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.IdiomaID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.NivelValorID, model => model.NivelValorID, new { @class = "control-label", @for = "NivelValorID" })
+                            <div class="controls">
+                                @Html.EnumDropDownListFor(model => model.NivelValorID, model => model.NivelValorID, EItemSelecionado.SELECIONE.ToString(), 
+                                                          new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.NivelValorID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnAdicionarIdioma">Adicionar Idioma</button>
+                <button class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,35 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.DividaAtiva.TermoConfissao.Novo.DividaAtivaTermoConfissaoNovoViewModel
+
+<div class="col-md-3 form-group">
+    @Html.LabelFor(x => x.NumeroTermoConfissao, x => x.NumeroTermoConfissao, new { @class = "control-label", @for = "NumeroTermoConfissao" })
+    <div class="controls">
+        @Html.TextBoxFor(model => model.NumeroTermoConfissao, new { @class = "form-control" })
+        @Html.ValidationMessageFor(model => model.NumeroTermoConfissao, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>
+<div class="col-md-3 form-group">
+    @Html.LabelFor(x => x.ValorTermoConfissao, x => x.ValorTermoConfissao, new { @class = "control-label", @for = "ValorTermoConfissao" })
+    <div class="controls">
+        @Html.TextBoxFor(model => model.ValorTermoConfissao, new { @class = "form-control" })
+        @Html.ValidationMessageFor(model => model.ValorTermoConfissao, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>
+<div class="col-md-3 form-group">
+    @Html.LabelFor(x => x.DataCelebracaoTermoConfissao, x => x.DataCelebracaoTermoConfissao, new { @class = "control-label", @for = "DataCelebracaoTermoConfissao" })
+    <div class="controls">
+        @Html.TextBoxFor(model => model.DataCelebracaoTermoConfissao, new { @class = "form-control" })
+        @Html.ValidationMessageFor(model => model.DataCelebracaoTermoConfissao, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>
+<div class="col-md-3 form-group">
+    @Html.LabelFor(x => x.QuantidadeParcelas, x => x.QuantidadeParcelas, new { @class = "control-label", @for = "QuantidadeParcela" })
+    <div class="controls">
+        @Html.DropDownListFor(model => model.QuantidadeParcelas, Model.SelectListParcelas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+        @Html.ValidationMessageFor(model => model.QuantidadeParcelas, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>
+<div id="divParcelas">
+    @Html.Partial("~/Views/DividaAtiva/TermoConfissao/Novo/InformarParcelas/_ParcelasSistemaLegado.cshtml", Model)
+</div>

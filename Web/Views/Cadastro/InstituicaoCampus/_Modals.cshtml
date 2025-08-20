@@ -1,0 +1,50 @@
+﻿@using Application.ViewModel.Cadastro.Curso
+@{
+    Layout = null;
+}
+
+<div class="modal fade" role="dialog" aria-labelledby="labelModalNovoEndereco" id="modalNovoEndereco">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="labelModalNovoEndereco">Novo Endereço</h4>
+            </div>
+            <div class="modal-body" id="modalBodyEndereco">
+                @Html.Label("Cep:*", new { @class = "label-form labelCep", @for = "Cep" })
+                <div class="controls form-inline">
+                    <div class="col-md-2" style="padding-left:0%;">
+                        @Html.Editor("Cep", new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <input id="btnPesquisarCep" type="button" name="btnPesquisarCep" value="Pesquisar" class="btn btn-info" />
+                    <button id="btnLiberarCep" type="button" name="btnLiberarCep" class="btn hide">Liberar pesquisa</button>
+                    <a href="http://www.buscacep.correios.com.br/sistemas/buscacep/" target="_blank">Não sei meu CEP</a>
+                </div>
+                <br />
+                <div id="divEndereco">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnSalvarEndereco" name="btnSalvarEndereco" onclick="$('#formAdicionarEndereco').submit()">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" role="dialog" aria-labelledby="labelModalNovoTelefone" id="modalNovoTelefone">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="labelModalNovoTelefone">Novo Telefone</h4>
+            </div>
+            <div class="modal-body" id="modalBodyTelefone">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnSalvarTelefone" name="btnSalvarTelefone" onclick="$('#formAdicionarTelefone').submit()">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+@{Html.RenderPartial("~/Views/Cadastro/InstituicaoCampus/Curso/_ModalPesquisaCurso.cshtml", new PesquisaCursoViewModel());}

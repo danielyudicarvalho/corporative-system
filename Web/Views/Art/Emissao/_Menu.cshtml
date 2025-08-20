@@ -1,0 +1,35 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Art;
+@model Application.ViewModel.Art.Emissao.EmissaoArtMenuViewModel
+@{
+    var metodoLinkHref = "javascript:void(0)";
+    var passos = Model.TipoArtValorID == ETipoArt.CARGO__FUNÇÃO ? typeof(EPassoArtCargoFuncao).GetEnumValues() :
+        Model.TipoArtValorID == ETipoArt.MULTIPLA_MENSAL ? typeof(EPassoArtMultiplaMensal).GetEnumValues() : typeof(EPassoArtObraServico).GetEnumValues();
+}
+
+<div class="col-lg-3" style="height: 500px; max-height: 500px; overflow: auto;">
+    <ul class="nav nav-pills nav-stacked">
+        @foreach (var item in passos)
+        {
+            var url = metodoLinkHref;
+            var descricaoPasso = item.ToString().FormatarNomeEnum();
+
+            if (Model.LiberarMenu((int)item))
+            {
+                url = Url.Action(Model.ObterActionPorPasso((int)item), Model.ObterControllerPorPasso((int)item), new { id = Model.ArtID });
+            }
+
+            var css = Model.PassoAtual == (int)item ? "active" : string.Empty;
+            if (url == metodoLinkHref)
+            {
+                css += " disabled";
+            }
+
+            <li class="@css">
+                <a title="@descricaoPasso" href="@url">
+                    @descricaoPasso @Html.Raw(Model.MaiorPasso >= (int)item ? "<span class='glyphicon glyphicon-ok'></span>" : string.Empty)
+                </a>
+            </li>
+        }
+    </ul>
+</div>

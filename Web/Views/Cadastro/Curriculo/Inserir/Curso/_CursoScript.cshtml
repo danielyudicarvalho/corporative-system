@@ -1,0 +1,102 @@
+﻿
+<script type="text/javascript">
+
+    $(document).on("click", ".btnRemoverCurso", function () {
+        var indice = this.id.replace('btnRemoverCurso', '');
+        if (indice != '') {
+            var url = $('#CursosCurriculo_' + indice + '__Descricao').val();
+            bootbox.dialog({
+                message: "Deseja mesmo remover esse Curso? (" + url + ")",
+                buttons: {
+                    success: {
+                        label: "OK",
+                        className: "btn-primary",
+                        callback: function () {
+                            removerCurso(indice);
+                        }
+                    },
+                    cancel: {
+                        label: "Cancelar",
+                        className: "btn-default",
+                        callback: function () {
+                            return;
+                        }
+                    }
+                }
+            });
+        }
+    });
+
+    function removerCurso(indice) {
+        $.ajax({
+            url: "@Url.Action("RemoverCurso", "CurriculoProfissional")",
+            data:
+        {
+            grid: getCursos(),
+            indice: indice
+        },
+            type: "POST",
+            dataType: "html",
+            success: function (data) {
+                $('#divCursos').empty();
+                $('#divCursos').html(data);
+                $(".btn").tooltip();
+            },
+            error: function (xhr) {
+                bootbox.alert(xhr.responseText);
+            }
+        });
+    }
+
+    $(document).on("click", "#btnAdicionarCurso", function () {
+        $.ajax({
+            url: "@Url.Action("AdicionarCurso", "CurriculoProfissional")",
+            data:
+        {
+            grid: getCursos(),
+            curso: getModalCurso()
+        },
+            type: "POST",
+            dataType: "html",
+            success: function (data) {
+                $('#divCursos').empty();
+                $('#divCursos').html(data);
+                fecharModal();
+            },
+            error: function (xhr) {
+                bootbox.alert(xhr.responseText);
+            }
+        });
+    });
+
+    function getCursos() {
+
+        var Items = new Object();
+
+        Items.Cursos = new Array();
+        $("input[id ='CursoCurriculoGrid']").each(function () {
+            Items.Cursos.push(new Object({
+
+                CursoCurriculoID: $(this).attr("CursoCurriculoID"),
+                Descricao: $(this).attr("Descricao"),
+                AnoInicio: $(this).attr("AnoInicio"),
+                AnoTermino: $(this).attr("AnoTermino")
+
+            }));
+        });
+
+        if (Items == null || Items.lenght <= 0)
+            return null;
+        else
+            return JSON.stringify(Items);
+    }
+
+    function getModalCurso() {
+        var curso = new Object();
+        curso.Descricao = $("#DescricaoCurso").val(); // deixei com esse nome, pq sempre aparece campo como Descricao. E poderá dar problema futuramente
+        curso.AnoInicio = $("#AnoInicio").val() == '' ? 0 : $("#AnoInicio").val();
+        curso.AnoTermino = $("#AnoTermino").val();
+        return JSON.stringify(curso);
+    }
+
+</script>

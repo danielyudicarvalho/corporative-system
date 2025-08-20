@@ -1,0 +1,49 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Receituario.Credencimamento.Visualizar.VisualizarReceitaAgroCredenciamentoViewModel
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12 table-responsive">
+        @if (Model.ProfissionaisAtivos.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Data Ativação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var profissional in Model.ProfissionaisAtivos.OrderBy(p => p.ProfissionalSistemaNome))
+                    {
+                        <tr>
+                            <td>@profissional.ProfissionalSistemaNome</td>
+                            <td>@profissional.DataAtivacaoRejeicao</td>
+                            <td class="text-center">
+                                @if (profissional.PodeSerDesvinculado)
+                                {
+                                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "DesvincularProfissional", new {receitaAgroCredenciamentoID = profissional.ReceitaAgroCredenciamentoID, receitaAgroCredenciamentoProfissionalID = profissional.ReceitaAgroCredenciamentoProfissionalID}, new AjaxOptions
+                                    {
+                                        HttpMethod = "POST",
+                                        InsertionMode = InsertionMode.Replace,
+                                        OnBegin = "iniciarRequisicaoAjax",
+                                        OnComplete = "finalizarRequisicaoAjax",
+                                        UpdateTargetId = "divprofissionais",
+                                        Confirm = string.Format("Tem certeza que deseja desvincular o profissional {0}?", profissional.ProfissionalSistemaNome)
+                                    })
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p>Não existem profissionais ativos!</p>
+        }
+    </div>
+</div>

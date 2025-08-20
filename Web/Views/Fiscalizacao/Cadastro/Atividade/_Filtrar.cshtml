@@ -1,0 +1,86 @@
+﻿@using Commons.Util
+@using Domain.Architecture
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers
+@model Application.ViewModel.Fiscalizacao.Cadastro.Atividade.PesquisaAtividadeFiscalizadaViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (Model.Atividades != null && Model.Atividades.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Atividade</th>
+                <th>Dt cadastro</th>
+                <th>Usuário cadastro</th>
+                <th>Dt atualização</th>
+                <th>Usuário atualização</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (var item in Model.Atividades)
+            {
+                <tr>
+                    <td>
+                        @item.Descricao
+                    </td>
+                    <td>@item.DataCadastro.ToShortDateString()</td>
+                    <td>@item.UsuarioCadastro.PessoaFisica.Nome</td>
+                    <td>@(item.DataAtualizacao.HasValue ? item.DataAtualizacao.Value.ToShortDateString() : "")</td>
+                    <td>@(item.UsuarioAtualizacaoID.HasValue ? item.UsuarioAtualizacao.PessoaFisica.Nome : "")</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>
+                        @if (item.SituacaoValorID != ESituacaoAtividadeFiscalizada.CANCELADO)
+                        {
+                            @Ajax.PermissaoAjaxActionLink("<i class=\"glyphicon  glyphicon-thumbs-down\"></i>", Model.PermissoesPagina, EOperacao.CANCELAR, new
+                            {
+                            id = item.AtividadeFiscalizadaID,
+                            Model.Descricao,
+                            Model.SituacaoValorID,
+                            Model.PaginaAtual
+                            }, new AjaxOptions {HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar a Atividade " + item.Descricao + "?"}, new {@class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Cancelar"})
+                        }
+
+                        @if (item.SituacaoValorID == ESituacaoAtividadeFiscalizada.PENDENTE)
+                        {
+
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.AtividadeFiscalizadaID })
+
+
+                            @Ajax.PermissaoAjaxActionLink("<i class=\"glyphicon  glyphicon-thumbs-up\"></i>", Model.PermissoesPagina, EOperacao.ATIVAR, new
+                            {
+                            id = item.AtividadeFiscalizadaID,
+                            Model.Descricao,
+                            Model.SituacaoValorID,
+                            Model.PaginaAtual
+                            }, new AjaxOptions {HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja ativar a Atividade " + item.Descricao + "?"}, new {@class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Ativar"})
+
+                        }
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("Filtrar", "AtividadeFiscalizada", new { Model.Descricao, Model.SituacaoValorID, paginaAtual = _ }), "", "")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

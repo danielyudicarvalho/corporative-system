@@ -1,0 +1,122 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Cadastro
+@using MVC.Helpers;
+@model Application.ViewModel.Atendimento.Solicitacao.PJ.ProfissionalSolicitacaoServicoPJViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.ResponsaveisTecnicosSolicitacao.Any(x => !x.ProfissionalParaExclusao))
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Cpf</th>
+                    <th>Nome</th>
+                    <th>Título</th>
+                    <th>ART de Cargo/Função</th>
+                    <th>Requer Excepcionalidade</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.ResponsaveisTecnicosSolicitacao.Where(x => !x.ProfissionalParaExclusao))
+                {
+                    string id_tr = string.Format("trInformacaoResponsavelTecnico{0}", item.SolicitacaoPessoaJuridicaItemID);
+
+                    <tr>
+                        <td>@item.ResponsavelTecnico.CpfCnpj.FormatarCPF()</td>
+                        <td>@item.ResponsavelTecnico.Nome</td>
+                        <td>@string.Format("{0}", item.ResponsavelTecnico.TipoSexoID == ETipoSexo.MASCULINO ? item.TituloProfissional.TituloMasculino : item.ResponsavelTecnico.TipoSexoID == ETipoSexo.FEMININO ? item.TituloProfissional.TituloFeminino : item.TituloProfissional.Abreviacao)</td>
+                        <td>
+                            @if (item.ArtID == null)
+                            {
+                                @(item.NumeroArt + " (ART do sistema legado)")
+                            }
+                            else
+                            {
+                                @item.NumeroArt
+                                <text>&nbsp;</text>
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = item.ArtID }, new AjaxOptions
+                                {
+                                    HttpMethod = "GET",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnBegin = "iniciarRequisicaoAjax",
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    UpdateTargetId = "modal"
+                                }, new { @class = "btn btn-warning btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                            }
+                        </td>
+                        <td>@item.RequerExcepcionalidade.SimNao()</td>
+                        <td align="center">
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="#@id_tr" title="Mais informações do Responsável Técnico"
+                                    aria-expanded="false" aria-controls="@id_tr">
+                                <i class="glyphicon glyphicon-th-list"></i>
+                            </button>
+                            <button type="button" class="btnalterarresponsaveltecnicomodal btn btn-default" data-solicitacaopessoajuridicaitemid="@item.SolicitacaoPessoaJuridicaItemID">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone())</button>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirResponsavelTecnicoRegularizacao", "SolicitacaoPJ", new { id = Model.SolicitacaoID, solicitacaoPessoaJuridicaItemID = item.SolicitacaoPessoaJuridicaItemID, view = "_ResponsaveisTecnicos" }, new AjaxOptions
+                            {
+                                HttpMethod = "POST",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "divResponsaveisTecnicos",
+                                Confirm = string.Format("Deseja remover o Responsável Técnico {0}?", item.ResponsavelTecnico.Nome)
+                            }, new { @class = "btn btn-default", title = "Excluir" })
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="@id_tr">
+                        <td colspan="6">
+                            @if (item.RequerExcepcionalidade && item.SolicitacaoExcepcionalidadeID.HasValue)
+                            {
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h3 class="panel-title">Justificativa Excepcionalidade</h3>
+                                    </div>
+                                    <div class="panel-body">
+                                        @item.SolicitacaoExcepcionalidade.JustificativaExcepcionalidade
+                                    </div>
+                                </div>
+                            }
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                <tr>
+                                    <th>Prolabore/Remuneração</th>
+                                    <th>Cargo que Desempenha</th>
+                                    <th>Carga Horária de Trabalho Diária</th>
+                                    <th>Forma de Contratação</th>
+                                    <th>Vínculo Empregatício</th>
+                                    <th>Profissional consta como Responsável Técnico na certidão da empresa do CREA de origem</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <td>@string.Format("{0}", (item.ProlaboreRemuneracao ?? 0).ToString("C"))</td>
+                                    <td>@item.CargoDesempenhoValorID.Descricao()</td>
+                                    <td>@item.CargaHorariaTrabalhoDiaria</td>
+                                    <td>@item.FormaContratacaoValorID.Descricao()</td>
+                                    <td>@item.VinculoEmpregaticioValorID.Descricao()</td>
+                                    <td>@item.ConstaComoResponsavelNaCertidao.SimNao()</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum responsável técnico cadastrado!</strong> </p>
+}
+
+@section scripts
+{
+    <script type="text/javascript">
+        $(".btn").tooltip();
+    </script>
+}

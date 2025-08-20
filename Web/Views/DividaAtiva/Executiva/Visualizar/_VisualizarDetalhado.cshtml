@@ -1,0 +1,179 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Executiva.Visualizar.VisualizarDividaAtivaCobrancaExecucaoFiscalViewModel
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+@Html.HiddenFor(model => model.DividaAtivaCobrancaExecucaoFiscalID)
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Processo Judicial", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpjInteressado, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.CpfCnpjInteressado.FormatarIeCpfCnpj()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeInteressado, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.NomeInteressado
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProcessoJudicial, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.NumeroProcessoJudicial
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataPeticao, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.DataPeticao.DateToStr()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataDistribuicao, new {@class = "label-form"})
+                    <div class="controls">
+                        @Model.DataDistribuicao.DateToStr()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.OrgaoJulgadorDescricao, new {@class = "label-form"})
+                    <div class="controls">
+                        @Model.OrgaoJulgadorDescricao
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, new {@class = "label-form"})
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DividaAtivaCobranca.SituacaoPagamentoValorID, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.DividaAtivaCobranca.SituacaoPagamentoValorID.Descricao()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataPagamento, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.DataPagamento
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ValorPago, new { @class = "label-form" })
+                    <div class="controls">
+                        @string.Format("{0}", Model.ValorPago.HasValue ? Model.ValorPago.Value.ToString("C") : string.Empty)
+                    </div>
+                </div>
+            </div>
+
+            if (Model.DividaAtivaMemoriaCalculoID.HasValue || Model.UltimaMemoriaCalculoPagamentoID.HasValue)
+            {
+                <div class="row">
+                    @if (Model.DividaAtivaMemoriaCalculoID.HasValue)
+                    {
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Memória de Cálculo:")
+                            <div class="controls">
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirMemoriaCalculo", "DividaAtivaExecutiva", new { id = Model.DividaAtivaMemoriaCalculoID }, new AjaxOptions
+                                {
+                                    HttpMethod = "GET",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnBegin = "iniciarRequisicaoAjax",
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    UpdateTargetId = "divModal",
+                                    OnSuccess = "inicializarComponentes"
+                                }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Memória de Cálculo" })
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.UltimaMemoriaCalculoPagamentoID.HasValue)
+                    {
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Última Memória de Cálculo Para Pagamento:")
+                            <div class="controls">
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirMemoriaCalculo", "DividaAtivaExecutiva", new { id = Model.UltimaMemoriaCalculoPagamento.MemoriaCalculoFinalID }, new AjaxOptions
+                                {
+                                    HttpMethod = "GET",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnBegin = "iniciarRequisicaoAjax",
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    UpdateTargetId = "divModal",
+                                    OnSuccess = "inicializarComponentes"
+                                }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Memória de Cálculo" })
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist" id="tabExecutiva">
+            <li role="presentation" class="active"><a href="#historico" aria-controls="historico" role="tab" data-toggle="tab">Histórico</a></li>
+            <li role="presentation"><a href="#cda" aria-controls="cda" role="tab" data-toggle="tab">CDA</a></li>
+            <li role="presentation"><a href="#acompanhamento" aria-controls="acompanhamento" role="tab" data-toggle="tab">Acompanhamento</a></li>
+            <li role="presentation"><a href="#memoriapagamento" aria-controls="memoriapagamento" role="tab" data-toggle="tab">Memória Cálculo Pagamento</a></li>
+            <li role="presentation"><a href="#pagamento" aria-controls="pagamento" role="tab" data-toggle="tab">Pagamento</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="historico">
+                @Html.Partial("~/Views/DividaAtiva/Executiva/Visualizar/Historico/_Historicos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="cda">
+                @Html.Partial("~/Views/DividaAtiva/Executiva/Visualizar/_CDAs.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="acompanhamento">
+                @Html.Partial("~/Views/DividaAtiva/Executiva/Visualizar/_Acompanhamentos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="memoriapagamento">
+                @Html.Partial("~/Views/DividaAtiva/Executiva/Visualizar/MemoriaPag/_Memorias.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="pagamento">
+                @Html.Partial("~/Views/DividaAtiva/Executiva/Visualizar/Pagamento/_Pagamento.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.UsuarioCadastro)
+                    <div class="controls">
+                        @Model.UsuarioCadastro
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.DataCadastro)
+                    <div class="controls">
+                        @Model.DataCadastro
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

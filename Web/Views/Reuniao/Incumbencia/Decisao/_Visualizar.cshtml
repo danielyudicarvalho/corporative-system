@@ -1,0 +1,68 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Reuniao.Incubencia.Decisao.FinalizarDecisaoReuniaoViewModel
+@Html.HiddenFor(model => model.Codigo)
+
+@Html.Action("ApresentarMensagem", "Home")
+
+
+@using (Html.BeginFiltro("Reunião", "primary", false, true))
+{
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.FinalidadeValorID)
+            <div class="controls">
+                @Model.Agenda.FinalidadeValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.TipoReuniaoValorID)
+            <div class="controls">
+                @Model.Agenda.TipoReuniaoValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.Numero)
+            <div class="controls">
+                @Model.Agenda.Numero
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.Exercicio)
+            <div class="controls">
+                @Model.Agenda.Exercicio
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.DataHoraInicio)
+            <div class="controls">
+                @Model.Agenda.DataHoraInicio.DateTimeToStr()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.DataHoraPrevisaoFim)
+            <div class="controls">
+                @Model.Agenda.DataHoraPrevisaoFim.DateTimeToStr()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        @if (Model.Agenda.AreaID.HasValue)
+        {
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.Agenda.Area)
+                <div class="controls">
+                    @Model.Agenda.Area
+                </div>
+            </div>
+        }
+        
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.SituacaoValorID)
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+}

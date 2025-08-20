@@ -1,0 +1,76 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.ContratanteViewModel
+
+<div class="row">
+    <div class="col-md-2 form-group">
+        @Html.LabelFor(model => model.CpfCnpjContratante, model => model.CpfCnpjContratante, new { @for = "CpfCnpjContratante" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.CpfCnpjContratante, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.CpfCnpjContratante, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-5 form-group">
+        @Html.LabelFor(model => model.NomeContratante, model => model.NomeContratante, new { @for = "NomeContratante" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.NomeContratante, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.NomeContratante, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-5 form-group">
+        @Html.LabelFor(model => model.EmailContratante, model => model.EmailContratante, new { @for = "Email" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.EmailContratante, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.EmailContratante, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-2 form-group">
+        @Html.LabelFor(model => model.CepCaixaPostalContratante, model => model.CepCaixaPostalContratante, new { @for = "CepCaixaPostalContratante" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.CepCaixaPostalContratante, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.CepCaixaPostalContratante, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-5 form-group">
+        @Html.LabelFor(model => model.CaixaPostalContratante, model => model.CaixaPostalContratante, new { @for = "CaixaPostalContratante" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.CaixaPostalContratante, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.CaixaPostalContratante, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Contratante/Telefone/_Telefone.cshtml", Model.TelefoneFichaViewModel)
+    </div>
+    <div class="form-group col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Endereços</div>
+            <div class="panel-body">
+                <div class="alert alert-info" role="alert">
+                    <h5><strong>Atenção!</strong> Caso o endereço seja o mesmo do proprietário clique em <strong>"Copiar Endereço"</strong>!</h5>
+                </div>
+                <button id="btnInserirEndereco" data-toggle="modal" data-target="#endereco-dialog-modal" class="btn btn-info" type="button">
+                    <i class="icon-share icon-white"></i> Novo Endereço
+                </button>
+                @Ajax.RawAjaxActionLink(string.Format("Copiar Endereço {0}", EIcone.GLYPHICON__GLYPHICON_COPY.MontarIcone()), "CopiarEnderecoProprietarioParaContratante", "FichaVisita", new { id = Model.FichaVisitaID },new AjaxOptions
+                {
+                    HttpMethod = "GET",
+                    InsertionMode = InsertionMode.Replace,
+                    OnComplete = "finalizarRequisicaoAjax",
+                    UpdateTargetId = "GridEndereco",
+                    Confirm = "Deseja copiar o endereço do Proprietário?"
+                }, new { @class = "btn btn-info" })
+                <button id="btnCopiarEnderecoContratanteEcrea" data-toggle="tooltip" class="btn btn-info" type="button">
+                    Copiar Endereço e-Crea @Html.Raw(EIcone.GLYPHICON__GLYPHICON_COPY.MontarIcone())
+                </button>
+                <div id="GridEndereco">
+                    @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Contratante/Endereco/_GridEndereco.cshtml", Model.EnderecoFiscalizacaoViewModel)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

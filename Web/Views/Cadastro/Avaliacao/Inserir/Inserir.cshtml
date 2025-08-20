@@ -1,0 +1,73 @@
+﻿@using System.Web.Mvc.Html
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers
+@model  Application.ViewModel.Cadastro.Avaliacao.AvaliacaoViewModel
+
+<div class="page-header">
+    <h3>@(Model.AvaliacaoID > 0 ? "Editar Avaliação" : "Nova Avaliação")</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row-fluid">
+        @Html.HiddenFor(x => x.AvaliacaoID)
+        <div class="row">
+            <div class="form-group col-md-2">
+                @Html.LabelFor(model => model.DataInicial, model => model.DataInicial, new { @for = "DataInicial" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataInicial, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataFinal, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataFinal, model => model.DataFinal, new { @for = "DataFinal" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataFinal, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.TipoAvaliacaoID, model => model.TipoAvaliacaoID, new { @for = "TipoAvaliacaoID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoAvaliacaoID, model => model.TipoAvaliacaoID, "SELECIONE", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoAvaliacaoID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                        <div class="controls">
+                            @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control", maxlength = 150 })
+                            @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+           
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar e Avançar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Avaliacao", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicial", Url)
+    @Content.Calendario("DataFinal", Url)
+    <script type="text/javascript">
+
+    </script>
+}

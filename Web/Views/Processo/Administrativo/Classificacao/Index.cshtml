@@ -1,0 +1,50 @@
+﻿
+@using Application.ViewModel.Processo.Administrativo.Classificacao
+@model  Application.ViewModel.Processo.Administrativo.Classificacao.ConsultaClassificacaoProcessoAdmViewModel
+<div class="page-header">
+    <h3>Classificação para o Processo Administrativo</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@Html.HiddenFor(x => x.ProcessoAdministrativoID)
+
+<div class="form-group">
+    <div class="btn-toolbar">
+        <button id="btnNova" type="button" class="btn btn-info btnTooltip " title="Nova" data-placement="top" data-toggle="tooltip">
+            Nova
+        </button>
+        @Html.ActionLink("Voltar para o processo", "Visualizar", "ProcessoAdministrativo", new {id = Model.ProcessoAdministrativoID}, new {@class = "btn btn-default", title = "Voltar", data_placement = "top", data_toggle = "tooltip" })
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+        @{ Html.RenderPartial("~/Views/Processo/Administrativo/Classificacao/_ResultadoConsulta.cshtml", Model); }
+    </div>
+</div>
+
+@{
+    Html.RenderPartial("~/Views/Processo/Administrativo/Classificacao/_NovaModal.cshtml", new NovaClassificacaoProcessoAdmViewModel {ServicoID = Model.ServicoID});
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script type="text/javascript">
+        $(document).on("click", "#btnNova", function () {
+
+            $("#Descricao", "#frmClassificacao").val("");
+
+            $("#classificacao-modal").modal("show");
+
+
+            
+            limparAlertDismissible();
+        });
+
+        function finalizarClassificacao() {
+            $("#classificacao-modal").modal("hide");
+        }
+
+    </script>
+
+}
+

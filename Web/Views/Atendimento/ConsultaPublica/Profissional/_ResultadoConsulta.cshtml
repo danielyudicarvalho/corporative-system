@@ -1,0 +1,79 @@
+﻿@using Commons.Util;
+@using Domain.Architecture;
+@using MVC.Helpers
+@model  Application.ViewModel.Cadastro.ProfissionalSistema.ConsultaPublicaProfissionalSistemaViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Profissionais.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>N° do Registro</th>
+                <th>RNP</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Profissionais)
+            {
+                string idlinha = string.Format("tr_{0}", item.PessoaID);
+                <tr>
+                    <td>@item.Nome</td>
+                    <td align="center">@string.Format("{0}{1}", item.UFRegistroID.Descricao(), item.NumeroRegistro)</td>
+                    <td align="center">@item.RegistroNacionalProfissional</td>
+                    <td align="center">@item.SituacaoProfissionalValorID.Descricao()</td>
+                    <td align="center">
+                        <button class="btn btn-default btnTooltip btn-sm" type="button" data-toggle="collapse" data-target="#@idlinha" title="Expandir Títulos"
+                                aria-expanded="false" aria-controls="@idlinha">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@idlinha">
+                    <td colspan="5">
+                        <fieldset>
+                            <legend>Título(s)</legend>
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Título</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var titulo in item.TitulosValidos)
+                                    {
+                                        <tr>
+                                            <td>@titulo.DescricaoTitulo</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </fieldset>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarProfissionalSistema", "ConsultaPublica", new { Model.NumeroRegistro, Model.NumeroVisto, Model.Nome, Model.RegistroNacionalProfissional, Model.ValorCaptcha, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".btnTooltip").tooltip();
+        });
+    </script>
+}
+else
+{
+    <div class="alert alert-info">Nenhum profissional encontrado!</div>
+}
+

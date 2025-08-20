@@ -1,0 +1,31 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model  Application.ViewModel.Cadastro.Feriado.InserirFeriadoAnoViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-6 mb-1">
+            @Html.LabelFor(model => model.NovoFeriadoID, model => model.NovoFeriadoID, new { @for = "NovoFeriadoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.NovoFeriadoID, Model.Feriados, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.NovoFeriadoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-6 mb-1">
+            @Html.LabelFor(model => model.Data, model => model.Data, new { @for = "Data" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.Data, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Data, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 mb-1">
+            @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Data" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = 4, cols = 4 })
+                @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</div>

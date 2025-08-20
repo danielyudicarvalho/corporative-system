@@ -1,0 +1,32 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.NovaFichaArtViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="form-group">
+    @if (Model.Art != null && Model.Art.EhValido)
+    {
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Tipo</th>
+                    <th>Contratante</th>
+                    <th>Situação</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td width="10%" class="text-center">@Model.Art.Numero</td>
+                    <td>@Model.Art.TipoArtValorID.Descricao()</td>
+                    <td>@string.Format("{0}", Model.Art.Contratantes.Count > 1 ? string.Join(", ", Model.Art.Contratantes.AsEnumerable().Select(c => new { Contratante = string.Format("{0} - {1}", c.CpfCnpjContratante.FormatarIeCpfCnpj(), c.NomeContratante) })) : string.Format("{0} - {1}", Model.Art.Contratantes.First().CpfCnpjContratante.FormatarIeCpfCnpj(), Model.Art.Contratantes.First().NomeContratante))</td>
+                    <td>@Model.Art.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.HiddenFor(x => x.Art.ArtID)
+                        <button class="btn btn-primary" type="submit" name="Gerar">Gerar</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    }
+</div>

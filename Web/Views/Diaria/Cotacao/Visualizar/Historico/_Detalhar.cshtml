@@ -1,0 +1,31 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Diaria.Cotacao.VisualizarDiariaCotacaoHistoricoViewModel
+
+<div class="row">
+    <div class="col-md-@string.Format("{0}", !string.IsNullOrEmpty(Model.Motivo) || !string.IsNullOrEmpty(Model.Justificativa) ? "6": "12") form-group">
+        @Html.LabelFor(model => model.SituacaoValorID)
+        <div class="controls">
+            @Model.SituacaoValorID.Descricao()
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Motivo))
+    {
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.Motivo)
+            <div class="controls">
+                @Model.Motivo
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Justificativa))
+    {
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Justificativa)
+            <div class="controls">
+                @Html.Raw(Model.Justificativa)
+            </div>
+        </div>
+    }
+</div>

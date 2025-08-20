@@ -1,0 +1,58 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.Calendario.Manutencao.ConsultaCalendarioViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Calendarios.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Descrição</th>
+                <th>Data Início</th>
+                <th>Data Final</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var calendario in Model.Calendarios)
+            {
+                <tr>
+                    <td>@calendario.TipoCalendarioValorID.Descricao()</td>
+                    <td>@calendario.Descricao</td>
+                    <td>
+                        @calendario.DataInicio.ToShortDateString()
+
+                    </td>
+                    <td>
+                        @calendario.DataFim.ToShortDateString()
+
+                    </td>
+                    <td>@calendario.SituacaoValorID.Descricao()</td>
+
+                    <td class="text-center">
+
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new {id = calendario.CalendarioID})
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaPaginacao", "Calendario", new { Model.TipoCalendarioValorID, Model.DataInicio, Model.DataFim, Model.Descricao, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existe calendário para esta consulta!</strong>
+    <br />
+}

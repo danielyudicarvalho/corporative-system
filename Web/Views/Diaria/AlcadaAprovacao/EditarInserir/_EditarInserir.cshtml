@@ -1,0 +1,45 @@
+﻿@using Application.ViewModel.Diaria.AlcadaAprovacao.EditarInserir;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  EditarInserirDiariaAlcadaAprovacaoViewModel
+
+<div class="row">
+    <div class="col-md-6 form-group">
+        @Html.LabelFor(model => model.AreaID, model => model.AreaID, new { @for = "AreaID" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.AreaID, new SelectList(Model.Areas, "AreaID", "DescricaoComSigla"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.AreaID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-6 form-group">
+        @Html.LabelFor(model => model.TipoParticipacaoValorID, model => model.TipoParticipacaoValorID, new { @for = "TipoParticipacaoValorID" })
+        <div class="controls">
+            @Html.EnumDropDownListFor(model => model.TipoParticipacaoValorID, model => model.TipoParticipacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.TipoParticipacaoValorID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Aprovadores</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <button type="button" class="btn btn-info" data-toggle="modal" data-target="#modalAdicionarAprovador" title="Adicionar Aprovador">Adicionar</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group" id="divAprovadores">
+                            @Html.Partial("~/Views/Diaria/AlcadaAprovacao/EditarInserir/_Aprovadores.cshtml", Model)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

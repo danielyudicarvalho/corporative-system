@@ -1,0 +1,39 @@
+﻿@using Commons.Util;
+
+@model Application.ViewModel.Base.MensagemViewModel
+@{
+    if (Model.PossuiMensagens)
+    {
+        if (!Model.EhMensagemPartialView || (!Model.ViewRequisitouMensagem && Model.EhMensagemPartialView))
+        {
+            foreach (var mensagem in Model.ObterMensagens())
+            {
+                var tipoMensagem = "secondary";
+
+                switch (mensagem.Tipo)
+                {
+                    case ETipoMensagem.ERRO:
+                    case ETipoMensagem.ERRO_DE_VALIDAÇÃO:
+                        tipoMensagem = "error";
+                        break;
+                    case ETipoMensagem.SUCESSO:
+                        tipoMensagem = "success";
+                        break;
+                    case ETipoMensagem.INFORMATIVO:
+                        tipoMensagem = "info";
+                        break;
+                    case ETipoMensagem.AVISO:
+                        tipoMensagem = "warnnig";
+                        break;
+                }
+
+                <script type="text/javascript" on-content-loaded="true">
+                        try {
+                            toastr["@tipoMensagem"]("@mensagem.Texto");
+                        } catch (e) {
+                        }
+                </script>
+            }
+        }
+    }
+}

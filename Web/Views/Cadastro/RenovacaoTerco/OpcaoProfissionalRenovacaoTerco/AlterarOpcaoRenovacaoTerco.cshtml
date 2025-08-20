@@ -1,0 +1,30 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.RenovacaoTerco.OpcaoProfissionalRenovacaoTerco.OpcaoProfissionalRenovacaoTercoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">ALTERAR @Model.TipoOpcaoValorID.Descricao()</h3>
+    </div>
+</div>
+
+@using (Html.BeginForm("AlterarOpcaoRenovacaoTerco", "OpcaoProfissionalRenovacaoTerco", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        @Html.Partial("~/Views/Cadastro/RenovacaoTerco/OpcaoProfissionalRenovacaoTerco/_OpcaoRenovacaoTerco.cshtml", Model)
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <input type="submit" value="@Model.labelBtnSalvar" class="btn btn-primary" />
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Cadastro/RenovacaoTerco/Opcao.js"))
+}

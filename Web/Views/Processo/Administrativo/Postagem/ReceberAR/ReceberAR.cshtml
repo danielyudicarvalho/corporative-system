@@ -1,0 +1,177 @@
+﻿@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.Administrativo.Postagem.AR.ReceberARProcessoAdmViewModel
+
+<link href="@Url.Content("~/Content/bootstrap-fileinput/css/fileinput.css")" rel="stylesheet" />
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Receber AR - Processo Administrativo <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("ReceberAR", "ProcessoAdmPostagem", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ProcessoAdmPostagemID)
+    @Html.HiddenFor(model => model.NumeroAR)
+    @Html.HiddenFor(model => model.DataCadastroAR)
+    @Html.HiddenFor(model => model.NumeroProtocoloFormatado)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">AR</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="col-md-6 form-group">
+                                    @Html.LabelFor(model => model.NumeroAR)
+                                    <div class="controls">
+                                        @Model.NumeroAR
+                                    </div>
+                                </div>
+                                <div class="col-md-6 form-group">
+                                    @Html.LabelFor(model => model.DataCadastroAR)
+                                    <div class="controls">
+                                        @Model.DataCadastroAR.ToShortDateString()
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.RecebeuAR, model => model.RecebeuAR, new { @for = "RecebeuAR" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.RecebeuAR, model => model.RecebeuAR, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.RecebeuAR, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4" id="divDataRecebimento" style="@string.Format("{0}", Model.RecebeuAR == EBoleano.SIM ? string.Empty : "display:none;")">
+                @Html.LabelFor(model => model.DataRecebimento, model => model.DataRecebimento, new { @for = "DataRecebimento" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataRecebimento, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataRecebimento, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4" id="divDataDevolucao" style="@string.Format("{0}", Model.RecebeuAR == EBoleano.NÃO ? string.Empty : "display:none;")">
+                @Html.LabelFor(model => model.DataDevolucao, model => model.DataDevolucao, new { @for = "DataDevolucao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataDevolucao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataDevolucao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row" id="divMotivos" style="@string.Format("{0}", Model.RecebeuAR == EBoleano.NÃO ? string.Empty : "display:none;")">
+            <div class="form-group col-md-12">
+                @Html.Label("Selecione o(s) Motivo(s):", new { @class = "label-form" })
+                <div class="controls">
+                    <div class="btn-group" data-toggle="buttons">
+                        @foreach (var item in Model.Motivos)
+                        {
+                            var foiSelecionado = Model.MotivosDevolucao.Any(x => x == int.Parse(item.Value));
+
+                            <label class="btn btn-default btn-xs labelMotivo @string.Format("{0}", foiSelecionado ? "active" : string.Empty)">
+                                <input type="checkbox" name="MotivosDevolucao" class="checkboxMotivo" value="@item.Value" @string.Format("{0}", foiSelecionado ? "checked" : string.Empty)>
+                                <span class="glyphicon glyphicon-ok"></span>
+                                @item.Text
+                            </label>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <input id="Arquivo" name="Arquivo" type="file" class="file-loading fileinputuploadautomatico" accept="image/*, application/pdf">
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                @Html.ActionLink("Cancelar", "Visualizar", "ProcessoAdmPostagem", new { id = Model.ProcessoAdmPostagemID }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    @Content.Calendario("DataRecebimento", Url)
+    @Content.Calendario("DataDevolucao", Url)
+
+    <script type="text/javascript">
+        $(".btn").tooltip();
+
+        $("#Arquivo").fileinput(
+            {
+                language: "pt-BR",
+                maxFileCount: 1,
+                uploadUrl: '@Url.Action("UploadAnexoReceberAR", "ProcessoAdmPostagem")',
+                showUpload: true,
+                showRemove: true,
+                maxFileSize: 1024,
+                allowedFileExtensions: obterExtensoesAnexo()
+            }).on('filesuccessremove', function(event) {
+            $.getJSON('@Url.Action("RemoverAnexo", "ProcessoAdmPostagem")',function(data) {
+                if (data.status === "OK") return;
+            });
+            });
+
+        $('.fileinput-remove').on('click', function() {
+            $.getJSON('@Url.Action("RemoverAnexo", "ProcessoAdmPostagem")',function(data) {
+                if (data.status === "OK") return;
+            });
+        });
+
+        $(document).on("click", "#btnSalvar", function () {
+            $('#btnSalvarSubmit').click();
+        });
+        $(document).on("change", "#RecebeuAR", function () {
+            var selected = $(this).val();
+            if (selected == null || selected == '') {
+                $("#divDataDevolucao").hide();
+                $("#divDataRecebimento").hide();
+                $("#divMotivos").hide();
+                $("#divAnexos").hide();
+
+                $("#DataDevolucao").val("");
+                $("#DataRecebimento").val("");
+                $('.labelMotivo').removeClass('active');
+                $('.checkboxMotivo').removeAttr('checked');
+                return;
+            }
+
+            if (selected == '@((int)EBoleano.SIM)') {
+                $("#divDataDevolucao").val("");
+
+                $("#divDataRecebimento").show();
+                $("#divDataDevolucao").hide();
+                $("#divMotivos").hide();
+                $("#divAnexos").show();
+
+                // limpa motivos
+                $('.labelMotivo').removeClass('active');
+                $('.checkboxMotivo').removeAttr('checked');
+            }
+            else {
+                $("#divDataRecebimento").val("");
+                $("#divDataRecebimento").hide();
+                $("#divDataDevolucao").show();
+                $("#divMotivos").show();
+                $("#divAnexos").hide();
+            }
+        });
+    </script>
+}

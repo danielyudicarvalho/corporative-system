@@ -1,0 +1,99 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Art
+@using MVC.Helpers;
+@model Application.ViewModel.Art.PesquisaArtViewModel
+@{
+    Layout = null;
+}
+
+@if (Model.Arts.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Profissional</th>
+                <th>Contratada</th>
+                <th>Contratante</th>
+                <th>Tipo de ART</th>
+                <th>Títulos</th>
+                <th>Data Conclusão</th>
+                <th>Data Cadastro</th>
+                <th>Situação</th>
+                <th style="width:145px"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var art in Model.Arts)
+            {
+                var idlinha = string.Format("tr_{0}", art.ArtID);
+                var tipoArt = string.Format("{0}{1}", art.TipoArtValorID.Descricao(), art.ArtComplementarID.HasValue && art.ArtSubstituidaID.HasValue ? " / Complementar à Nº " + art.NumeroArtComplementar + " / Substituição a Nº " + art.NumeroArtSubstituida : art.ArtComplementarID.HasValue ? " / Complementar à Nº " + art.NumeroArtComplementar : !string.IsNullOrEmpty(art.NumeroArtSubstituida) ? " / Substituição a Nº " + art.NumeroArtSubstituida : string.Empty);
+
+                <tr id="@idlinha">
+                    <td>@art.NumeroArtFormatado</td>
+                    <td>@string.Format("{0} - {1}", art.CpfProfissional.FormatarCPF(), art.NomeProfissional)</td>
+                    <td>@art.ObterDadosContratada()</td>
+                    <td>@string.Format("{0} - {1}", art.CpfCnpjContratante.FormatarIeCpfCnpj(), art.NomeContratante)</td>
+                    <td>@string.Format("{0} {1}", tipoArt, art.EhAposteriori ? "(A Posteriori)" : string.Empty)</td>
+                    <td>@Html.Raw(art.TitulosStr)</td>
+                    <td>@art.DataConclusao.DateToStr()</td>
+                    <td>@art.DataCadastro.ToShortDateString()</td>
+                    <td>@art.SituacaoValorID.Descricao() @(!string.IsNullOrEmpty(art.NumeroSubstituta) ? " por Nº " + art.NumeroSubstituta : "")</td>
+                    <td class="text-center">
+                        @if (art.PermiteImpressaoDeDocumentos && Model.TemPermissao("Imprimir", "Art"))
+                        {
+                            @Html.RawActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone()).ToString(), "ImpressaoDocumentacao", "Art", new { id = art.ArtID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Impressão de Documentos", target = "_blank" })
+                        }
+                        @Html.RawActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone()).ToString(), "VisualizarDetalhado", "Art", new { id = art.ArtID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar", target = "_blank" })
+                        <button class="btn btn-default" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacoesArt{0}", art.ArtID)" title="Expandir Informações" aria-expanded="false" aria-controls="@string.Format("trInformacoesArt{0}", art.ArtID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInformacoesArt{0}", art.ArtID)">
+                    <td colspan="10">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    @if (Model.Arts.Any(x => x.TipoArtValorID == ETipoArt.OBRA_SERVIÇO))
+                                    {
+                                        <th>Proprietário</th>
+                                    }
+
+                                    <th>Endereços da Obra</th>
+                                    <th>Atividades</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    @if (Model.Arts.Any(x => x.TipoArtValorID == ETipoArt.OBRA_SERVIÇO))
+                                    {
+                                        <td>@art.Proprietario</td>
+                                    }
+
+                                    <td>@Html.Partial("~/Views/Art/Consulta/_EnderecosObra.cshtml", art)</td>
+                                    <td>@Html.Partial("~/Views/Art/Consulta/_Atividades.cshtml", art)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("Filtrar", "ConsultaArt", new { Model.Numero, Model.CpfProfissional, Model.SituacaoValorID, Model.TipoArtValorID, Model.NomeProfissional, Model.NumeroRegistroVistoProfissional, Model.CpfCnpjContratante, Model.NomeContratante, Model.CnpjContratada, Model.NomeContratada, Model.Logradouro,Model.NumeroLogradouro,Model.Bairro, Model.UFID, Model.MunicipioID,Model.CpfCnpjProprietario,Model.NomeProprietario, Model.AtividadeArtID, Model.TipoObraServicoArtID, Model.DataConclusaoInicial, Model.DataConclusaoFinal, Model.EhAposteriori, Model.NumeroConvenio, paginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

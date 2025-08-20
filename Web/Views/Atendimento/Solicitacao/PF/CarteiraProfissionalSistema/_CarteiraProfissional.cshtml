@@ -1,0 +1,64 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@model Application.ViewModel.Atendimento.Solicitacao.PF.CarteiraProfissional.CarteiraProfissionalSistemaViewModel
+@{
+    Layout = null;
+}
+
+@using (Ajax.BeginForm("SalvarInformacoesCarteira", "CarteiraProfissionalSistema", new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "limpar", UpdateTargetId = "resultadoPesquisa" }, new { id = "formCarteiraProfissional" }))
+{
+    @Html.HiddenFor(model => model.ProcessoID)
+    @Html.HiddenFor(model => model.TipoCarteira)
+
+    <div class="row-fluid">
+        <div class="row">
+            @switch (Model.TipoCarteira)
+            {
+                case ETipoCarteiraProfissional.Confecção:
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DataConfeccao, model => model.DataConfeccao, new { @for = "DataConfeccao" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.DataConfeccao, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataConfeccao, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    break;
+                case ETipoCarteiraProfissional.Entrega:
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DataEntrega, model => model.DataEntrega, new { @for = "DataEntrega" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.DataEntrega, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataEntrega, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    break;
+                case ETipoCarteiraProfissional.EnvioInspetoria:
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DataEnvioInspetoria, model => model.DataEnvioInspetoria, new { @for = "DataEnvioInspetoria" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.DataEnvioInspetoria, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataEnvioInspetoria, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-8 form-group">
+                        @Html.LabelFor(model => model.MunicipioInspetoriaID, model => model.MunicipioInspetoriaID, new { @for = "MunicipioInspetoriaID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.MunicipioInspetoriaID, Model.Municipios, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.MunicipioInspetoriaID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    break;
+                case ETipoCarteiraProfissional.Devolução:
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DataDevolucao, model => model.DataDevolucao, new { @for = "DataDevolucao" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.DataDevolucao, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataDevolucao, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    break;
+            }
+        </div>
+    </div>
+}

@@ -1,0 +1,36 @@
+﻿@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.Pessoa.Simplificada.PessoaSimplificadaPJViewModel
+
+<div class="page-header">
+    <h3>Editar Pessoa Jurídica</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("EditarPJ", "PessoaSimplificada", FormMethod.Post, new { role = "formManual", id = "formEditarPjSimplificada" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.PessoaID)
+    @Html.HiddenFor(model => model.Cnpj)
+
+<div class="row-fluid">
+    @Html.Partial("~/Views/Cadastro/Pessoa/Simplificada/PJ/_EditarOuInserir.cshtml", Model)
+    @Html.Partial("~/Views/Cadastro/Pessoa/Simplificada/Telefone/_TelefoneEditar.cshtml", Model)
+    @Html.Partial("~/Views/Cadastro/Pessoa/Simplificada/Endereco/_EnderecoEditar.cshtml", Model)
+    <div class="row">
+        <div class="col-md-4 form-group">
+            <div class="controls">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                @Html.ActionLink("Cancelar", "Index", "PessoaSimplificada", false, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+</div>
+}
+@Html.Partial("~/Views/Cadastro/Pessoa/Simplificada/Endereco/_EnderecoModal.cshtml")
+@Html.Partial("~/Views/Cadastro/Pessoa/Simplificada/Telefone/_TelefoneModal.cshtml")
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Cadastro/PessoaSimplificada/Editar.js"))
+}

@@ -1,0 +1,69 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Atendimento.Solicitacao.PF.SolicitacaoPFViewModel
+
+<div class="page-header">
+    <h3>Solicitação de Serviço Pessoa Física > Requerimento de Excepcionalidade</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("RequerimentoExcepcionalidade", "SolicitacaoPF", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.Solicitacao.SolicitacaoID)
+
+    <div class="row-fluid">
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PF/_Solicitante.cshtml", Model)
+        @Html.Action("ExibirGeDocAjudaPorServico", "ProcedimentoOuManual", new { id = Model.ServicoID })
+
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.PessoaJuridicaExcepcionalidadeID, model => model.PessoaJuridicaExcepcionalidadeID, new { @for = "PessoaJuridicaExcepcionalidadeID", @class = "control-label" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.PessoaJuridicaExcepcionalidadeID, Model.PessoasJuridicas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.PessoaJuridicaExcepcionalidadeID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.JustificativaExcepcionalidade, model => model.JustificativaExcepcionalidade, new { @for = "JustificativaExcepcionalidade", @class = "control-label" }) <span style="display: inline-block; font-size: 0.8em" id="JustificativaExcepcionalidadeCounter">(<i>@string.Format("{0}", 500 - (Model.JustificativaExcepcionalidade ?? string.Empty).Length)</i> caracteres restantes)</span>
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.JustificativaExcepcionalidade, new { @class = "form-control", maxlength = 500, rows = 4, cols = 4, onkeypress = "window.Contador(this)", onkeyup = "window.Contador(this)" })
+                    @Html.ValidationMessageFor(model => model.JustificativaExcepcionalidade, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                <input type="submit" value="Salvar e Avançar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "SolicitacaoPF", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#PessoaJuridicaExcepcionalidadeID").select2({
+                language: "pt-BR",
+                placeholder: "Pesquise a Empresa por CNPJ/Nome/E-mail",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: window.contentRoot + "SolicitacaoPF/Select2QueryPessoaJuridica",
+                    dataType: 'json',
+                    delay: 1500,
+                    data: function (params) {
+                        return { q: params.term, page: params.page };
+                    },
+                    processResults: function (data, page) {
+                        return { results: data };
+                    },
+                    cache: true
+                }
+            });
+        });
+    </script>
+}

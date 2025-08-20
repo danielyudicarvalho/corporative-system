@@ -1,0 +1,78 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.ProcessoViewModel
+@{
+    Layout = null;
+}
+
+<br />
+<div class="col-md-12 form-group" style="padding-left: 0;">
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            <h3 class="panel-title">Solicitação</h3>
+        </div>
+        <div class="panel-body">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        @if (Model.EhFuncionarioCrea)
+                        {
+                            <th>Responsável</th>
+                        }
+                        <th>Situação</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var situacao in Model.Processo.Solicitacao.Situacoes)
+                    {
+                        <tr>
+                            @if (Model.EhFuncionarioCrea)
+                            {
+                                <td>@situacao.Usuario.PessoaFisica.Nome</td>
+                            }
+
+                            <td>@situacao.SituacaoValorID.Descricao()</td>
+                            <td class="text-center">@situacao.DataCadastro</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            <h3 class="panel-title">Processo</h3>
+        </div>
+        <div class="panel-body">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        @if (Model.EhFuncionarioCrea)
+                        {
+                            <th>Responsável</th>
+                        }
+
+                        <th>Situação</th>
+                        <th>Câmara</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var situacao in Model.Processo.Historico)
+                    {
+                        <tr>
+                            @if (Model.EhFuncionarioCrea)
+                            {
+                                <td>@situacao.Usuario.PessoaFisica.Nome</td>
+                            }
+
+                            <td>@situacao.SituacaoValorID.Descricao()</td>
+                            <td>@string.Format("{0}", situacao.AreaID.HasValue ? situacao.Camara.DescricaoComSigla : string.Empty) </td>
+                            <td class="text-center">@situacao.DataCadastro</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

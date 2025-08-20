@@ -1,0 +1,27 @@
+﻿@using Commons.Util;
+@model Domain.Logic.Entities.Fiscalizacao.FichaVisita.AtividadeResponsavelFichaVisita
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@{
+    string arts = string.Empty;
+    if (Model.ArtsRrtsAtividadeResponsavelFichaVisita != null && Model.ArtsRrtsAtividadeResponsavelFichaVisita.Any())
+    {
+        foreach (var a in Model.ArtsRrtsAtividadeResponsavelFichaVisita.OrderBy(x => x.ArtRrtAtividadeResponsavelFichaVisitaID))
+        {
+            if (a.Art != null)
+            {
+                arts += string.Format("<span class='badge' data-toggle='tooltip' data-lacement='top' title='{1}'>{0}</span>&nbsp;", a.NumeroArtRrt, a.Art != null ? a.Art.TipoArtValorID.Descricao() : string.Empty);
+            }
+            else
+            {
+                arts += string.Format("<span class='badge' >{0}</span>&nbsp;", a.NumeroArtRrt);
+            }
+        }
+    }
+}
+<div id="@string.Format("dvtableartrrt{0}", Model.AtividadeResponsavelFichaVisitaID)">
+    @Html.Raw(arts)
+</div>

@@ -1,0 +1,17 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Atendimento.Certidao.PF.ImprimirCertidaoComRegistroAtestadoViewModel
+<div class="col-md-12  form-group">
+
+    @if (Model.SumarioAnexoID == null && Model.EhValido)
+    {
+        var icone = EIcone.GLYPHICON__GLYPHICON_WRENCH.MontarIcone("big") + " " + EIcone.fa__fa_file_pdf_o.MontarIcone("big");
+        @Ajax.RawAjaxActionLink(icone, "SalvarPdfCatDigital", "CertidaoPF", new { id = Model.CertidaoPessoaFisicaID, numero = Model.Numero }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvResultado", OnFailure = "error" }, new { @class = "btn btn-success btn-lg", data_toggle = "tooltip", data_placement = "top", title = "Gerar PDF" })
+    }
+    else if (Model.SumarioAnexoID.HasValue && Model.EhValido)
+    {
+        <iframe src="@Url.Action("PdfPorArquivoID", "Anexo", new {arquivoID = Model.ArquivoID})" style="width: 100%; overflow: no-display;" height="500"></iframe>
+    }
+
+</div>

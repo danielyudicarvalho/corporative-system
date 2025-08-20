@@ -1,0 +1,19 @@
+﻿@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaReembolsoViewModel
+@using System.Text.RegularExpressions
+
+@using (Html.BeginFiltro("Detalhar", "primary", false, false))
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Justificativa:")
+            <div class="controls" style="white-space: pre-line;">
+                @Html.Raw(Model.Justificativa != null ? Regex.Replace(Model.Justificativa, @"(?<!n)\. ", ".<br />") : "")
+            </div>
+        </div>
+    </div>
+
+    @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/Reembolso/Detalhar/_Pagamento.cshtml", Model)
+    @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/Reembolso/Detalhar/_Autorizacao.cshtml", Model)
+    @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/Reembolso/Detalhar/_Analise.cshtml", Model)
+    @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/Reembolso/Detalhar/_Historicos.cshtml", Model)
+}

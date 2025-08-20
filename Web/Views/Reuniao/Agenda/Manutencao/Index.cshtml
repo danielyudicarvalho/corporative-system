@@ -1,0 +1,93 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Reuniao.Agenda.Manutencao.ConsultaAgendaReuniaoViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Agenda de Reunião</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaPaginacao", "AgendaReuniao", new { PaginaAtual = 1 }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "finalizarRequisicaoAjax" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.FinalidadeValorID, new { @for = "FinalidadeValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.FinalidadeValorID, model => model.FinalidadeValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.FinalidadeValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.Numero, new { @for = "Numero" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Numero, new { @class = "form-control inteiro" })
+                        @Html.ValidationMessageFor(model => model.Numero, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.Exercicio, new { @for = "Exercicio" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Exercicio, new { @class = "form-control inteiro" })
+                        @Html.ValidationMessageFor(model => model.Exercicio, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicio, new { @for = "DataInicio" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicio, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFim, new { @for = "DataFim" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFim, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFim, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="controls">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="form-group">
+    <div class="btn-toolbar">
+        @Html.PermissaoActionLink("Nova", Model.PermissoesPagina, EOperacao.INCLUIR, null, new { @class = "btn btn-info btnTooltip", title = "Agendar Reunião" })
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicio", Url)
+    @Content.Calendario("DataFim", Url)
+    <script type="text/javascript">
+        $(document).on("focus", ".inteiro", function () {
+            $(this).keypress(somenteNumeros);
+        });
+    </script>
+}

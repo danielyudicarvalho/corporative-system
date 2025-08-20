@@ -1,0 +1,41 @@
+﻿@model Application.ViewModel.Reuniao.Votacao.ConfirmarPresencaViewModel
+
+<div id="confirmar-presenca-modal" class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Confirmar presença</h4>
+            </div>
+            @using (Ajax.BeginForm("ConfirmarPresenca", "Reuniao", null, new AjaxOptions
+            {
+                InsertionMode = InsertionMode.Replace,
+                HttpMethod = "POST",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnFailure = "error",
+                OnSuccess = "finalizarConfirmar",
+            }, new { id = "frmConfirmar" }))
+            {
+                @Html.HiddenFor(x => x.Codigo)
+
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                @Html.LabelFor(x => x.Senha, x => x.Senha, new { @for = "Senha" })
+                                <div class="controls">
+                                    @Html.PasswordFor(model => model.Senha , new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.Senha, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

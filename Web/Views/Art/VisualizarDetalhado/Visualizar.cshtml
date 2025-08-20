@@ -1,0 +1,28 @@
+﻿@using Application.ViewModel.Art.Visualizar
+@using MVC.Helpers;
+@model VisualizarArtViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar ART</h3>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        @Apresentar(Model)
+
+        <div class="col-md-12">
+            @Html.BotaoVoltar()
+        </div>
+    </div>
+</div>
+
+@helper Apresentar(VisualizarArtViewModel art)
+{
+   Html.RenderPartial("~/Views/ART/VisualizarDetalhado/_Visualizar.cshtml", art);
+
+    if (art.ArtSubstituida != null)
+    {
+        @Apresentar(art.ArtSubstituida)
+    }
+}

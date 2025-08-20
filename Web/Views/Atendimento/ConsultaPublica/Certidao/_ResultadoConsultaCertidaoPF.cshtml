@@ -1,0 +1,291 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@model  Application.ViewModel.Atendimento.Certidao.ConsultaPublicaCertidaoViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    @if (Model.TipoCertidao == ETipoCertidao.FÍSICA && Model.CertidaoPessoaFisica != null)
+    {
+        <div class="row">
+            <div class="form-group col-md-4">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Número</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.CertidaoPessoaFisica.CertidaoPessoaFisicaID.ToString().PadLeft(13, '0')
+                    </div>
+                </div>
+            </div>
+
+            @if (!Model.CertidaoPessoaFisica.EhCat)
+            {
+                <div class="form-group col-md-4">
+                    <div class="panel @(Model.CertidaoPessoaFisica.EstaValida ? "panel-primary" : "panel-danger")">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Data de Validade</h3>
+                        </div>
+                        <div class="panel-body">
+                            @Model.CertidaoPessoaFisica.DataValidade.DateToStr()
+                            @if (!Model.CertidaoPessoaFisica.EstaValida)
+                            {
+                                <b>(VENCIDA)</b>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="form-group col-md-4">
+                <div class="panel @(Model.CertidaoPessoaFisica.SituacaoValorID == ESituacaoCertidaoPessoaFisica.ATIVA ? "panel-primary" : "panel-danger")">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Situação</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.CertidaoPessoaFisica.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Profissional do Sistema</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="col-md-6 form-group">
+                                    @Html.Label("Nome:")
+                                    <div class="controls">
+                                        @Model.CertidaoPessoaFisica.Nome
+                                    </div>
+                                </div>
+                                <div class="col-md-2 form-group">
+                                    @Html.Label("Visto:")
+                                    <div class="controls">
+                                        @Model.CertidaoPessoaFisica.NumeroVisto
+                                    </div>
+                                </div>
+                                <div class="col-md-2 form-group">
+                                    @Html.Label("Registro:")
+                                    <div class="controls">
+                                        @string.Format("{0} / {1}", Model.CertidaoPessoaFisica.NumeroRegistro, Model.CertidaoPessoaFisica.UFRegistroValorID.Descricao())
+                                    </div>
+                                </div>
+                                <div class="col-md-2 form-group">
+                                    @Html.Label("RNP:")
+                                    <div class="controls">
+                                        @Model.CertidaoPessoaFisica.RegistroNacionalProfissional
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Tipo da Certidão:")
+                                    <div class="controls">
+                                        @Model.CertidaoPessoaFisica.TipoCertidaoPFValorID.Descricao()
+                                    </div>
+                                </div>
+                                <div class="col-md-8 form-group">
+                                    @Html.Label("Títulos:")
+                                    <div class="controls">
+                                        @Model.CertidaoPessoaFisica.Titulo
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        if (new[] { ETipoCertidaoPF.Acervo_Técnico_com_registro, ETipoCertidaoPF.Acervo_Técnico_sem_registro }.Contains(Model.CertidaoPessoaFisica.TipoCertidaoPFValorID))
+        {
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">ART's</h3>
+                        </div>
+                        <div class="panel-body">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Número</th>
+                                        <th>Tipo de ART</th>
+                                        <th>Registrada em</th>
+                                        <th>Baixada em</th>
+                                        <th>Observações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.CertidaoPessoaFisica.Cats)
+                                    {
+                                        <tr>
+                                            <td class="text-center">@item.Numero</td>
+                                            <td>@item.Tipo</td>
+                                            <td class="text-center">@item.DataRegistro.DateToStr()</td>
+                                            <td class="text-center">@item.DataBaixa.DateToStr()</td>
+                                            <td>@item.Observacao</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            if (Model.CertidaoPessoaFisica.TipoCertidaoPFValorID == ETipoCertidaoPF.Acervo_Técnico_com_registro)
+            {
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        <div class="panel panel-primary">
+                            <div class="panel-heading">
+                                <h3 class="panel-title">Informações do Registro</h3>
+                            </div>
+                            <div class="panel-body">
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Selo Inicial:")
+                                    <div class="controls">
+                                        @Model.CertidaoPessoaFisica.SeloInicial
+                                    </div>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Selo Final:")
+                                    <div class="controls">
+                                        @Model.CertidaoPessoaFisica.SeloFinal
+                                    </div>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Total de Páginas:")
+                                    <div class="controls">
+                                        @((Model.CertidaoPessoaFisica.SeloFinal + 1) - Model.CertidaoPessoaFisica.SeloInicial)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Código de Controle da Certidão</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.CertidaoPessoaFisica.Numero.ToString().ToUpper()
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (Model.TipoCertidao == ETipoCertidao.JURÍDICA && Model.CertidaoPessoaJuridica != null)
+    {
+        <div class="row">
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Código de Controle da Certidão</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.CertidaoPessoaJuridica.Numero.ToString().ToUpper()
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Número</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.CertidaoPessoaJuridica.CertidaoPessoaJuridicaID.ToString().PadLeft(13, '0')
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                <div class="panel @(Model.CertidaoPessoaJuridica.EstaValida ? "panel-primary" : "panel-danger")">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Data de Validade</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.CertidaoPessoaJuridica.DataValidade.DateToStr()
+                        @if (!Model.CertidaoPessoaJuridica.EstaValida)
+                        {
+                            <b>(VENCIDA)</b>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Pessoa Jurídica</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="col-md-8 form-group">
+                                    @Html.Label("Razão Social:")
+                                    <div class="controls">
+                                        @Model.CertidaoPessoaJuridica.RazaoSocial
+                                    </div>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Tipo da Certidão:")
+                                    <div class="controls">
+                                        @Model.CertidaoPessoaJuridica.TipoCertidaoPJValorID.Descricao()
+                                    </div>
+                                </div>
+                                <div class="col-md-12 form-group">
+                                    @Html.Label("Objeto Social:")
+                                    <div class="controls">
+                                        @Model.CertidaoPessoaJuridica.ObjetoSocial
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 form-group">
+                                    <div class="panel panel-primary">
+                                        <div class="panel-heading">
+                                            <h3 class="panel-title">Atividades Econômicas</h3>
+                                        </div>
+                                        <div class="panel-body">
+                                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>CNAE</th>
+                                                        <th>Atividade Primária</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var item in Model.CertidaoPessoaJuridica.AtividadesEconomicas)
+                                                    {
+                                                        <tr>
+                                                            <td>@item.Denominacao</td>
+                                                            <td class="text-center">@item.AtividadePrimaria.SimNao()</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

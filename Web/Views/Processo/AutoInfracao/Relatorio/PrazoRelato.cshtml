@@ -1,0 +1,153 @@
+﻿@using System.Web.Mvc.Html;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers
+@model  Application.ViewModel.Processo.AutoInfracao.Relatorio.ProcessoAIRelatadoViewModel
+
+<div class="page-header">
+    <h3>Relatório de Prazo de Processos Relatados</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("RelatorioProcessoPrazoRelato", "ProcessoAutoInfracao", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnFailure = "error",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NivelInstancia, new { @for = "NivelAcessoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.NivelInstancia, model => model.NivelInstancia, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NivelInstancia, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ProcessoInstanciaID, new { @for = "AreaOrigemID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ProcessoInstanciaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                        @Html.ValidationMessageFor(model => model.ProcessoInstanciaID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoProcesso, new { @for = "SituacaoProcesso" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoProcesso, model => model.SituacaoProcesso, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoProcesso, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicial, model => model.DataInicial, new { @for = "DataInicial" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataInicial, new { @class = "form-control data" })
+                        @Html.ValidationMessageFor(model => model.DataInicial, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFinal, model => model.DataFinal, new { @for = "DataFinal" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control data" })
+                        @Html.ValidationMessageFor(model => model.DataFinal, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.RelatorPessoaID, new { @for = "RelatorPessoaID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.RelatorPessoaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                        @Html.ValidationMessageFor(model => model.RelatorPessoaID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+
+        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+
+        if (Model.EhConselheiro)
+        {
+            @Html.ActionLink("Cancelar", "IndexRelatado", "ProcessoAutoInfracao", null, new { @class = "btn btn-default" })
+        }
+        else
+        {
+            @Html.ActionLink("Cancelar", "Index", "Home", null, new { @class = "btn btn-default" })
+        }
+    }
+}
+
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicial", Url)
+    @Content.Calendario("DataFinal", Url)
+
+    <script type="text/javascript">
+
+
+        $("#NivelInstancia").on("change", function () {
+            var selected = $(this).val();
+            var select = $('#ProcessoInstanciaID');
+            select.empty();
+            select.select2("val", "");
+
+            if (verificaValor(selected)) {
+                $.get(contentRoot + "ProcessoAutoInfracao/ObterTodasInstanciasAtivasPorNivelSelect2",
+                    { nivelInstancia: selected }).success(function (data) {
+                        select.select2({
+                            language: "pt-BR",
+                            placeholder: "Selecione...",
+                            allowClear: true,
+                            data: data
+                        }).select2("val", "");
+                        select.prop("disabled", false);
+                    });
+            } else
+                select.prop("disabled", true);
+        });
+
+
+        $(".data").on("change", function () {
+
+            var dataInicial = $('#DataInicial').val();
+            var dataFinal = $('#DataFinal').val();
+            var select = $('#RelatorPessoaID');
+
+            select.empty();
+            select.select2("val", "");
+
+            if (verificaValor(dataInicial) && verificaValor(dataFinal)) {
+
+                $.get(contentRoot + "ProcessoAutoInfracao/ObterProfissionaisRelatoresQuePossuamProcessosAiRelatadosNoPeriodoSelect2",
+                    { dataInicial: dataInicial, dataFinal: dataFinal }).success(function (data) {
+                        select.select2({
+                            language: "pt-BR",
+                            placeholder: "Selecione...",
+                            allowClear: true,
+                            data: data
+                        }).select2("val", "");
+                        select.prop("disabled", false);
+                    });
+            } else
+                select.prop("disabled", true);
+        });
+
+
+    </script>
+}
+

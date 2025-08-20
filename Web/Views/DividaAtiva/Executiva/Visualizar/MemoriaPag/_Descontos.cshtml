@@ -1,0 +1,41 @@
+﻿@model Application.ViewModel.DividaAtiva.Executiva.Visualizar.VisualizarDividaAtivaCobrancaExecFiscMemoriaPagViewModel
+
+@if (Model.Descontos.Any())
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Descontos</h3>
+                </div>
+                <div class="panel-body">
+                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                        <thead>
+                            <tr>
+                                <th>Motivo</th>
+                                <th>Justificativa</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var desconto in Model.Descontos.OrderBy(c => c.DataCadastro))
+                            {
+                                <tr>
+                                    <td>@desconto.DescricaoMotivo</td>
+                                    <td>@desconto.Justificativa</td>
+                                    <td class="text-right">@string.Format("{0:C}", desconto.ValorDesconto ?? 0)</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="2">Total</th>
+                                <th class="text-right">@Model.Descontos.Sum(d => d.ValorDesconto ?? 0).ToString("C")</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}

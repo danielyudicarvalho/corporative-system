@@ -1,0 +1,112 @@
+﻿@using MVC.Helpers
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.RespostaRelatoCamaraViewModel
+
+@using (Html.BeginForm("RespostaRelatoCamara", "Processo", FormMethod.Post, new { id = "formRespostaRelatoCamara" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Decisão da Câmara</h3>
+        </div>
+    </div>
+    @Html.HiddenFor(x => Model.ProcessoID)
+    @Html.HiddenFor(x => Model.HistoricoRelatoID)
+    @Html.HiddenFor(x => Model.AreaID)
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.Action("ApresentarMensagem", "Home")
+
+    @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_CabecalhoSolicitacao.cshtml", Model.Solicitacao)
+    <br /><br />
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.SituacaoValorID,model => model.SituacaoValorID, htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control select2" })
+                    @Html.ValidationMessageFor(model => model.SituacaoValorID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group" style="@(Model.SituacaoValorID == ESituacaoRelatoCamara.PEDIDO_VISTAS ? "": "display: none;")" id="divPedirVistas">
+                @Html.LabelFor(model => model.PessoaAreaID, model => model.PessoaAreaID, htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.PessoaAreaID, Model.Conselheiros, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.PessoaAreaID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-12 form-group" style="@(Model.SituacaoValorID == ESituacaoRelatoCamara.DILIGÊNCIA_INTERNA ? "": "display: none;")" id="divMotivo">
+                @Html.LabelFor(model => model.Motivo, model => model.Motivo, htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Motivo, new { @class = "form-control", row = "4" })
+                    @Html.ValidationMessageFor(model => model.Motivo, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Processo", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+    <div id="modal"></div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+    <script src="@Url.Content("~/Scripts/json2.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/json2.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#Motivo").ckeditor();
+
+            $(document).on("submit", "#formRespostaRelatoCamara", function () {
+                $("#Motivo").ckeditorGet().updateElement();
+            });
+        });
+
+        $("#SituacaoValorID").on("change", function () {
+            if (!verificaValor(this.value)) {
+                $("#divMotivo").hide("slow");
+                $("#Motivo").val("");
+                $("#divPedirVistas").hide("slow");
+                $("#PessoaAreaID").select2("val", "");
+                return;
+            }
+
+            switch (Number(this.value)) {
+                case @((int)ESituacaoRelatoCamara.DILIGÊNCIA_INTERNA):
+                    $("#divMotivo").show("slow");
+                    $("#divPedirVistas").hide("slow");
+                    $("#PessoaAreaID").select2("val", "");
+                    break;
+                case @((int)ESituacaoRelatoCamara.DEFERIDO):
+                case @((int)ESituacaoRelatoCamara.INDEFERIDO):
+                    $("#divMotivo").hide("slow");
+                    $("#Motivo").val("");
+                    $("#divPedirVistas").hide("slow");
+                    $("#PessoaAreaID").select2("val", "");
+                    break;
+                case @((int)ESituacaoRelatoCamara.PEDIDO_VISTAS):
+                    $("#divPedirVistas").show("slow");
+                    $("#divMotivo").hide("slow");
+                    $("#Motivo").val("");
+                    break;
+                default:
+                    $("#divMotivo").hide("slow");
+                    $("#Motivo").val("");
+                    $("#divPedirVistas").hide("slow");
+                    $("#PessoaAreaID").select2("val", "");
+                    break;
+            }
+        });
+    </script>
+}
+

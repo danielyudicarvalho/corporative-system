@@ -1,0 +1,34 @@
+﻿@using Application.ViewModel.Processo.Administrativo.ConsultaPublica;
+@using MVC.Helpers;
+@model  ConsultaPublicaProcessoPublicoInternoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.EhValido)
+{
+    var icone = "<span class=\"glyphicon glyphicon-print big\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-file\" aria-hidden=\"true\">";
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        @Ajax.RawAjaxActionLink(icone, "GerarPdfProcessoAdministrativoPorInteressado", "ConsultaPublica", new { processoAdministrativoID = Model.ProcessoAdministrativo.ProcessoAdministrativoID, numeroProtocolo = Model.NumeroProtocolo, cpfCnpj = Model.CpfCnpj }, new AjaxOptions
+                        {
+                            HttpMethod = "GET",
+                            UpdateTargetId = "divRelatorio",
+                            OnBegin = "iniciarRequisicaoAjax",
+                            OnComplete = "finalizarRequisicaoAjax",
+                            OnFailure = "error"
+                        }, new { @class = "btn btn-info btn-lg btn-block", title = "Gerar Pdf do Processo", data_toggle = "tooltip", data_placement = "rigth" })
+                    </div>
+                    <div class="panel-heading">Imprimir Processo</div>
+                </div>
+            </div>
+        </div>
+        @Html.Hidden("IdGuid",Model.ProcessoAdministrativo.IdGuid)
+        @Html.Partial("~/Views/Processo/Administrativo/Visualizar/_VisualizarDetalhado.cshtml", Model.ProcessoAdministrativo)
+    </div>
+    <div id="divRelatorio"></div>
+}

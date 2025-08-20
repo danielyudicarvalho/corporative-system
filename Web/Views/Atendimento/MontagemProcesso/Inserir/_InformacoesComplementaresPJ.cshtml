@@ -1,0 +1,150 @@
+﻿@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using Domain.Logic.Entities.Cadastro.PJ.Empresa;
+@model Application.ViewModel.Atendimento.MontagemProcesso.MontagemProcessoViewModel
+@*@{
+    bool ehEmpresaEspecial = (Model.Solicitacao.Pessoa as PessoaJuridica).TipoEmpresaValorID == (int)ETipoEmpresa.Empresa_Especial_no_Sistema_CREA__CONFEA;
+}*@
+
+@Html.Action("ApresentarMensagem", "Home")
+
+@Html.HiddenFor(x => x.ProcessoID)
+@Html.HiddenFor(x => x.AbaAtual)
+@if (EServicoPessoaJuridica.Regularização == (EServicoPessoaJuridica)Model.Solicitacao.ServicoID)
+{
+    EmpresaSistema es = Model.Solicitacao.Pessoa as EmpresaSistema;
+    <div class="row-fluid">
+        <div class="row">
+            @if (
+                //ehEmpresaEspecial || 
+                (es != null && new[] { ETipoEmpresaSistema.VISTO_LICITAÇÃO, ETipoEmpresaSistema.VISTO_OBRA__SERVIÇO }.Contains(es.TipoEmpresaSistemaValorID)))
+            {
+                <div class="col-md-4 form-group" style="padding-left: 0;">
+                    @Html.LabelFor(model => model.MontagemPessoaJuridicaViewModel.DataValidadeVisto, model => model.MontagemPessoaJuridicaViewModel.DataValidadeVisto, new { @for = "MontagemPessoaJuridicaViewModel_DataValidadeVisto" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.MontagemPessoaJuridicaViewModel.DataValidadeVisto, new { @class = "form-control", id = "MontagemPessoaJuridicaViewModel_DataValidadeVisto" })
+                        @Html.ValidationMessageFor(model => model.MontagemPessoaJuridicaViewModel.DataValidadeVisto, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                @Content.Calendario("MontagemPessoaJuridicaViewModel_DataValidadeVisto", Url)
+            }
+
+            <div class="form-group col-md-12" style="padding-left: 0;">
+                @Html.LabelFor(model => model.MontagemPessoaJuridicaViewModel.Restricao, model => model.MontagemPessoaJuridicaViewModel.Restricao)
+                <div class="controls">
+                    @Html.TextAreaFor(x => x.MontagemPessoaJuridicaViewModel.Restricao, new { rows = 3, @class = "form-control" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group" style="padding-left: 0;">
+                <div id="divInformacoesComplementaresResponsaveisTecnicos">
+                    @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_InformacoesComplementaresResponsaveisTecnicos.cshtml", Model)
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12" style="padding-left: 0;">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                <input type="button" value="Desfazer Alterações" class="btn btn-default btnDesfazerAlteracoes" />
+            </div>
+        </div>
+    </div>
+}
+@if (new[]
+{
+    EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços,
+    EServicoPessoaJuridica.Visto_para_Licitação,
+    EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica,
+    EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial,
+    EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial,
+    EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_Consórcio,
+    EServicoPessoaJuridica.Inclusão_de_Responsável_Técnico,
+    EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico,
+    EServicoPessoaJuridica.Reabilitação_de_Registro_de_Pessoa_Jurídica
+}.Contains((EServicoPessoaJuridica)Model.Solicitacao.ServicoID))
+{
+    <div class="row-fluid">
+        <div class="row">
+            @if (new[] { EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços, EServicoPessoaJuridica.Visto_para_Licitação }.Contains((EServicoPessoaJuridica)Model.Solicitacao.ServicoID))
+            {
+                <div class="form-group col-md-4" style="padding-left: 0;">
+                    @Html.LabelFor(model => model.MontagemPessoaJuridicaViewModel.UFRegistroID, model => model.MontagemPessoaJuridicaViewModel.UFRegistroID)
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.MontagemPessoaJuridicaViewModel.UFRegistroID, model => model.MontagemPessoaJuridicaViewModel.UFRegistroID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.MontagemPessoaJuridicaViewModel.UFRegistroID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.MontagemPessoaJuridicaViewModel.NumeroRegistro, model => model.MontagemPessoaJuridicaViewModel.NumeroRegistro)
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.MontagemPessoaJuridicaViewModel.NumeroRegistro, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.MontagemPessoaJuridicaViewModel.NumeroRegistro, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            }
+            @if(!new[]
+            {
+                EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico,
+                EServicoPessoaJuridica.Inclusão_de_Responsável_Técnico,
+                EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica
+            }.Contains((EServicoPessoaJuridica)Model.Solicitacao.ServicoID)
+            && (new[]
+            {
+                EServicoPessoaJuridica.Visto_para_Licitação,
+                EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços,
+                //EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial,
+                //EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial
+            }.Contains((EServicoPessoaJuridica)Model.Solicitacao.ServicoID)
+            //|| ehEmpresaEspecial
+                ))
+            {
+            <div class="col-md-4 form-group" style="padding-left: 0;">
+                @Html.LabelFor(model => model.MontagemPessoaJuridicaViewModel.DataValidadeVisto, model => model.MontagemPessoaJuridicaViewModel.DataValidadeVisto, new { @for = "MontagemPessoaJuridicaViewModel_DataValidadeVisto" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.MontagemPessoaJuridicaViewModel.DataValidadeVisto, new { @class = "form-control", id = "MontagemPessoaJuridicaViewModel_DataValidadeVisto" })
+                    @Html.ValidationMessageFor(model => model.MontagemPessoaJuridicaViewModel.DataValidadeVisto, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            @Content.Calendario("MontagemPessoaJuridicaViewModel_DataValidadeVisto", Url)
+            }
+        </div>
+    </div>
+    if (EServicoPessoaJuridica.Visto_para_Licitação != (EServicoPessoaJuridica)Model.Solicitacao.ServicoID)
+    {
+        <p>
+            <div class="row-fluid">
+                <div class="row">
+                    <div class="col-md-12 form-group" style="padding-left: 0;">
+                        @if (EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico == (EServicoPessoaJuridica)Model.Solicitacao.ServicoID)
+                        {
+                            <input type="button" class="btn btn-info" id="btnAdicionarNovoResponsavelTecnicoExclusao" title="Adicionar Novo Responsável Técnico" value="Adicionar" />
+                        }
+                        else
+                        {
+                            <input type="button" class="btn btn-info" id="btnAdicionarNovoResponsavelTecnico" title="Adicionar Novo Responsável Técnico" value="Adicionar" />
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="row-fluid">
+                <div class="row">
+                    <div class="col-md-12 form-group" style="padding-left: 0;">
+                        <div id="divInformacoesComplementaresResponsaveisTecnicos">
+                            @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_InformacoesComplementaresResponsaveisTecnicos.cshtml", Model)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </p>
+    }
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12" style="padding-left: 0;">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                <input type="button" value="Desfazer Alterações" class="btn btn-default btnDesfazerAlteracoes" />
+            </div>
+        </div>
+    </div>
+}

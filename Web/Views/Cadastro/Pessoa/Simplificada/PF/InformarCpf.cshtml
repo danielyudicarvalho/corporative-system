@@ -1,0 +1,44 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Cadastro.Pessoa.Simplificada.PF.PessoaFisicaSimplificadaViewModel
+
+<div class="page-header">
+    <h3>Informar CPF</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("InformarCpf", "PessoaSimplificada", FormMethod.Post, new { role = "formManual" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(x => x.Cpf, x => x.Cpf, new { @class = "control-label", @for = "Cnpj" })
+                <div class="controls form-inline">
+                    @Html.TextBoxFor(x => x.Cpf, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.Cpf, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <button type="submit" class="btn btn-primary"> Próximo @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                    @Html.ActionLink("Cancelar", "Index", "PessoaSimplificada", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $("#Cpf").mask("999.999.999-99");
+        }(window.jQuery, window, document));
+    </script>
+}

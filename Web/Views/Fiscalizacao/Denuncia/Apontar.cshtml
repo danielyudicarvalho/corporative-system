@@ -1,0 +1,117 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Denuncia.ApontarDenunciaFiscalizacaoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Apontar Denúncia Protocolo @Model.DenunciaFiscalizacao.Protocolo.ProtocoloFormatado</h3>
+    </div>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("ApontarDenuncia", "DenunciaFiscalizacao", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.DenunciaFiscalizacaoID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.DataOcorrencia, model => model.DataOcorrencia, new { @for = "DataOcorrencia" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataOcorrencia, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataOcorrencia, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4" id="divInformacoesFinalizado" style="@(Model.SituacaoValorID == ESituacaoApontarDenunciaFiscalizacao.FINALIZADO? string.Empty : "display:none;" )">
+                @Html.LabelFor(model => model.RealizouFiscalizacao, model => model.RealizouFiscalizacao, new { @for = "RealizouFiscalizacao" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.RealizouFiscalizacao, model => model.RealizouFiscalizacao, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.RealizouFiscalizacao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row" id="divFichaVisitaID" style="@string.Format("{0}", Model.RealizouFiscalizacao == EBoleano.SIM ? string.Empty : "display:none;" )">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.FichaVisitaID, model => model.FichaVisitaID, new { @for = "FichaVisitaID" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.FichaVisitaID, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.FichaVisitaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control", rows = 4 })
+                    @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                @Html.ActionLink("Cancelar", "Visualizar", "DenunciaFiscalizacao", new { id = Model.DenunciaFiscalizacaoID }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+    @Content.Calendario("DataOcorrencia", Url)
+
+    <script type="text/javascript">
+        $("#FichaVisitaID").keypress(somenteNumeros);
+        $("#Descricao").ckeditor();
+
+        $(document).on("change", "#SituacaoValorID", function () {
+            var selected = $(this).val();
+
+            switch (selected) {
+                case '@((int)ESituacaoApontarDenunciaFiscalizacao.FINALIZADO)':
+                    $('#divInformacoesFinalizado').show();
+                    break;
+                case '@((int)ESituacaoApontarDenunciaFiscalizacao.EM_ANDAMENTO)':
+                default:
+                    $('#RealizouFiscalizacao').select2('val', '');
+                    $('#FichaVisitaID').val('');
+                    $('#divInformacoesFinalizado').hide();
+                    $('#divFichaVisitaID').hide();
+                    break;
+            }
+        });
+        $(document).on("change", "#RealizouFiscalizacao", function () {
+            var selected = $(this).val();
+
+            switch (selected) {
+                case '@((int)EBoleano.SIM)':
+                    $('#divFichaVisitaID').show();
+                    break;
+                case '@((int)EBoleano.NÃO)':
+                default:
+                    $('#FichaVisitaID').val('');
+                    $('#divFichaVisitaID').hide();
+                    break;
+            }
+        });
+
+
+        $("input[type=submit]").bind("click", function () {
+            $("#Descricao").ckeditorGet().updateElement();
+        });
+    </script>
+}

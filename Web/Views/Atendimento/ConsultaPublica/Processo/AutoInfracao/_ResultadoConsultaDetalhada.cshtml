@@ -1,0 +1,17 @@
+﻿@model Application.ViewModel.Processo.AutoInfracao.ConsultaPublicaProcessoAIViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.EhValido)
+{
+    if (Model.Processo != null)
+    {
+        Model.Processo.UtilizarImpressaoBoletoConsultaPublica = true;
+        <div id="dvDadosProcesso">
+            @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/Autuado/_Visualizar.cshtml", Model.Processo)
+        </div>
+    }
+    else
+    {
+        <strong> Não existe processo para esta consulta!</strong>
+    }
+}

@@ -1,0 +1,99 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Domain.Architecture
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@using Commons.Util
+@using Domain.Logic.Entities.Cadastro
+@using Domain.Logic.ConstantTypes.Autenticacao
+@model Application.ViewModel.Cadastro.Restricao.PesquisaRestricaoViewModel
+@{
+    Layout = null;
+    var nome = new Restricao().ToString();
+}
+
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº Restrição</th>
+                <th>Nº Documento</th>
+                <th>Tipo</th>
+                <th>Cpf/Cnpj</th>
+                <th>Título</th>
+                <th>Data início</th>
+                <th>Data final</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Restricoes)
+            {
+                <tr>
+                    <td>@item.RestricaoID</td>
+                    <td>@item.NumeroDocumento</td>
+                    <td>
+                        <ul>
+                            @foreach (var t in item.Tipos)
+                            {
+                                <li>@t</li>
+                            }
+                        </ul>
+                    </td>
+                    <td>@item.Pessoa</td>
+                    <td>@item.TituloProfissional</td>
+                    <td>@item.DataInicio.ToShortDateString()</td>
+                    <td>@item.DataFinal</td>
+                    <td>@item.SituacaoValorID</td>
+                    <td>
+                        @if (item.SituacaoValorID == ESituacaoRestricao.ATIVO)
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.RestricaoID })
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.RestricaoID })
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.FINALIZAR, new { id = item.RestricaoID }, new AjaxOptions
+                            {
+                                HttpMethod = "GET",
+                                InsertionMode = InsertionMode.Replace,
+                                OnComplete = "finalizar",
+                                LoadingElementId = "progress",
+                                UpdateTargetId = "dvFinalizarRestricao",
+                                Confirm = "Deseja Finalizar a restrição de nº " + item.RestricaoID + "?"
+                            })
+
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new
+                            {
+                                item.RestricaoID,
+                                Model.DataFinal,
+                                Model.DataInicio,
+                                Model.NumeroDocumento,
+                                Model.Observacao,
+                                Model.TituloProfissionalID,
+                                Model.CpfCnpj,
+                                Model.SituacaoValorID,
+                                Model.PaginaAtual
+                            }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar a restrição de nº " + item.RestricaoID + "?" })
+                        }
+                        @if (item.SituacaoValorID != ESituacaoRestricao.CANCELADO)
+                        {
+                            @Html.RawActionLink("<i class=\"glyphicon glyphicon-download\"></i>", "Download", "Anexo", new { chavePrimaria = item.RestricaoID, nomeClass = nome }, new { @class = "btn btn-default", title = "Download" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisaMnt", "Restricao", new { Model.DataFinal, Model.DataInicio, Model.NumeroDocumento, Model.Observacao, Model.TituloProfissionalID, Model.CpfCnpj, Model.SituacaoValorID,Model.TipoRestricaoValorID, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

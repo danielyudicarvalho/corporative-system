@@ -1,0 +1,92 @@
+﻿
+<script type="text/javascript">
+
+    $(document).on("click", ".btnRemoverUrl", function () {
+        var indice = this.id.replace('btnRemoverUrl', '');
+        if (indice != '') {
+            var url = $('#UrlsCurriculo_' + indice + '__Url').val();
+            bootbox.dialog({
+                message: "Deseja mesmo remover essa URL? (" + url + ")",
+                buttons: {
+                    success: {
+                        label: "OK",
+                        className: "btn-primary",
+                        callback: function () {
+                            removerURL(indice);
+                        }
+                    },
+                    cancel: {
+                        label: "Cancelar",
+                        className: "btn-default",
+                        callback: function () {
+                            return;
+                        }
+                    }
+                }
+            });
+
+        }
+    });
+
+    function removerURL(indice) {
+        $.ajax({
+            url: "@Url.Action("RemoverUrl", "CurriculoProfissional")",
+            data:
+                {
+                    grid: getUrls(),
+                    indice: indice
+                },
+            type: "POST",
+            dataType: "html",
+            success: function (data) {
+                $('#divURLs').empty();
+                $('#divURLs').html(data);
+                $(".btn").tooltip();
+            },
+            error: function (xhr) {
+                bootbox.alert(xhr.responseText);
+            }
+        });
+    }
+
+    $(document).on("click", "#btnAdicionarURL", function () {
+
+        $.ajax({
+            url: "@Url.Action("AdicionarUrl", "CurriculoProfissional")",
+            data:
+                {
+                    grid: getUrls(),
+                    url: $("#Url").val()
+                },
+            type: "POST",
+            dataType: "html",
+            success: function (data) {
+                $('#divURLs').empty();
+                $('#divURLs').html(data);
+                fecharModal();
+            },
+            error: function (xhr) {
+                bootbox.alert(xhr.responseText);
+            }
+        });
+    });
+
+    function getUrls() {
+
+        var Items = new Object();
+
+        Items.URLs = new Array();
+        $("input[id ='UrlsCurriculoGrid']").each(function () {
+            Items.URLs.push(new Object({
+                UrlCurriculoID: $(this).attr("UrlCurriculoID"),
+                Url: $(this).attr("Url")
+            }));
+        });
+
+        if (Items == null || Items.lenght <= 0)
+            return null;
+        else
+            return JSON.stringify(Items);
+    }
+
+</script>

@@ -1,0 +1,81 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Reuniao.Votacao.ColocarEmVotacaoReuniaoViewModel
+<div class="page-header">
+    <h3>Colocar Itens da Reunião em Votação</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("ColocarEmVotacao", "Reuniao", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(x=>x.Codigo)
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.ItemGrupoID, model => model.ItemGrupoID, new { @for = "ItemGrupoID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.ItemGrupoID, Model.ItensGrupo, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.ItemGrupoID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div id="dvItens" class="row">
+
+            @if (Model.ItensDoGrupo.Any())
+            {
+                @Html.Partial("~/Views/Reuniao/Votacao/EmVotacao/_Itens.cshtml", Model)
+            }
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoVotacaoValorID, model => model.TipoVotacaoValorID, new { @for = "TipoVotacaoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoVotacaoValorID, model => model.TipoVotacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoVotacaoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Visualizar", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+
+        $(document).on("change", ".ckbTodas", function() {
+        
+            $('.ckbItem').attr('checked', this.checked);
+
+            if (this.checked)
+                $('.btn-xs').addClass('active');
+            else
+                $('.btn-xs').removeClass('active');
+        });
+
+
+
+        $(document).on("change", "#ItemGrupoID",
+            function() {
+                var selected = $(this).val();
+                var id = $("#Codigo").val();
+
+                if (verificaValor(selected)) {
+                    var url = contentRoot + "Reuniao/ObterItensAtivosParaColocarEmVotacao?codigo="+id+"&itemPaiID="+ selected;
+                    $("#dvItens").load(url, function() {
+                        //rebindForm("#frmAnexo");
+                    });
+                } else {
+                    $("#dvItens").empty();
+                }
+            });
+    </script>
+}

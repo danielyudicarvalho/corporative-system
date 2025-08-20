@@ -1,0 +1,53 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@model Application.ViewModel.Tarefa.Visualizar.VisualizarTarefaViewModel
+@if (Model.Apontamentos.Any())
+{
+    int index = Model.Classificacoes.Count;
+
+    <div class="row">
+        <br />
+        @Html.Action("ApresentarMensagem", "Home")
+        @if (Model.TemPermissao("Classificar", "ClassificacaoTarefa"))
+        {
+            <div class="col-md-12 form-group">
+                <button id="btnClassificar" type="button" class="btn btn-info btnTooltip" title="Classificar Tarefa" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_SORT_BY_ALPHABET.MontarIcone())
+                </button>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel-group" id="accordion_classificacao" role="tablist" aria-multiselectable="true">
+                @foreach (var classificacao in Model.Classificacoes.OrderByDescending(u => u.DataCadastro))
+                {
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab" id="@("heading_classificacao" + index)">
+                            <a role="button" data-toggle="collapse" data-parent="#accordion_classificacao" href="@("#collapse_classificao" + index)" aria-expanded="true" aria-controls="@("collapse_classificao" + index)">
+                                Nº @index
+                            </a>
+                        </div>
+                        <div id="@("collapse_classificao" + index)" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="@("heading_classificacao" + index)">
+                            <div class="panel-body">
+                                <p><b>Tipo:</b> @classificacao.TarefaTipoValorID.Descricao()</p>
+                                <p><b>Situação:</b> @classificacao.SituacaoValorID.Descricao()</p>
+                                <p><b>Sprint:</b> @classificacao.Sprint</p>
+                                <p><b>Usuário Responsável:</b> @classificacao.UsuarioResponsavel</p>
+                                <p><b>Usuário Cadastro:</b> @classificacao.UsuarioCadastro</p>
+                                <p><b>Data Cadastro:</b> @classificacao.DataCadastro</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    index--;
+                }
+            </div>
+        </div>
+    </div>
+}
+
+else
+{
+    <p><strong>Não existe classificação para esta tarefa!</strong></p>
+}

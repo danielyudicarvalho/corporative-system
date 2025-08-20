@@ -1,0 +1,79 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Diaria;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Solicitacao.Passo.Passo1DadosBeneficiarioViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "DiariaSolicitacao", new { id = Model.DiariaSolicitacaoID, passo = EPassoDiariaSolicitacao.Passo_1________Dados_Beneficiário })
+        <div class="col-lg-9">
+            @using (Html.BeginForm("Passo1", "DiariaSolicitacao", FormMethod.Post, new { id = "formDadosBeneficiario" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.DiariaSolicitacaoID)
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="alert alert-info">
+                            <strong>Atenção</strong>
+                            <p>Para cadastrar uma nova solicitação de diária o <strong>beneficiário</strong> deve estar cadastrado previamente no sistema e-Crea.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-12 form-group">
+                        @Html.LabelFor(model => model.PessoaFisicaID, model => model.PessoaFisicaID, new { @for = "PessoaFisicaID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.PessoaFisicaID, new SelectList(Model.Beneficiarios, "PessoaID", "CpfComNome", Model.PessoaFisicaID), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.PessoaFisicaID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    @if (Model.DiariaSolicitacaoID > 0)
+                    {
+                        <div class="col-md-6 form-group">
+                            @Html.LabelFor(x => x.TipoBeneficiarioValorID, x => x.TipoBeneficiarioValorID, new { @for = "TipoBeneficiarioValorID" })
+                            <div class="controls">
+                                @if (Model.TiposBeneficiario.Count > 1)
+                                {
+                                    @Html.DropDownListFor(model => model.TipoBeneficiarioValorID, Model.TiposBeneficiario, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.TipoBeneficiarioValorID, string.Empty, new { @class = "text-danger" })
+                                }
+                                else
+                                {
+                                    @Model.TipoBeneficiarioValorID.Descricao()
+                                    @Html.HiddenFor(model => model.TipoBeneficiarioValorID)
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-6 form-group">
+                        @Html.LabelFor(x => x.TipoParticipacaoValorID, x => x.TipoParticipacaoValorID, new { @for = "TipoParticipacaoValorID" })
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(x => x.TipoParticipacaoValorID, x => x.TipoParticipacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(x => x.TipoParticipacaoValorID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <div class="controls">
+                            @Html.RawActionLink("Cancelar", Model.IndexRetorno, "DiariaSolicitacao", false, new { @class = "btn btn-default" })
+                            <button type="submit" class="btn btn-primary">
+                                Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Diaria/Solicitacao/Passo/Passo1.js"))
+}

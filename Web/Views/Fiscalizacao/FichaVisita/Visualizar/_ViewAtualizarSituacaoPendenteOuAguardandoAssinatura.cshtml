@@ -1,0 +1,52 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.AtualizarSituacaoFichaVisitaViewModel
+
+@if (Model.DocumentosProcessoAdm.Any())
+{
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Documentos Processo Administrativo</h3>
+            </div>
+            <div class="panel-body">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Documento</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var documento in Model.DocumentosProcessoAdm.OrderByDescending(x => x.DataCadastro))
+                        {
+                            <tr>
+                                <td width="8%" class="text-center">
+                                    <div class="btn-group" data-toggle="buttons">
+                                        <label class="btn btn-default btn-xs">
+                                            <input type="checkbox" name="DocumentosSelecionadosProcessoAdm" value="@documento.ProcessoAdmDocumentoID">
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td>@documento.Titulo (Id: <strong>@documento.ProcessoAdmDocumentoID</strong>)</td>
+                                <td class="text-center">
+                                    @if (documento.SumarioAnexoID.HasValue)
+                                    {
+                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = documento.SumarioAnexo.ArquivoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Documento" })
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-default visualizarDocumento" data-toggle="tooltip" data-placement="top" data-documento-titulo="@documento.Titulo" data-documento-texto="@documento.Texto" data-processoadmdocumentoid="@documento.ProcessoAdmDocumentoID" title="Visualizar Documento">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone())</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

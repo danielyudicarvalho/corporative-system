@@ -1,0 +1,67 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.Atendimento.Manutencao.ConsultaProcessoAtendimentoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm(Model.MetodoConsulta, "Processo", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NumeroProtocoloProcesso, model => model.NumeroProtocoloProcesso, new { @for = "NumeroProtocoloProcesso" })
+                    <div class="controls input-group">
+                        <span class="input-group-addon">F/J</span>
+                        @Html.TextBoxFor(model => model.NumeroProtocoloProcesso, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocoloProcesso, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, new { @for = "CpfCnpj" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpj, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NomeSolicitante, model => model.NomeSolicitante, new { @for = "NomeSolicitante" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeSolicitante, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NomeSolicitante, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.ServicoID, model => model.ServicoID, new { @for = "ServicoID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ServicoID, new SelectList(Model.Servicos, "ServicoID", "Descricao"), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ServicoID)
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <button type="submit" class="btn btn-primary">Pesquisar</button>
+                    <button type="reset" id="btnLimparPesquisa" class="btn btn-default">Limpar Pesquisa</button>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+        </div>
+    </div>
+</div>

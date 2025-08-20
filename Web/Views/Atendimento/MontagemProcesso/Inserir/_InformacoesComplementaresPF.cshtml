@@ -1,0 +1,166 @@
+﻿@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@model Application.ViewModel.Atendimento.MontagemProcesso.MontagemProcessoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@Html.HiddenFor(x => x.ProcessoID)
+@Html.HiddenFor(x => x.AbaAtual)
+
+<div class="row-fluid">
+    @if (new[] { EServicoPF.Revisão_de_Atribuição, EServicoPF.Reabilitação_do_Registro_Definitivo_____validade_________ }.Contains((EServicoPF)Model.Solicitacao.ServicoID))
+    {
+        <div class="row">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Títulos</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_InformacoesComplementaresTitulosExibicao.cshtml", Model)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (new[] { EServicoPF.Registro, EServicoPF.Registro_Definitivo__________Diplomados_no_exterior, EServicoPF.Visto_Profissional_, EServicoPF.Inclusão_de_Novo_Título, EServicoPF.Regularização_de_Título__________Cadastrado_em_outro_Crea, EServicoPF.Anotação_de_Curso, EServicoPF.Prorrogação_da_Validade_de_Registro_Provisório, EServicoPF.Conversão_de_Registro_Provisório_para_Registro_Definitivo, EServicoPF.Visto_Profissional_, EServicoPF.Regularização }.Contains((EServicoPF)Model.Solicitacao.ServicoID))
+    {
+        if (Model.Solicitacao.ServicoID == (int)EServicoPF.Registro)
+        {
+            <div class="row">
+                <fieldset>
+                    <legend>SECAIE</legend>
+                    <div class="form-group col-md-12">
+                        @Html.LabelFor(model => model.MontagemPessoaFisicaViewModel.EhSecai, model => model.MontagemPessoaFisicaViewModel.EhSecai)
+                        <div class="controls">
+                            <div class="controls">
+                                @Html.CheckBoxFor(model => model.MontagemPessoaFisicaViewModel.EhSecai, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.MontagemPessoaFisicaViewModel.EhSecai, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+        }
+
+        if (Model.Solicitacao.ServicoID == (int)EServicoPF.Visto_Profissional_)
+        {
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.MontagemPessoaFisicaViewModel.UFRegistroID, model => model.MontagemPessoaFisicaViewModel.UFRegistroID)
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.MontagemPessoaFisicaViewModel.UFRegistroID, model => model.MontagemPessoaFisicaViewModel.UFRegistroID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control select2" })
+                        @Html.ValidationMessageFor(model => model.MontagemPessoaFisicaViewModel.UFRegistroID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.MontagemPessoaFisicaViewModel.NumeroRegistro, model => model.MontagemPessoaFisicaViewModel.NumeroRegistro)
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.MontagemPessoaFisicaViewModel.NumeroRegistro, new { @class = "form-control", maxlength = 20 })
+                        @Html.ValidationMessageFor(model => model.MontagemPessoaFisicaViewModel.NumeroRegistro, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.MontagemPessoaFisicaViewModel.RegistroNacionalProfissional, model => model.MontagemPessoaFisicaViewModel.RegistroNacionalProfissional)
+                    <div class="controls">
+                        @Html.HiddenFor(model => model.MontagemPessoaFisicaViewModel.RegistroNacionalProfissional)
+                        @Model.MontagemPessoaFisicaViewModel.RegistroNacionalProfissional
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Títulos</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            @if (Model.Solicitacao.ServicoID == (int)EServicoPF.Visto_Profissional_)
+                            {
+                                <div class="col-md-12 form-group">
+                                    <input type="button" class="btn btn-default" id="btnAdicionarNovoTitulo" title="Adicionar Novo Título" value="Adicionar" />
+                                </div>
+                            }
+
+                            <div class="col-md-12 form-group">
+                                <div id="divInformacoesComplementaresTitulos">
+                                    @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_InformacoesComplementaresTitulos.cshtml", Model)
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <input type="submit" value="Salvar" class="btn btn-primary" />
+                                <input type="button" value="Desfazer Alterações" class="btn btn-default btnDesfazerAlteracoes" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (new[] { EServicoPF.Baixa_de_ART, EServicoPF.Baixa_de_ART_com_Registro_de_Atestado, EServicoPF.Cancelamento_de_ART, EServicoPF.Cancelamento_de_ART_com_ressarcimento_do_valor_pago, EServicoPF.Registro_de_Atestado, EServicoPF.Registro_de_ART_a_Posteriori }.Contains((EServicoPF)Model.Solicitacao.ServicoID))
+    {
+        <br />
+        <div class="row">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">ART's</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <input type="button" class="btn btn-info" id="btnAdicionarNovaArt" title="Adicionar Nova Art" value="Adicionar" />
+                            </div>
+                            <div class="col-md-12 form-group">
+                                <div id="divInformacoesComplementaresArts">
+                                    @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_InformacoesComplementaresArts.cshtml", Model)
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <input type="submit" value="Salvar" class="btn btn-primary" />
+                                <input type="button" value="Desfazer Alterações" class="btn btn-default btnDesfazerAlteracoes" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="dvImpArt"></div>
+    }
+    else if (EServicoPF.Exclusão_de_Responsabilidade_Técnica == (EServicoPF)Model.Solicitacao.ServicoID)
+    {
+        <br />
+        <div class="row">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Responsabilidades Técnicas para Exclusão</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <div id="divInformacoesComplementaresResponsabilidadesTecnicasExclusao">
+                                    @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_InformacoesComplementaresResponsabilidadesTecnicasExclusao.cshtml", Model)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="dvImpArt"></div>
+    }
+</div>
+
+@section scripts {
+    <script type="text/javascript">
+        $(".btn").tooltip();
+    </script>
+}

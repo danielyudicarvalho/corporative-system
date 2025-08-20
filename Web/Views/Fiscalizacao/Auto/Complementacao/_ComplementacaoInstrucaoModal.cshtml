@@ -1,0 +1,24 @@
+﻿@model Application.ViewModel.Fiscalizacao.Auto.ComplementarDefesaInstrucaoAIViewModel
+<div id="complementacao-instrucao-modal" class="modal fade">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Complementar Instrução Auto de Infração</h4>
+            </div>
+
+            @using (Ajax.BeginForm("ComplementarInstrucao", "AutoInfracao", null, new AjaxOptions
+            {
+                InsertionMode = InsertionMode.Replace,
+                HttpMethod = "POST",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnFailure = "error",
+                OnSuccess = "finalizarComplementacaoInstrucao",
+                UpdateTargetId = "dvGridInstrucao"
+            }, new { id = "frmrComplementacaoInstrucao" }))
+            {
+                @Html.Partial("~/Views/Fiscalizacao/Auto/Complementacao/_Complementacao.cshtml",Model)
+            }
+            </div>
+    </div>
+</div>

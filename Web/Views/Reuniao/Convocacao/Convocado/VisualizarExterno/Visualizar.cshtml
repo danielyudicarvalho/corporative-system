@@ -1,0 +1,30 @@
+﻿@using Application.ViewModel.Reuniao.Convocacao.Convocado;
+@using MVC.Helpers
+@model Application.ViewModel.Reuniao.Convocacao.Convocado.VisualizarConvocacaoConvocadoReuniaoViewModel
+@Html.AntiForgeryToken()
+@{
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+}
+
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar Convocação</h3>
+    </div>
+</div>
+<div class="row-fluid" id="dvResultado">
+    @Html.Partial("~/Views/Reuniao/Convocacao/Convocado/VisualizarExterno/_Visualizar.cshtml", Model)
+</div>
+<div class="row">
+
+</div>
+
+@Html.Partial("~/Views/Reuniao/Convocacao/Convocado/VisualizarExterno/_JustificarAusenciaModal.cshtml", new JustificarAusenciaReuniaoConvocacaoViewModel { Id = Model.Id })
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/Reuniao/Convocacao/Convocado/VisualizarExterno.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+}

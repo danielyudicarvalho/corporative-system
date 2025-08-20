@@ -1,0 +1,31 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  List<Application.ViewModel.Cadastro.Curso.CursoViewModel>
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Curso</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Nome</td>
+                    <td class="text-center" width="10%">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverCurso", "InstituicaoCampus", new { item.CursoID, item.Nome }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divcursosadicionados", OnFailure = "error" }, new { @class = "btn btn-default btn-sm", title = "Remover", data_toggle = "tooltip", data_placement = "top" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

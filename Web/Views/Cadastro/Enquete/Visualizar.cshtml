@@ -1,0 +1,185 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@model  Application.ViewModel.Cadastro.Enquete.VisualizarEnqueteViewModel
+
+<div class="page-header">
+    <h3>Visualizar Enquete</h3>
+</div>
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row-fluid">
+
+        <div class="row">
+
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                    <div class="controls">
+                        @Model.Enquete.Descricao
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-2">
+                @Html.LabelFor(model => model.DataInicio, model => model.DataInicio, new { @for = "DataInicio" })
+                <div class="controls">
+                    @Model.Enquete.DataInicio.ToShortDateString()
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataFinal, model => model.DataFinal, new {@for = "DataFinal"})
+                <div class="controls">
+                    @(Model.DataFinal.HasValue ? Model.DataFinal.Value.ToShortDateString() : "")
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.Label("Situação", new { @for = "DataFinal" })
+                <div class="controls">
+                    @Model.Enquete.SituacaoValorID.ToString().FormatarNomeEnum()
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group form-group-lg">
+                    @Html.LabelFor(model => model.PerguntaID, model => model.PerguntaID, new { @for = "PerguntaID" })
+                    <div class="controls">
+                        @Model.Enquete.Pergunta.Descricao
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EhCrea, model => model.EhCrea, new { @for = "EhCrea" })
+                    <div class="controls">
+                        @(Model.Enquete.EhCrea ? "Sim" : "Não")
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EhEmpresa, model => model.EhEmpresa, new { @for = "EhEmpresa" })
+                    <div class="controls">
+                        @(Model.Enquete.EhEmpresa ? "Sim" : "Não")
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EhProfissional, model => model.EhProfissional, new { @for = "EhProfissional" })
+                    <div class="controls">
+                        @(Model.Enquete.EhProfissional ? "Sim" : "Não")
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Observacao, model => model.Observacao, new { @for = "Observacao" })
+                    <div class="controls">
+                        @Model.Enquete.Observacao
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.Label("A pergunta é de multipla escolha?", new {@class = "label-form"})
+                    <div class="controls">
+                        @(Model.Enquete.Pergunta.EhMultiplaEscolha ? "Sim" : "Não")
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.Label("A pergunta é obrigatória?", new {@class = "label-form"})
+                    <div class="controls">
+                        @(Model.Enquete.Pergunta.EhObrigatoria ? "Sim" : "Não")
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.Label("Total de respostas:")
+                    <div class="controls">
+                        @Model.Enquete.RespostasEnquete.Count(x => x.RespostaID != null)
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.Label("Total de participantes:")
+                    <div class="controls">
+                        @Model.Enquete.RespostasEnquete.Select(x => x.UsuarioID).Distinct().Count()
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+
+            <div class="col-md-12">
+                <fieldset>
+                    <legend>Respostas</legend>
+                </fieldset>
+
+                @if (Model.Enquete.RespostasEnquete.Any())
+                {
+                    <ol>
+                        @{
+                            var total = Model.Enquete.RespostasEnquete.Count;
+
+                            foreach (var resposta in Model.Enquete.Pergunta.Respostas)
+                            {
+
+                                var totlresp = Model.Enquete.RespostasEnquete.Count(x => x.RespostaID == resposta.RespostaID)*100/total;
+                                <li>
+                                    @resposta.Descricao
+                                    <div class="progress">
+                                        <div class="progress-bar" role="progressbar" aria-valuenow="@totlresp" aria-valuemin="0" aria-valuemax="100" style="min-width: 2em; width: @totlresp%;">
+                                            @totlresp%
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                            if (Model.Enquete.RespostasEnquete.Any(x => x.RespostaID == null))
+                            {
+                                var totlresp = Model.Enquete.RespostasEnquete.Count(x => x.RespostaID == null)*100/total;
+
+                                <li>
+                                    <label> Abstenções</label>
+                                    <div class="progress">
+                                        <div class="progress-bar progress-bar-warning" role="progressbar" aria-valuenow="@totlresp" aria-valuemin="0" aria-valuemax="100" style="min-width: 2em; width: @totlresp%;">
+                                            @totlresp%
+                                        </div>
+                                    </div>
+                                </li>
+
+                            }
+                        }
+
+                    </ol>
+                }
+
+            </div>
+
+        </div>
+
+        <hr />
+        <div class="row">
+            <div class="col-md-12">
+                @Html.BotaoVoltar()
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+   
+
+ 
+}

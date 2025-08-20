@@ -1,0 +1,227 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Agenda.Visualizar.VisualizarAgendaReuniaoViewModel
+
+@Html.AntiForgeryToken()
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar Agenda de Reunião</h3>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.ReuniaoPautaIDAtiva.HasValue && Model.TemPermissao("Visualizar", "ReuniaoPauta"))
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone(), "Visualizar", "ReuniaoPauta", new { id = Model.ReuniaoPautaIDAtiva }, new { @class = "btn btn-info", title = "Visualizar Pauta", data_toggle = "tooltip", data_placement = "top" })
+            }
+
+            @if (Model.PodeGerarPauta && Model.TemPermissao("Inserir", "ReuniaoPauta"))
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone(), "Inserir", "ReuniaoPauta", new { id = Model.AgendaReuniaoID }, new { @class = "btn btn-info", title = "Inserir Pauta", data_toggle = "tooltip", data_placement = "top" })
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.FinalidadeValorID)
+            <div class="controls">
+                @Model.FinalidadeValorID.Descricao()
+            </div>
+        </div>
+
+        @if (Model.AreaID.HasValue)
+        {
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.Area)
+                <div class="controls">
+                    @Model.Area
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.TipoReuniaoValorID.HasValue)
+    {
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.TipoReuniaoValorID)
+                <div class="controls">
+                    @Model.TipoReuniaoValorID.Descricao()
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.Numero)
+                <div class="controls">
+                    @Model.Numero
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.Exercicio)
+                <div class="controls">
+                    @Model.Exercicio
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.DataHoraInicio)
+            <div class="controls">
+                @Model.DataHoraInicio.DateTimeToStr()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.DataHoraPrevisaoFim)
+            <div class="controls">
+                @Model.DataHoraPrevisaoFim.DateTimeToStr()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.SituacaoValorID)
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Histórico</h3>
+                </div>
+                <div class="panel-body">
+                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Dt. Início</th>
+                                <th>Dt. Previsão Término</th>
+                                <th>Número</th>
+                                <th>Exercício</th>
+                                <th>Situação</th>
+                                <th>Usuário</th>
+                                <th>Data</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var historico in Model.Historicos.OrderByDescending(x => x.AgendaReuniaoHistoricoID))
+                            {
+                                <tr>
+                                    <td>@historico.TipoReuniaoValorID.Descricao()</td>
+                                    <td class="text-center">@historico.DataHoraInicio.DateTimeToStr()</td>
+                                    <td class="text-center">@historico.DataHoraPrevisaoFim.DateTimeToStr()</td>
+                                    <td class="text-center">@historico.Numero</td>
+                                    <td class="text-center">@historico.Exercicio</td>
+                                    <td>@historico.SituacaoValorID.Descricao()</td>
+                                    <td>@historico.UsuarioCadastro</td>
+                                    <td class="text-center">@historico.DataCadastro</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.PautasCanceladas.Any())
+    {
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Histórico de Pautas</h3>
+                    </div>
+                    <div class="panel-body">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Situação</th>
+                                    <th>Cadastro</th>
+                                    <th>Atualização</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var historicoPauta in Model.PautasCanceladas.OrderByDescending(x => x.ReuniaoPautaID))
+                                {
+                                    <tr>
+                                        <td>@historicoPauta.SituacaoValorID.Descricao()</td>
+                                        <td>@historicoPauta.UsuarioCadastro - @historicoPauta.DataCadastro</td>
+                                        <td>@historicoPauta.UsuarioAtualizacao - @historicoPauta.DataAtualizacao</td>
+                                        <td>
+                                        @if (Model.TemPermissao("Visualizar", "ReuniaoPauta"))
+                                        {
+                                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone(), "Visualizar", "ReuniaoPauta", new {id = historicoPauta.ReuniaoPautaID}, new {@class = "btn btn-default", title = "Visualizar Pauta", data_toggle = "tooltip", data_placement = "top"})
+                                        }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-6">
+                        @Html.Label("Usuário:")
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.Label("Data:")
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        @if (Model.UsuarioAtualizacaoID.HasValue)
+        {
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Usuário Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-group col-md-6">
+                            @Html.Label("Usuário:")
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.Label("Data:")
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        @Html.ActionLink("Voltar", "Index", "AgendaReuniao", null, new { @class = "btn btn-default" })
+    </div>
+</div>

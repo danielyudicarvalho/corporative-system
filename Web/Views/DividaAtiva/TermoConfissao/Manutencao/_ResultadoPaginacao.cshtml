@@ -1,0 +1,102 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.TermoConfissao.Manutencao.ConsultaDividaAtivaTermoConfissaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th class="text-center">Nº Termo</th>
+                <th class="text-center">Tipo</th>
+                <th class="text-center">Interessado</th>
+                <th class="text-center">Situação</th>
+                <th class="text-center">Situação Pagamento</th>
+                <th class="text-center">Fase</th>
+                <th class="text-center">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var termo in Model.Termos)
+            {
+                <tr>
+                    <td class="text-center">@termo.Numero</td>
+                    <td> @(termo.CalendarioRecuperacaoCredito ?? "Termo de Confissão")</td>
+                    <td>@string.Format("{0} - {1}", termo.CpfCnpjInteressado.FormatarIeCpfCnpj(), termo.NomeInteressado)</td>
+                    <td class="text-center">@termo.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @if (termo.SituacaoValorID != ESituacaoDividaAtivaTermoConfissao.CANCELADO)
+                        {
+                            @(termo.Processos.Any() ? termo.Processos.First().SituacaoPagamentoValorID.Descricao() : termo.ExecucaoFiscal != null ? termo.ExecucaoFiscal.SituacaoPagamentoValorID.Descricao() : "")
+                                                }
+                    </td>
+                    <td>
+                        @termo.FaseDescricao
+                    </td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = termo.DividaAtivaTermoConfissaoID })
+
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", termo.DividaAtivaTermoConfissaoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", termo.DividaAtivaTermoConfissaoID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+
+                <tr class="collapse" id="@string.Format("trInformacao{0}", termo.DividaAtivaTermoConfissaoID)">
+                    <td colspan="2">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    @if (termo.ExecucaoFiscal != null)
+                                    {
+                                        <th class="text-center">Número do Processo Judicial</th>
+                                    }
+                                    else
+                                    {
+                                        <th class="text-center">Nº Processo</th>
+                                    }
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (termo.ExecucaoFiscal != null)
+                                {
+                                    <tr>
+                                        <td class="text-center">@termo.ExecucaoFiscal.NumeroProcessoJudicial</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    foreach (var processo in termo.Processos)
+                                    {
+
+                                        <tr>
+                                            <td class="text-center">@processo.NumeroProtocoloFormatado</td>
+                                        </tr>
+
+                                    }
+                                }
+
+                            </tbody>
+                        </table>
+                    </td>
+
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaTermoConfissaoPaginacao", "DividaAtivaTermoConfissao", new { Model.NumeroProtocolo, Model.NumeroTermo, Model.TipoProcessoValorID, Model.CpfCnpjInteressado, Model.NomeInteressado, Model.SituacaoPagamentoValorID, Model.SituacaoValorID, Model.TipoTermo,Model.FaseValorID,Model.Exercicio, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong> Não existem termos para esta consulta!</strong>
+    <br />
+}

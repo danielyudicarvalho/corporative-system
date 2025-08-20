@@ -1,0 +1,152 @@
+﻿@using System.Web.Mvc.Html;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Postagem.DiarioOficial.VincularAIPublicacaoDiarioOficialViewModel
+
+<div class="page-header">
+    <h3>Vincular AI na Publicação do Diário Oficial</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginFiltro("Publicação", "primary", false, true))
+{
+    <div class="row">
+
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.TipoPublicacaoDiarioOficialValorID)
+            <div class="controls">
+                @Model.TipoPublicacaoDiarioOficialValorID.Descricao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.TipoDocumentoValorID)
+            <div class="controls">
+                @Model.TipoDocumentoValorID.Descricao()
+            </div>
+        </div>
+
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Edicao)
+            <div class="controls">
+                @Model.Edicao
+            </div>
+        </div>
+
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Secao)
+            <div class="controls">
+                @Model.Secao
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Pagina)
+            <div class="controls">
+                @Model.Pagina
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Link)
+            <div class="controls">
+                @Model.Link
+            </div>
+        </div>
+
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.DataPublicacao)
+            <div class="controls">
+                @Model.DataPublicacao.DateToStr()
+            </div>
+        </div>
+    </div>
+}
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaAutoInfracao", "PublicacaoDiarioOficial", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocoloAI, new { @for = "NumeroProtocoloAI" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroProtocoloAI, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocoloAI, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.QuantidadePorPagina, new { @for = "QuantidadePorPagina" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.QuantidadePorPagina, Model.SelectListQuantidadesPorPagina, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.QuantidadePorPagina, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+    }
+}
+
+
+@using (Ajax.BeginForm("VincularAutoInfracao", "PublicacaoDiarioOficial", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+
+
+
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(x=>x.PublicacaoDiarioOficialID)
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+                @if (Model.Autos.Any())
+                {
+                    @Html.Partial("~/Views/Postagem/DiarioOficial/AI/_ResultadoPesquisaAutos.cshtml", Model)
+                }
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    @Html.ActionLink("Cancelar", "Visualizar", "PublicacaoDiarioOficial", new {id = Model.PublicacaoDiarioOficialID}, new { @class = "btn btn-default" })
+                    <button type="submit" class="btn btn-primary">Salvar </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        $(document).on("change", "input[name='TodosAutos']", function () {
+            if ($("input[name='TodosAutos']:checked").length > 0) {
+                $("input[name='AutosSelecionados']").prop("checked", true);
+                $("input[name='AutosSelecionados']").parent().addClass("active");
+            } else {
+                $("input[name='AutosSelecionados']").prop("checked", false);
+                $("input[name='AutosSelecionados']").parent().removeClass("active");
+            }
+        });
+    </script>
+}

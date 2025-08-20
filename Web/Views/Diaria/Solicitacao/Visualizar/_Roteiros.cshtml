@@ -1,0 +1,104 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Diaria;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaSolicitacaoViewModel
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.RoteirosAtivos.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Início Permanência</th>
+                        <th>Local Origem</th>
+                        <th>Final Permanência</th>
+                        <th>Local Destino</th>
+                        <th>Meio Transporte</th>
+                        <th>Retorno?</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var roteiro in Model.RoteirosAtivos.OrderBy(a => a.Numero))
+                    {
+                        var detalharRoteiro = new[] { EMeioTransporte.Aéreo, EMeioTransporte.Veículo_Próprio }.Contains(roteiro.MeioTransporteValorID) || roteiro.Retorno && !string.IsNullOrWhiteSpace(roteiro.Justificativa);
+
+                        <tr>
+                            <td class="text-center">@roteiro.Numero º</td>
+                            <td class="text-center">@roteiro.DataHoraInicio.DateTimeToStr()</td>
+                            <td>@roteiro.MunicipioOrigem</td>
+                            <td class="text-center">@roteiro.DataHoraFim.DateTimeToStr()</td>
+                            <td>@roteiro.MunicipioDestino</td>
+                            <td>@roteiro.MeioTransporteValorID.Descricao()</td>
+                            <td>@roteiro.Retorno.SimNao()</td>
+                            <td class="text-center">
+
+                                @if (detalharRoteiro)
+                                {
+                                    <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoRoteiro{0}", roteiro.Numero)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacaoRoteiro{0}", roteiro.Numero)">
+                                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone())
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+
+                        if (detalharRoteiro)
+                        {
+                            <tr class="collapse" id="@string.Format("trInformacaoRoteiro{0}", roteiro.Numero)">
+                                <td colspan="8">
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                @if (roteiro.MeioTransporteValorID == EMeioTransporte.Veículo_Próprio)
+                                                {
+                                                    <th>Deslocamento Terrestre?</th>
+                                                    <th>Distância</th>
+                                                }
+                                                else
+                                                {
+                                                    <th>Auxílio Traslado?</th>
+                                                    <th>Data Previsão Voo</th>
+                                                }
+
+                                                @if (!string.IsNullOrWhiteSpace(roteiro.Justificativa))
+                                                {
+                                                    <th>Justificativa</th>
+                                                }
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                @if (roteiro.MeioTransporteValorID == EMeioTransporte.Veículo_Próprio)
+                                                {
+                                                    <td>@roteiro.ComDeslocamentoTerrestre.SimNao()</td>
+                                                    <td>@Html.Raw(roteiro.ToString())</td>
+                                                }
+                                                else
+                                                {
+                                                    <td>@roteiro.AuxilioTraslado.SimNao()</td>
+                                                    <td>@roteiro.DataPrevisaoVoo.DateTimeToStr()</td>
+                                                }
+
+                                                @if (!string.IsNullOrWhiteSpace(roteiro.Justificativa))
+                                                {
+                                                    <td>@Html.Raw(roteiro.Justificativa)</td>
+                                                }
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p><strong>Não existe roteiro cadastrado!</strong></p>
+        }
+    </div>
+</div>

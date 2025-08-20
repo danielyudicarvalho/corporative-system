@@ -1,0 +1,136 @@
+﻿@model  Application.ViewModel.Ouvidoria.Manifesto.ConsultaPublicaManifestoViewModel
+<div class="page-header">
+    <h3>Consulta Pública - Ouvidoria</h3>
+</div>
+
+@{
+    Layout = "~/Views/Shared/_LayoutExternoPersonalizado.cshtml";
+}
+
+<script type="text/javascript">
+    nomeArquivoBanner = "Ouvidoria/banner_ouvidoria.png";
+    nomeArquivoBannerMobile = "Ouvidoria/banner_ouvidoria_mobile.png";
+</script>
+
+<div>
+    <p>
+        Canal de comunicação ágil e direto entre o Conselho, profissionais e a sociedade, a Ouvidoria do Crea-MS é um instrumento ao incentivo à transparência que contribui para a garantia de direitos e o fortalecimento da cidadania.
+        Podem ser apresentadas denúncias, elogios, reclamações, sugestões, agradecimentos ou solicitação de informações sobre a estrutura, organização e o funcionamento do Crea-MS.
+    </p>
+    <p>
+        Todas as manifestações levadas à Ouvidoria serão tratadas com isenção, imparcialidade e com total sigilo.
+        É importante lembrar que a Ouvidoria deve ser procurada somente após esgotadas todas as possibilidades de solução pelas unidades organizacionais do Crea-MS.
+    </p>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@Html.ActionLink("Nova Manifestação", "ExternoInserir", "Manifesto", false, new { @class = "btn btn-info", style = "margin-bottom: 10px;" })
+
+<div>
+    <p>
+        A Ouvidoria funciona na sede do Crea-MS de segunda a sexta-feira das 12h às 18h. O contato também pode ser realizado pelo telefone (67) 3368-1000 ou 0800-368-1000.
+    </p>
+    <p>
+        Consulte abaixo o andamento da sua manifestação
+    </p>
+</div>
+
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("PesquisarManifesto", "ConsultaPublica", new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        OnFailure = "error",
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "OnComplete"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo,  model => model.NumeroProtocolo, new { @for = "CodigoControleCertidao" })
+                    <div class="controls input-group">
+                        <span class="input-group-addon">M</span>
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ValorCaptcha, model => model.ValorCaptcha, new {@for = "ValorCaptcha"})
+                    <div class="controls">
+                        <div class="col-md-10" style="padding-left: 0;">
+                            <img id="imgCaptcha" class="img-responsive" src="@Url.Action("ObterCaptcha", "Shared")"/>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="#" id="btnNovaCaptcha" class="btn btn-default"><span class="glyphicon glyphicon-refresh"></span></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ValorCaptcha, model => model.ValorCaptcha, new {@for = "ValorCaptcha"})
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.ValorCaptcha, new {@class = "form-control inteiro", maxlength = 6})
+                        @Html.ValidationMessageFor(model => model.ValorCaptcha, "", new {@class = "text-danger"})
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                    <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<br /><br />
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+    <div class="col-md-12 form-group">
+        @Html.ActionLink("Voltar", "Index", "ConsultaPublica", false, new { @class = "btn btn-default" })
+    </div>
+</div>
+@section scripts{
+
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/Anexo/Anexo.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $("#NumeroProtocolo").mask("9999/999999-9");
+
+        $(document).on("focus", ".inteiro", function () {
+            $(this).keypress(somenteNumeros);
+        });
+
+        $("#btnNovaCaptcha").on("click", function () {
+            NovoCaptcha();
+        });
+
+        function NovoCaptcha() {
+            var src = '@Url.Action("ObterCaptcha", "Shared")';
+            d = new Date();
+            $('#imgCaptcha').attr('src', src + "?" + d.getTime());
+        }
+
+        function error(erro) {
+            bootbox.alert(erro.responseText);            
+            $('#resultadoPesquisa').empty();            
+        }
+
+        function OnComplete() {
+            $('#ValorCaptcha').val('');
+            $('#NumeroProtocolo').val('');
+            NovoCaptcha();
+            finalizarRequisicaoAjax();            
+        }
+
+    </script>
+}

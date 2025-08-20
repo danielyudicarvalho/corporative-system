@@ -1,0 +1,77 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model  Application.ViewModel.Processo.AutoInfracao.Distribuir.Lote.Visualizar.VisualizarProcessoAIDistribuicaoLoteViewModel
+<br />
+@if (Model != null && Model.Profissionais.Any())
+{
+    int index = 1;
+
+    var temPrevisaoTermino = Model.Profissionais.Any(x => x.DataPrevisaoTerminoMandato.HasValue);
+
+    <div class="row">
+        <div class="col-lg-12 table-responsive">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Ordem p. Distribuição</th>
+                        <th>Nome</th>
+                        @if (temPrevisaoTermino)
+                        {
+                            <th>Término mandato</th>
+                        }
+                        <th>Data Cadastro</th>
+                        <th>Situação</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var profissional in Model.Profissionais)
+                    {
+                    <tr>
+                        <td>@index</td>
+                        <td>@profissional.Conselheiro   </td>
+                        @if (temPrevisaoTermino)
+                        {
+                            <td>@profissional.DataPrevisaoTerminoMandato.DateToStr()</td>
+                        }
+                        <td>@profissional.DataCadastro</td>
+                        <td>@profissional.SituacaoValorID.Descricao()</td>
+                        <td>
+                            @if (profissional.ProcessosDistribuicao.Any())
+                            {
+                                using (Html.BeginFiltro("Processos (" + profissional.ProcessosDistribuicao.Count + ")", "primary", false, true))
+                                {
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Protocolo</th>
+                                                <th>Autuado</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var processo in profissional.ProcessosDistribuicao.OrderBy(x => x.Autuado))
+                                            {
+                                                <tr>
+                                                    <td>@processo.NumeroProtocolo</td>
+                                                    <td>@processo.Autuado</td>
+                                                    <td>@Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FONT.MontarIcone(), "Visualizar", "ProcessoAutoInfracao", new { id = processo.ProcessoAutoInfracaoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo de Auto de Infração", target = "_blank" })</td>
+                                                </tr>
+                                            }
+                                    </table>
+                                }
+                            }
+                        </td>
+                    </tr>
+                        index++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum conselheiro/analista tecnico cadastrado!</strong></p>
+}

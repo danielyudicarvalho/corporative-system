@@ -1,0 +1,72 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.DividaAtiva.Executiva.CadastrarProcessosFisicosCobrancaExecutivaViewModel
+@Html.Action("ApresentarMensagem", "Home")
+<div class="col-md-12">
+
+    @if (Model.DividaAtivaCDAs.Any())
+    {
+        var index = 0;
+
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Protocolo</th>
+                    <th>Tipo do Processo</th>
+                    <th>Executado</th>
+                    <th>Situação</th>
+                    <th>Data da emissão</th>
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.DividaAtivaCDAs)
+                {
+                    if (item.Selecionado)
+                    {
+                        <tr>
+                            <td>
+                                @item.NumeroProtocolo
+                                @Html.HiddenFor(x => x.DividaAtivaCDAs[index].NumeroProtocolo)
+                                @Html.HiddenFor(x => x.DividaAtivaCDAs[index].Selecionado)
+                                @Html.HiddenFor(x => x.DividaAtivaCDAs[index].DividaAtivaID)
+                            </td>
+                            <td>
+                                @item.TipoProcessoValorID.Descricao()
+                                @Html.HiddenFor(x => x.DividaAtivaCDAs[index].TipoProcessoValorID)
+                            </td>
+                            <td>
+                                @string.Format("{0} - {1}", item.CpfCnpjInteressado.FormatarIeCpfCnpj(), item.NomeInteressado)
+                                @Html.HiddenFor(x => x.DividaAtivaCDAs[index].CpfCnpjInteressado)
+                                @Html.HiddenFor(x => x.DividaAtivaCDAs[index].NomeInteressado)
+                            </td>
+                            <td>
+                                @item.SituacaoValorID.Descricao()
+                                @Html.HiddenFor(x => x.DividaAtivaCDAs[index].SituacaoValorID)
+                            </td>
+                            <td>
+                                @item.DataEmissao.ToShortDateString()
+                                @Html.HiddenFor(x => x.DividaAtivaCDAs[index].DataEmissao)
+                            </td>
+                            <td>
+                                @item.Valor.ToString("C")
+                                @Html.HiddenFor(x => x.DividaAtivaCDAs[index].Valor)
+                            </td>
+                        </tr>
+
+                    }
+                    else
+                    {
+                        @Html.HiddenFor(x => x.DividaAtivaCDAs[index].Selecionado)   
+                    }
+
+                    index++;
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <strong> Não existe Dívida ativa para esta consulta!</strong>
+        <br />
+    }
+</div>

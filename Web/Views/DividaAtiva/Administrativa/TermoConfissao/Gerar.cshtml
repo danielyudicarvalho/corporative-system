@@ -1,0 +1,97 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.DividaAtiva.Administrativa.TermoConfissao.GerarProcessoDividaAtivaTermoConfissaoViewModel
+
+<div class="page-header">
+    <h3 class="headline">Gerar Processo de Dívida de Termo de Confissão</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm())
+{
+    var index = 0;
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.DividaAtivaTermoConfissaoID)
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.CpfCnpj, x => x.CpfCnpj, new { @class = "control-label" })
+                <div class="controls">
+                    @Html.HiddenFor(x => x.CpfCnpj, new { @class = "form-control" })
+                    @Model.CpfCnpj.FormatarIeCpfCnpj()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.Nome, x => x.Nome, new { @class = "control-label" })
+                <div class="controls">
+                    @Html.HiddenFor(x => x.Nome, new { @class = "form-control" })
+                    @Model.Nome
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.NumeroTermo, x => x.NumeroTermo, new { @class = "control-label" })
+                <div class="controls">
+                    @Html.HiddenFor(x => x.NumeroTermo, new { @class = "form-control" })
+                    @Model.NumeroTermo
+                </div>
+            </div>
+        </div>
+       
+        <div class="row">
+            <div class="form-group col-md-12">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                    <tr>
+                        <th>Nº Parcela</th>
+                        <th>Data Vencimento</th>
+                        <th>Valor Devido</th>
+                        <th>Valor Corrigido</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var anuidade in Model.ParcelasEmAberto.OrderByDescending(a => a.DataVencimento))
+                        {
+                            <tr>
+                                <td class="text-center">
+                                    @anuidade.NumeroParcela
+                                    @Html.HiddenFor(x => x.ParcelasEmAberto[index].NumeroParcela)
+                                </td>
+                                <td class="text-center">
+                                    @anuidade.DataVencimento.ToShortDateString()
+                                    @Html.HiddenFor(x => x.ParcelasEmAberto[index].DataVencimento)
+                                </td>
+                                
+                                <td class="text-right">
+                                    @anuidade.Valor.ToString("C")
+                                    @Html.HiddenFor(x => x.ParcelasEmAberto[index].Valor)
+                                </td>
+                                <td class="text-right">
+                                    @anuidade.ValorCorrigido.ToString("C")
+                                    @Html.HiddenFor(x => x.ParcelasEmAberto[index].ValorCorrigido)
+                                </td>
+                            </tr>
+
+                            index++;
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" class="text-right">Total:</td>
+                            <td class="text-right">@Model.ParcelasEmAberto.Sum(a => a.Valor).ToString("C")</td>
+                            <td class="text-right">@Model.ParcelasEmAberto.Sum(a => a.ValorCorrigido).ToString("C")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "ListarTermosRescindidos", "DividaAtivaAdministrativa", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+}

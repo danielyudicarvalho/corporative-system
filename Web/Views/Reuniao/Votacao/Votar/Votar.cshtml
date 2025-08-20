@@ -1,0 +1,92 @@
+﻿@using Domain.Logic.ConstantTypes.Reuniao;
+@using Commons.Util;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Votacao.VotarReuniaoViewModel
+
+<div class="page-header">
+    <h3>Votar</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+
+<div class="row-fluid">
+    <div class="row">
+        @Html.Partial("~/Views/Reuniao/Votacao/Votar/_Itens.cshtml", Model)
+    </div>
+
+    @using (Html.BeginForm("Votar", "Reuniao", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(x => x.Codigo)
+        @Html.HiddenFor(x => x.EhVotacaoPorOpcao)
+        @Html.HiddenFor(x=>x.ReuniaoVotacaoID)
+        @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.VotoValorID, model => model.VotoValorID, new { @for = "VotoValorID" })
+
+                @if (Model.EhVotacaoPorOpcao)
+                {
+                    <div class="controls">
+                        @foreach (var opcao in Model.OpcoesDeVoto)
+                        {
+                            <div class="btn-group" data-toggle="buttons">
+                                <label class="btn btn-default @string.Format("{0}", Model.ReuniaoVotacaoOpcaoID == opcao.ReuniaoVotacaoOpcaoID ? "active" : string.Empty)">
+                                    <input type="checkbox" name="ReuniaoVotacaoOpcaoID" value="@opcao.ReuniaoVotacaoOpcaoID" @string.Format("{0}", Model.ReuniaoVotacaoOpcaoID == opcao.ReuniaoVotacaoOpcaoID ? "checked" : string.Empty)>
+                                    @opcao.Descricao <span class="glyphicon glyphicon-ok"></span>
+                                </label>
+                            </div>
+                        }
+                        @Html.ValidationMessageFor(model => model.ReuniaoVotacaoOpcaoID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                }
+                else
+                {
+
+                    <div class="controls">
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-success @string.Format("{0}", Model.VotoValorID == ETipoOpcaoVotoReuniao.Favorável ? "active" : string.Empty)">
+                                <input type="checkbox" name="VotoValorID" value="@ETipoOpcaoVotoReuniao.Favorável.ToInt32()" @string.Format("{0}", Model.VotoValorID == ETipoOpcaoVotoReuniao.Favorável ? "checked" : string.Empty)>
+                                @ETipoOpcaoVotoReuniao.Favorável.Descricao().ToUpper() <span class="glyphicon glyphicon-ok"></span>
+                            </label>
+                        </div>
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-danger @string.Format("{0}", Model.VotoValorID == ETipoOpcaoVotoReuniao.Contrário ? "active" : string.Empty)">
+                                <input type="checkbox" name="VotoValorID" value="@ETipoOpcaoVotoReuniao.Contrário.ToInt32()" @string.Format("{0}", Model.VotoValorID == ETipoOpcaoVotoReuniao.Contrário ? "checked" : string.Empty)>
+                                @ETipoOpcaoVotoReuniao.Contrário.Descricao().ToUpper() <span class="glyphicon glyphicon-ok"></span>
+                            </label>
+                        </div>
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-default @string.Format("{0}", Model.VotoValorID == ETipoOpcaoVotoReuniao.Abster___se ? "active" : string.Empty)">
+                                <input type="checkbox" name="VotoValorID" value="@ETipoOpcaoVotoReuniao.Abster___se.ToInt32()" @string.Format("{0}", Model.VotoValorID == ETipoOpcaoVotoReuniao.Abster___se ? "checked" : string.Empty)>
+                                @ETipoOpcaoVotoReuniao.Abster___se.Descricao().ToUpper() <span class="glyphicon glyphicon-ok"></span>
+                            </label>
+                        </div>
+                        @Html.ValidationMessageFor(model => model.VotoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                }
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.Senha, model => model.Senha, new { @for = "Senha" })
+                <div class="controls">
+                    @Html.PasswordFor(model => model.Senha, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Senha, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Visualizar", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    }
+    </div>
+
+<div id="divModal"></div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Reuniao/Votacao/Votar.js"))
+}

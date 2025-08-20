@@ -1,0 +1,35 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaCADINHistoricoViewModel
+
+@switch (Model.AcaoValorID)
+{
+    case EAcaoDividaAtivaCADIN.Atualizar_Data:
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.TipoDataValorID)
+                <div class="controls">
+                    @Model.TipoDataValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.Data)
+                <div class="controls">
+                    @Model.Data.DateToStr()
+                </div>
+            </div>
+        </div>
+
+        if (!string.IsNullOrWhiteSpace(Model.Justificativa))
+        {
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(model => model.Justificativa)
+                    <div class="controls">
+                        @Html.Raw(Model.Justificativa)
+                    </div>
+                </div>
+            </div>
+        }
+        break;
+}

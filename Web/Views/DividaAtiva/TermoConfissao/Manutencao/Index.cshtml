@@ -1,0 +1,159 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.TermoConfissao.Manutencao.ConsultaDividaAtivaTermoConfissaoViewModel
+<div class="page-header">
+    <h3>Gestão de Termo de Confissão de Dívida Ativa</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaTermoConfissaoPaginacao", "DividaAtivaTermoConfissao", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax",
+        OnSuccess = "inicializarComponentes"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroTermo, new { @for = "NumeroTermo" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroTermo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroTermo, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.TipoProcessoValorID, new { @for = "TipoProcessoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoProcessoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.Exercicio, new { @for = "Exercicio" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Exercicio, new { @class = "form-control", type = "number", disabled = true })
+                        @Html.ValidationMessageFor(model => model.Exercicio, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpjInteressado, new { @for = "CpfCnpjInteressado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpjInteressado, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpjInteressado, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeInteressado, new { @for = "NomeInteressado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeInteressado, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NomeInteressado, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoPagamentoValorID, new { @for = "SituacaoPagamentoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoPagamentoValorID, model => model.SituacaoPagamentoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoPagamentoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoTermo, new { @for = "TipoTermo" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoTermo, model => model.TipoTermo, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoTermo, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.FaseValorID, new { @for = "FaseValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.FaseValorID, model => model.FaseValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.FaseValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+
+
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                    <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="form-group">
+    <div class="btn-toolbar">
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-info dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                Ações
+                <span class="caret"></span>
+            </button>
+            <ul class="dropdown-menu">
+                <li>  @Html.PermissaoActionLink("Novo Termo de Confissão de Dívida", Model.PermissoesPagina, "Incluir", null, new { @class = "" })</li>
+
+
+                @if (Model.TemPermissao("IncluirRecuperacaoCredito"))
+                {
+                    <li>
+                        @Html.RawActionLink("Novo Termo de Confissão de Dívida - Recuperação de Crédito", "IncluirRecuperacaoCredito", "DividaAtivaTermoConfissao", null, new { @class = "" })
+                    </li>
+                }
+
+                @if (Model.TemPermissao("AtualizarSituacao"))
+                {
+                    <li>
+                        @Html.RawActionLink("Atualizar Situação dos Termos de Confissão", "AtualizarSituacao", "DividaAtivaTermoConfissao", null, new { @class = "" })
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+
+        $(document).on("change", "#TipoProcessoValorID", function () {
+            var select = $("#Exercicio");
+            select.val("");
+            if (verificaValor(this.value) && this.value == 657)
+                select.prop("disabled", false);
+            else
+                select.prop("disabled", true);
+        });
+
+    </script>
+
+}

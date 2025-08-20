@@ -1,0 +1,214 @@
+﻿@using Application.ViewModel.Cadastro.ProfissionalSistema.Conselheiro.Visualizar;
+@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using MVC.Helpers;
+@model VisualizarConselheiroViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="form-group col-md-12">
+        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "ProfissionalSistema", new { id = Model.ProfissionalSistemaID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Profissional Sistema", target = "_blank" })
+
+        @if (Model.ProfissionalSistemaConselheiroOrigemID.HasValue)
+        {
+            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone(), "Visualizar", "Conselheiro", new { id = Model.ProfissionalSistemaConselheiroOrigemID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Conselheiro Renunciado", target = "_blank" })
+        }
+
+        @if (Model.TemPermissao("Cancelar", "Conselheiro"))
+        {
+            <button type="button" class="btn btn-info btnTooltip btnCancelarConselheiroOuSuplente @string.Format("{0}", Model.PodeSerCancelado ? string.Empty: "disabled")" data-placement="top" title="Cancelar Conselheiro" data-mensagemconfirmacao="@string.Format("Deseja relamente cancelar o conselheiro <strong>{0}</strong>?", Model.NomeConselheiro)" data-profissionalsistemacnselheiroid="@Model.ProfissionalSistemaConselheiroID">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+            </button>
+        }
+
+        @if (Model.TemPermissao("EncerrarLicenciarRenunciarMandato", "Conselheiro"))
+        {
+            if (Model.PodeEncerrarOuLicenciarOuRenunciar)
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_HOURGLASS.MontarIcone(), "EncerrarLicenciarRenunciarMandato", "Conselheiro", new { id = Model.ProfissionalSistemaConselheiroID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Encerrar/Licenciar/Renunciar Mandato" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info btnTooltip disabled" data-placement="top" title="Encerrar/Licenciar/Renunciar Mandato">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_HOURGLASS.MontarIcone())
+                </button>
+            }
+        }
+    </div>
+</div>
+
+@using (Html.BeginFiltro("Conselheiro", "primary", false, true))
+{
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.CpfConselheiro)
+            <div class="controls">
+                @Model.CpfConselheiro.FormatarCPF()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.NomeConselheiro)
+            <div class="controls">
+                @Model.NomeConselheiro
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.Cargo)
+            <div class="controls">
+                @Model.Cargo
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.Area)
+            <div class="controls">
+                @Model.Area
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.ModalidadeCursoValorID)
+            <div class="controls">
+                @Model.ModalidadeCursoValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.Label("Período de Mandato:")
+            <div class="controls">
+                @string.Format("{0} - {1}", Model.DataInicioMandatoCalendarioRenovacaoTerco.DateToStr(), Model.DataFinalMandatoCalendarioRenovacaoTerco.DateToStr())
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.DataInicioMandato)
+            <div class="controls">
+                @Model.DataInicioMandato.DateToStr()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.DataFinalMandato)
+            <div class="controls">
+                @Model.DataFinalMandato.DateToStr()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.SituacaoValorID)
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+
+    if (!string.IsNullOrWhiteSpace(Model.Motivo))
+    {
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.Motivo)
+                <div class="controls">
+                    @Model.Motivo
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.Justificativa)
+                <div class="controls">
+                    @Html.Raw(Model.Justificativa)
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#suplentes" aria-controls="suplentes" role="tab" data-toggle="tab">Suplente</a></li>
+            <li role="presentation"><a href="#licenciamentos" aria-controls="licenciamentos" role="tab" data-toggle="tab">Licenciamento</a></li>
+            <li role="presentation"><a href="#pessoajuridica" aria-controls="pessoajuridica" role="tab" data-toggle="tab">@Model.TipoEmpresaValorID.Descricao()</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="suplentes">
+                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Conselheiro/Visualizar/_Suplentes.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="licenciamentos">
+                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Conselheiro/Visualizar/_Licenciamentos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="pessoajuridica">
+                <br />
+                <div class="row">
+                    <div class="form-group col-md-2">
+                        @Html.LabelFor(model => model.CNPJ)
+                        <div class="controls">
+                            @Model.CNPJ.FormatarCNPJ()
+                        </div>
+                    </div>
+                    <div class="form-group col-md-5">
+                        @Html.LabelFor(model => model.Nome)
+                        <div class="controls">
+                            @Model.Nome
+                        </div>
+                    </div>
+                    <div class="form-group col-md-5">
+                        @Html.LabelFor(model => model.RazaoSocial)
+                        <div class="controls">
+                            @Model.RazaoSocial
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastro)
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacao)
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

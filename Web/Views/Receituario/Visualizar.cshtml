@@ -1,0 +1,355 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Receituario.Visualizar.VisualizarReceitaAgronomicaViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar Receita Agronômica @Html.Raw(string.Format("{0}", string.IsNullOrWhiteSpace(Model.NumeroReceita) ? string.Empty : string.Format("N° <strong>{0}</strong>", Model.NumeroReceita.FormatarRA())))</h3>
+    </div>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+@Html.AntiForgeryToken()
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.SituacaoValorID == ESituacaoReceituario.ATIVO)
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "ReceitaAgronomica", new { id = Model.ReceitaAgronomicaID }, new AjaxOptions
+                {
+                    HttpMethod = "GET",
+                    InsertionMode = InsertionMode.Replace,
+                    OnBegin = "iniciarRequisicaoAjax",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    UpdateTargetId = "gerarRelatorio",
+                    OnFailure = "error"
+                }, new { @class = "btn btn-info" })
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Receita Agronômica</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            @if (!string.IsNullOrWhiteSpace(Model.NumeroReceitaExterno))
+                            {
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Número externo:")
+                                    <div class="controls">
+                                        @Model.NumeroReceitaExterno
+                                    </div>
+                                </div>
+                            }
+                            
+                            @if (!string.IsNullOrWhiteSpace(Model.NumeroArt))
+                            {
+                                <div class="col-md-4 form-group">
+                                    @Html.LabelFor(x=>x.NumeroArt)
+                                    <div class="controls">
+                                        @Model.NumeroArt
+                                        @Html.Raw("&nbsp;")
+                                        @if (Model.TemPermissao("Index", "Art"))
+                                        {
+                                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "Art", new {id = Model.ArtID}, new {@class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar ART", target = "_blank"})
+                                        }
+
+                                    </div>
+                                </div>
+                            }
+
+                            @if (Model.SituacaoValorID != ESituacaoReceituario.PENDENTE)
+                            {
+                                <div class="col-md-4 form-group">
+                                    @Html.Label("Data Emissão:")
+                                    <div class="controls">
+                                        @Model.DataEmissao.DateToStr()
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="col-md-4 form-group">
+                                @Html.Label("Situação:")
+                                <div class="controls">
+                                    @Model.SituacaoValorID.Descricao()
+                                </div>
+                            </div>
+                            
+                            
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(x=>x.Saldo)
+                                <div class="controls">
+                                    @Model.Saldo
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(x=>x.QuantidadeUtilizada)
+                                <div class="controls">
+                                    @Model.QuantidadeUtilizada
+                                </div>
+                            </div>
+
+                            @if (Model.SituacaoValorID == ESituacaoReceituario.CANCELADO)
+                            {
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Motivo Cancelamento:")
+                                    <div class="controls">
+                                        @Model.MotivoCancelamento
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Data Cancelamento:")
+                                    <div class="controls">
+                                        @string.Format("{0}", Model.DataCancelamento.HasValue ? Model.DataCancelamento.DateTimeToStr() : string.Empty)
+                                    </div>
+                                </div>
+
+                                if (!Model.EhProfissional)
+                                {
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Usuário Cancelamento:")
+                                        <div class="controls">
+                                            @Model.UsuarioCancelamento
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">Profissional</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="row">
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("Profissional:")
+                                            <div class="controls">
+                                                @string.Format("{0} - {1}", Model.CpfProfissional.FormatarCPF(), Model.NomeProfissional)
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("Número do Registro:")
+                                            <div class="controls">
+                                                @string.Format("{0} {1}", Model.UFRegistroID.Descricao(), Model.NumeroRegistro)
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("RNP (Registro Nacional do Profissional):")
+                                            <div class="controls">
+                                                @Model.RegistroNacionalProfissional
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("Títulos:")
+                                            <div class="controls">
+                                                @Model.TituloProfissional
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">Produtor</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="row">
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("CPF/CNPJ:")
+                                            <div class="controls">
+                                                @Model.CpfCnpjProdutor.FormatarIeCpfCnpj()
+                                            </div>
+                                        </div>
+                                        <div class="col-md-8 form-group">
+                                            @Html.Label("Nome:")
+                                            <div class="controls">
+                                                @Model.NomeProdutor
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">Propriedade</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="row">
+                                        <div class="col-md-4 form-group">
+                                            @Html.LabelFor(model => model.InscricaoEstadual)
+                                            <div class="controls">
+                                                @Model.InscricaoEstadual
+                                            </div>
+                                        </div>
+                                        <div class="col-md-8 form-group">
+                                            @Html.LabelFor(model => model.Propriedade)
+                                            <div class="controls">
+                                                @Model.Propriedade
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 form-group">
+                                            @Html.LabelFor(model => model.MunicipioProdutor)
+                                            <div class="controls">
+                                                @Model.MunicipioProdutor
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            @Html.LabelFor(model => model.Localizacao)
+                                            <div class="controls">
+                                                @Model.Localizacao
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            @Html.LabelFor(model => model.CulturaIDIAGRO)
+                                            <div class="controls">
+                                                @Model.CulturaDescricao
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">
+                                    <h3 class="panel-title">Diagnósticos</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                <thead>
+                                                <tr>
+                                                    <th>Diagnóstico</th>
+                                                    <th>Produto comercial</th>
+                                                    <th>Modalidade de aplicação</th>
+                                                    <th>Área a tratar</th>
+                                                    <th>Dose</th>
+                                                    <th>Intervalo Segurança</th>
+                                                    <th>Volume calda</th>
+                                                    <th>Total</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                @foreach (var item in Model.RecomendacoesTecnicas)
+                                                {
+                                                    <tr>
+                                                        <td>@string.Format("{0}{1}", item.DiagnosticoDescricao, !string.IsNullOrEmpty(item.NomePopularDiagnostico) ? "(" + item.NomePopularDiagnostico + ")" : string.Empty)</td>
+                                                        <td>@string.Format("{0}", item.ProdutoDescricao)</td>
+                                                        <td>@string.Format("{0}{1}", item.ModalidadeDescricao, item.InstrucoesAplicacaoAerea)</td>
+                                                        <td class="text-center">@item.AreaTratar</td>
+                                                        <td class="text-center">@string.Format("{0}{1}", item.Dose, item.UnidadeMedidaDose)</td>
+                                                        <td class="text-center">@item.IntervaloSeguranca</td>
+                                                        <td class="text-center">@string.Format("{0}{1}", item.VolumeCalda, item.UnidadeMedidaVolumeCalda)</td>
+                                                        <td class="text-center">@string.Format("{0}{1}", item.QuantidadeTotal, item.UnidadeMedidaTotal)</td>
+                                                    </tr>
+                                                }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-12 form-group">
+                        @Html.LabelFor(model => model.LocalDescarte)
+                        <div class="controls">
+                            @Model.LocalDescarte
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.SituacaoValorID == ESituacaoReceituario.ATIVO)
+    {
+        <div class="row">
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Cadastro</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="form-group col-md-6">
+                                @Html.Label("Usuário:")
+                                <div class="controls">
+                                    @Model.NomeProfissional
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.DataCadastro)
+                                <div class="controls">
+                                    @Model.DataCadastro
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.DataAtualizacao.HasValue)
+            {
+                <div class="form-group col-md-6">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Atualização</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    @Html.Label("Usuário:")
+                                    <div class="controls">
+                                        @Model.UsuarioAtualizacao
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    @Html.LabelFor(model => model.DataAtualizacao)
+                                    <div class="controls">
+                                        @Model.DataAtualizacao
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-12">
+            @if (Model.SituacaoValorID == ESituacaoReceituario.PENDENTE && Model.EhProfissional)
+            {
+                <a href="@Url.Action("RecomendacaoTecnica", "ReceitaAgronomica", new {id = Model.ReceitaAgronomicaID})" class="btn btn-default">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_LEFT.MontarIcone()) Anterior</a>
+
+                @Html.ActionLink("Finalizar", "Finalizar", "ReceitaAgronomica", new { id = Model.ReceitaAgronomicaID }, new { @class = "btn btn-primary" })
+            }
+
+            @Html.ActionLink("Cancelar", "Index", "ReceitaAgronomica", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+<div id="gerarRelatorio"></div>

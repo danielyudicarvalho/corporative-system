@@ -1,0 +1,110 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Application.ViewModel.Processo.Administrativo.Visualizar;
+@model VisualizarProcessoAdministrativoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<br />
+@if (Model.PodeInserirMonitor && Model.TemPermissao("InserirMonitor"))
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <button type="button" class="btn btn-info btnTooltip" data-toggle="modal" data-target="#modalInserirMonitor" title="Inserir Monitor">Adicionar</button>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#dvMonitoresAtivos" aria-controls="dvMonitoresAtivos" role="tab" data-toggle="tab">Ativos</a></li>
+            <li role="presentation"><a href="#dvMonitoresExcluidos" aria-controls="dvMonitoresExcluidos" role="tab" data-toggle="tab">Excluídos</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="dvMonitoresAtivos">
+                <br />
+
+                @if (Model.MonitoresComSituacao(ESituacao.ATIVO).Any())
+                {
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>CPF</th>
+                                        <th>Nome</th>
+                                        <th>E-mail</th>
+                                        <th>Data Cadastro</th>
+                                        <th>Usuário Cadastro</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var monitor in Model.MonitoresComSituacao(ESituacao.ATIVO).OrderBy(x => x.Usuario.Nome))
+                                    {
+                                        <tr>
+                                            <td width="15%" class="text-center">@monitor.Usuario.Cpf.FormatarCPF()</td>
+                                            <td>@monitor.Usuario.Nome</td>
+                                            <td>@monitor.Usuario.Email</td>
+                                            <td class="text-center">@monitor.DataCadastro</td>
+                                            <td>@monitor.UsuarioCadastro</td>
+                                            <td class="text-center">
+                                                @if (monitor.UsuarioLogadoPodeExcluirMonitor(Model.UsuarioLogado, Model.AreaAtualID))
+                                                {
+                                                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), Model.PermissoesPagina, "ExcluirMonitor", new { monitor.UsuarioID, monitor.ProcessoAdministrativoID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "monitores", OnFailure = "error", OnSuccess = "aplicarConfiguracaoCss", Confirm = string.Format("Deseja remover o monitor {0} - {1} do processo?", monitor.Usuario.Cpf.FormatarCPF(), monitor.Usuario.Nome) }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Excluir Monitor" })
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Nenhum monitor cadastrado!</strong></p>
+                }
+            </div>
+            <div role="tabpanel" class="tab-pane" id="dvMonitoresExcluidos">
+                <br />
+
+                @if (Model.MonitoresComSituacao(ESituacao.EXCLUÍDO).Any())
+                {
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>CPF</th>
+                                        <th>Nome</th>
+                                        <th>E-mail</th>
+                                        <th>Data Atualização</th>
+                                        <th>Usuário Atualização</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var monitor in Model.MonitoresComSituacao(ESituacao.EXCLUÍDO).OrderByDescending(x => x.DataAtualizacao))
+                                    {
+                                        <tr>
+                                            <td width="15%" class="text-center">@monitor.Usuario.Cpf.FormatarCPF()</td>
+                                            <td>@monitor.Usuario.Nome</td>
+                                            <td>@monitor.Usuario.Email</td>
+                                            <td class="text-center">@monitor.DataAtualizacao</td>
+                                            <td>@monitor.UsuarioAtualizacao</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Nenhum monitor excluído!</strong></p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

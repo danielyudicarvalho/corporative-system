@@ -1,0 +1,62 @@
+﻿@model Application.ViewModel.Receituario.Externa.Visualizar.VisualizarReceitaAgroExternaViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Recomendações</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="form-group col-md-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Diagnóstico</th>
+                                    <th>Produto Comercial</th>
+                                    <th>Área a Tratar</th>
+                                    <th>Dose</th>
+                                    <th>Intervalo Segurança</th>
+                                    <th>Volume Calda</th>
+                                    <th>Modalidade IAGRO</th>
+                                    <th>Número Aplicação</th>
+                                    <th>Época Aplicação</th>
+                                    <th>Observação</th>
+                                    <th>Classe Agronômica IAGRO</th>
+                                    <th>Instruções Aplicação Aérea</th>
+                                    <th>Total</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var item in Model.Recomendacoes)
+                                    {
+                                        <tr>
+                                            <td>@item.ReceitaAgroExternaRecomendacaoTecnicaID</td>
+                                            <td>@string.Format("{0} {1}", item.DiagnosticoIDIAGRO, !string.IsNullOrEmpty(item.NomePopularDiagnostico) ? "(" + item.NomePopularDiagnostico + ")" : string.Empty)</td>
+                                            <td>@item.ProdutoIDIAGRO</td>
+                                            <td>@item.AreaTratar</td>
+                                            <td>@string.Format("{0} {1}", item.Dose, item.UnidadeMedidaDoseID)</td>
+                                            <td>@item.IntervaloSeguranca</td>
+                                            <td>@string.Format("{0} {1}", item.VolumeCalda, item.UnidadeMedidaVolumeCaldaID)</td>
+                                            <td>@item.ModalidadeIDIAGRO</td>
+                                            <td>@item.NumeroAplicacao</td>
+                                            <td>@item.EpocaAplicacao</td>
+                                            <td>@item.Observacao</td>
+                                            <td>@item.ClasseAgronomicaIDIAGRO</td>
+                                            <td>@item.InstrucoesAplicacaoAerea</td>
+                                            <td>@string.Format("{0} {1}", item.QuantidadeTotal, item.UnidadeMedidaTotalID)</td>
+                                        </tr>
+                                       
+                                    
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

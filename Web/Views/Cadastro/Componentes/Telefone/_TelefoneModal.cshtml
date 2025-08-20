@@ -1,0 +1,73 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.Componentes.Telefone.TelefoneViewModel
+
+<div class="modal fade" id="telefone-dialog-modal" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">Cadastrar Novo Telefone</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.TipoTelefoneValorID, model => model.TipoTelefoneValorID, new { @for = "TipoTelefoneValorID" })
+                                <div class="controls">
+                                    @Html.EnumDropDownListFor(model => model.TipoTelefoneValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.TipoTelefoneValorID, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.OperadoraValorID, model => model.OperadoraValorID, new { @for = "OperadoraValorID" })
+                                <div class="controls">
+                                    @Html.EnumDropDownListFor(model => model.OperadoraValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.OperadoraValorID, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                @Html.LabelFor(x => x.DDD, x => x.DDD, new { @for = "DDD" })
+                                <div class="controls">
+                                    @Html.EnumDropDownListFor(model => model.DDD, model => model.DDD, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DDD, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                @Html.LabelFor(x => x.Numero, x => x.Numero, new { @for = "Numero" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(x => x.Numero, new { @class = "inteiro form-control", maxlength = 9 })
+                                    @Html.ValidationMessageFor(model => model.Numero, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                @Html.LabelFor(x => x.Contato, x => x.Contato, new { @for = "Contato" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(x => x.Contato, new { @class = "form-control", maxlength = 50 })
+                                    @Html.ValidationMessageFor(model => model.Contato, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" id="AdicionarTelefone">Adicionar Telefone</button>
+                <button class="btn" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,103 @@
+﻿@using Commons.Util;
+@model Domain.Logic.Entities.Fiscalizacao.Comunicado.ComunicadoFiscalizacao
+@using Domain.Logic.Entities.Fiscalizacao
+@using Domain.Logic.Entities.Fiscalizacao.FichaVisita
+<br />
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.Label("Responsável:")
+        <div class="controls">
+            @if (Model.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Pessoa != null)
+            {
+                @Html.Raw(string.Format("{0} - {1}", Model.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Pessoa.CpfCnpj.FormatarIeCpfCnpj(), Model.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Pessoa.Nome))
+            }
+            else
+            {
+                @Model.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.ResponsavelDescricao
+            }
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("E-mail:")
+        <div class="controls">
+            @(string.IsNullOrEmpty(Model.Email) ? string.Empty : Model.Email.ToLower())
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Situação:")
+        <div class="controls">
+            @Model.SituacaoValorID.Descricao()
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.Label("Situação do Envio:", new {@class = "label-form"})
+        <div class="controls">
+            @Model.SituacaoEnvioValorID.Descricao()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Data Envio E-mail:")
+        <div class="controls">
+            @Model.DataEnvioEmail
+        </div>
+    </div><div class="col-md-4 form-group">
+        @Html.Label("Data Leitura E-mail:")
+        <div class="controls">
+            @Model.DataLeituraEmail
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.Label("Data Envio Correios:")
+        <div class="controls">
+            @Model.DataEnvioCorreio
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Data Leitura Notificação ECrea:")
+        <div class="controls">
+            @Model.DataLeituraECrea
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Data Cadastro:")
+        <div class="controls">
+            @Model.DataCadastro
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.Label("Usuário Cadastro:")
+        <div class="controls">
+            @Model.UsuarioCadastro.PessoaFisica.Nome
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Data Atualização:")
+        <div class="controls">
+            @Model.DataAtualizacao
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Usuário Atualização:")
+        <div class="controls">
+            @(Model.UsuarioAtualizacao == null ? string.Empty : Model.UsuarioAtualizacao.PessoaFisica.Nome)
+        </div>
+    </div>
+</div>
+<br />
+<fieldset>
+    <legend>Irregularidade</legend>
+    @Html.Partial("~/Views/Fiscalizacao/Componente/_VisualizarIrregularidadeAtividadeResponsavelFichaVisita.cshtml",
+                  new List<IrregularidadeAtividadeResponsavelFichaVisita>() { Model.IrregularidadeAtividade })
+</fieldset>
+<br />
+<fieldset>
+    <legend>Endereço</legend>
+    @Html.Partial("~/Views/Fiscalizacao/Componente/_VisualizarEnderecoFichaVisita.cshtml",
+                  new List<EnderecoFiscalizacao>() { Model.EnderecoComunicado })
+</fieldset>

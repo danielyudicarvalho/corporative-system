@@ -1,0 +1,76 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Ouvidoria.Manifesto.FinalizarManifestoViewModel
+
+@using (Ajax.BeginForm("Finalizar", "Manifesto", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "removerModal('modalFinalizar')",
+    UpdateTargetId = "resultadoPesquisa"
+}, new { id = "formFinalizarManifesto" }))
+{
+    <div class="modal fade" tabindex="-1" role="dialog" id="modalFinalizar">
+        <div class="modal-dialog  modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Finalizar Manifesto</h4>
+                </div>
+                <div class="modal-body">
+                    @Html.HiddenFor(model => model.ManifestoID)
+                    @if (Model.ConsultaManifestoViewModel != null)
+                    {
+                        @Html.Hidden("ConsultaManifestoViewModel.NumeroProtocolo", Model.ConsultaManifestoViewModel.NumeroProtocolo)
+                        @Html.Hidden("ConsultaManifestoViewModel.CpfCnpj", Model.ConsultaManifestoViewModel.CpfCnpj)
+                        @Html.Hidden("ConsultaManifestoViewModel.Nome", Model.ConsultaManifestoViewModel.Nome)
+                        @Html.Hidden("ConsultaManifestoViewModel.DataInicial", Model.ConsultaManifestoViewModel.DataInicial)
+                        @Html.Hidden("ConsultaManifestoViewModel.DataFinal", Model.ConsultaManifestoViewModel.DataFinal)
+                        @Html.Hidden("ConsultaManifestoViewModel.Anonima", Model.ConsultaManifestoViewModel.Anonima)
+                        @Html.Hidden("ConsultaManifestoViewModel.Sigilosa", Model.ConsultaManifestoViewModel.Sigilosa)
+                        @Html.Hidden("ConsultaManifestoViewModel.OrigemManifestoValorID", Model.ConsultaManifestoViewModel.OrigemManifestoValorID)
+                        @Html.Hidden("ConsultaManifestoViewModel.AssuntoID", Model.ConsultaManifestoViewModel.AssuntoID)
+                        @Html.Hidden("ConsultaManifestoViewModel.SituacaoValorID", Model.ConsultaManifestoViewModel.SituacaoValorID)
+                        @Html.Hidden("ConsultaManifestoViewModel.PaginaAtual", Model.ConsultaManifestoViewModel.PaginaAtual)
+                    }
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.NumeroProtocolo, model => model.NumeroProtocolo)
+                                <div class="controls">
+                                    @Model.NumeroProtocolo
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.SolicitacaoAtendida, model => model.SolicitacaoAtendida)
+                                <div class="controls">
+                                    @Html.EnumDropDownListFor(model => model.SolicitacaoAtendida, model => model.SolicitacaoAtendida, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.SolicitacaoAtendida, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.RespostaOuvidoria, model => model.RespostaOuvidoria)
+                                <div class="controls">
+                                    @Html.TextAreaFor(model => model.RespostaOuvidoria, new { @class = "form-control", rows = "10" })
+                                    @Html.ValidationMessageFor(model => model.RespostaOuvidoria, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

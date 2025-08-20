@@ -1,0 +1,143 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaSolicitacaoViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 1%;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+</style>
+
+<br />
+
+@if (Model.AlcadaAprovacao != null)
+{
+    using (Html.BeginFiltro("Alçada", "primary", false, true))
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.AlcadaAprovacao.Area)
+                <div class="controls">
+                    @Model.AlcadaAprovacao.Area
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.AlcadaAprovacao.TipoParticipacaoValorID)
+                <div class="controls">
+                    @Model.AlcadaAprovacao.TipoParticipacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+
+        if (Model.SituacaoValorID == ESituacaoDiariaSolicitacao.AGUARDANDO_APROVAÇÃO)
+        {
+
+            <div class="row">
+                <div class="col-md-12 form-group">
+
+                    @if (Model.AlcadaAprovacao.AprovadoresAtivos.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Ordem</th>
+                                        <th>Área</th>
+                                        <th>Cargo</th>
+                                        <th>Aprovador</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var aprovador in Model.AlcadaAprovacao.AprovadoresAtivos.OrderBy(a => a.Ordem))
+                                {
+                                    <tr>
+                                        <td class="text-center">@aprovador.Ordem</td>
+                                        <td>@aprovador.Area</td>
+                                        <td>@aprovador.Cargo</td>
+                                        <td>@aprovador.AprovadorAtual</td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p><strong>Não existe aprovador ativo!</strong></p>
+                    }
+                </div>
+            </div>
+        }
+
+    }
+
+    if (Model.Aprovacoes.Any())
+    {
+        using (Html.BeginFiltro("Aprovadores", "primary", false, true))
+        {
+
+            <div class="row">
+                <div class="col-md-12 form-group">
+
+                    @if (Model.Aprovacoes.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Ordem</th>
+                                        <th>Área</th>
+                                        <th>Cargo</th>
+                                        <th>Aprovador</th>
+                                        <th>Data</th>
+                                        <th>Situação</th>
+                                        @if (Model.Aprovacoes.Any(t => t.DiariaMotivoRejeicaoID.HasValue))
+                                        {
+                                            <th>Justificativa</th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var aprovacao in Model.Aprovacoes)
+                                    {
+                                        <tr>
+                                            <td class="text-center">@aprovacao.Aprovador.Ordem</td>
+                                            <td>@aprovacao.Aprovador.Area</td>
+                                            <td>@aprovacao.Aprovador.Cargo</td>
+                                            <td>@aprovacao.UsuarioDecisao</td>
+                                            <td>@aprovacao.DataDecisao</td>
+                                            <td>@aprovacao.SituacaoDecisaoValorID.Descricao()</td>
+
+                                            @if (Model.Aprovacoes.Any(t => t.DiariaMotivoRejeicaoID.HasValue))
+                                            {
+                                                <td>
+                                                    @aprovacao.MotivoRejeicao
+                                                    @aprovacao.JustificativaRejeicaoCorrecao
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p><strong>Não existe aprovação!</strong></p>
+                    }
+                </div>
+            </div>
+
+        }
+
+    }
+
+}
+else
+{
+    <p><strong> Alçada de aprovação não foi cadastrada!</strong></p>
+}

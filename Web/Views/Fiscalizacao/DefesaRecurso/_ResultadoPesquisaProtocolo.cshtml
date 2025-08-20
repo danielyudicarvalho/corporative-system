@@ -1,0 +1,24 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Domain.Logic.Entities.Cadastro.Protocolo
+
+@if (Model != null && Model.EhValido)
+{
+    using (Html.BeginForm("InformarNumero", "DefesaRecurso", FormMethod.Post, new { id = "formInformarNumero" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.HiddenFor(model => model.NumeroProtocolo)
+
+        <div class="row-fluid">
+            @Html.Partial("~/Views/Fiscalizacao/DefesaRecurso/_ResponsavelNotificadoComInput.cshtml", Model)
+            <div class="row">
+                <div class="form-group col-md-12">
+                    @Html.ActionLink("Cancelar", "Index", "Home", null, new { @class = "btn btn-default" })
+                    <button type="submit" class="btn btn-primary"> Próximo @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                </div>
+            </div>
+        </div>
+    }
+}

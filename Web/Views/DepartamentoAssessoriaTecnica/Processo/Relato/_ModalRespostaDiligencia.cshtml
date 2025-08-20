@@ -1,0 +1,98 @@
+﻿@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.HistoricoRelatoViewModel
+@{
+    Layout = null;
+
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="modal fade" role="dialog" aria-labelledby="labelModalResponderDiligencia" id="modalResponderDiligencia" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="labelModalResponderDiligencia">Responder Diligência</h4>
+            </div>
+            <div class="modal-body" id="modalBodyResponderDiligencia">
+                @using (Ajax.BeginForm("SalvarRespostaDiligencia", "Processo", null, new AjaxOptions
+                {
+                    InsertionMode = InsertionMode.Replace,
+                    HttpMethod = "POST",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    OnFailure = "error",
+                    OnSuccess = "onSucessSalvarRespostaDiligencia",
+                    UpdateTargetId = "relatos"
+                }, new { id = "frmSalvarRespostaDiligencia" }))
+                {
+                    @Html.HiddenFor(model => model.HistoricoRelatoID)
+                    @Html.HiddenFor(model => model.ProcessoID)
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @Html.Label("Motivo:", new { @class = "control-label", @for = "MotivoDiligencia" })
+                                <div class="controls">
+                                    @Html.TextArea("MotivoDiligencia", Model.DiligenciaRelato.Motivo, new { @class = "form-control", @readonly = "readonly", rows = 3, cols = 4 })
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                @Html.LabelFor(model => model.DiligenciaRelato.Resposta, model => model.DiligenciaRelato.Resposta, new { @class = "control-label", @for = "DiligenciaRelatoResposta" })
+                                <div class="controls">
+                                    @Html.TextAreaFor(model => model.DiligenciaRelato.Resposta, new { @class = "form-control", rows = 3, cols = 4, id = "DiligenciaRelatoResposta" })
+                                    @Html.ValidationMessageFor(model => model.DiligenciaRelato.Resposta, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <div class="panel panel-info">
+                                    <div class="panel-heading"><strong>Anexo:</strong></div>
+                                    <div class="panel-body">
+                                        <input data-historicorelatoid="@Model.HistoricoRelatoID" multiple name="AnexoResposta" id="AnexoResposta" type="file" class="file-loading fileinputuploadautomatico" accept="image/*, application/pdf" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnSalvarRespostaDiligencia">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $("#MotivoDiligencia").ckeditor();
+    $("#DiligenciaRelatoResposta").ckeditor();
+    $("#AnexoResposta").fileinput({
+        language: "pt-BR",
+        uploadUrl: contentRoot + 'Processo/UploadAnexoRespostaDiligencia',
+        showCaption: false,
+        showClose: false,
+        showUpload: true,
+        uploadAsync: true,
+        maxFileCount: 100,
+        allowedFileExtensions: obterExtensoesAnexo(),
+        showRemove: false
+    }).on("fileloaded", function (event, file, previewId, index, reader) {
+        uploadAutomaticoFileInput(this);
+    }).on('fileuploaded', function (event, data, previewId, index) {
+        $("#" + previewId).find('.kv-file-remove').attr("data-id", data.response.id);
+    }).on("filesuccessremove", function (event, id) {
+        var idc = $("#" + id).find('.kv-file-remove').attr('data-id');
+        remover(idc);
+    });
+
+    var $form = $("#frmSalvarRespostaDiligencia");
+    $form.unbind();
+    $form.data("validator", null);
+    $.validator.unobtrusive.parse(document);
+    $form.validate($form.data("unobtrusiveValidation").options);
+
+    $("#modalResponderDiligencia").modal("show");
+
+    function remover(id) {
+        $.get(contentRoot + 'Processo/RemoverAnexoRespostaDiligencia', { id: id }, function (data) {
+            if (data.status === "OK") return;
+        });
+    }
+</script>

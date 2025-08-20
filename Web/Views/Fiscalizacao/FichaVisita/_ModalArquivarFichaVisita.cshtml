@@ -1,0 +1,55 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.ArquivarFichaVisitaViewModel
+@{
+    Layout = null;
+}
+<div class="modal fade" role="dialog" id="modalArquivarFichaVisita">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Arquivar Ficha de Visita N° @Model.FichaVisitaID</h4>
+            </div>
+            <div class="modal-body" id="modalbodyarquivarfichavisita">
+                @using (Ajax.BeginForm("Arquivar", "FichaVisita", null, new AjaxOptions
+                {
+                    InsertionMode = InsertionMode.Replace,
+                    HttpMethod = "POST",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    OnFailure = "error",
+                    OnSuccess = "$('#modalArquivarFichaVisita').modal('hide');",
+                    UpdateTargetId = "resultadoPesquisa"
+                }, new { id = "frmArquivarFichaVisita" }))
+                {
+                    @Html.HiddenFor(model => model.FichaVisitaID)
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @Html.LabelFor(model => model.MotivoFiscalizacaoArquivamentoID, model => model.MotivoFiscalizacaoArquivamentoID, new { calss = "control-label", @for = "MotivoFiscalizacaoArquivamentoID" })
+                                <div class="controls">
+                                    @Html.DropDownListFor(model => model.MotivoFiscalizacaoArquivamentoID, Model.Motivos ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.MotivoFiscalizacaoArquivamentoID, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @Html.LabelFor(model => model.JustificativaArquivamento, model => model.JustificativaArquivamento, new { calss = "control-label", @for = "JustificativaArquivamento" })<span style="display: inline-block; font-size: 0.8em" id="JustificativaArquivamentoCounter">(<i>@string.Format("{0}", 80 - (Model.JustificativaArquivamento ?? string.Empty).Length)</i> caracteres restantes)</span>
+                                <div class="controls">
+                                    @Html.TextAreaFor(model => model.JustificativaArquivamento, new { @class = "form-control", maxlength = 80, rows = 2, cols = 4, onkeypress = "window.Contador(this)", onkeyup = "window.Contador(this)" })
+                                    @Html.ValidationMessageFor(model => model.JustificativaArquivamento, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="$('#frmArquivarFichaVisita').submit();">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,52 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Domain.Architecture
+@using Commons.Util
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using Domain.Logic.ConstantTypes.Cadastro
+@using MVC.Helpers
+@model Application.ViewModel.Cadastro.Pessoa.PesquisaPessoaJuridicaViewModel
+
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>CNPJ</th>
+                <th>Nome fantasia</th>
+                <th>Razão Social</th>
+                <th>Tipo Empresa</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Pessoas)
+            {
+                <tr>
+                    <td>@item.CpfCnpj.FormatarIeCpfCnpj()</td>
+                    <td>@item.Nome</td>
+                    <td>@item.RazaoSocial</td>
+                    <td>@(((ETipoEmpresa)item.TipoEmpresaValorID).Descricao())</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.PessoaID })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("Index", "EntidadeClassePJ", new { Model.CpfCnpj, Model.Nome, Model.RazaoSocial, Model.TipoEmpresaValorID, Model.SituacaoValorID, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

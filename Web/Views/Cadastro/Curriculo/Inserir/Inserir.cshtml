@@ -1,0 +1,132 @@
+﻿@model Application.ViewModel.Cadastro.Curriculo.Inserir.CurriculoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Preencha seu currículo</h3>
+    </div>
+</div>
+@using (Html.BeginForm("Inserir", "CurriculoProfissional"))
+{
+    @Html.Action("ApresentarMensagem", "Home")
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    
+    <div class="alert alert-warning" role="alert">
+        <p><strong>ATENÇÃO!</strong> </p>
+        <p>
+            Você pode atualizar seu currículo a hora que quiser, porém só aparecerá na consulta pública se você estiver com um <strong>ENDEREÇO DE MS SELECIONADO</strong>, 
+            com a <strong>ANUIDADE EM DIA</strong> e 
+            <strong>AUTORIZAR</strong> a divulgação das informações através do botão no final da página.
+            Obs.: Não se esqueça de <strong>clicar em salvar!</strong>
+        </p>        
+    </div>
+
+    @Html.Partial("~/Views/Cadastro/Curriculo/Inserir/ProfissionalSistema/_ProfissionalSistema.cshtml", Model)
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ExperienciaProfissional, new { @class = "control-label", @for = "ExperienciaProfissional" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.ExperienciaProfissional, new { @class = "form-control", rows = 6 })
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ApresentacaoPossiveisInteressados, new { @class = "control-label", @for = "ApresentacaoPossiveisInteressados" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.ApresentacaoPossiveisInteressados, new { @class = "form-control", rows = 6 })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="divIdiomas">
+        @Html.Partial("~/Views/Cadastro/Curriculo/Inserir/Idioma/_Idiomas.cshtml", Model)
+    </div>
+
+    <div id="divCursos">
+        @Html.Partial("~/Views/Cadastro/Curriculo/Inserir/Curso/_Cursos.cshtml", Model)
+    </div>
+
+    <div id="divURLs">
+        @Html.Partial("~/Views/Cadastro/Curriculo/Inserir/URL/_Urls.cshtml", Model)
+    </div>
+    
+    <div class="alert @(Model.AutorizadoDivulgacao ? "alert-success" :"alert-danger" )" role="alert" id="divAutorizadoDivulgacao">
+        @Html.HiddenFor(x => x.AutorizadoDivulgacao)        
+        <h4>Autorizo a divulgação dos dados cadastrados:</h4>
+        <br />
+        <div class="btn-group" data-toggle="buttons">
+            <label class="btn btn-info radioAutorizadoDivulgacao @(Model.AutorizadoDivulgacao ? "active" : string.Empty)">
+                <input type="radio" name="radioAutorizadoDivulgacao" value="True" autocomplete="off">SIM
+            </label>
+            <label class="btn btn-info radioAutorizadoDivulgacao @(Model.AutorizadoDivulgacao ? string.Empty : "active")">
+                <input type="radio" name="radioAutorizadoDivulgacao" value="False" autocomplete="off">NÃO
+            </label>
+        </div>                
+    </div>
+
+
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="controls">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Home", false, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+
+    
+}
+<div id="divModal"></div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")    
+    
+
+    <script type="text/javascript">
+
+        $(".btn").tooltip();
+
+        $(document).on("focus", ".inteiro", function () {
+            $(this).keypress(somenteNumeros);
+        });
+
+        function EmitirMensagemErro(erro) {
+            bootbox.alert(erro.responseText);
+        }
+
+        function carregaModal() {
+            $("#modal").modal("show");
+            $("#modal").find("select").select2();
+        }
+
+        function fecharModal() {
+            $(".btn").tooltip();
+            $("#modal").modal("hide");
+        }
+
+        $(document).on("click", ".radioAutorizadoDivulgacao", function () {
+            var input = $(this).find("input");            
+            var valor = input.val();
+
+            if (valor == 'True') {
+                $('#AutorizadoDivulgacao').val('True')
+                $('#divAutorizadoDivulgacao').removeClass('alert-danger').addClass('alert-success');             
+            }
+            else if (valor == 'False') {
+                $('#AutorizadoDivulgacao').val('False')
+                $('#divAutorizadoDivulgacao').removeClass('alert-success').addClass('alert-danger');                
+            }
+        });
+        
+    </script>
+
+    @Html.Partial("~/Views/Cadastro/Curriculo/Inserir/URL/_UrlScript.cshtml")
+    @Html.Partial("~/Views/Cadastro/Curriculo/Inserir/Curso/_CursoScript.cshtml")
+    @Html.Partial("~/Views/Cadastro/Curriculo/Inserir/Idioma/_IdiomaScript.cshtml")
+}

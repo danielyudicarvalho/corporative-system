@@ -1,0 +1,181 @@
+﻿@using System.Web.Mvc.Html;
+@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Livro.VisualizarDividaAtivaLivroViewModel
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.SituacaoValorID == ESituacaoDividaAtivaLivro.ATIVO)
+            {
+                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_FOLDER_CLOSE.MontarIcone(), Model.PermissoesPagina, "Finalizar", new { id = Model.DividaAtivaLivroID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", Confirm = "Tem certeza que deseja finalizar o livro?", UpdateTargetId = "dvInfoLivro", OnFailure = "error" }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Finalizar o Lívro de Regsitro" })
+            }
+
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info", title = "Visualizar Processo", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-3">
+            @Html.LabelFor(x => x.Exercicio)
+            <div class="controls">
+                @Model.Exercicio
+            </div>
+        </div>
+        <div class="form-group col-md-3">
+            @Html.LabelFor(x => x.NumeroProtocolo)
+            <div class="controls">
+                @Model.NumeroProtocolo
+            </div>
+        </div>
+        <div class="form-group col-md-3">
+            @Html.LabelFor(x => x.SituacaoValorID)
+            <div class="controls">
+                @Model.SituacaoValorID
+            </div>
+        </div>
+        <div class="form-group col-md-3">
+            @Html.LabelFor(x => x.TotalDeTermos)
+            <div class="controls">
+                @Model.TotalDeTermos
+            </div>
+        </div>
+
+    </div>
+    <div class="row">
+
+        @if (Model.Termos.Any())
+        {
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Termos</h3>
+                    </div>
+                    <div class="panel-body">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nº</th>
+                                    <th>Data</th>
+                                    <th>Documento Id</th>
+                                    <th>Situação</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var termo in Model.Termos.OrderByDescending(x => x.DataEmissao))
+                                {
+                                    <tr>
+                                        <td>@termo.Numero</td>
+                                        <td>@termo.DataEmissao.ToShortDateString()</td>
+                                        <td>@termo.ProcessoAdmDocumentoID</td>
+                                        <td>@termo.Situacao</td>
+                                        <td class="text-center">
+
+                                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "DividaAtivaAdministrativa", new { id = termo.DividaAtivaID }, new { @class = "btn btn-info", title = "Visualizar Divida", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+
+                                            @if (termo.SumarioAnexoArquivoID.HasValue)
+                                            {
+                                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.fa__fa_file_pdf_o.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = termo.SumarioAnexoArquivoID }, new AjaxOptions
+                                                {
+                                                    HttpMethod = "GET",
+                                                    InsertionMode = InsertionMode.Replace,
+                                                    OnBegin = "iniciarRequisicaoAjax",
+                                                    OnComplete = "finalizarRequisicaoAjax",
+                                                    UpdateTargetId = "divModal"
+                                                }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "rigth", title = "Visualizar Termo de Inscrição" })
+                                            }
+
+
+
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+            </div>
+        }
+        else if(Model.TotalDeTermos == 0)
+        {
+            <strong> Nenhum termo foi vinculado a este livro!</strong>
+        }
+    </div>
+
+    <div class="row">
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-6">
+                        @Html.Label("Usuário:")
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.Label("Data:")
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        @if (Model.UsuarioAtualizacaoID.HasValue)
+        {
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Usuário Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-group col-md-6">
+                            @Html.Label("Usuário:")
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.Label("Data:")
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (Model.UsuarioFinalizacaoID.HasValue)
+        {
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Usuário Finalização</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-group col-md-6">
+                            @Html.Label("Usuário:")
+                            <div class="controls">
+                                @Model.UsuarioFinalizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.Label("Data:")
+                            <div class="controls">
+                                @Model.DataFinalizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+    </div>
+</div>

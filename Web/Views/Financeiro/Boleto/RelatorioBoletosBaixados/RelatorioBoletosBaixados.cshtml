@@ -1,0 +1,100 @@
+﻿@model  Application.ViewModel.Financeiro.Boleto.ConsultaBoletoBaixadoViewModel
+
+<div class="page-header">
+    <h3>Relatório de Boletos Baixados</h3>
+</div>
+
+@using (Ajax.BeginForm("RelatorioBoletosBaixados", "Boleto", null, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "relatorio", OnFailure = "error", OnComplete = "finalizarRequisicaoAjax" }))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ExibirTodos, model => model.ExibirTodos, new { @for = "ExibirTodos" })
+                <div class="controls">
+                    @Html.CheckBoxFor(model => model.ExibirTodos, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.ExibirTodos, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.SelecionarTodos, model => model.SelecionarTodos, new { @for = "SelecionarTodos" })
+                <div class="controls">
+                    @Html.CheckBoxFor(model => model.SelecionarTodos, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.SelecionarTodos, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.PeriodoBaixaInicial, model => model.PeriodoBaixaInicial)
+                <div class="controls">
+                    <div class="col-md-5" style="padding-left: 0">
+                        @Html.TextBoxFor(model => model.PeriodoBaixaInicial, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.PeriodoBaixaInicial, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-2">
+                        <span>até</span>
+                    </div>
+                    <div class="col-md-5">
+                        @Html.TextBoxFor(model => model.PeriodoBaixaFinal, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.PeriodoBaixaFinal, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div id="DivTiposDeCriterioCobranca">
+                @{Html.RenderPartial("~/Views/Financeiro/Boleto/RelatorioBoletosBaixados/_Criterios.cshtml", Model.TiposCriterioCobranca);}
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="controls">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar">Gerar Relatório</button>
+                        <input class="btn btn-default" type="reset" value="Limpar" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div id="relatorio"></div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("PeriodoBaixaInicial", Url)
+    @Content.Calendario("PeriodoBaixaFinal", Url)
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#SelecionarTodos, #ExibirTodos").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+
+            $(document).on("switchChange.bootstrapSwitch", "#SelecionarTodos", function (event, state) {
+                selecionarTodosTiposCriterio(state);
+            });
+            $(document).on("switchChange.bootstrapSwitch", "#ExibirTodos", function (event, state) {
+                carregarTodosTiposCriterio(state);
+            });
+            $(document).on("reset", "form", function () {
+                $("#SelecionarTodos").bootstrapSwitch("state", false);
+                selecionarTodosTiposCriterio(false);
+
+                if ($("#ExibirTodos").bootstrapSwitch("state")) {
+                    $("#ExibirTodos").bootstrapSwitch("state", false);
+                    carregarTodosTiposCriterio(false);    
+                }
+            });
+
+            function selecionarTodosTiposCriterio(selecionar) {
+                $("input[name='TiposDeCriterioCobranca']").prop('checked', selecionar);
+
+                if (selecionar)
+                    $("input[name='TiposDeCriterioCobranca']").parent().addClass("active");
+                else 
+                    $("input[name='TiposDeCriterioCobranca']").parent().removeClass("active");
+            }
+            function carregarTodosTiposCriterio(carregarTodos) {
+                $("#DivTiposDeCriterioCobranca").load(contentRoot + "Boleto/ObterCriteriosParaConsultaDeBoletosBaixados", { exibirTodos: carregarTodos }, function () { });
+            }
+        });
+    </script>
+}

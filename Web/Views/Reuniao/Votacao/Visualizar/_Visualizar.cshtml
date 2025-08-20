@@ -1,0 +1,337 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Votacao.Visualizar.VisualizarReuniaoViewModel
+
+@Html.HiddenFor(model => model.Codigo)
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ReuniaoPauta", new { id = Model.ReuniaoPautaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Pauta" })
+
+
+        @if (Model.TemPermissao("ImprimirListaPresenca", "Reuniao"))
+        {
+            var iconeItensReuniao = EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone();
+            if (Model.SituacaoValorID == ESituacaoReuniao.ENCERRADA)
+            {
+                @Ajax.RawAjaxActionLink(iconeItensReuniao, "ImprimirListaPresenca", "Reuniao", new { codigo = Model.Codigo }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir lista de presença" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Imprimir lista de presença" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeItensReuniao)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("VisualizarItens", "Reuniao"))
+        {
+            var iconeItensReuniao = EIcone.GLYPHICON__GLYPHICON_FACETIME_VIDEO.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone();
+
+            if (Model.SituacaoValorID != ESituacaoReuniao.CANCELADA)
+            {
+                @Html.PermissaoActionLink(iconeItensReuniao, Model.PermissoesPagina, "VisualizarItens", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Projetar Itens da Reunião", target = "_blank" })}
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Projetar Itens da Reunião" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeItensReuniao)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("Cancelar", "Reuniao"))
+        {
+            var iconeCancelar = EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone();
+
+            if (Model.PodeSerCancelada)
+            {
+                @Ajax.RawAjaxActionLink(iconeCancelar, "Cancelar", "Reuniao", new { id = Model.Codigo }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvInfoReuniao", Confirm = "Deseja realmente cancelar a reunião?" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Cancelar" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeCancelar)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("VerificacaoQuorum", "Reuniao"))
+        {
+            var iconeVerificacaoQuorum = EIcone.GLYPHICON__GLYPHICON_CHECK.MontarIcone();
+
+            if (Model.PodeIniciarVerificacaoQuorum)
+            {
+                var btnSubmitIniciarVerificarQuorum = string.Format("btnSubmitIniciarVerificarQuorum_{0}", Model.Codigo);
+
+                <button type="button" class="btn btn-info btnTooltip" id="btnIniciarVerificarQuorum" data-toggle="tooltip" data-placement="top" title="Iniciar Verificação de Quórum" data-mensagemconfirmacao="Deseja realmente iniciar a verificação de quórum?" data-idbtnsubmit="@btnSubmitIniciarVerificarQuorum">
+                    @Html.Raw(iconeVerificacaoQuorum)
+                </button>
+
+                @Ajax.RawAjaxActionLink(string.Empty, "IniciarVerificacaoQuorum", "Reuniao", new { codigo = Model.Codigo }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvInfoReuniao", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "hide", id = btnSubmitIniciarVerificarQuorum })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Iniciar Verificação de Quórum" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeVerificacaoQuorum)
+                </button>
+            }
+
+            var iconeEncerrarVerificacaoQuorum = EIcone.GLYPHICON__GLYPHICON_SHARE.MontarIcone();
+
+            if (Model.PodeEncerrarVerificacaoQuorum)
+            {
+                @Ajax.RawAjaxActionLink(iconeEncerrarVerificacaoQuorum, "EncerrarVerificacaoQuorum", "Reuniao", new { id = Model.Codigo }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvInfoReuniao", Confirm = "Deseja realmente encerrar a verificação de quórum?" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Encerrar Verificação de Quórum" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Encerrar Verificação de Quórum" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeEncerrarVerificacaoQuorum)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("ColocarEmVotacao", "Reuniao"))
+        {
+            var iconeColocarEmVotacao = EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_LIST_ALT.MontarIcone();
+
+            if (Model.PodeColocarItensEmVotacao)
+            {
+                @Html.PermissaoActionLink(iconeColocarEmVotacao, Model.PermissoesPagina, "ColocarEmVotacao", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Colocar Itens em Votação" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Colocar Itens em Votação" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeColocarEmVotacao)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("Encerrar", "Reuniao"))
+        {
+            var iconeCancelar = EIcone.GLYPHICON__GLYPHICON_OFF.MontarIcone();
+
+            if (Model.PodeSerEncerrada)
+            {
+                @Ajax.RawAjaxActionLink(iconeCancelar, "Encerrar", "Reuniao", new { id = Model.Codigo }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvInfoReuniao", Confirm = "Deseja realmente encerrar a reunião?" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Encerrar Reunião" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Encerrar" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeCancelar)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("PainelVerificacaoQuorumVotacao", "Reuniao"))
+        {
+            var iconePainelVerificacaoQuorumVotacao = EIcone.GLYPHICON__GLYPHICON_FULLSCREEN.MontarIcone();
+
+            if (new[] { ESituacaoReuniao.AGUARDANDO_VERIFICAÇÃO_DE_QUÓRUM, ESituacaoReuniao.EM_ANDAMENTO }.Contains(Model.SituacaoValorID))
+            {
+                @Html.RawActionLink(iconePainelVerificacaoQuorumVotacao, "PainelVerificacaoQuorumVotacao", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Painel Votação/Verificação Quórum", target = "_blank" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Painel Votação/Verificação Quórum" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconePainelVerificacaoQuorumVotacao)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("GestaoIncumbencia", "Reuniao"))
+        {
+            var icone = EIcone.GLYPHICON__GLYPHICON_INFO_SIGN.MontarIcone();
+
+            if (Model.SituacaoValorID == ESituacaoReuniao.ENCERRADA)
+            {
+                @Html.RawActionLink(icone, "GestaoIncumbencia", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Gestão de Incumbências", target = "_blank" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Gestão de Incumbências" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(icone)
+                </button>
+            }
+        }
+
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.TemPermissao("ConfirmarPresenca", "Reuniao"))
+        {
+            if (Model.SituacaoValorID == ESituacaoReuniao.AGUARDANDO_VERIFICAÇÃO_DE_QUÓRUM)
+            {
+                <button id="btnConfirmarPresenca" type="button" class="btn btn-info btnTooltip" data-id="@Model.Codigo" title="Confirmar Presença" data-toggle="tooltip" data-placement="top">
+                    <span class="glyphicon glyphicon-ok"></span>
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("Votar", "Reuniao"))
+        {
+            if (Model.PodeVotar)
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone(), "Votar", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Votar" })
+            }
+            else if (Model.PodePresidenteVotar)
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone(), "VotarPresidente", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Votar" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Votar" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone())
+                </button>
+            }
+        }
+    </div>
+</div>
+
+@using (Html.BeginFiltro("Reunião", "primary", false, true))
+{
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.FinalidadeValorID)
+            <div class="controls">
+                @Model.Agenda.FinalidadeValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.TipoReuniaoValorID)
+            <div class="controls">
+                @Model.Agenda.TipoReuniaoValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.Numero)
+            <div class="controls">
+                @Model.Agenda.Numero
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.Exercicio)
+            <div class="controls">
+                @Model.Agenda.Exercicio
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.DataHoraInicio)
+            <div class="controls">
+                @Model.Agenda.DataHoraInicio.DateTimeToStr()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.DataHoraPrevisaoFim)
+            <div class="controls">
+                @Model.Agenda.DataHoraPrevisaoFim.DateTimeToStr()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        @if (Model.Agenda.AreaID.HasValue)
+        {
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.Agenda.Area)
+                <div class="controls">
+                    @Model.Agenda.Area
+                </div>
+            </div>
+        }
+
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.QuantidadeQuorum)
+            <div class="controls">
+                @if (Model.SituacaoValorID != ESituacaoReuniao.INICIADA)
+                {
+                    @Html.Raw(Model.QuantidadeQuorum)
+                }
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.SituacaoValorID)
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#itens" aria-controls="itens" role="tab" data-toggle="tab">Item</a></li>
+            <li role="presentation"><a href="#participantes" aria-controls="participantes" role="tab" data-toggle="tab">Participante</a></li>
+            <li role="presentation"><a href="#situacoes" aria-controls="situacoes" role="tab" data-toggle="tab">Situação</a></li>
+            <li role="presentation"><a href="#votacao" aria-controls="votacao" role="tab" data-toggle="tab">Votação</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="itens">
+                @Html.Partial("~/Views/Reuniao/Votacao/Visualizar/_Itens.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="participantes">
+                @Html.Partial("~/Views/Reuniao/Votacao/Visualizar/_Participantes.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="situacoes">
+                @Html.Partial("~/Views/Reuniao/Votacao/Visualizar/_Situacoes.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="votacao">
+                @Html.Partial("~/Views/Reuniao/Votacao/Visualizar/_Votacoes.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.UsuarioCadastro)
+                    <div class="controls">
+                        @Model.UsuarioCadastro
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.DataCadastro)
+                    <div class="controls">
+                        @Model.DataCadastro
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioAtualizacao)
+                        <div class="controls">
+                            @Model.UsuarioAtualizacao
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataAtualizacao)
+                        <div class="controls">
+                            @Model.DataAtualizacao
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

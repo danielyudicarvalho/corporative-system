@@ -1,0 +1,101 @@
+﻿@using Application.ViewModel.Diaria.Solicitacao.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaSolicitacaoViewModel
+
+@if (Model.AbaAtivaPainelVisualizacao == EAbaPainelVisualizacaoDiaria.Reembolso)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.PodeSolicitarReembolso)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone() + " " + EIcone.fa__fa_money.MontarIcone(), Model.PermissoesPagina, "SolicitarReembolso", "DiariaSolicitacao", new { id = Model.Id }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Solicitar Reembolso" })
+        }
+        else if (Model.TemPermissao("SolicitarReembolso", "DiariaSolicitacao"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Solicitar Reembolso" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone() + " " + EIcone.fa__fa_money.MontarIcone())
+            </button>
+        }
+    </div>
+
+    @if (Model.Reembolsos.Any())
+    {
+        <div class="col-md-12 form-group">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Protocolo</th>
+                        <th>Responsável</th>
+                        <th>Data</th>
+                        <th>Situação</th>
+                        <th>Valor</th>
+                        <th>Anexo</th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var reembolso in Model.Reembolsos.OrderByDescending(r => r.DataCadastro))
+                    {
+                        <tr>
+                            <td class="text-center">@reembolso.NumeroProtocoloFormatado</td>
+                            <td>@reembolso.UsuarioCadastro</td>
+                            <td class="text-center">@reembolso.DataCadastro</td>
+                            <td>@reembolso.SituacaoValorID.Descricao()</td>
+                            <td class="text-right">@reembolso.Valor.ToString("C")</td>
+                            <td class="text-center">
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = reembolso.SumarioAnexoArquivoID }, new AjaxOptions
+                                {
+                                    HttpMethod = "GET",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnBegin = "iniciarRequisicaoAjax",
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    UpdateTargetId = "divModal"
+                                }, new { @class = "btn btn-info", title = "Visualizar Anexo", data_toggle = "tooltip", data_placement = "top" })
+                        </td>
+                        <td>
+                            @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/Reembolso/Detalhar/_DetalharReembolso.cshtml", reembolso)
+                        </td>
+                        <td class="text-center">
+                            @if (reembolso.PodeAnalisar)
+                            {
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "AnalisarReembolso", "DiariaSolicitacao", new { id = Model.Id, diariaReembolsoID = reembolso.DiariaReembolsoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Analisar Reembolso" })
+                            }
+                            else if (Model.TemPermissao("AnalisarReembolso", "DiariaSolicitacao"))
+                            {
+                                <button type="button" class="btn btn-info disabled btnTooltip" title="Analisar Reembolso" data-toggle="tooltip" data-placement="top">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                                </button>
+                            }
+
+                            @if (reembolso.PodeInformarPagamento)
+                            {
+                                <button type="button" class="btn btn-info btnTooltip" title="Informar Comprovante Pagamento" data-toggle="tooltip" data-placement="top" onclick="abrirModalInformarAnexoPagamentoReembolso('@Model.Id.ToString()', @reembolso.DiariaReembolsoID, '@reembolso.NumeroProtocoloFormatado')">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone() + " " + EIcone.fa__fa_money.MontarIcone())</button>
+                            }
+                            else if (Model.TemPermissao("InformarPagamento", "DiariaSolicitacao"))
+                            {
+                                <button type="button" class="btn btn-info disabled btnTooltip" title="Informar Comprovante Pagamento" data-toggle="tooltip" data-placement="top">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone() + " " + EIcone.fa__fa_money.MontarIcone())
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+    }
+    else
+    {
+        <div class="col-md-12 form-group">
+            <p><strong> Não existe reembolso cadastrado!</strong></p>
+        </div>
+    }
+</div>

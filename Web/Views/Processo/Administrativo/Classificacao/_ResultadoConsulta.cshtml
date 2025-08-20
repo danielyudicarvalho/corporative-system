@@ -1,0 +1,42 @@
+﻿@using Commons.Util;
+
+@model  Application.ViewModel.Processo.Administrativo.Classificacao.ConsultaClassificacaoProcessoAdmViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Classificacoes.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Classificação</th>
+                <th>Serviço</th>
+                <th>Situação</th>
+                <th>Usuário Cadastro</th>
+                <th>Dt Cadastro</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Classificacoes)
+            {
+                <tr>
+                    <td>@item.Descricao</td>
+                    <td>@item.ServicoDescricao</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>@item.UsuarioCadastro</td>
+                    <td>@item.DataCadastro.ToShortDateString()</td>
+                    
+                    <td>
+                        
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    
+}
+else
+{
+    <strong> Nenhuma classificação ainda foi cadastrada!</strong>
+    <br />
+}

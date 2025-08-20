@@ -1,0 +1,77 @@
+﻿@using Commons.Util
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.Pessoa.Simplificada.PF.PessoaFisicaSimplificadaViewModel
+
+<div class="page-header">
+    <h3>Editar Pessoa Física</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("EditarPF", "PessoaSimplificada", FormMethod.Post, new { role = "formManual", id = "formEditarSimplificada" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.PessoaID)
+    @Html.HiddenFor(model => model.Cpf)
+    @Html.HiddenFor(model => model.PossuiUsuario)
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(x => x.Cpf, x => x.Cpf, new { @class = "control-label", @for = "Cpf" })
+            <div class="controls">
+                @Model.Cpf.FormatarCPF()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(x => x.Nome, x => x.Nome)
+            <div class="controls">
+                @Html.TextBoxFor(x => x.Nome, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.Nome, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(x => x.Email, x => x.Email, new { @class = "control-label", @for = "Email" })
+            <div class="controls">
+                @Html.TextBoxFor(x => x.Email, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.Email, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        @if (!Model.PossuiUsuario)
+        {
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.GerarUsuario, x => x.GerarUsuario)
+                <div class="controls">
+                    @Html.CheckBoxFor(x => x.GerarUsuario, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.GerarUsuario, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        }
+    </div>
+
+    @Html.Partial("~/Views/Cadastro/Pessoa/Simplificada/Telefone/_TelefoneEditar.cshtml", Model)
+    @Html.Partial("~/Views/Cadastro/Pessoa/Simplificada/Endereco/_EnderecoEditar.cshtml", Model)
+
+    <div class="row">
+        <div class="col-md-4 form-group">
+            <div class="controls">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                @Html.ActionLink("Cancelar", "Index", "PessoaSimplificada", false, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+</div>
+}
+@Html.Partial("~/Views/Cadastro/Pessoa/Simplificada/Endereco/_EnderecoModal.cshtml")
+@Html.Partial("~/Views/Cadastro/Pessoa/Simplificada/Telefone/_TelefoneModal.cshtml")
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $("#GerarUsuario").bootstrapSwitch();
+        }(window.jQuery, window, document));
+    </script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Cadastro/PessoaSimplificada/Editar.js"))
+}

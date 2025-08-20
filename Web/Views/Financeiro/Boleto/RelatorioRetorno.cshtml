@@ -1,0 +1,87 @@
+﻿@using Application.ViewModel.Financeiro.Boleto;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Financeiro.Boleto.GerarRelatorioRetornoBoletoViewModel
+
+<div class="page-header">
+    <h3>Relatório de Retorno Bancário</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("RelatorioRetorno", "Boleto", FormMethod.Post, new { id = "formRelatorioRetorno" }))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoRelatorioRetornoBoleto, model => model.TipoRelatorioRetornoBoleto, new { @class = "label-form", @for = "TipoRelatorioRetornoBoleto" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoRelatorioRetornoBoleto, model => model.TipoRelatorioRetornoBoleto, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoRelatorioRetornoBoleto, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.FormatoImpressao, model => model.FormatoImpressao, new { @class = "label-form", @for = "FormatoImpressao" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.FormatoImpressao, model => model.FormatoImpressao, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.FormatoImpressao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @class = "label-form", @for = "SituacaoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group" id="divPeriodo" style="display: @string.Format("{0}", Model.TipoRelatorioRetornoBoleto == ETipoRelatorioRetornoBoleto.PERÍODO ? "block": "none");">
+                @Html.LabelFor(model => model.PeriodoCadastroArquivoInicial, model => model.PeriodoCadastroArquivoInicial, new { @class = "label-form" })
+                <div class="controls">
+                    <div class="col-md-5" style="padding-left: 0">
+                        @Html.TextBoxFor(model => model.PeriodoCadastroArquivoInicial, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.PeriodoCadastroArquivoInicial, string.Empty, new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-2">
+                        <span>até</span>
+                    </div>
+                    <div class="col-md-5">
+                        @Html.TextBoxFor(model => model.PeriodoCadastroArquivoFinal, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.PeriodoCadastroArquivoFinal, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 form-group" id="divNossoNumero" style="display: @string.Format("{0}", Model.TipoRelatorioRetornoBoleto == ETipoRelatorioRetornoBoleto.NOSSO_NÚMERO ? "block": "none");">
+                @Html.LabelFor(model => model.NossoNumero, model => model.NossoNumero, new { @class = "label-form", @for = "NossoNumero" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.NossoNumero, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.NossoNumero, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <button class="btn btn-primary" type="submit" name="Gerar">Gerar</button>
+    <input class="btn btn-default" type="reset" value="Limpar" />
+}
+
+@using (Ajax.BeginForm("RelatorioRetorno", "Boleto", null, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divRelatorio", OnFailure = "error" }, new { id = "formRelatorioRetornoPdf" }))
+{
+    @Html.HiddenFor(model => model.PeriodoCadastroArquivoInicial)
+    @Html.HiddenFor(model => model.PeriodoCadastroArquivoFinal)
+    @Html.HiddenFor(model => model.SituacaoValorID)
+    @Html.HiddenFor(model => model.NossoNumero)
+    @Html.HiddenFor(model => model.TipoRelatorioRetornoBoleto)
+    @Html.Hidden("FormatoImpressao", (int)EFormatoImpressaoPdfExcel.PDF)
+}
+
+<div id="divRelatorio"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("PeriodoCadastroArquivoInicial", Url)
+    @Content.Calendario("PeriodoCadastroArquivoFinal", Url)
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Financeiro/Boleto/RelatorioRetorno.js"))
+}

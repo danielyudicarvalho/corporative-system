@@ -1,0 +1,65 @@
+﻿@model Application.ViewModel.Atendimento.Solicitacao.ConferenciaViewModel
+@{
+    Layout = null;
+}
+
+@using (Ajax.BeginForm("SalvarConferenciaAnexo", "Solicitacao", null, new AjaxOptions
+{
+    HttpMethod = "Post",
+    InsertionMode = InsertionMode.Replace,
+    LoadingElementId = "progress",
+    UpdateTargetId = "divimagem",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "$('#modalsalvarconferencia').modal('hide');",
+}, new { id = "formSalvarConferenciaAnexo" }))
+{
+    @Html.HiddenFor(model => model.SituacaoID)
+    @Html.HiddenFor(model => model.TipoAnexoID)
+    @Html.HiddenFor(model => model.SolicitacaoItemID)
+    @Html.HiddenFor(model => model.Valida)
+
+    <div class="row-fluid">
+        <div class="row">
+            @if (!Model.Valida)
+                {
+                <div class="form-group col-md-12">
+                    <div class="alert alert-info" role="alert">
+                        <h5>Para <strong>Reprovar</strong> o anexo o campo <strong>Observação</strong> é obrigatório</h5>
+                    </div>
+                </div>
+                <div class="form-group col-md-12">
+                    @Html.LabelFor(model => model.Reapresentar, model => model.Reapresentar, new { @class = "control-label", @for = "Reapresentar" })
+                    <div class="controls">
+                        <div class="controls">
+                            @Html.CheckBoxFor(model => model.Reapresentar, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.Reapresentar, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <script>
+                    $("#Reapresentar").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+                </script>
+            }
+            else
+            {
+                <div class="form-group col-md-12">
+                    <div class="alert alert-info" role="alert">
+                        <h5>Para <strong>Atestar</strong> o anexo o campo <strong>Observação</strong> não é obrigatório</h5>
+                    </div>
+                </div>
+            }
+
+            <div class="form-group col-md-12">
+                @Html.LabelFor(model => model.Observacao, model => model.Observacao, new { @class = "control-label", @for = "Observacao" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Observacao, new { @class = "form-control", rows = 3, cols = 4 })
+                    @Html.ValidationMessageFor(model => model.Observacao, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<script>
+    $("#modalsalvarconferencia").modal("show");
+</script>

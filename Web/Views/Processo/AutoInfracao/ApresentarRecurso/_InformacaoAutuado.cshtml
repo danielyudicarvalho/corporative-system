@@ -1,0 +1,29 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.AutoInfracao.ApresentarRecurso.ApresentarRecursoProcessoAIViewModel
+
+<div class="form-group col-md-12">
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            <h3 class="panel-title">Autuado</h3>
+        </div>
+        <div class="panel-body">
+            <div class="row-fluid">
+                <div class="row">
+                    <div class="col-md-8 form-group">
+                        @Html.Raw(string.Format("{0} - {1}", Model.ProcessoAutoInfracao.CpfCnpjAutuado.FormatarIeCpfCnpj(), Model.ProcessoAutoInfracao.NomeAutuado))
+                        @Html.HiddenFor(x => x.ProcessoAutoInfracao.CpfCnpjAutuado)
+                        @Html.HiddenFor(x => x.ProcessoAutoInfracao.NomeAutuado)
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @if (Model.FichaVisitaID.HasValue)
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirPorResponsavel", "FichaVisita", new { id = Model.FichaVisitaID, cpfCnpj = Model.CpfCnpjAutuado }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "modal", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Ficha de Visita" })
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

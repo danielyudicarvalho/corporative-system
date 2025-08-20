@@ -1,0 +1,45 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.Estrutura.EstruturaBasicaViewModel
+<div class="page-header">
+    <h3>Nova Estrutura Básica</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Inserir", "EstruturaBasica", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.AreaID, model => model.AreaID, new { @for = "AreaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.AreaID, Model.Areas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.AreaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.CalendarioID, model => model.CalendarioID, new { @for = "CalendarioID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.CalendarioID, Model.Calendarios, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.CalendarioID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Index", "EstruturaBasica", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+}

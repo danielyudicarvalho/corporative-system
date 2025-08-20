@@ -1,0 +1,140 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Atendimento.Solicitacao.PJ.AnexoSolicitacaoViewModel
+@{
+    var index = 0;
+}
+
+<link href="@Url.Content("~/Content/bootstrap-fileinput/css/fileinput.css")" rel="stylesheet" />
+<div class="page-header">
+    <h3>@Model.Solicitacao.Servico.Descricao - Anexo(s) Profissional</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("AnexoProfissional", "SolicitacaoPJ", FormMethod.Post, new { role = "form" }))
+{
+    @Html.Hidden("ServicoID", Model.Solicitacao.ServicoID)
+    @Html.Hidden("SolicitacaoID", Model.SolicitacaoID)
+    @Html.Hidden("SolicitacaoPessoaJuridicaItemID", Model.SolicitacaoPessoaJuridicaItemID)
+
+    <div class="row-fluid">
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PJ/_Solicitante.cshtml", Model.Solicitante)
+        @Html.Action("ExibirGeDocAjudaPorServico", "ProcedimentoOuManual", new { id = Model.Solicitacao.ServicoID })
+        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_MensagemAnexoPermitidos.cshtml", string.Empty)
+
+        <div class="row">
+            @foreach (var item in Model.Solicitacao.Servico.AnexosAtivos.Where(x => x.AnexoItem).OrderBy(sa => sa.Opcional).ThenBy(x => x.TipoAnexoValorID.ToString()))
+            {
+                var idImg = string.Empty;
+                var ehPdf = string.Empty;
+                var nomesAnexo = string.Empty;
+                var multiple = item.EhMultiplo ? "multiple" : string.Empty;
+
+                <div class="col-md-12">
+                    <div class="panel panel-info">
+                        <div class="panel-heading">
+                            <strong>
+                                @string.Format("{0}{1}", item.TipoAnexoValorID.Descricao(), item.Opcional && !(Model.Solicitacao.ComRegistroAtestado ?? false) ? " (opcional)" : string.Empty)
+                            </strong>
+                            @if (item.EhMultiplo)
+                            {
+                                <strong>@Html.Raw("(Multiplos arquivos)")</strong>
+                            }
+                        </div>
+                        <div class="panel-body">
+
+                            @if (Model.Solicitacao.Itens.Any(x => x.TipoAnexoValorID == item.TipoAnexoValorID && x.SituacaoValorID == ESituacao.ATIVO))
+                            {
+                                idImg = string.Join(",", Model.Solicitacao.Itens.Where(x => x.TipoAnexoValorID == item.TipoAnexoValorID
+                                                                                            && x.SituacaoValorID == ESituacao.ATIVO
+                                                                                            && x.SolicitacaoPessoaJuridicaItemID == Model.SolicitacaoPessoaJuridicaItemID).Select(u => u.SolicitacaoItemID.ToString()));
+
+                                ehPdf = string.Join(",", Model.Solicitacao.Itens.Where(x => x.TipoAnexoValorID == item.TipoAnexoValorID
+                                                                                            && x.SituacaoValorID == ESituacao.ATIVO
+                                                                                            && x.SolicitacaoPessoaJuridicaItemID == Model.SolicitacaoPessoaJuridicaItemID
+                                                                                            && x.Anexo != null).Select(y => y.Anexo.EhPdf.ToString().ToLower()));
+
+                                nomesAnexo = string.Join(",", Model.Solicitacao.Itens.Where(x => x.TipoAnexoValorID == item.TipoAnexoValorID
+                                                                                                 && x.SituacaoValorID == ESituacao.ATIVO
+                                                                                                 && x.SolicitacaoPessoaJuridicaItemID == Model.SolicitacaoPessoaJuridicaItemID
+                                                                                                 && x.Anexo != null).Select(y => y.Anexo.NomeArquivo));
+                            }
+                            <label class="control-label">Selecione a imagem ou pdf</label>
+                            <input id="@string.Format("{0}-{1}-{2}", index, item.TipoAnexoValorID, Model.SolicitacaoPessoaJuridicaItemID)" @multiple type="file" class="@(item.EhMultiplo ? "multiplo" : "") fileinputuploadautomatico" data-idThumbs="@idImg" data-ehpdf="@ehPdf" data-nomesanexo="@nomesAnexo" accept="image/*, application/pdf">
+                        </div>
+                    </div>
+                </div>
+
+                index++;
+            }
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <a href="@Url.Action("IncluirResponsavelTecnico", "SolicitacaoPJ", new { id = Model.Solicitacao.SolicitacaoID, solicitacaoPessoaJuridicaItemID = Model.SolicitacaoPessoaJuridicaItemID })" class="btn btn-default"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_LEFT.MontarIcone()) Anterior</a>
+                <button type="submit" class="btn btn-primary">Concluir</button>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+
+    <script>
+        $("input:file").each(function () {
+            var idImg = $(this).attr("data-idThumbs");
+            var ehPdf = $(this).attr("data-ehPdf");
+            var nomeAnexo = $(this).attr("data-nomesanexo");
+            var tipo = $(this).attr('id');
+
+            var arr = idImg.split(',');
+            var tiposAnexos = ehPdf.split(',');
+            var nomes = nomeAnexo.split(',');
+            var previw = [];
+            var previewConfig = [];
+
+            $.each(arr, function (index, value) {
+                var urlDelete = '@Url.Action("RemoverAnexo", "SolicitacaoPJ", new { id ="_rg_", tipoAnexo = "_id_" })';
+                urlDelete = urlDelete.replace('_id_', tipo);
+
+                var pdf = tiposAnexos[index];
+
+                if (pdf === "true")
+                    previw.push('<embed src="/SolicitacaoPF/ImagemOuPdf/' + value + '" style="width: 100%;" height="240" type="application/pdf" />');
+                else
+                    previw.push('<img class="img-responsive" src="/SolicitacaoPF/ImagemOuPdf/' + value + '" alt="' + this.id + '" width="240" height="240">');
+
+                urlDelete = urlDelete.replace('_rg_', value);
+                previewConfig.push(new Object({ caption: nomes[index], width: "160px", url: urlDelete, key: value }));
+            });
+
+            $(this).fileinput({
+                language: "pt-BR",
+                uploadUrl: contentRoot + "SolicitacaoPJ/Upload",
+                showCaption: false,
+                showClose: false,
+                uploadAsync: true,
+                overwriteInitial: false,
+                validateInitialCount: true,
+                maxFileCount: $(this).hasClass("multiplo") ? 100 : 1,
+                allowedFileExtensions: obterExtensoesAnexo(),
+                initialPreview: verificaValor(idImg) ? previw : "",
+                initialPreviewConfig: verificaValor(idImg) ? previewConfig : [{ caption: " ", width: "160px", key: '' }],
+                showRemove: false,
+                uploadExtraData: function () {
+                    var tipo = this.$element.attr("id");
+                    return { id: $("#SolicitacaoID").val(), tipoAnexo: tipo }
+                }
+            }).on("filesuccessremove", function (event, id) {
+                remover($(this).attr('id'), $("#" + id).find('.kv-file-remove').attr('data-id'));
+            }).on('fileuploaded', function (event, data, previewId) {
+                $("#" + previewId).find('.kv-file-remove').attr("data-id", data.response.id);
+            });
+        });
+
+        function remover(tipoAnexo, id) {
+            $.get(contentRoot + "SolicitacaoPJ/RemoverAnexo", { id: id, tipoAnexo: tipoAnexo }, function (data) { if (data.status === "OK") return; });
+        }
+    </script>
+}

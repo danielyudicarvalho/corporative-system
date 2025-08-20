@@ -1,0 +1,79 @@
+﻿@model Application.ViewModel.Cadastro.Componentes.Endereco.EnderecoViewModel
+@using Domain.Logic.ConstantTypes
+
+<fieldset>
+    <legend>@(string.IsNullOrEmpty(Model.TituloEndereco) ? "Endereço" : Model.TituloEndereco)</legend>
+    @Html.Hidden("EnderecoViewModel_TituloEndereco", Model.TituloEndereco)
+    @Html.Hidden("EnderecoViewModel_EnderecoID", Model.EnderecoID)
+    @Html.Hidden("EnderecoViewModel_InformarTipoEnderecoValorID", Model.InformarTipoEnderecoValorID)
+
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.Cep, model => model.Cep)
+            <div class="controls">
+                @Html.EditorFor(model => model.Cep, new { htmlAttributes = new { id = "EnderecoViewModel_Cep", @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Cep, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        @if (Model.InformarTipoEnderecoValorID)
+        {
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.TipoEnderecoValorID, model => model.TipoEnderecoValorID)
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoEnderecoValorID, EItemSelecionado.SELECIONE.ToString(), new { id = "EnderecoViewModel_TipoEnderecoValorID", @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoEnderecoValorID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.Logradouro, model => model.Logradouro)
+            <div class="controls">
+                @Html.EditorFor(model => model.Logradouro, new { htmlAttributes = new { id = "EnderecoViewModel_Logradouro", @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Logradouro, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.Numero, model => model.Numero)
+            <div class="controls">
+                @Html.EditorFor(model => model.Numero, new { htmlAttributes = new { id = "EnderecoViewModel_Numero", @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Numero, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.Bairro, model => model.Bairro)
+            @Html.EditorFor(model => model.Bairro, new { htmlAttributes = new { id = "EnderecoViewModel_Bairro", @class = "form-control" } })
+            <div class="controls">
+                @Html.ValidationMessageFor(model => model.Bairro, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.Complemento, model => model.Complemento)
+            <div class="controls">
+                @Html.EditorFor(model => model.Complemento, new { htmlAttributes = new { id = "EnderecoViewModel_Complemento", @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Complemento, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.UnidadeFederativaEnderecoID, model => model.UnidadeFederativaEnderecoID)
+            @Html.EnumDropDownListFor(model => model.UnidadeFederativaEnderecoID, "SELECIONE", new { id = "EnderecoViewModel_UnidadeFederativaEnderecoID", @class = "form-control" })
+            <div class="controls">
+                @Html.ValidationMessageFor(model => model.UnidadeFederativaEnderecoID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.MunicipioEnderecoID)
+            @Html.DropDownListFor(model => model.MunicipioEnderecoID, new SelectList(Model.Municipios, "MunicipioID", "Nome"), "SELECIONE", new { id = "EnderecoViewModel_MunicipioEnderecoID", @class = "form-control" })
+            <div class="controls">
+                @Html.ValidationMessageFor(model => model.MunicipioEnderecoID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</fieldset>
+<br />

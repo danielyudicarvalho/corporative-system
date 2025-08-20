@@ -1,0 +1,79 @@
+﻿@using Application.ViewModel.Diaria.Solicitacao.Visualizar;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Reembolso.SolicitarReembolsoDiariaViewModel
+@{
+    var ehPdf = Model.Anexos.Any() ? string.Join(",", Model.Anexos.Select(a => a.EhPdf.ToString().ToLower())) : string.Empty;
+    var nomesAnexo = Model.Anexos.Any() ? string.Join(",", Model.Anexos.Select(a => a.NomeArquivo)) : string.Empty;
+    var arquivoIDs = Model.Anexos.Any() ? string.Join(",", Model.Anexos.Select(a => a.ArquivoID)) : string.Empty;
+
+    ehPdf = ehPdf.Contains(",") ? ehPdf : string.Format("{0},", ehPdf);
+    nomesAnexo = nomesAnexo.Contains(",") ? nomesAnexo : string.Format("{0},", nomesAnexo);
+    arquivoIDs = arquivoIDs.Contains(",") ? arquivoIDs : string.Format("{0},", arquivoIDs);
+}
+
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+
+<div class="page-header">
+    <h3>Solicitar Reembolso da Solicitação Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("SolicitarReembolso", "DiariaSolicitacao", FormMethod.Post, new { id = "formSolicitarReembolso" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Codigo)
+    @Html.HiddenFor(model => model.Beneficiario)
+    @Html.HiddenFor(model => model.NumeroProtocoloFormatado)
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Beneficiario)
+            <div class="controls">
+                @Model.Beneficiario
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Valor, model => model.Valor, new { @for = "Valor" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.Valor, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Valor, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Anexos, model => model.Anexos, new { @for = "Anexos" })
+            <div class="controls">
+                <input multiple type="file" accept="image/*, .pdf" name="Anexos" id="Anexos" class="multiple fileinputuploadautomatico" data-arquivoidthumbs="@arquivoIDs" data-ehpdf="@ehPdf" data-nomesanexo="@nomesAnexo">
+                @Html.ValidationMessageFor(model => model.Anexos, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Justificativa" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = 10 })
+                @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.RawActionLink("Cancelar", "Visualizar", "DiariaSolicitacao", new { id = Model.Codigo, urlRetorno = string.Empty, abaAtiva = EAbaPainelVisualizacaoDiaria.Reembolso }, new { @class = "btn btn-default" })
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Diaria/Reembolso/Solicitar.js"))
+}

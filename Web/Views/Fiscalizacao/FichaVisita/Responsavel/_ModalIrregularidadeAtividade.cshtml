@@ -1,0 +1,47 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.IrregularidadeFiscalizadaViewModel
+@{
+    Layout = null;
+}
+
+@using (Ajax.BeginForm("IncluirIrregularidadeAtividade", "FichaVisita", null, new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "fecharModal", UpdateTargetId = "dvtableirregularidade" + Model.AtividadeResponsavelFichaVisitaID }, new { id = "formModal" }))
+{
+    @Html.HiddenFor(model => model.AtividadeResponsavelFichaVisitaID)
+
+    <div class="modal fade modalIrregularidade" id="modal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Inserir Irregularidade</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.IrregularidadeFiscalizadaID, model => model.IrregularidadeFiscalizadaID, new { @class = "control-label", @for = "IrregularidadeFiscalizadaID" })
+                                <div class="controls">
+                                    @Html.DropDownListFor(model => model.IrregularidadeFiscalizadaID, new SelectList(Model.Irregularidades, "IrregularidadeFiscalizadaID", "Nome", Model.IrregularidadeFiscalizadaID), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(x => x.IrregularidadeFiscalizadaID, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.ObservacaoAutoInfracao, model => model.ObservacaoAutoInfracao, new { @for = "ObservacaoAutoInfracao" })
+                                <div class="controls" id="divInputObservacaoAutoInfracao" style="display: none;">
+                                    @Html.TextAreaFor(model => model.ObservacaoAutoInfracao, new { @class = "form-control", maxlength = 5000, rows = 4, cols = 4 })
+                                    @Html.ValidationMessageFor(model => model.ObservacaoAutoInfracao, string.Empty, new { @class = "text-danger" })
+                                </div>
+                                <div class="controls" id="divTextPadraoObservacaoAutoInfracao"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

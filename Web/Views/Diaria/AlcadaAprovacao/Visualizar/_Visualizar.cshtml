@@ -1,0 +1,160 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.AlcadaAprovacao.Visualizar.VisualizarDiariaAlcadaAprovacaoViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+@Html.HiddenFor(model => model.DiariaAlcadaAprovacaoID)
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.TemPermissao("Editar", "DiariaAlcadaAprovacao"))
+        {
+            var iconeEditar = EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone();
+            if (Model.PodeSerEditada)
+            {
+                @Html.PermissaoActionLink(iconeEditar, Model.PermissoesPagina, EOperacao.ALTERAR, new { id = Model.DiariaAlcadaAprovacaoID }, new { @class = "btn btn-info btnTooltip", title = "Editar", data_toggle = "tooltip", data_placement = "top" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Editar" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeEditar)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("Cancelar", "DiariaAlcadaAprovacao"))
+        {
+            var iconeCancelar = EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone();
+            if (Model.PodeSerCancelada)
+            {
+                <button type="button" id="btnCancelar" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Cancelar" data-mensagemconfirmacao="Deseja realmente cancelar a alçada de aprovação?" data-idbtnsubmit="btnSubmitCancelar">
+                    @Html.Raw(iconeCancelar)
+                </button>
+                @Ajax.RawAjaxActionLink(iconeCancelar, "Cancelar", "DiariaAlcadaAprovacao", new { id = Model.DiariaAlcadaAprovacaoID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosAlcadaAprovacao", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar", id = "btnSubmitCancelar" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeCancelar)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("Ativar", "DiariaAlcadaAprovacao"))
+        {
+            var iconeAtivar = EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone();
+            if (Model.PodeSerAtivada)
+            {
+                <button type="button" id="btnAtivar" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Ativar" data-mensagemconfirmacao="Deseja realmente ativar a alçada de aprovação?" data-idbtnsubmit="btnSubmitAtivar">
+                    @Html.Raw(iconeAtivar)
+                </button>
+                @Ajax.RawAjaxActionLink(iconeAtivar, "Ativar", "DiariaAlcadaAprovacao", new { id = Model.DiariaAlcadaAprovacaoID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosAlcadaAprovacao", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Ativar", id = "btnSubmitAtivar" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Ativar" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeAtivar)
+                </button>
+            }
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Alçada de Aprovação", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Area)
+                    <div class="controls">
+                        @Model.Area
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoParticipacaoValorID)
+                    <div class="controls">
+                        @Model.TipoParticipacaoValorID.Descricao()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID)
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist" id="tabAlcadaAprovacao">
+            <li role="presentation" class="active"><a href="#aprovadores" aria-controls="aprovadores" role="tab" data-toggle="tab">Aprovador</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="aprovadores">
+                @Html.Partial("~/Views/Diaria/AlcadaAprovacao/Visualizar/Aprovador/_Aprovadores.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastro)
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacao)
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,35 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model Application.ViewModel.Anuidade.GerarDividaAnuidadeViewModel
+
+@using (Ajax.BeginForm("GerarDivida", "Anuidade", null, new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "finalizarDivida", UpdateTargetId = "anuidadesemaberto" }, new { id = "frmDividaAnuidade" }))
+{
+    @Html.HiddenFor(x => x.PessoaID)
+    @Html.HiddenFor(x => x.TipoPessoa)
+
+    <div id="divida-modal" class="modal fade">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Informar Dívida</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @Html.LabelFor(model => model.Exercicio, model => model.Exercicio)
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.Exercicio, Model.Exercicios, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(x => x.Exercicio, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

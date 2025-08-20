@@ -1,0 +1,193 @@
+﻿@using Application.ViewModel.DividaAtiva.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model VisualizarDividaAtivaViewModel
+<br />
+@if (Model.AbaAtivaPainelVisualizacao == EAbaPainelVisualizacaoDividaAtiva.Notificação_de_Inscrição)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+@if (Model.CobrancasAtivas.Any(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.Notificação_de_Inscrição))
+{
+    var notificacao = Model.CobrancasAtivas.First(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.Notificação_de_Inscrição);
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("GerarNotificacaoInscricao", "DividaAtivaAdministrativa"))
+            {
+                var iconeGerarCarta = EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone();
+                if (!Model.PodeInformarAnexoNotificacaoInscricao && Model.PodeGerarNotificacaoInscricao)
+                {
+                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone(), Model.PermissoesPagina, "GerarNotificacaoInscricao", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Gerar Notificação de Inscrição" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Notificação de Inscrição" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(iconeGerarCarta)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("GerarNotificacaoInscricao", "DividaAtivaAdministrativa"))
+            {
+                var icone = EIcone.fa__fa_file_pdf_o.MontarIcone();
+                if (Model.PodeInformarAnexoNotificacaoInscricao)
+                {
+                    <button type="button" id="btnInformarAnexoECriarVinculoDePostagemCartaCobranca" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Gerar PDF Notificação de Inscrição" data-mensagemconfirmacao="Deseja realmente gerar o PDF da notificação de inscrição?" data-idbtnsubmit="btnSubmitInformarAnexoECriarVinculoDePostagemCartaCobranca">
+                        @Html.Raw(icone)
+                    </button>
+                    @Ajax.RawAjaxActionLink(icone, "InformarAnexoECriarVinculoDePostagemNotificacaoInscricao", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDividaAtivaAdm", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Gerar PDF Notificação de Inscrição", id = "btnSubmitInformarAnexoECriarVinculoDePostagemCartaCobranca" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar PDF Notificação de Inscrição" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+
+            @if (Model.TemPermissao("CancelarNotificacaoInscricao", "DividaAtivaAdministrativa"))
+            {
+                if (Model.PodeCancelarNotificacaoInscricao)
+                {
+                    <button type="button" id="btnCancelarNotificacaoInscricao" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Cancelar Notificação de Inscrição" data-mensagemconfirmacao="Deseja realmente cancelar a Notificação de Inscrição?" data-idbtnsubmit="btnSubmitCancelarNotificacaoInscricao">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "CancelarNotificacaoInscricao", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDividaAtivaAdm", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar Notificação Inscrição", id = "btnSubmitCancelarNotificacaoInscricao" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar Notificação de Inscrição" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                }
+            }
+
+
+            @if (notificacao.NotificacaoInscricao.ProcessoAdmPostagemID.HasValue)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdmPostagem", new { id = notificacao.NotificacaoInscricao.ProcessoAdmPostagemID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Postagem", target = "_blank" })
+            }
+
+            @if (notificacao.NotificacaoInscricao.SumarioAnexoArquivoID.HasValue)
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.fa__fa_file_pdf_o.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = notificacao.NotificacaoInscricao.SumarioAnexoArquivoID }, new AjaxOptions
+                {
+                    HttpMethod = "GET",
+                    InsertionMode = InsertionMode.Replace,
+                    OnBegin = "iniciarRequisicaoAjax",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    UpdateTargetId = "divModal"
+                }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "rigth", title = "Visualizar Notificação de Inscrição" })
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3 form-group">
+            @Html.Label("Número:")
+            <div class="controls">
+                @notificacao.NotificacaoInscricao.Numero
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Data Emissão:")
+            <div class="controls">
+                @notificacao.NotificacaoInscricao.DataEmissao.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Valor:")
+            <div class="controls">
+                @notificacao.Valor.ToString("C")
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3 form-group">
+            @Html.Label("Situação da postagem:")
+            <div class="controls">
+                @notificacao.NotificacaoInscricao.SituacaoPostagemValorID.Descricao()
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Número AR:")
+            <div class="controls">
+                @notificacao.NotificacaoInscricao.NumeroAR
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Data da Postagem do AR:")
+            <div class="controls">
+                @notificacao.NotificacaoInscricao.DataPostagemAR.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Data do Recebimento do AR:")
+            <div class="controls">
+                @notificacao.NotificacaoInscricao.DataRecebimentoAR.DateToStr()
+            </div>
+        </div>
+        @if (notificacao.NotificacaoInscricao.DataDevolucao.HasValue)
+        {
+            <div class="col-md-3 form-group">
+                @Html.Label("Data da Devolução do AR:")
+                <div class="controls">
+                    @notificacao.NotificacaoInscricao.DataDevolucao.DateToStr()
+                </div>
+            </div>
+        }
+    </div>
+
+    if (notificacao.MemoriasDeCalculos.Any())
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Memória de Cálculo:")
+                <div class="controls">
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirMemoriaCalculoCobranca", "DividaAtivaAdministrativa", new { id = notificacao.DividaAtivaCobrancaID }, new AjaxOptions
+                    {
+                        HttpMethod = "GET",
+                        InsertionMode = InsertionMode.Replace,
+                        OnBegin = "iniciarRequisicaoAjax",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        UpdateTargetId = "divModal",
+                        OnSuccess = "inicializarComponentes"
+                    }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Memória de Cálculo" })
+                </div>
+            </div>
+
+            @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/_ModalVisualizarMemoriaCalculo.cshtml", notificacao)
+        </div>
+    }
+}
+else
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("GerarNotificacaoInscricao", "DividaAtivaAdministrativa"))
+            {
+                var icone = EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone();
+                if (Model.PodeGerarNotificacaoInscricao)
+                {
+                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone(), Model.PermissoesPagina, "GerarNotificacaoInscricao", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Gerar Notificação de Inscrição" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Notificação de Inscrição" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+        </div>
+        <div class="col-md-12 form-group">
+            <strong>Não existe notificação de inscrição gerada!</strong>
+        </div>
+    </div>
+}
+
+@Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Cancelada/_Cancelada.cshtml", new VisualizarDividaAtivaCobrancaCanceladaViewModel { TipoCobrancaValorID = ETipoCobrancaDividaAtiva.Notificação_de_Inscrição, CobrancasCanceladas = Model.CobrancasCanceladas })

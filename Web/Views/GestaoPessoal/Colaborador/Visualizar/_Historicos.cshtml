@@ -1,0 +1,48 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.GestaoPessoal.Colaborador.Visualizar.VisualizarColaboradorViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    @if (Model != null && Model.Historicos.Any())
+    {
+        <div class="col-md-12 form-group">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                <tr>
+                    <th>Ação</th>
+                    <th>Matrícula</th>
+                    <th>Data de validade</th>
+                    <th>Efetivo?</th>
+                    <th>Conselho</th>
+                    <th>Situação</th>
+                    <th>
+                        Usuário
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var historico in Model.Historicos.OrderByDescending(l => l.DataCadastro))
+                {
+                    <tr>
+                        <td>@historico.AcaoValorID.Descricao()</td>
+                        <td>@historico.Matricula</td>
+                        <td>@historico.DataValidade.DateToStr()</td>
+                        <td>@historico.Efetivo.SimNao()</td>
+                        <td>
+                            @historico.NumeroConselho
+                            @if (historico.TipoConselhoValorID.HasValue)
+                            {
+                                @historico.TipoConselhoValorID.Descricao()
+                            }
+                        </td>
+                        <td>@historico.SituacaoValorID.Descricao()</td>
+                        <td>
+                            @historico.UsuarioCadastro - @historico.DataCadastro
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

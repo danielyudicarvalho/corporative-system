@@ -1,0 +1,63 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Fiscalizacao.Auto.EnderecoAutoViewModel
+@{
+    Layout = null;
+}
+
+@Html.Hidden(string.Format("EnderecosAuto[{0}].EnderecoAuto.Logradouro", Model.Indice), Model.Logradouro)
+@Html.Hidden(string.Format("EnderecosAuto[{0}].EnderecoAuto.Numero", Model.Indice), Model.Numero)
+@Html.Hidden(string.Format("EnderecosAuto[{0}].EnderecoAuto.Cep", Model.Indice), Model.Cep)
+@Html.Hidden(string.Format("EnderecosAuto[{0}].EnderecoAuto.Bairro", Model.Indice), Model.Bairro)
+@Html.Hidden(string.Format("EnderecosAuto[{0}].EnderecoAuto.MunicipioID", Model.Indice), Model.MunicipioID)
+@Html.Hidden(string.Format("EnderecosAuto[{0}].EnderecoAuto.MunicipioNome", Model.Indice), Model.MunicipioNome)
+@Html.Hidden(string.Format("EnderecosAuto[{0}].EnderecoAuto.UnidadeFederativaID", Model.Indice), (int?)Model.UnidadeFederativaID)
+@Html.Hidden(string.Format("EnderecosAuto[{0}].EnderecoAuto.Complemento", Model.Indice), Model.Complemento)
+@Html.Hidden(string.Format("EnderecosAuto[{0}].EnderecoAuto.CaixaPostal", Model.Indice), Model.CaixaPostal)
+
+<table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+    <thead>
+        <tr>
+            <th>CEP</th>
+
+            @if (string.IsNullOrWhiteSpace(Model.CaixaPostal))
+            {
+                <th>Logradouro</th>
+                <th>Bairro</th>
+                <th>Número</th>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.CaixaPostal))
+            {
+                <th>Caixa Postal</th>
+            }
+
+            <th>Município</th>
+            <th>Complemento</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="text-center">@Model.Cep.FormatarCep()</td>
+
+            @if (string.IsNullOrWhiteSpace(Model.CaixaPostal))
+            {
+                <td>@Model.Logradouro</td>
+                <td>@Model.Bairro</td>
+                <td class="text-center">@Model.Numero</td>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.CaixaPostal))
+            {
+                <td class="text-center">@Model.CaixaPostal</td>
+            }
+
+            <td>@string.Format("{0}", Model.Municipio != null ? string.Format("{0}/{1}", Model.Municipio.Nome, Model.Municipio.UnidadeFederativa.UF) : string.Empty)</td>
+            <td>@Model.Complemento</td>
+            <td class="text-center">
+                <button type="button" title="Remover Endereço" class="btn btn-default" onclick="$('#dvResultadoEnderecoResponsavel' + @Model.Indice).empty();">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone())</button>
+            </td>
+        </tr>
+    </tbody>
+</table>

@@ -1,0 +1,45 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Cadastro.Pessoa.Juridica.Visualizar.VisualizarPessoaJuridicaViewModel
+@{
+    Layout = null;
+}
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.Componentes.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Tipo</th>
+                        <th width="120px">CPF/CNPJ</th>
+                        <th>Cargo</th>
+                        <th>Formação</th>
+                        <th>Grau de Instrução</th>
+                        <th>Quantidade de Cotas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var componente in Model.Componentes)
+                    {
+                        <tr>
+                            <td>@componente.NomeComponente</td>
+                            <td>@componente.Tipo</td>
+                            <td>@componente.CpfCnpjComponente.FormatarIeCpfCnpj()</td>
+                            <td>@componente.QualificacaoPJID.Descricao()</td>
+                            <td>@componente.Formacao</td>
+                            <td>@componente.GrauInstrucaoValorID.Descricao()</td>
+                            <td>@componente.QuantidadeCotas</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p><strong>Nenhum componente cadastrado!</strong></p>
+        }
+    </div>
+</div>

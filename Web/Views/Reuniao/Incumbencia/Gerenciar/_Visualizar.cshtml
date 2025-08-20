@@ -1,0 +1,447 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Reuniao
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Incubencia.GerenciarIncumbenciaViewModel
+@Html.HiddenFor(model => model.Codigo)
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.ProcessoAdministrativoID.HasValue)
+        {
+            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Administrativo", target = "_blank" })
+        }
+    </div>
+    <div class="col-md-12 form-group">
+        @if (Model.TemPermissao("GerarProcessoAdm", "Reuniao"))
+        {
+            var iconeProcesso = EIcone.GLYPHICON__GLYPHICON_WRENCH.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone();
+
+            if (Model.PodeInformarProcessoAdm)
+            {
+                @Ajax.RawAjaxActionLink(iconeProcesso, "GerarProcessoAdm", "Reuniao", new { Id = Model.Codigo }, new AjaxOptions { HttpMethod = "Get", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvInfoReuniao", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "btn btn-info btnTooltip", title = "Gerar Processo Administrativo" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Processo Administrativo" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeProcesso)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("InformarUltimoNumero", "Reuniao"))
+        {
+            var icone = EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone();
+
+            if (Model.PodeInformarUltimoNumeroDecisao)
+            {
+
+                <button type="button" class="btn btn-info btnTooltip" data-toggle="modal" data-target="#modalUltimoNumero" title="Informar último número de decisão">
+                    @Html.Raw(icone)
+                </button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Informar último número de decisão" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(icone)
+                </button>
+            }
+        }
+
+
+        @if (Model.TemPermissao("GerarDecisao", "Reuniao"))
+        {
+
+            var icone = EIcone.GLYPHICON__GLYPHICON_EXPORT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_LIST_ALT.MontarIcone();
+
+            if (Model.PodeGerarDecisaoGenerica)
+            {
+                @Ajax.RawAjaxActionLink(icone, "GerarDecisao", "Reuniao", new { Id = Model.Codigo }, new AjaxOptions { HttpMethod = "Get", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvInfoReuniao", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "btn btn-info btnTooltip", title = "Gerar Decisões Genéricas" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Decisões Genéricas" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(icone)
+                </button>
+            }
+        }
+        @if (Model.TemPermissao("GerarDecisaoAI", "Reuniao"))
+        {
+
+            var icone = EIcone.GLYPHICON__GLYPHICON_EXPORT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_TEXT_BACKGROUND.MontarIcone();
+
+            if (Model.PodeGerarDecisaoAI)
+            {
+                @Ajax.RawAjaxActionLink(icone, "GerarDecisaoAI", "Reuniao", new { Id = Model.Codigo }, new AjaxOptions { HttpMethod = "Get", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvInfoReuniao", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "btn btn-info btnTooltip", title = "Gerar Decisões Processo AI" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Decisões Processo AI" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(icone)
+                </button>
+            }
+
+        }
+        @if (Model.TemPermissao("GerarDecisaoAtendimento", "Reuniao"))
+        {
+            var icone = EIcone.GLYPHICON__GLYPHICON_EXPORT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_TEXT_COLOR.MontarIcone();
+
+            if (Model.PodeGerarDecisaoAtendimento)
+            {
+                @Ajax.RawAjaxActionLink(icone, "GerarDecisaoAtendimento", "Reuniao", new { Id = Model.Codigo }, new AjaxOptions { HttpMethod = "Get", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvInfoReuniao", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "btn btn-info btnTooltip", title = "Gerar Decisões Processo Atendimento" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Decisões Processo Atendimento" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(icone)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("GerarDecisaoProcessoAdm", "Reuniao"))
+        {
+            var icone = EIcone.GLYPHICON__GLYPHICON_EXPORT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone();
+
+            if (Model.PodeGerarDecisaoProcessoAdm)
+            {
+                @Ajax.RawAjaxActionLink(icone, "GerarDecisaoProcessoAdm", "Reuniao", new { Id = Model.Codigo }, new AjaxOptions { HttpMethod = "Get", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvInfoReuniao", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "btn btn-info btnTooltip", title = "Gerar Decisões Processo Administrativo" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Decisões Processo Administrativo" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(icone)
+                </button>
+            }
+        }
+
+
+        @if (Model.TemPermissao("GerarAta", "Reuniao"))
+        {
+            var iconeProcesso = EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone();
+
+            if (Model.PodeGerarAta)
+            {
+                @Ajax.RawAjaxActionLink(iconeProcesso, "GerarAta", "Reuniao", new { Id = Model.Codigo }, new AjaxOptions { HttpMethod = "Get", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvInfoReuniao", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "btn btn-info btnTooltip", title = "Gerar Ata" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Ata" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeProcesso)
+                </button>
+            }
+        }
+    </div>
+</div>
+
+@using (Html.BeginFiltro("Reunião", "primary", false, true))
+{
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.FinalidadeValorID)
+            <div class="controls">
+                @Model.Agenda.FinalidadeValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.TipoReuniaoValorID)
+            <div class="controls">
+                @Model.Agenda.TipoReuniaoValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.Numero)
+            <div class="controls">
+                @Model.Agenda.Numero
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.Exercicio)
+            <div class="controls">
+                @Model.Agenda.Exercicio
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.DataHoraInicio)
+            <div class="controls">
+                @Model.Agenda.DataHoraInicio.DateTimeToStr()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.DataHoraPrevisaoFim)
+            <div class="controls">
+                @Model.Agenda.DataHoraPrevisaoFim.DateTimeToStr()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        @if (Model.Agenda.AreaID.HasValue)
+        {
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.Agenda.Area)
+                <div class="controls">
+                    @Model.Agenda.Area
+                </div>
+            </div>
+        }
+
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.UltimoNumeroDecisao)
+            <div class="controls">
+                @Model.UltimoNumeroDecisao
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.SituacaoValorID)
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+}
+
+
+@using (Html.BeginFiltro("Decisões", "primary", false, true))
+{
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.MaiorNumeroDecisaoGerada)
+            <div class="controls">
+                @Model.MaiorNumeroDecisaoGerada
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        @if (Model.TotalDeDecisoesGenericasPendentes > 0)
+        {
+            <div class="form-group col-md-4">
+                @Html.Label("Total de decisões genéricas pendentes:")
+                <div class="controls">
+                    @Model.TotalDeDecisoesGenericasPendentes
+                    @if (Model.TemPermissao("FinalizarDecisao", "Reuniao"))
+                    {
+                        var icone = EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone();
+
+                        if (Model.SituacaoValorID == ESituacaoReuniao.ENCERRADA)
+                        {
+                            @Html.RawActionLink(icone, "FinalizarDecisao", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Finalizar decisão genérica", target = "_blank" })
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-info disabled btnTooltip" title="Finalizar decisão genérica" data-toggle="tooltip" data-placement="top">
+                                @Html.Raw(icone)
+                            </button>
+                        }
+                    }
+                </div>
+            </div>
+
+        }
+        @if (Model.TotalDeDecisoesGenericasFinalizadas > 0)
+        {
+            <div class="form-group col-md-4">
+                @Html.Label("Total de decisões Genéricas Geradas e finalizadas:")
+                <div class="controls">
+                    @Model.TotalDeDecisoesGenericasFinalizadas
+                    @if (Model.TemPermissao("GerarPdfDecisao", "Reuniao"))
+                    {
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "GerarPdfDecisao", "Reuniao", new { codigo = Model.Codigo, tipoProcesso = ETipoProcessoReuniaoConfiguradorPauta.Não_Se_Aplica }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir lista de decisões" })
+                    }
+
+                </div>
+            </div>
+        }
+
+
+
+
+
+        @if (Model.TotalDeDecisoesAIPendentes > 0)
+        {
+            <div class="form-group col-md-4">
+                @Html.Label("Total de decisões AI pendentes:")
+                <div class="controls">
+                    @Model.TotalDeDecisoesAIPendentes
+                    @if (Model.TemPermissao("FinalizarDecisaoAI", "Reuniao"))
+                    {
+                        var icone = EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone();
+
+                        if (Model.SituacaoValorID == ESituacaoReuniao.ENCERRADA)
+                        {
+                            @Html.RawActionLink(icone, "FinalizarDecisaoAI", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Finalizar decisão AI", target = "_blank" })
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-info disabled btnTooltip" title="Finalizar decisão AI" data-toggle="tooltip" data-placement="top">
+                                @Html.Raw(icone)
+                            </button>
+                        }
+                    }
+                </div>
+            </div>
+
+        }
+        @if (Model.TotalDeDecisoesAIFinalizadas > 0)
+        {
+            <div class="form-group col-md-4">
+                @Html.Label("Total de decisões AI Geradas e finalizadas:")
+                <div class="controls">
+                    @Model.TotalDeDecisoesAIFinalizadas
+                    @if (Model.TemPermissao("GerarPdfDecisao", "Reuniao"))
+                    {
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "GerarPdfDecisao", "Reuniao", new { codigo = Model.Codigo, tipoProcesso = ETipoProcessoReuniaoConfiguradorPauta.Auto_Infração }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir lista de decisões" })
+                    }
+                </div>
+            </div>
+        }
+
+
+        @if (Model.TotalDeDecisoesAtendimentoPendentes > 0)
+        {
+            <div class="form-group col-md-4">
+                @Html.Label("Total de decisões Atendimento pendentes:")
+                <div class="controls">
+                    @Model.TotalDeDecisoesAtendimentoPendentes
+                    @if (Model.TemPermissao("FinalizarDecisaoAtendimento", "Reuniao"))
+                    {
+                        var icone = EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone();
+
+                        if (Model.SituacaoValorID == ESituacaoReuniao.ENCERRADA)
+                        {
+                            @Html.RawActionLink(icone, "FinalizarDecisaoAtendimento", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Finalizar decisão Atendimento", target = "_blank" })
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-info disabled btnTooltip" title="Finalizar decisão AI" data-toggle="tooltip" data-placement="top">
+                                @Html.Raw(icone)
+                            </button>
+                        }
+                    }
+                </div>
+            </div>
+
+        }
+        @if (Model.TotalDeDecisoesAtendimentoFinalizadas > 0)
+        {
+            <div class="form-group col-md-4">
+                @Html.Label("Total de decisões Atendimento Geradas e finalizadas:")
+                <div class="controls">
+                    @Model.TotalDeDecisoesAtendimentoFinalizadas
+                    @if (Model.TemPermissao("GerarPdfDecisao", "Reuniao"))
+                    {
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "GerarPdfDecisao", "Reuniao", new { codigo = Model.Codigo, tipoProcesso = ETipoProcessoReuniaoConfiguradorPauta.Processo_do_Atendimento }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir lista de decisões" })
+                    }
+
+                </div>
+            </div>
+        }
+
+
+        @if (Model.TotalDeDecisoesProcessoAdmPendentes > 0)
+        {
+            <div class="form-group col-md-4">
+                @Html.Label("Total de decisões processo Administrativo pendentes:")
+                <div class="controls">
+                    @Model.TotalDeDecisoesProcessoAdmPendentes
+                    @if (Model.TemPermissao("FinalizarDecisaoAtendimento", "Reuniao"))
+                    {
+                        var icone = EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone();
+
+                        if (Model.SituacaoValorID == ESituacaoReuniao.ENCERRADA)
+                        {
+                            @Html.RawActionLink(icone, "FinalizarDecisaoProcessoAdm", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Finalizar decisão processo Administrativo", target = "_blank" })
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-info disabled btnTooltip" title="Finalizar decisão processo Administrativo" data-toggle="tooltip" data-placement="top">
+                                @Html.Raw(icone)
+                            </button>
+                        }
+                    }
+                </div>
+            </div>
+
+        }
+        @if (Model.TotalDeDecisoesProcessoAdmFinalizadas > 0)
+        {
+            <div class="form-group col-md-4">
+                @Html.Label("Total de decisões processo Administrativo Geradas e finalizadas:")
+                <div class="controls">
+                    @Model.TotalDeDecisoesProcessoAdmFinalizadas
+                    @if (Model.TemPermissao("GerarPdfDecisao", "Reuniao"))
+                    {
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "GerarPdfDecisao", "Reuniao", new { codigo = Model.Codigo, tipoProcesso = ETipoProcessoReuniaoConfiguradorPauta.Processo_Administrativo }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir lista de decisões" })
+                    }
+                </div>
+            </div>
+        }
+
+
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#ata" aria-controls="ata" role="tab" data-toggle="tab">Ata</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="ata">
+                @Html.Partial("~/Views/Reuniao/Incumbencia/Ata/_Atas.cshtml", Model)
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.UsuarioCadastro)
+                    <div class="controls">
+                        @Model.UsuarioCadastro
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.DataCadastro)
+                    <div class="controls">
+                        @Model.DataCadastro
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioAtualizacao)
+                        <div class="controls">
+                            @Model.UsuarioAtualizacao
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataAtualizacao)
+                        <div class="controls">
+                            @Model.DataAtualizacao
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

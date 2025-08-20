@@ -1,0 +1,57 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaReembolsoViewModel
+
+@if (Model.SituacaoAutorizacaoValorID.HasValue)
+{
+    var corPainel = Model.SituacaoAutorizacaoValorID == ESituacaoDiariaReembolsoAutorizacao.AUTORIZADO ? "success" : "danger";
+
+    using (Html.BeginFiltro("Autorização", corPainel, false, false))
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Situação:")
+                <div class="controls">
+                    @Model.SituacaoAutorizacaoValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Data:")
+                <div class="controls">
+                    @Model.DataAutorizacao
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Usuário:")
+                <div class="controls">
+                    @Model.UsuarioAutorizador
+                </div>
+            </div>
+        </div>
+
+        if (!string.IsNullOrWhiteSpace(Model.JustificativaIndeferimento) || !string.IsNullOrWhiteSpace(Model.MotivoIndeferimento))
+        {
+            <div class="row">
+                @if (!string.IsNullOrWhiteSpace(Model.MotivoIndeferimento))
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Motivo:")
+                        <div class="controls">
+                            @Html.Raw(Model.MotivoIndeferimento)
+                        </div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.JustificativaIndeferimento))
+                {
+                    <div class="col-md-12 form-group">
+                        @Html.Label("Justificativa:")
+                        <div class="controls">
+                            @Html.Raw(Model.JustificativaIndeferimento)
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+}

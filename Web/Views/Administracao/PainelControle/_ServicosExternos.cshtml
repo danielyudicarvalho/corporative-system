@@ -1,0 +1,42 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Administracao.PainelControleViewModel
+
+<br />
+@if (Model.Wbs.Any(x => !x.ECrea))
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            <button class="btn btn-primary" id="btnVerificaWbsExterno">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone())
+            </button>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Serviço</th>
+                        <th>Url</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var wbs in Model.Wbs.Where(x => !x.ECrea).OrderBy(x => x.DescricaoServico))
+                    {
+                        <tr>
+                            <td>@wbs.DescricaoServico</td>
+                            <td>@wbs.ObterUrl(Model.EnderecoWbs)</td>
+                            <td class="text-center">
+                                <div class="divprocessamentowbsexterno" id="@string.Format("{0}-iconeprocessamentoexterno", wbs.PainelControleWbsID)" style="display: none;" data-painelcontrolewbsid="@wbs.PainelControleWbsID" data-url="@wbs.ObterUrl(Model.EnderecoWbs)">
+                                    <i class="fa fa-spinner fa-pulse" data-trigger="hover"></i>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

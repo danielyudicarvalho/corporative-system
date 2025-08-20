@@ -1,0 +1,227 @@
+﻿@using Commons.Util;
+@using Application.ViewModel.Processo.Administrativo;
+@using Domain.Logic.ConstantTypes.Processo.Administrativo;
+@model ProcessoAdmHistoricoViewModel
+@{
+    Layout = null;
+}
+
+@if (EAcaoProcessoAdministrativo.Novo == Model.AcaoValorID)
+{
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Número do Protocolo:")
+            <div class="controls">
+                @Model.NumeroProtocolo
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Data da Geração do Protocolo:")
+            <div class="controls">
+                @Model.DataGeracaoProtocolo.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Área de Origem:")
+            <div class="controls">
+                @Model.AreaOrigem.DescricaoComSigla
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Área Interessada:")
+            <div class="controls">
+                @Model.AreaInteressadaDescricao
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Área Atual:")
+            <div class="controls">
+                @Model.AreaAtual.DescricaoComSigla
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Serviço:")
+            <div class="controls">
+                @Model.Servico.Descricao
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Usuário Recebimento:")
+            <div class="controls">
+                @Model.UsuarioRecebimentoAtual.Nome
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Nível de Acesso:")
+            <div class="controls">
+                @Model.NivelAcessoValorID.Descricao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Situação:")
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Assunto:")
+            <div class="controls">
+                @Model.Assunto
+            </div>
+        </div>
+    </div>
+}
+else if (EAcaoProcessoAdministrativo.Alterar == Model.AcaoValorID)
+{
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Número do Protocolo:")
+            <div class="controls">
+                @Model.NumeroProtocolo
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Data da Geração do Protocolo:")
+            <div class="controls">
+                @Model.DataGeracaoProtocolo.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Área Interessada:")
+            <div class="controls">
+                @Model.AreaInteressadaDescricao
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Serviço:")
+            <div class="controls">
+                @Model.Servico.Descricao
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Nível de Acesso:")
+            <div class="controls">
+                @Model.NivelAcessoValorID.Descricao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Assunto:")
+            <div class="controls">
+                @Model.Assunto
+            </div>
+        </div>
+    </div>
+}
+else if (EAcaoProcessoAdministrativo.Tramitar == Model.AcaoValorID)
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Área Atual:")
+            <div class="controls">
+                @Model.AreaAtual.DescricaoComSigla
+            </div>
+        </div>
+    </div>
+}
+else if (EAcaoProcessoAdministrativo.Atribuir == Model.AcaoValorID)
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Atribuído ao Usuário:")
+            <div class="controls">
+                @Model.UsuarioAtribuicao.Nome
+            </div>
+        </div>
+    </div>
+}
+else if (EAcaoProcessoAdministrativo.Classificar == Model.AcaoValorID)
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Classificação:")
+            <div class="controls">
+                @string.Format("{0}", Model.ClassificacaoProcessoAdmID.HasValue ? Model.ClassificacaoDescricao : "(Removida)")
+            </div>
+        </div>
+    </div>
+}
+else if (EAcaoProcessoAdministrativo.Atualizar_o_Andamento == Model.AcaoValorID)
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Descrição:")
+            <div class="controls">
+                @Html.Raw(Model.Descricao)
+            </div>
+        </div>
+    </div>
+}
+else if (EAcaoProcessoAdministrativo.Anexado == Model.AcaoValorID || EAcaoProcessoAdministrativo.Anexo_Removido == Model.AcaoValorID)
+{
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Situação:")
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Descrição:")
+            <div class="controls">
+                @Html.Raw(Model.Descricao)
+            </div>
+        </div>
+    </div>
+}
+
+
+else if (EAcaoProcessoAdministrativo.Receber == Model.AcaoValorID)
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Usuário Recebimento:")
+            <div class="controls">
+                @Model.UsuarioRecebimentoAtual.Nome
+            </div>
+        </div>
+    </div>
+}
+else if (new[] { EAcaoProcessoAdministrativo.Interromper, EAcaoProcessoAdministrativo.Remover_Impedimento, EAcaoProcessoAdministrativo.Arquivar, EAcaoProcessoAdministrativo.Desarquivar }.Contains(Model.AcaoValorID))
+{
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Motivo:")
+            <div class="controls">
+                @if (Model.ProcessoMotivo != null)
+                {
+                    @Model.ProcessoMotivo.Descricao
+                }
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Situação:")
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Justificativa:")
+            <div class="controls">
+                @if (!string.IsNullOrWhiteSpace(Model.Descricao))
+                {
+                    @Html.Raw(Model.Descricao)
+                }
+            </div>
+        </div>
+    </div>
+}

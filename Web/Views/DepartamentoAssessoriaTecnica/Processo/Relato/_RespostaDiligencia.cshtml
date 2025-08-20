@@ -1,0 +1,41 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using MVC.Helpers;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.HistoricoRelatoViewModel
+@{
+    Layout = null;
+}
+@if (Model != null)
+{
+    <fieldset>
+        <legend>Resposta Diligência</legend>
+        @if (Model.DiligenciaRelato.Anexos.Any())
+        {
+            @Html.Label("Anexos:")
+            if (!Model.DiligenciaRelato.Anexos.Any())
+            {
+                <div class="controls">
+                    SEM ANEXOS
+                </div>
+            }
+            else
+            {
+                <div class="form-group col-md-12" style="padding-left: 0;">
+                    <div class="btn-group">
+                        @foreach (var anexo in Model.DiligenciaRelato.Anexos)
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_CLOUD_DOWNLOAD.MontarIcone(), "DownloadArquivo", "Anexo", new { arquivoID = anexo.ArquivoID }, new { @class = "btn btn-default", title = "Download" })
+                        }
+                    </div>
+
+                </div>
+            }
+        }
+        <div class="form-group col-md-12" style="padding-left:0;">
+            @Html.LabelFor(model => model.DiligenciaRelato.Resposta, model => model.DiligenciaRelato.Resposta, new { @class = "control-label", @for = "DiligenciaRelato_Resposta" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.DiligenciaRelato.Resposta, new { @class = "form-control", @readonly = "readonly", rows = 3, cols = 4 })
+            </div>
+        </div>
+    </fieldset>
+}

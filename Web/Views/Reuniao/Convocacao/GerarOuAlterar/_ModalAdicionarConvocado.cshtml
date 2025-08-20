@@ -1,0 +1,50 @@
+﻿@model Application.ViewModel.Reuniao.Convocacao.AdicionarConvocadoViewModel
+
+@using (Ajax.BeginForm("AdicionarConvocado", "ReuniaoConvocacao", null, new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "finalizarAdicionarConvocado", UpdateTargetId = "tabelaConvocadosAdicionados" }, new { id = "formModalAdicionarConvocado" }))
+{
+    <div class="modal fade" id="modalAdicionarConvocado" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Adicionar Convocado</h4>
+                </div>
+                <div class="modal-body">
+                    @Html.HiddenFor(model => model.PessoaFisicaID)
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.Nome, model => model.Nome, new { @class = "control-label", @for = "Nome" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.Nome, new { @class = "form-control", maxlength = 200 })
+                                    @Html.ValidationMessageFor(x => x.Nome, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.Email, model => model.Email, new { @class = "control-label", @for = "Email" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.Email, new { @class = "form-control", maxlength = 200 })
+                                    @Html.ValidationMessageFor(x => x.Email, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                                <div class="controls">
+                                    @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control", row = "8", maxlength = 250 })
+                                    @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

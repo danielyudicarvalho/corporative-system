@@ -1,0 +1,200 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using MVC.Helpers;
+@model  Application.ViewModel.Atendimento.Solicitacao.PF.CarteiraProfissional.ConsultaCarteiraProfissionalSistemaViewModel
+
+<div class="page-header">
+    <h3>Consulta Carteira Profissional do Sistema</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaCarteiraProfissionalSistemaPaginacao", "CarteiraProfissionalSistema", new { paginaAtual = 1 }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "finalizarRequisicaoAjax" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Cpf, model => model.Cpf, new { @for = "Cpf" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Cpf, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Cpf)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Nome, model => model.Nome, new { @for = "Nome" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Nome, new { @class = "form-control", maxlength = 200 })
+                        @Html.ValidationMessageFor(model => model.Nome)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo, model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                    <div class="controls input-group">
+                        <span class="input-group-addon">F</span>
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ServicoID, model => model.ServicoID, new { @for = "ServicoID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.ServicoID, model => model.ServicoID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ServicoID)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Situacao, model => model.Situacao, new { @for = "Situacao" })
+                    <div class="controls">
+                        @Html.ListBox("SituacaoSelect", Model.Situacoes, new { @class = "form-control input-lg" })
+                        @Html.HiddenFor(model => model.Situacao)
+                        @Html.ValidationMessageFor(model => model.Situacao)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.InsperiaEnvioID, model => model.InsperiaEnvioID, new { @for = "InsperiaEnvioID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.InsperiaEnvioID, Model.Municipios, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.InsperiaEnvioID)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoDataCarteiraProfissionalSistemaValorID, model => model.TipoDataCarteiraProfissionalSistemaValorID, new { @for = "TipoDataCarteiraProfissionalSistemaValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoDataCarteiraProfissionalSistemaValorID, model => model.TipoDataCarteiraProfissionalSistemaValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoDataCarteiraProfissionalSistemaValorID)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataInicial)
+                    <div class="controls">
+                        <div class="col-md-5" style="padding-left: 0">
+                            @Html.TextBoxFor(model => model.DataInicial, new { @class = "form-control", disabled = true })
+                            @Html.ValidationMessageFor(model => model.DataInicial, string.Empty, new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-2">
+                            <span>até</span>
+                        </div>
+                        <div class="col-md-5">
+                            @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control", disabled = true })
+                            @Html.ValidationMessageFor(model => model.DataFinal, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar">Pesquisar</button>
+                        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="modal fade" id="modalcarteiraprofissional" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">Carteira Profissional</h4>
+            </div>
+            <div class="modal-body" id="modalbodycarteiraprofissional"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="adicionararts" onclick="$('#formCarteiraProfissional').submit();">Salvar</button>
+                <button class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    @Content.Calendario("DataInicial", Url)
+    @Content.Calendario("DataFinal", Url)
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+
+            $(function () {
+                $("#Cpf").mask("999.999.999-99");
+                $("#NumeroProtocolo").mask("9999/999999-9");
+                $("#SituacaoSelect").select2({ language: "pt-BR", multiple: true, placeholder: "Selecione..." });
+            });
+
+            $(document).on("click", ".btnmodalcarteiraprofissional", function () {
+                var tipo = $(this).data("tipocarteira");
+                var processoid = $(this).data("processoid");
+
+                $("#modalbodycarteiraprofissional").load(window.contentRoot + "CarteiraProfissionalSistema/CarregarModalCarteira", { id: processoid, tipoCarteira: tipo }, function () {
+                    var tituloModal = $("#myModalLabel");
+
+                    switch (tipo) {
+                        case 1:
+                            configurarCalendario($("#DataConfeccao"));
+                            tituloModal.html("<strong>Informar Data da Confecção</strong>");
+                            break;
+                        case 2:
+                            configurarCalendario($("#DataEntrega"));
+                            tituloModal.html("<strong>Informar Data de Entrega</strong>");
+                            break;
+                        case 3:
+                            $("#MunicipioInspetoriaID").select2();
+                            configurarCalendario($("#DataEnvioInspetoria"));
+                            tituloModal.html("<strong>Informar Data de Envio a Inspetoria</strong>");
+                            break;
+                        case 4:
+                            configurarCalendario($("#DataDevolucao"));
+                            tituloModal.html("<strong>Informar Data da Devolução</strong>");
+                            break;
+                    }
+
+                    rebindForm("#formCarteiraProfissional");
+                    $("#modalcarteiraprofissional").modal("show");
+                });
+            });
+            $(document).on("change", "#SituacaoSelect", function () {
+                var choice;
+                var values = $("#SituacaoSelect").val();
+                if (verificaValor(values) && values.length > 0) {
+                    for (var i = 0; i < values.length; i++) {
+                        if (verificaValor(choice))
+                            choice += "," + values[i];
+                        else
+                            choice = values[i];
+                    }
+                }
+
+                $("#Situacao").val(choice);
+            });
+            $(document).on("change", "#TipoDataCarteiraProfissionalSistemaValorID", function () {
+                var dataInicial = $("#DataInicial");
+                var dataFinal = $("#DataFinal");
+                dataInicial.prop("disabled", !verificaValor(this.value));
+                dataFinal.prop("disabled", !verificaValor(this.value));
+
+                if (verificaValor(this.value)) return;
+
+                dataInicial.val("");
+                dataFinal.val("");
+            });
+        }(window.jQuery, window, document));
+
+        function limpar() {
+            $("#modalcarteiraprofissional").modal("hide");
+        }
+    </script>
+}

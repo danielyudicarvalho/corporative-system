@@ -1,0 +1,81 @@
+﻿@model Application.ViewModel.Anuidade.Imprimir.ImpressaoAnuidadeViewModel
+
+<style>
+    .glyphicon.big {
+        font-size: 2.4em;
+    }
+</style>
+<div class="page-header">
+    <h3>Impressão de Anuidade</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-2 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    Exercício(s)
+                </div>
+                <div class="panel-body">
+                    @string.Join(",",Model.Exercicios.Select(x=>x))
+                </div>
+            </div>
+        </div>
+        <div class="col-md-10 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    Pagador
+                </div>
+                <div class="panel-body">
+                    @Model.Pessoa
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.TotalParcelas > 1)
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-info" role="alert">
+                    <strong>Atenção!</strong>
+                    <p>Para parcelamento a geração do boleto subsequente apenas estará disponível após a baixa do pagamento da parcela anterior.</p>
+                </div>
+            </div>
+        </div>
+    }
+    <div class="row">
+        <div class="form-group col-md-12" style="padding-left: 0;" id="divparcelasanuidade">
+            @Html.Partial("~/Views/Anuidade/Imprimir/_Imprimir.cshtml", Model)
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-6">
+            <a class="btn btn-default" href="@Url.Action("VisualizarAnuidades", "Anuidade", new {Model.PessoaID})">Voltar</a>
+        </div>
+    </div>
+</div>
+<div id="gerarRelatorio"></div>
+
+@section scripts {
+    <script type="text/javascript">
+        (function ($, window, document) {
+
+            $(function () {
+                $(".btnTooltip").tooltip();
+            });
+
+            $(document).on("click", "#btnAtualizarAnuidade, #btnEmitirSegundaViaParcelaBoletoAnuidade, #btnEmitirSegundaViaBoletoAnuidade, #btnEmitirBoletoResidual", function () {
+                if ($(this).hasClass("disabled")) return;
+
+                var mensagemConfirmacao = $(this).data("mensagemconfirmacao");
+                var btnSubmit = $("#" + $(this).data("idbtnsubmit"));
+
+                bootbox.confirm(mensagemConfirmacao, function (result) {
+                    if (result) btnSubmit.click();
+                });
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

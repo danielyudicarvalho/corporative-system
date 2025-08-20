@@ -1,0 +1,158 @@
+﻿@model Application.ViewModel.Fiscalizacao.Postagem.InformarNumeroARViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Informar Número AR - Auto de Infração Protocolo @Model.AutoInfracao.Protocolo.ProtocoloFormatado</h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("InformarNumeroAR", "ControlePostagemAutoInfracao", FormMethod.Post, new { id = "formNumeroAR" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.AutoInfracaoID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.NumeroAR, model => model.NumeroAR, new { @for = "NumeroAR" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.NumeroAR, new { @class = "form-control text-uppercase" })
+                    @Html.ValidationMessageFor(model => model.NumeroAR, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div id="dvCep" class="col-md-8">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Endereco.Cep, model => model.Endereco.Cep, new {@for = "Endereco.Cep"})
+                    <div class="controls form-inline">
+                        <div class="col-md-2" style="padding-left: 0;">
+                            @Html.EditorFor(model => model.Endereco.Cep, new {htmlAttributes = new {@class = "form-control"}})
+                            @Html.ValidationMessageFor(model => model.Endereco.Cep, string.Empty, new {@class = "text-danger"})
+                        </div>
+                        <input id="btnPesquisarCep" type="button" name="btnPesquisarCep" value="Pesquisar" class="btn btn-info"/>
+                        <button id="btnLiberarCep" type="button" name="btnLiberarCep" class="btn hide">Liberar pesquisa</button>
+                        <a href="http://www.buscacep.correios.com.br/sistemas/buscacep/" target="_blank">Não sei meu CEP</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="dvEndereco">
+            @if (!string.IsNullOrWhiteSpace(Model.Endereco.Cep) && Model.Endereco.MunicipioEnderecoID.HasValue)
+            {
+                Html.RenderPartial("~/Views/Fiscalizacao/Postagem/InformarNumeroAR/_Endereco.cshtml", Model);
+            }
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                @Html.ActionLink("Cancelar", "Index", "ControlePostagemAutoInfracao", new { }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script type="text/javascript">
+        (function ($, window, document) {
+
+            $(function () {
+                $("#NumeroAR").mask("aa 99999999 9 aa");
+                configurarCaixaPostal();
+
+                if (verificaValor($('#Endereco_MunicipioEnderecoID').val())) {
+                    bloquerPesquisaCep();
+                }
+            });
+
+            $("#NumeroAR").focusout(function () {
+                this.value = this.value.toLocaleUpperCase();
+            });
+            $(document).on("focus", "#Endereco_Cep", function () {
+                $(this).mask("99999-999");
+            });
+            $(document).on("click", "#btnPesquisarCep", function () {
+                var cep = $("#Endereco_Cep").val();
+                if (!verificaValor(cep)) {
+                    bootbox.alert("Informe o CEP!");
+                    return;
+                }
+
+                bloquerPesquisaCep();
+                $.ajax({
+                    type: "GET",
+                    contentType: "application/json; charset=utf-8",
+                    data: { "cep": cep },
+                    dataType: "html",
+                    url: contentRoot + "ControlePostagemAutoInfracao/ObterEndereco",
+                    success: function (resultado) {
+                        $("#dvEndereco").empty();
+                        $("#dvEndereco").html(resultado);
+
+                        if (!verificaValor($("#Endereco_MunicipioEnderecoID").val())) {
+                            $('#Endereco_UnidadeFederativaEnderecoID').select2();
+                        }
+
+                        $(document).on("change", "#Endereco_UnidadeFederativaEnderecoID", function () {
+                            if (verificaValor(this.value)) {
+                                $.get(contentRoot + "Municipio/ObterPorUnidadeFederativaID", { unidadeFederativaID: this.value }).success(function (data) {
+                                    $("#Endereco_MunicipioEnderecoID").empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                                });
+                            }
+                        });
+                        $(document).on("change", "#Endereco_MunicipioEnderecoID", function () {
+                            if (verificaValor(this.value)) {
+                                var data = $("#Endereco_MunicipioEnderecoID").select2("data");
+                                $("#Endereco_MunicipioNome").val(data[0].text);
+                            }
+                        });
+
+                        configurarCaixaPostal();
+                        rebindForm("#formNumeroAR");
+
+                    },
+                    error: function (xhr) {
+                        error(xhr);
+                    }
+                });
+            });
+            $(document).on("click", "#btnLiberarCep", function () {
+                $("#Endereco_Cep").val("");
+                $("#dvEndereco").empty();
+                $("#btnLiberarCep").addClass("hide");
+                $("#Endereco_Cep").prop("readonly", false);
+                $("#btnPesquisarCep").prop("disabled", false);
+            });
+        }(window.jQuery, window, document));
+
+        function configurarCaixaPostal() {
+            if ($("#Endereco_EhCaixaPostal").length) {
+                $("#Endereco_EhCaixaPostal").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+                $("#Endereco_EhCaixaPostal").on("switchChange.bootstrapSwitch", function (event, state) {
+                    habilitarCaixaPostal(state);
+                });
+            }
+        }
+        function habilitarCaixaPostal(state) {
+            if (state) {
+                $("#dvCaixa").removeClass("hide");
+                $(".endereco").addClass("hide");
+                $("#Endereco_Complemento").val("");
+                $("#Endereco_Numero").val("");
+                $("#Endereco_CaixaPostal").removeAttr("readonly");
+            } else {
+                $("#dvCaixa").addClass("hide");
+                $(".endereco").removeClass("hide");
+                $("#Endereco_CaixaPostal").val("");
+            }
+        }
+        function bloquerPesquisaCep() {
+            $("#btnLiberarCep").removeClass("hide");
+            $("#Endereco_Cep").prop("readonly", true);
+            $("#btnPesquisarCep").prop("disabled", true);
+        }
+    </script>
+}

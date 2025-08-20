@@ -1,0 +1,52 @@
+﻿@model Application.ViewModel.Cadastro.Pessoa.RegistroPessoaJuridicaViewModel
+@{
+    ViewBag.Title = "Pessoa Jurídica";
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+}
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Registro On-line Empresa do Sistema (Pessoa Jurídica)</h3>
+        </div>
+    </div>
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.Action("ApresentarMensagem", "Home")
+    <div class="row-fluid">
+        <div class="row">
+            <div class="alert alert-warning" role="alert">
+                <p>O Crea-MS está abrindo para as empresas que ainda não possuem número de registro a possibilidade de iniciar seu registro on-line.</p> 
+                <p>Para tanto, basta informar o número do CNPJ para iniciar seu cadastro e depois realize a sua solicitação de registro.</p>
+            </div>
+            <div class="form-group">
+                <div class="form-group-lg input-group col-sm-4">
+                    <span class="input-group-addon">@Html.Raw("CNPJ*")</span>
+                    @Html.TextBoxFor(model => model.CpfCnpj, new {@class = "form-control"})
+                    <span class="input-group-btn">
+                        <button class="btn btn-primary btn-lg" type="submit">Começar</button>
+                    </span>
+                </div>
+                @Html.ValidationMessageFor(model => model.CpfCnpj, "", new {@class = "text-danger"})
+            </div>
+            <div class="col-sm-12">
+                <br />
+                @Html.ActionLink("Voltar", "Cadastro", "Autenticacao")
+            </div>
+        </div>
+    </div>
+
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            $('#CpfCnpj').mask("99.999.999/9999-99");
+        }).on("focus", ".inteiro", function () {
+            $(this).keypress(somenteNumeros);
+        });
+    </script>
+}

@@ -1,0 +1,48 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Financeiro.TitulosReceber.ResumoArquivoRetornoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.ArquivosSegmentoY.Any())
+{
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            <h3 class="panel-title">Resumo Arquivo Retorno</h3>
+        </div>
+        <div class="panel-body">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Cód. do Movimento</th>
+                        <th>Tipo Valor Informado</th>
+                        <th>Parcela</th>
+                        <th>Data do Crédito</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.ArquivosSegmentoY)
+                    {
+                        foreach (var segmento in item.ListaDetalhes.Where(s => s.SegmentoY != null))
+                        {
+                            <tr>
+                                <td>@segmento.SegmentoY.CodigoMovimento.Descricao</td>
+                                <td>@segmento.SegmentoY.TipoValorInformado.Descricao()</td>
+                                <td class="text-center">@segmento.SegmentoY.Parcela</td>
+                                <td class="text-center">@segmento.SegmentoY.DataCredito.ToShortDateString()</td>
+                                <td class="text-right">@segmento.SegmentoY.ValorOuPercentual.ToString("C")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="4">Total de Título: @Model.TotalDeTitulos</th>
+                        <th style="text-align:right;">@Model.TotalValorOuPercentual.ToString("C")</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+}

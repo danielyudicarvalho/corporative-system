@@ -1,0 +1,112 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Art.TOS.DePara.ConsultaDeParaTOSViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Itens da TOS</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaDeParaPaginacao", "TipoObraServicoArt", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.GrupoPaiID, new { @class = "control-label", @for = "GrupoPaiID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.GrupoPaiID, Model.GruposVigentes, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.GrupoPaiID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.GrupoID, new { @class = "control-label", @for = "GrupoID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.GrupoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control", disabled = true })
+                        @Html.ValidationMessageFor(model => model.GrupoID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.TipoObraServicoArtID, new { @class = "control-label", @for = "TipoObraServicoArtID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.TipoObraServicoArtID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control", disabled = true })
+                        @Html.ValidationMessageFor(model => model.TipoObraServicoArtID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NovoGrupoPaiID, new { @class = "control-label", @for = "NovoGrupoPaiID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.NovoGrupoPaiID, Model.NovosGrupos, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NovoGrupoPaiID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NovoGrupoID, new { @class = "control-label", @for = "NovoGrupoID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.NovoGrupoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control", disabled = true })
+                        @Html.ValidationMessageFor(model => model.NovoGrupoID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NovoTipoObraServicoArtID, new { @class = "control-label", @for = "NovoTipoObraServicoArtID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.NovoTipoObraServicoArtID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control", disabled = true })
+                        @Html.ValidationMessageFor(model => model.NovoTipoObraServicoArtID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.FoiRealizadoDexPara, new { @class = "control-label", @for = "FoiRealizadoDexPara" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.FoiRealizadoDexPara, model => model.FoiRealizadoDexPara, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.FoiRealizadoDexPara, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.JaPossuiuDexPara, new { @class = "control-label", @for = "JaPossuiuDexPara" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.JaPossuiuDexPara, model => model.JaPossuiuDexPara, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control", disabled = true })
+                        @Html.ValidationMessageFor(model => model.JaPossuiuDexPara, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.EstaoEmUsoNasARTs, new { @class = "control-label", @for = "EstaoEmUsoNasARTs" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.EstaoEmUsoNasARTs, model => model.EstaoEmUsoNasARTs, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.EstaoEmUsoNasARTs, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+<div class="form-group">
+    @Html.PermissaoActionLink("Realizar De X Para",Model.PermissoesPagina,"DePara", "TipoObraServicoArt",null, new { @class = "btn btn-info" })
+</div>
+
+<div class="row">
+    <div class="col-lg-12" id="resultadoPesquisa"></div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ART/TOS/DePara/Index.js"))
+}

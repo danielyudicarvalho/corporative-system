@@ -1,0 +1,76 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.FichaVisitaViewModel
+
+<br />
+<div class="row-fluid">
+    <div class="row">
+
+        @if (Model.FichaVisita.SituacaoValorID == ESituacaoFichaVisita.PENDENTE)
+        {
+            <div class="form-group col-md-12">
+
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(),Model.PermissoesPagina, EOperacao.ALTERAR, new { id = Model.FichaVisita.FichaVisitaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Editar"})
+
+            </div>
+        }
+
+        <div class="form-group col-md-12">
+            @if (Model.FichaVisita.Situacoes.Any())
+            {
+
+                var temMotivo = Model.FichaVisita.Situacoes.Any(x => x.MotivoFiscalizacaoID.HasValue || x.Motivos.Any());
+
+
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Situação</th>
+                            @if (temMotivo)
+                            {
+                                <th>Motivo</th>
+                                <th>Justificativa</th>
+                            }
+                            <th>Usuário</th>
+                            <th>Data</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var situacao in Model.FichaVisita.Situacoes.OrderByDescending(x => x.DataCadastro))
+                        {
+                            <tr>
+                                <td>@situacao.SituacaoValorID.Descricao()</td>
+                                @if (temMotivo)
+                                {
+                                    <td>
+                                        @(situacao.Motivo != null ? situacao.Motivo.Descricao : "")
+                                        @if (situacao.Motivos.Any())
+                                        {
+                                            <ul>
+                                                @foreach (var m in situacao.Motivos)
+                                                {
+                                                    <li>@m.Descricao</li>
+                                                }
+                                            </ul>
+
+                                        }
+                                    </td>
+                                    <td>@situacao.Justificativa</td>
+                                }
+                                <td>@string.Format("{0}", situacao.UsuarioCadastro != null ? situacao.UsuarioCadastro.Nome : string.Empty)</td>
+                                <td class="text-center">@situacao.DataCadastro</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <strong>Nenhuma situação cadastrada!</strong>
+            }
+        </div>
+    </div>
+</div>

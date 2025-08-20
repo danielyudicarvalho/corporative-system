@@ -1,0 +1,47 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.PesquisarModalProfissionalSistemaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped" style="margin-top: 5px; margin-bottom: 0">
+        <thead>
+            <tr>
+                <th>Profissional</th>
+                <th>Nº Registro</th>
+                <th>Nº Visto</th>
+                <th>E-mail</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var profissional in Model.Profissionais)
+            {
+                <tr>
+                    <td>@profissional.CpfNome</td>
+                    <td class="text-center">@profissional.UFRegistroID@profissional.NumeroRegistro</td>
+                    <td class="text-center">@profissional.NumeroVisto</td>
+                    <td class="text-center">@profissional.Email</td>
+                    <td class="text-center">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone(), "AdicionarResponsavelSistema", "FichaVisita", new { fichaVisitaID = Model.FichaVisitaID, profissional.PessoaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, UpdateTargetId = "conteudo", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "fecharModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Adicionar Responsável" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarModalProfissionalSistema", "FichaVisita", new { Model.FichaVisitaID, Model.Cpf, Model.Nome, Model.NumeroRegistroVisto, paginaAtual = _ }), "resultadoModal", "Post")
+        </ul>
+    </nav>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+}
+else
+{
+    <p>
+        <strong>Nenhum profissional encontrado!</strong>
+    </p>
+}

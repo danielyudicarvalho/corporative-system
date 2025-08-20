@@ -1,0 +1,52 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.PesquisarModalArtViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.ARTs.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped" style="margin-top: 5px; margin-bottom: 0">
+        <thead>
+            <tr>
+                <th>Nº ART</th>
+                <th>Tipo</th>
+                <th>Profissional</th>
+                <th>Nº Registro/Visto</th>
+                <th>Contratante</th>
+                <th>Endereço Obra/Serviço</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var art in Model.ARTs)
+            {
+                var contratante = art.Contratantes.Count > 1 ? "Vários" : art.Contratantes.First().CpfCnpjContratante.FormatarIeCpfCnpj() + " - " + art.Contratantes.First().NomeContratante;
+
+                <tr>
+                    <td class="text-center">@art.Numero</td>
+                    <td>@art.TipoArtValorID.Descricao()</td>
+                    <td>@string.Format("{0} - {1}", art.CpfProfissional.FormatarCPF(), art.NomeProfissional)</td>
+                    <td class="text-center">@string.Format("{0}{1}", art.NumeroRegistroProfissional, !string.IsNullOrWhiteSpace(art.NumeroVistoProfissional) ? string.Format("/{0}", art.NumeroVistoProfissional) : string.Empty)</td>
+                    <td>@contratante</td>
+                    <td>@art.Contratantes.First().EnderecoArt.ToString()</td>
+                    <td>@art.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone(), "AdicionarARTGalera", "FichaVisita", new { fichaVisitaID = Model.FichaVisitaID, artID = art.ArtID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, UpdateTargetId = "conteudo", OnComplete = "onCompleteFinalizarAcao", OnFailure = "error", OnSuccess = "fecharModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Adicionar ART" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarModalART", "FichaVisita", new { Model.FiltroPesquisaArt, Model.FichaVisitaID, Model.NumeroART, Model.DataInicioEmissao, Model.DataFinalEmissao, Model.CpfProfissional, Model.NomeProfissional, Model.NumeroRegistroVisto, Model.LogradouroObraServico, Model.CEPObraServico, Model.MunicipioObraServicoID, Model.CpfCnpjContratante, Model.NomeContratante, Model.CnpjEmpresaContratada, Model.NomeEmpresaContratada, paginaAtual = _ }), "resultadoModal", "Post")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Nenhuma ART encontrada!</strong></p>
+}

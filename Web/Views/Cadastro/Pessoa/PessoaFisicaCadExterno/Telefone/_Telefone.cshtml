@@ -1,0 +1,59 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.Pessoa.Simplificada.PessoaSimplificadaViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Telefone</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.Telefone.TipoTelefoneValorID, model => model.Telefone.TipoTelefoneValorID, new { @for = "Telefone_TipoTelefoneValorID" })
+                            <div class="controls">
+                                @Html.EnumDropDownListFor(model => model.Telefone.TipoTelefoneValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.Telefone.TipoTelefoneValorID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(x => x.Telefone.DDD, x => x.Telefone.DDD, new { @for = "Telefone_DDD" })
+                            <div class="controls">
+                                @Html.EnumDropDownListFor(model => model.Telefone.DDD, model => model.Telefone.DDD, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.Telefone.DDD, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(x => x.Telefone.Numero, x => x.Telefone.Numero, new { @for = "Telefone_Numero" })
+                            <div class="controls">
+                                @Html.TextBoxFor(x => x.Telefone.Numero, new { @class = "form-control inteiro", maxlength = 9 })
+                                @Html.ValidationMessageFor(model => model.Telefone.Numero, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.Telefone.OperadoraValorID, model => model.Telefone.OperadoraValorID, new { @for = "Telefone_OperadoraValorID" })
+                            <div class="controls">
+                                @Html.EnumDropDownListFor(model => model.Telefone.OperadoraValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.Telefone.OperadoraValorID, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(x => x.Telefone.Contato, x => x.Telefone.Contato, new { @for = "Telefone_Contato" })
+                            <div class="controls">
+                                @Html.TextBoxFor(x => x.Telefone.Contato, new { @class = "form-control", maxlength = 50 })
+                                @Html.ValidationMessageFor(model => model.Telefone.Contato, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

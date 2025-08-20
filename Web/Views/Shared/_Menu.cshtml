@@ -1,0 +1,19 @@
+﻿@using Domain.Logic.Entities.Autenticacao;
+@using System.Web.Mvc.Html;
+
+@model List<Metodo>
+@if (Model != null && Model.Any())
+{
+    foreach (var modulo in Model.Where(x => x.Visivel).Select(x => x.Modulo).Distinct().OrderBy(j => j.Descricao))
+    {
+        <li class="dropdown">
+            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">@modulo.Descricao<span class="caret"></span></a>
+            <ul class="dropdown-menu">
+                @foreach (var metodo in Model.Where(x => x.ModuloID == modulo.ModuloID && x.Visivel).OrderBy(_ => _.NomeApresentacao))
+                {
+                    <li>@Html.ActionLink(metodo.NomeApresentacao, metodo.Acao, metodo.Controle)</li>
+                }
+            </ul>
+        </li>
+    }
+}

@@ -1,0 +1,56 @@
+﻿@using MVC.Helpers;
+@model Application.ViewModel.Receituario.Externa.Visualizar.VisualizarReceitaAgroExternaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Receita Agronômica Externa</h3>
+    </div>
+</div>
+<div class="row-fluid">
+    @Html.Partial("~/Views/Receituario/Externa/Visualizar/_ReceitaAgroExterna.cshtml", Model)
+    @Html.Partial("~/Views/Receituario/Externa/Visualizar/_Recomendacoes.cshtml", Model)
+    @Html.Partial("~/Views/Receituario/Externa/Visualizar/_Situacoes.cshtml", Model)
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Data Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.DataCadastro
+                </div>
+            </div>
+        </div>
+
+        @if (Model.DataAtualizacao.HasValue)
+        {
+            <div class="col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Data Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.DataAtualizacao
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.BotaoVoltar()
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $(".collapse").collapse("hide");
+        }(window.jQuery, window, document));
+    </script>
+}

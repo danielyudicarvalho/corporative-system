@@ -1,0 +1,55 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Diaria;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Solicitacao.Passo.Passo5AlcadaAprovacaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "DiariaSolicitacao", new { id = Model.DiariaSolicitacaoID, passo = EPassoDiariaSolicitacao.Passo_5________Alçada_de_Aprovação })
+        <div class="col-lg-9">
+            @using (Html.BeginForm("Passo5", "DiariaSolicitacao", FormMethod.Post, new { id = "formAlcada" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.DiariaSolicitacaoID)
+                @Html.HiddenFor(x => x.PessoaFisicaID)
+
+                @Html.Partial("~/Views/Diaria/Solicitacao/Passo/_CabecalhoPassos.cshtml", Model)
+                <div class="row">
+                    @if (Model.Alcadas.Any())
+                    {
+                        <div class="col-md-12 form-group">
+                            @Html.LabelFor(model => model.DiariaAlcadaAprovacaoID, model => model.DiariaAlcadaAprovacaoID, new { @for = "DiariaAlcadaAprovacaoID" })
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.DiariaAlcadaAprovacaoID, Model.Alcadas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.DiariaAlcadaAprovacaoID, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning" role="alert">
+                            <p>Não foi encontrada alçada de aprovação para o tipo de participação <b> @Model.TipoParticipacaoValorID.Descricao()</b>!</p>
+                        </div>
+                    }
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <div class="controls">
+                            @Html.RawActionLink("Cancelar", Model.IndexRetorno, "DiariaSolicitacao", false, new { @class = "btn btn-default" })
+                            <button type="submit" class="btn btn-primary">
+                                Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

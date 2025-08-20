@@ -1,0 +1,234 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model VisualizarProcessoAutoInfracaoViewModel
+@{
+    Layout = null;
+    var icone = string.Empty;
+}
+
+@if (Model.AbaAtual == EAbaVisualizarProcessoAutoInfracao.Pagamento)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+<br />
+<div class="row">
+<div class="col-md-12 form-group">
+        @if (Model.ConfissoesDeDividaAtivas.Any())
+        {
+            var confissaoDivida = Model.ConfissoesDeDividaAtivas.Last();
+
+            using (Html.BeginFiltro("Termo de Confissão", "primary", false, true))
+            {
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @if (Model.TemPermissao("CancelarConfissao"))
+                        {
+                            <button id="btnCancelarTermoConfissaoDivida" type="button" class="btn btn-info @string.Format("{0}", Model.PodeCancelarConfissaoDeDivida ? string.Empty : "disabled") btnTooltip" title="Cancelar Termo de Confissão de Dívida" data-toggle="tooltip" data-placement="rigth">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone() + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                            </button>
+                        }
+
+                        @if (Model.TemPermissao("SolicitarAssinaturaConfissao"))
+                        {
+                            icone = EIcone.fa__fa_pencil_square_o.MontarIcone();
+
+                            if (Model.PodeSolicitarAssinaturaConfissao)
+                            {
+                                @Html.PermissaoActionLink(icone, Model.PermissoesPagina, "SolicitarAssinaturaConfissao", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-info", title = "Solicitar assinatura do Termo de Confissão de Dívida", data_toggle = "tooltip", data_placement = "top" })
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-info disabled btnTooltip" title="Solicitar assinatura do Termo de Confissão de Dívida" data-toggle="tooltip" data-placement="top">
+                                    @Html.Raw(icone)
+                                </button>
+                            }
+                        }
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Data da Geração:")
+                        <div class="controls">
+                            @confissaoDivida.DataGeracao.DateToStr()
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Quantidade de Parcelas:")
+                        <div class="controls">
+                            @confissaoDivida.QuantidadeParcela
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Total de Parcelas Pagas:")
+                        <div class="controls">
+                            @confissaoDivida.TotalParcelaPaga
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Valor:")
+                        <div class="controls">
+                            @confissaoDivida.Valor.ToString("C")
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Data do Último Pagamento:")
+                        <div class="controls">
+                            @confissaoDivida.DataUltimoPagamento.DateToStr()
+                        </div>
+                    </div>
+
+                    @if (confissaoDivida.SumarioAnexoArquivoID.HasValue)
+                    {
+                        <div class="col-md-4 form-group">
+                            <label class="label-form"></label>
+                            <div class="controls">
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = confissaoDivida.SumarioAnexoArquivoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvResultado" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "rigth", title = "Visualizar Termo de Confissão de Dívida" })
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="row">
+                    <div class="col-lg-12 table-responsive">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Número</th>
+                                    <th>Nosso Número</th>
+                                    <th>Situação Boleto</th>
+                                    <th>Data Vencimento</th>
+                                    <th>Valor</th>
+                                    <th>Data Pagamento</th>
+                                    <th>Valor Pago</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var parcela in confissaoDivida.ParcelasAtivas.OrderBy(p => p.Numero))
+                                {
+                                    <tr>
+                                        <td class="text-center">@parcela.Numero</td>
+                                        <td>@string.Format("{0}{1}", parcela.NossoNumero, parcela.BoletoID.HasValue ? string.Empty : !string.IsNullOrWhiteSpace(parcela.NossoNumero) ? "(Sistema Legado)" : string.Empty)</td>
+                                        <td>@parcela.SituacaoBoleto </td>
+                                        <td class="text-center">@parcela.DataVencimento.DateToStr()</td>
+                                        <td class="text-right">@parcela.Valor.ToString("C")</td>
+                                        <td class="text-center">@parcela.DataPagamento.DateToStr()</td>
+                                        <td class="text-right">@string.Format("{0:C}", parcela.ValorPago ?? 0)</td>
+                                        <td class="text-center">
+                                            @if (Model.TemPermissao("AlterarNossoNumeroParcelaConfissaoDivida") && parcela.PodeAlterarNossoNumeroOuInformarQuitacao)
+                                            {
+                                                <button type="button" class="btn btn-default btnAlterarNossoNumeroParcelaConfissaoDivida btnTooltip" title="Alterar Nosso Número" data-placement="top" data-toggle="tooltip" data-processoautoinfracaoid="@confissaoDivida.ProcessoAutoInfracaoID" data-numero="@parcela.Numero" data-nossonumero="@parcela.NossoNumero">
+                                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone())
+                                                </button>
+                                            }
+
+                                            @if (parcela.PodeAlterarNossoNumeroOuInformarQuitacao && Model.UsuarioEstaLogado)
+                                            {
+                                                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "InformarQuitacaoParcelaConfissaoDivida", new {processoAutoInfracaoID = Model.ProcessoAutoInfracaoID, parcela.Numero, NossoNumero = !parcela.BoletoID.HasValue ? parcela.NossoNumero : string.Empty}, new AjaxOptions
+                                                {
+                                                    HttpMethod = "POST",
+                                                    InsertionMode = InsertionMode.Replace,
+                                                    OnBegin = "iniciarRequisicaoAjax",
+                                                    OnComplete = "finalizarRequisicaoAjax",
+                                                    UpdateTargetId = "confissaodivida",
+                                                    OnFailure = "error",
+                                                    OnSuccess = "aplicarConfiguracaoCss",
+                                                    Confirm = string.Format("Deseja informar a quitação da parcela {0} com o nosso número {1}?", parcela.Numero, parcela.NossoNumero)
+                                                }, new {@class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Informar Quitação da Parcela"})
+                                            }
+
+                                            @if (parcela.PodeGerarSegundaViaBoleto && Model.UsuarioEstaLogado)
+                                            {
+                                                <button type="button" class="btn btn-default btnGerarSegundaViaBoletoParcelaConfissaoDivida btnTooltip" title="Gerar 2ª Via do Boleto da Parcela" data-placement="top" data-toggle="tooltip" data-processoautoinfracaoid="@confissaoDivida.ProcessoAutoInfracaoID" data-nossonumero="@parcela.NossoNumero" data-numero="@parcela.Numero">
+                                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone())
+                                                </button>
+                                            }
+                                            else if (parcela.PodeImprimirBoleto)
+                                            {
+                                                if (Model.UtilizarImpressaoBoletoConsultaPublica)
+                                                {
+                                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoletoModal", "ConsultaPublica", new {id = parcela.BoletoID, nossoNumero = parcela.NossoNumero}, new AjaxOptions
+                                                    {
+                                                        HttpMethod = "GET",
+                                                        InsertionMode = InsertionMode.Replace,
+                                                        OnBegin = "iniciarRequisicaoAjax",
+                                                        OnComplete = "finalizarRequisicaoAjax",
+                                                        UpdateTargetId = "dvResultado"
+                                                    }, new {@class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto"})
+                                                }
+                                                else
+                                                {
+                                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoleto", "Boleto", new {id = parcela.BoletoID, pessoaID = parcela.PagadorPessoaID}, new AjaxOptions
+                                                    {
+                                                        HttpMethod = "GET",
+                                                        InsertionMode = InsertionMode.Replace,
+                                                        OnBegin = "iniciarRequisicaoAjax",
+                                                        OnComplete = "finalizarRequisicaoAjax",
+                                                        UpdateTargetId = "dvResultado"
+                                                    }, new {@class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto"})
+                                                }
+                                            }
+                                            else if (parcela.PodeGerarBoleto && Model.UsuarioEstaLogado)
+                                            {
+                                                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), Model.PermissoesPagina, "ImprimirBoletoPorParcela", new {tituloID = parcela.TituloID, numeroParcela = parcela.Numero}, new AjaxOptions
+                                                {
+                                                    HttpMethod = "POST",
+                                                    InsertionMode = InsertionMode.Replace,
+                                                    OnBegin = "iniciarRequisicaoAjax",
+                                                    OnComplete = "finalizarRequisicaoAjax",
+                                                    UpdateTargetId = "dvResultado",
+                                                    OnFailure = "error",
+                                                    OnSuccess = "aplicarConfiguracaoCss"
+                                                }, new {@class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto"})
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        }
+        else if (Model.JulgamentosAtivos.Any(j => j.TituloID.HasValue))
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive">
+                <thead>
+                    <tr>
+                        <th>Instância</th>
+                        <th>Nosso Número</th>
+                        <th>Pagador</th>
+                        <th>Data Vencimento</th>
+                        <th>Valor</th>
+                        <th>Situação</th>
+                        <th>Data Pagamento</th>
+                        <th>Valor Pago</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var julgamento in Model.JulgamentosAtivos.Where(j => j.TituloID.HasValue))
+                    {
+                        <tr>
+                            <td>@julgamento.NivelInstanciaValorID.Descricao()</td>
+                            <td class="text-center">@julgamento.NossoNumeroBoleto</td>
+                            <td>@julgamento.PagadorFormatadoBoleto</td>
+                            <td class="text-center">@julgamento.DataVencimentoBoleto.DateToStr()</td>
+                            <td class="text-right">@string.Format("{0:C}", julgamento.ValorBoleto ?? 0)</td>
+                            <td class="text-center">@julgamento.SituacaoBoletoValorID.Descricao()</td>
+                            <td class="text-center">@julgamento.DataPagamentoBoleto.DateToStr()</td>
+                            <td class="text-right">@string.Format("{0}", julgamento.ValorPagoBoleto.HasValue ? julgamento.ValorPagoBoleto.Value.ToString("C") : string.Empty)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p><strong>Nenhum termo de confissão ou boleto gerado!</strong></p>
+        }
+    </div>
+</div>

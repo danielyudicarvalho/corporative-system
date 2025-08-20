@@ -1,0 +1,487 @@
+﻿@using Application.ViewModel.Art.Visualizar;
+@using Commons.Util;
+@model VisualizarArtViewModel
+@{
+    Layout = null;
+    var contratanteArt = Model.Contratantes.First();
+    var contratanteArtOrigem = Model.ArtSubstituida != null ? contratanteArt.ContratanteSubstituido : new VisualizarContratanteArtViewModel();
+}
+<div class="row">
+    <div class="form-group col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title center">Contratante</h3>
+            </div>
+            <div class="panel-body">
+                @if (Model.Contratantes.Any())
+                {
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.Label("CPF/CNPJ:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.CpfCnpjContratante, contratanteArtOrigem.CpfCnpjContratante))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.CpfCnpjContratante.FormatarIeCpfCnpj()</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.CpfCnpjContratante.FormatarIeCpfCnpj()
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Tipo do Contratante:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.TipoContratanteValorID, contratanteArtOrigem.TipoContratanteValorID))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.TipoContratanteValorID.Descricao()</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.TipoContratanteValorID.Descricao()
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Nome:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.NomeContratante, contratanteArtOrigem.NomeContratante))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.NomeContratante</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.NomeContratante
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <fieldset>
+                        <legend>Endereço</legend>
+                        @if (Model.Contratantes.Any(x => x.EnderecoArt != null))
+                        {
+                            <div class="row-fluid">
+                                <div class="row">
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("País:")
+                                        <div class="controls">
+                                            @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.EnderecoArt.PaisID, contratanteArtOrigem.EnderecoArt.PaisID))
+                                            {
+                                                <span class="labelDiferencaCampos">@contratanteArt.EnderecoArt.PaisID.Descricao()</span>
+                                            }
+                                            else
+                                            {
+                                                @contratanteArt.EnderecoArt.PaisID.Descricao()
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("CEP:")
+                                        <div class="controls">
+                                            @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.EnderecoArt.Cep, contratanteArtOrigem.EnderecoArt.Cep))
+                                            {
+                                                <span class="labelDiferencaCampos">@contratanteArt.EnderecoArt.Cep.FormatarCep()</span>
+                                            }
+                                            else
+                                            {
+                                                @contratanteArt.EnderecoArt.Cep.FormatarCep()
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Logradouro:")
+                                        <div class="controls">
+                                            @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.EnderecoArt.Logradouro, contratanteArtOrigem.EnderecoArt.Logradouro))
+                                            {
+                                                <span class="labelDiferencaCampos">@contratanteArt.EnderecoArt.Logradouro</span>
+                                            }
+                                            else
+                                            {
+                                                @contratanteArt.EnderecoArt.Logradouro
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Número:")
+                                        <div class="controls">
+                                            @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.EnderecoArt.Numero, contratanteArtOrigem.EnderecoArt.Numero))
+                                            {
+                                                <span class="labelDiferencaCampos">@contratanteArt.EnderecoArt.Numero</span>
+                                            }
+                                            else
+                                            {
+                                                @contratanteArt.EnderecoArt.Numero
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Bairro:")
+                                        <div class="controls">
+                                            @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.EnderecoArt.Bairro, contratanteArtOrigem.EnderecoArt.Bairro))
+                                            {
+                                                <span class="labelDiferencaCampos">@contratanteArt.EnderecoArt.Bairro</span>
+                                            }
+                                            else
+                                            {
+                                                @contratanteArt.EnderecoArt.Bairro
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("UF:")
+                                        <div class="controls">
+                                            @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.EnderecoArt.UnidadeFederativaID, contratanteArtOrigem.EnderecoArt.UnidadeFederativaID) || Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.EnderecoArt.Estado, contratanteArtOrigem.EnderecoArt.Estado))
+                                            {
+                                                <span class="labelDiferencaCampos">@string.Format("{0}", contratanteArt.EnderecoArt.UnidadeFederativaID.HasValue ? contratanteArt.EnderecoArt.UnidadeFederativaID.Descricao() : contratanteArt.EnderecoArt.Estado)</span>
+                                            }
+                                            else
+                                            {
+                                                @Html.Raw(string.Format("{0}", contratanteArt.EnderecoArt.UnidadeFederativaID.HasValue ? contratanteArt.EnderecoArt.UnidadeFederativaID.Descricao() : contratanteArt.EnderecoArt.Estado))
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Município:")
+                                        <div class="controls">
+                                            @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.EnderecoArt.MunicipioID, contratanteArtOrigem.EnderecoArt.MunicipioID) || Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.EnderecoArt.Cidade, contratanteArtOrigem.EnderecoArt.Cidade))
+                                            {
+                                                <span class="labelDiferencaCampos">@string.Format("{0}", contratanteArt.EnderecoArt.MunicipioID.HasValue ? contratanteArt.EnderecoArt.Municipio.Nome : contratanteArt.EnderecoArt.Cidade)</span>
+                                            }
+                                            else
+                                            {
+                                                @Html.Raw(string.Format("{0}", contratanteArt.EnderecoArt.MunicipioID.HasValue ? contratanteArt.EnderecoArt.Municipio.Nome : contratanteArt.EnderecoArt.Cidade))
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Complemento:")
+                                        <div class="controls">
+                                            @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.EnderecoArt.Complemento, contratanteArtOrigem.EnderecoArt.Complemento))
+                                            {
+                                                <span class="labelDiferencaCampos">@contratanteArt.EnderecoArt.Complemento</span>
+                                            }
+                                            else
+                                            {
+                                                @contratanteArt.EnderecoArt.Complemento
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </fieldset>
+                }
+            </div>
+        </div>
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title center">Obra/Serviço</h3>
+            </div>
+            <div class="panel-body">
+                @if (Model.Contratantes.Any(u => u.ObraServicoArt != null))
+                {
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.Label("Celebrado em:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.DataCelebracaoContrato.Date, contratanteArtOrigem.ObraServicoArt.DataCelebracaoContrato.Date))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.DataCelebracaoContrato.ToShortDateString()</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.DataCelebracaoContrato.ToShortDateString()
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Data de Início:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.DataInicio.Date, contratanteArtOrigem.ObraServicoArt.DataInicio.Date))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.DataInicio.ToShortDateString()</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.DataInicio.ToShortDateString()
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Previsão de Término:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.PrevisaoTermino.Date, contratanteArtOrigem.ObraServicoArt.PrevisaoTermino.Date))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.PrevisaoTermino.ToShortDateString()</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.PrevisaoTermino.ToShortDateString()
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.Label("Número do Contrato:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.NumeroContrato, contratanteArtOrigem.ObraServicoArt.NumeroContrato))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.NumeroContrato</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.NumeroContrato
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Custo da Obra/Valor do Contrato:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.CustoObraValorContrato, contratanteArtOrigem.ObraServicoArt.CustoObraValorContrato))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.CustoObraValorContrato.ToString("C")</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.CustoObraValorContrato.ToString("C")
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Tipo de Ação Institucional:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.TipoAcaoInstitucionalValorID, contratanteArtOrigem.ObraServicoArt.TipoAcaoInstitucionalValorID))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.TipoAcaoInstitucionalValorID.Descricao()</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.TipoAcaoInstitucionalValorID.Descricao()
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.Label("Número do Convênio:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.NumeroConvenio, contratanteArtOrigem.ObraServicoArt.NumeroConvenio))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.NumeroConvenio</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.NumeroConvenio
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Código de Obra Pública:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.CodigoObraPublica, contratanteArtOrigem.ObraServicoArt.CodigoObraPublica))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.CodigoObraPublica</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.CodigoObraPublica
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Tipo Proprietário:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.TipoProprietarioID, contratanteArtOrigem.ObraServicoArt.TipoProprietarioID))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.TipoProprietarioID.Descricao()</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.TipoProprietarioID.Descricao()
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.Label("CPF/CNPJ do Proprietário:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.CpfCnpjProprietario, contratanteArtOrigem.ObraServicoArt.CpfCnpjProprietario))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.CpfCnpjProprietario.FormatarIeCpfCnpj()</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.CpfCnpjProprietario.FormatarIeCpfCnpj()
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Nome Proprietário:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.NomeProprietario, contratanteArtOrigem.ObraServicoArt.NomeProprietario))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.NomeProprietario</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.NomeProprietario
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Finalidade:")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.FinalidadeArtID, contratanteArtOrigem.ObraServicoArt.FinalidadeArtID))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.FinalidadeArt</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.FinalidadeArt
+                                    }
+
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.Finalidade, contratanteArtOrigem.ObraServicoArt.Finalidade))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.Finalidade</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.Finalidade
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.Label("Atividade Realizada no Escritório do Profissional?")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.AtividadeRealizadaEscritorioProfissional, contratanteArtOrigem.ObraServicoArt.AtividadeRealizadaEscritorioProfissional))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.AtividadeRealizadaEscritorioProfissional.SimNao()</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.AtividadeRealizadaEscritorioProfissional.SimNao()
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Trabalho relativo à Perícia Judicial?")
+                                <div class="controls">
+                                    @if (Model.ArtSubstituida != null && Model.HouveAlteracaoDoCampo(contratanteArt.ObraServicoArt.EhPericiaJudicial, contratanteArtOrigem.ObraServicoArt.EhPericiaJudicial))
+                                    {
+                                        <span class="labelDiferencaCampos">@contratanteArt.ObraServicoArt.EhPericiaJudicial.SimNao()</span>
+                                    }
+                                    else
+                                    {
+                                        @contratanteArt.ObraServicoArt.EhPericiaJudicial.SimNao()
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <fieldset>
+                        <legend>Endereços</legend>
+                        @if (Model.Contratantes.Any(t => t.ObraServicoArt.Enderecos.Any()))
+                        {
+                            <div class="row-fluid">
+                                <div class="row">
+                                    <div class="form-group col-md-12 table-responsive">
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Logradouro</th>
+                                                    <th>Número</th>
+                                                    <th>Cep</th>
+                                                    <th>País</th>
+                                                    <th>Bairro</th>
+                                                    <th>Estado</th>
+                                                    <th>Município</th>
+                                                    <th>Complemento</th>
+                                                    <th>Latitude</th>
+                                                    <th>Longitude</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tbodyenderecoobraservicoprofissional">
+                                                @foreach (var item in contratanteArt.ObraServicoArt.Enderecos)
+                                                {
+                                                    var classTr = Model.ArtSubstituida != null && !contratanteArtOrigem.ObraServicoArt.Enderecos.Any(e => e.GetHashcode(item)) ? "danger" : string.Empty;
+
+                                                    <tr class="@classTr">
+                                                        <td>@item.Logradouro</td>
+                                                        <td>@item.Numero</td>
+                                                        <td>@item.Cep.FormatarCep()</td>
+                                                        <td>@item.PaisID.Descricao()</td>
+                                                        <td>@item.Bairro</td>
+                                                        <td>@string.Format("{0}", item.UnidadeFederativaID.HasValue ? item.UnidadeFederativaID.Descricao() : item.Estado)</td>
+                                                        <td>@string.Format("{0}", item.MunicipioID.HasValue ? item.Municipio.Nome : item.Cidade)</td>
+                                                        <td>@item.Complemento</td>
+                                                        <td>@string.Format("{0}", item.Coordenada != null ? item.Coordenada.Latitude : string.Empty)</td>
+                                                        <td>@string.Format("{0}", item.Coordenada != null ? item.Coordenada.Longitude : string.Empty)</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </fieldset>
+                }
+            </div>
+        </div>
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title center">Atividades Técnicas</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="form-group col-md-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nível</th>
+                                        <th>Atividade</th>
+                                        <th>Grupo</th>
+                                        <th>Subgrupo</th>
+                                        <th>Obra/Serviço</th>
+                                        <th>Complemento</th>
+                                        <th>Uni. Atividade ART</th>
+                                        <th>Quantidade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var atividadeTecnica in Model.AtividadesTecnicas)
+                                    {
+                                        var classTr = Model.ArtSubstituida != null && !Model.ArtSubstituida.AtividadesTecnicas.Any(at => at.GetHashCode(atividadeTecnica)) ? "danger" : string.Empty;
+
+                                        <tr class="@classTr">
+                                            <td>@string.Format("{0}", atividadeTecnica.NivelOperacaoArt != null ? atividadeTecnica.NivelOperacaoArt.Descricao : string.Empty)</td>
+                                            <td>@atividadeTecnica.AtividadeArt.Descricao</td>
+                                            <td>@atividadeTecnica.TipoObraServicoArt.GrupoArt.Descricao</td>
+                                            <td>@atividadeTecnica.TipoObraServicoArt.GrupoArt.GrupoArtPai.Descricao</td>
+                                            <td>@atividadeTecnica.TipoObraServicoArt.Descricao</td>
+                                            <td>@string.Format("{0}", atividadeTecnica.TipoObraServicoComplementoArtID.HasValue ? atividadeTecnica.TipoObraServicoArtComplemento.Descricao : string.Empty)</td>
+                                            <td>@Html.Raw(string.Format("{0}{1}", atividadeTecnica.UnidadeMedidaAtividadeArt.Descricao, !string.IsNullOrWhiteSpace(atividadeTecnica.UnidadeMedidaAtividadeArt.Sigla) ? string.Format(" <b>({0})</b>", atividadeTecnica.UnidadeMedidaAtividadeArt.Sigla) : string.Empty))</td>
+                                            <td class="text-right">@string.Format("{0:N4}", atividadeTecnica.Quantidade ?? 0)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,66 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Cadastro.Noticia.AtivarNoticiaViewModel
+
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Ativar Notícia</h3>
+    </div>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Ativar", "Noticia"))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.NoticiaID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.Label("Número:")
+                <div class="controls">
+                    @Model.NoticiaID
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.Titulo, model => model.Titulo, new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Titulo
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Grupos, model => model.Grupos, new { @class = "label-form" })
+                <div class="controls">
+                    <ul class="nav">
+                        @foreach (var grupo in Model.GrupoAcesso.GetType().EnumToSelectListItem())
+                        {
+                            var checado = string.Empty;
+                            if (Model.Grupos.Contains(int.Parse(grupo.Value)))
+                            {
+                                checado = "checked";
+                            }
+
+                            <li class="dropdown">
+                                <label class="checkbox-inline">
+                                    <input type="checkbox" name="Grupos" @checado value="@grupo.Value" />@grupo.Text
+                                </label>
+                            </li>
+                        }
+                    </ul>
+                    @Html.ValidationMessageFor(model => model.Grupos, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <input type="submit" value="Ativar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Noticia", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

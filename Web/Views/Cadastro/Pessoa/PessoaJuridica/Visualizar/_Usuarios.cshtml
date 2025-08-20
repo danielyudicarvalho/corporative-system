@@ -1,0 +1,55 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.Pessoa.Juridica.Visualizar.VisualizarPessoaJuridicaViewModel
+@{
+    Layout = null;
+}
+
+<br />
+<div class="row">
+    @if (Model.Usuarios.Any())
+    {
+        <div class="col-md-12 form-group">
+            @Html.PermissaoActionLink("Vincular Usuário", Model.PermissoesPagina, "VincularUsuario", new { id = Model.PessoaID, actionRetorno = "Visualizar" }, new { title = "Vincular Usuário", @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top" })
+        </div>
+        <div class="col-md-12 form-group">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Usuário</th>
+                        <th>Situação Usuário</th>
+                        <th>Situação</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var usuario in Model.Usuarios)
+                    {
+                        <tr>
+                            <td>@string.Format("{0} - {1}", usuario.CpfUsuario.FormatarCPF(), usuario.NomeUsuario)</td>
+                            <td>@usuario.SituacaoUsuarioID.Descricao()</td>
+                            <td>@usuario.SituacaoID.Descricao()</td>
+                            <td align="center">
+                                @if (usuario.SituacaoID == ESituacao.ATIVO)
+                                {
+                                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN, Model.PermissoesPagina, "InativarUsuario", new { id = Model.PessoaID, usuarioID = usuario.UsuarioID }, null)
+                                }
+                                else
+                                {
+                                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP, Model.PermissoesPagina, "AtivarUsuario", new { id = Model.PessoaID, usuarioID = usuario.UsuarioID }, null)
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-12 form-group">
+            <p><strong>Nenhum usuário vinculado!</strong></p>
+        </div>
+    }
+</div>

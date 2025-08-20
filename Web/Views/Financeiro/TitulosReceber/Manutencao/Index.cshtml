@@ -1,0 +1,196 @@
+﻿@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@model Application.ViewModel.Financeiro.TitulosReceber.ConsultaTituloAReceberViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Título a Receber</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("Filtrar", "TitulosReceber", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, new { @for = "CpfCnpj" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpj)
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.Nome, model => model.Nome, new { @for = "Nome" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Nome, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Nome)
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NumeroRegistroVisto, model => model.NumeroRegistroVisto, new { @for = "NumeroRegistroVisto" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroRegistroVisto, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroRegistroVisto)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID)
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.TipoCriterioCobrancaID, model => model.TipoCriterioCobrancaID, new { @for = "TipoCriterioCobrancaID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoCriterioCobrancaID, model => model.TipoCriterioCobrancaID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.TipoCriterioCobrancaID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.TipoBaixaValorID, model => model.TipoBaixaValorID, new { @for = "TipoBaixaValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoBaixaValorID, model => model.TipoBaixaValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.TipoBaixaValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.ComSaldoAte, model => model.ComSaldoAte, new { @for = "ComSaldoAte" })
+                    <div class="controls input-group">
+                        <div class="input-group-addon" onclick="$('#ComSaldoAte').focus();">R$</div>
+                        @Html.TextBoxFor(model => model.ComSaldoAte, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ComSaldoAte)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.Label("Data de Vencimento:")
+                    <div class="controls">
+                        <div class="col-md-5" style="padding-left: 0">
+                            @Html.TextBoxFor(model => model.DataInicial, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataInicial, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-2">
+                            <span>até</span>
+                        </div>
+                        <div class="col-md-5">
+                            @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataFinal, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.TituloID, new { @for = "TituloID" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.TituloID, new { @class = "form-control inteiro", maxlength = "9" })
+                        @Html.ValidationMessageFor(model => model.TituloID)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NossoNumero, new { @for = "NossoNumero" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NossoNumero, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NossoNumero)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <button type="submit" class="btn btn-primary">Pesquisar</button>
+                    <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="form-group">
+    <div class="btn-toolbar">
+        @Html.PermissaoActionLink("Novo", Model.PermissoesPagina, EOperacao.INCLUIR, null, new { @class = "btn btn-info" })
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+<div id="gerarRelatorio"></div>
+
+@Html.Partial("~/Views/Financeiro/TitulosReceber/Manutencao/_ModalBaixasTitulo.cshtml")
+
+@section scripts{
+
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    @Content.Calendario("DataInicial", Url)
+    @Content.Calendario("DataFinal", Url)
+
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+
+            $.validator.methods.number = function (value, element) {
+                return this.optional(element) ||
+                    !isNaN(Globalize.parseFloat(value));
+            };
+            $.extend(jQuery.validator.methods, {
+                range: function (value, element, param) {
+                    //Use the Globalization plugin to parse the value
+                    var val = $.global.parseFloat(value);
+                    return this.optional(element) || (val >= param[0] && val <= param[1]);
+                }
+            });
+
+            Globalize.culture('pt-BR');
+            $("#ComSaldoAte").priceFormat({ allowNegative: false, prefix: '', suffix: '', limit: 14, centsLimit: 2, thousandsSeparator: '', centsSeparator: ',' });
+
+            $(document).on("blur", "#CpfCnpj", function () {
+                var valor = this.value.replace(/\D/g, '');
+                switch (valor.length) {
+                    case 11:
+                        this.value = FormatarCpf(valor);
+                        break;
+                    case 14:
+                        this.value = FormatarCnpj(valor);
+                        break;
+                    default:
+                        this.value = valor;
+                        break;
+                }
+            });
+            $(document).on("click", ".cancelarbaixatitulo", function () {
+                var tituloid = this.value;
+
+                if (verificaValor(tituloid)) {
+                    bootbox.confirm("Deseja realmente cancelar a Baixa do Título?", function (result) {
+                        if (result) {
+                            $.get(contentRoot + "TitulosReceber/ObterBaixas", { id: tituloid, pagina: $('#PaginaAtual').val() }).success(function (data) {
+                                $("#modalBodyBaixasTitulo").empty().append(data);
+                                $("#modalBaixasTitulo").modal("show");
+                            });
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,61 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Cadastro.Pergunta.Resposta.RespostaViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (Model.Respostas != null && Model.Respostas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Resposta</th>
+                <th>Discursiva</th>
+                <th>Dt cadastro</th>
+                <th>Usuário cadastro</th>
+                <th>Dt atualização</th>
+                <th>Usuário atualização</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (var item in Model.Respostas.OrderBy(x=>x.Descricao))
+            {
+                <tr>
+
+                    <td>@item.Descricao</td>
+                    <td>@(item.EhDiscursiva ? "Sim" : "Não")</td>
+                    <td>@item.DataCadastro.ToShortDateString()</td>
+                    <td>@item.UsuarioCadastro.PessoaFisica.Nome</td>
+                    <td>@(item.DataAtualizacao.HasValue ? item.DataAtualizacao.Value.ToShortDateString() : "")</td>
+                    <td>@(item.UsuarioAtualizacaoID.HasValue ? item.UsuarioAtualizacao.PessoaFisica.Nome :"")</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>
+
+                        @if (item.SituacaoValorID != ESituacao.CANCELADO)
+                            {
+                                
+                                var texto = "<i class=\"glyphicon  glyphicon-thumbs-down\"></i>";
+
+                                @Ajax.RawAjaxActionLink(texto, "CancelarResposta","Pergunta", new
+                                {
+                                   id = item.RespostaID
+                                }, new AjaxOptions {HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar a resposta "+item.Descricao+"?"}, new {@class = "btn btn-default",  data_toggle = "tooltip", data_placement = "top", title = "Cancelar"})
+
+                           
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

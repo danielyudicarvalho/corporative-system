@@ -1,0 +1,111 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.Executiva.Manutencao.ConsultaCobrancaDividaAtivaExecutivaViewModel
+
+<div class="page-header">
+    <h3>Gestão de Processos em Execução Fiscal</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaCobrancaJudicialPaginacao", "DividaAtivaExecutiva", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax",
+        OnSuccess = "inicializarComponentes"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProcessoJudicial, new { @for = "NumeroProcessoJudicial" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroProcessoJudicial, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProcessoJudicial, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpjInteressado, new { @for = "CpfCnpjInteressado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpjInteressado, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpjInteressado, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeInteressado, new { @for = "NomeInteressado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeInteressado, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NomeInteressado, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoProcessoValorID, new { @for = "TipoProcessoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoProcessoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoPagamentoValorID, new { @for = "SituacaoPagamentoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoPagamentoValorID, model => model.SituacaoPagamentoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoPagamentoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicio, new { @for = "DataInicio" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicio, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFim, new { @for = "DataFim" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFim, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFim, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+    }
+}
+
+<div class="form-group">
+    <div class="btn-toolbar">
+        @Html.PermissaoActionLink("Cadastrar Processo Judicial", Model.PermissoesPagina, "CadastrarProcessoJudicial", null, new { @class = "btn btn-info" })
+        @if (Model.TemPermissao("EnviarProcessoParaExecucaoFiscal", "DividaAtivaExecutiva"))
+        {
+            @Html.RawActionLink("Enviar Processo Para Execução Fiscal", "SelecionarExecutadoParaEnvio", "DividaAtivaExecutiva", null, new { @class = "btn btn-info" })
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicio", Url)
+    @Content.Calendario("DataFim", Url)
+}

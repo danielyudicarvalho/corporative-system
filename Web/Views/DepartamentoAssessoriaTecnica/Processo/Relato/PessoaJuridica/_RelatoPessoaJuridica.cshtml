@@ -1,0 +1,26 @@
+﻿@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.HistoricoRelatoViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Ajax.BeginForm("SalvarRelato", "Processo", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "onSucessSalvarRelato",
+    UpdateTargetId = "relatos"
+}, new { id = "frmSalvarRelato" }))
+{
+    @Html.Hidden("RelatoID", Model.RelatoID)
+    @Html.Hidden("AreaResponsavelProcessoID", Model.AreaResponsavelProcessoID)
+    //@Html.Hidden("ProcessoID", Model.AreaResponsavelProcesso.ProcessoID)
+    @Html.Hidden("ProcessoID", Model.ProcessoID)
+
+    @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaJuridica/_OutrosCampos.cshtml", Model.Relato)
+    @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaJuridica/_ResponsaveisTecnicos.cshtml", Model.Relato)
+    @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/PessoaJuridica/_CampoRestricao.cshtml", Model.Relato)
+    @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Relato/_Relato.cshtml", Model.Relato)
+}

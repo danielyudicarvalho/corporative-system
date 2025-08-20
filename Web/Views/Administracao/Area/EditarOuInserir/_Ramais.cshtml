@@ -1,0 +1,35 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  List<Application.ViewModel.Administracao.Area.InserirAreaRamalViewModel>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-12 form-group">
+        <button id="btnInserirRamal" type="button" class="btn btn-info">Inserir Ramal</button>
+    </div>
+    @if (Model != null && Model.Any())
+    {
+        <div class="col-md-12 form-group">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Ramal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ramal in Model.OrderBy(r => r.Ramal))
+                    {
+                        <tr>
+                            <td>@ramal.Ramal</td>
+                            <td class="text-center">
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), ramal.EhEdicaoArea ? "RemoverRamalEditarArea" : "RemoverRamalNovaArea", "Area", new { ramal = ramal.Ramal }, new AjaxOptions { Confirm = "Deseja remover o ramal " + ramal.Ramal + "?", UpdateTargetId = "divRamais", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Remover", data_toggle = "tooltip", data_placement = "top" })
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

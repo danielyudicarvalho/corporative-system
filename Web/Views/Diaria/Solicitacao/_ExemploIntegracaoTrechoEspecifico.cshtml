@@ -1,0 +1,264 @@
+@model Domain.Logic.Entities.Diaria.Solicitacao.DiariaSolicitacao
+@using Domain.Logic.ConstantTypes.Diaria
+
+@{
+    ViewBag.Title = "Solicitação de Diária - Trechos Específicos";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        <i class="fa fa-plane"></i>
+                        Configuração de Trechos de Passagem Aérea
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    
+                    @* Informações gerais da solicitação *@
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>Dados da Solicitação</h4>
+                            <dl class="dl-horizontal">
+                                <dt>Beneficiário:</dt>
+                                <dd>@Model.Nome</dd>
+                                <dt>Objetivo:</dt>
+                                <dd>@Model.Objetivo</dd>
+                                <dt>Período:</dt>
+                                <dd>
+                                    @if (Model.DataInicioEvento.HasValue && Model.DataFimEvento.HasValue)
+                                    {
+                                        @Model.DataInicioEvento.Value.ToString("dd/MM/yyyy") <text> até </text> @Model.DataFimEvento.Value.ToString("dd/MM/yyyy")
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="alert alert-info">
+                                <h4><i class="fa fa-info-circle"></i> Nova Funcionalidade</h4>
+                                <p>Agora é possível solicitar cotação de apenas um trecho de passagem aérea (ida ou volta), permitindo maior flexibilidade e economia de recursos.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    @* Roteiros com configuração de trecho *@
+                    <h4>Roteiros e Configuração de Trechos</h4>
+                    
+                    @if (Model.Roteiros != null && Model.Roteiros.Any())
+                    {
+                        foreach (var roteiro in Model.Roteiros.Where(r => r.SituacaoValorID == ESituacaoDiariaSolicitacaoRoteiro.ATIVO).OrderBy(r => r.Numero))
+                        {
+                            <div class="panel @(roteiro.MeioTransporteValorID == EMeioTransporte.Aéreo ? "panel-info" : "panel-default")" style="margin-bottom: 20px;">
+                                <div class="panel-heading">
+                                    <h4 class="panel-title">
+                                        <i class="fa @(roteiro.MeioTransporteValorID == EMeioTransporte.Aéreo ? "fa-plane" : "fa-car")"></i>
+                                        Roteiro @roteiro.Numero - @roteiro.MunicipioOrigem?.Descricao → @roteiro.MunicipioDestino?.Descricao
+                                        
+                                        @if (roteiro.Retorno)
+                                        {
+                                            <span class="badge badge-warning">Retorno</span>
+                                        }
+                                        
+                                        @if (roteiro.MeioTransporteValorID == EMeioTransporte.Aéreo)
+                                        {
+                                            <span class="badge @GetBadgeClassForTrecho(roteiro.TipoTrechoPassagemValorID)">
+                                                @GetDescricaoTrecho(roteiro.TipoTrechoPassagemValorID)
+                                            </span>
+                                        }
+                                    </h4>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <dl class="dl-horizontal">
+                                                <dt>Meio de Transporte:</dt>
+                                                <dd>@roteiro.MeioTransporteValorID.ToString().Replace("_", " ")</dd>
+                                                
+                                                <dt>Período:</dt>
+                                                <dd>@roteiro.DataHoraInicio.ToString("dd/MM/yyyy HH:mm") até @roteiro.DataHoraFim.ToString("dd/MM/yyyy HH:mm")</dd>
+                                                
+                                                @if (roteiro.MeioTransporteValorID == EMeioTransporte.Aéreo && roteiro.DataPrevisaoVoo.HasValue)
+                                                {
+                                                    <dt>Previsão do Voo:</dt>
+                                                    <dd>@roteiro.DataPrevisaoVoo.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+                                                }
+                                                
+                                                @if (roteiro.MeioTransporteValorID == EMeioTransporte.Aéreo)
+                                                {
+                                                    <dt>Tipo de Trecho:</dt>
+                                                    <dd>@roteiro.ObterDescricaoTipoTrecho()</dd>
+                                                }
+                                            </dl>
+                                        </div>
+                                        <div class="col-md-4">
+                                            @if (roteiro.MeioTransporteValorID == EMeioTransporte.Aéreo)
+                                            {
+                                                @* Seleção do tipo de trecho *@
+                                                @Html.Partial("_SelecionarTipoTrechoPassagem", new Web.Models.Diaria.Solicitacao.DiariaSolicitacaoRoteiroTrechoViewModel
+                                                {
+                                                    DiariaSolicitacaoRoteiroID = roteiro.DiariaSolicitacaoRoteiroID,
+                                                    Numero = roteiro.Numero,
+                                                    MeioTransporteValorID = roteiro.MeioTransporteValorID,
+                                                    TipoTrechoPassagemValorID = roteiro.TipoTrechoPassagemValorID,
+                                                    Retorno = roteiro.Retorno,
+                                                    DataPrevisaoVoo = roteiro.DataPrevisaoVoo,
+                                                    MunicipioOrigem = roteiro.MunicipioOrigem?.Descricao,
+                                                    MunicipioDestino = roteiro.MunicipioDestino?.Descricao
+                                                })
+                                            }
+                                        </div>
+                                    </div>
+                                    
+                                    @* Campo de justificativa para trechos específicos *@
+                                    @if (roteiro.MeioTransporteValorID == EMeioTransporte.Aéreo)
+                                    {
+                                        @Html.Partial("_CampoJustificativaTrecho", roteiro.Justificativa)
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fa fa-exclamation-triangle"></i>
+                            Nenhum roteiro cadastrado para esta solicitação.
+                        </div>
+                    }
+
+                    <hr />
+
+                    @* Resumo de economia estimada *@
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="panel panel-success">
+                                <div class="panel-heading">
+                                    <h4 class="panel-title">
+                                        <i class="fa fa-calculator"></i>
+                                        Economia Estimada
+                                    </h4>
+                                </div>
+                                <div class="panel-body">
+                                    <p>Com a utilização de trechos específicos, a economia estimada é:</p>
+                                    <h3 class="text-success" id="valorEconomia">
+                                        <i class="fa fa-spinner fa-spin"></i>
+                                        Calculando...
+                                    </h3>
+                                    <small class="text-muted">
+                                        * Valor estimado baseado em passagens de valor médio
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="panel panel-info">
+                                <div class="panel-heading">
+                                    <h4 class="panel-title">
+                                        <i class="fa fa-file-text-o"></i>
+                                        Relatório de Trechos
+                                    </h4>
+                                </div>
+                                <div class="panel-body">
+                                    <p>Gere um relatório detalhado dos trechos específicos configurados:</p>
+                                    <button type="button" class="btn btn-info btn-block" id="btnGerarRelatorio">
+                                        <i class="fa fa-download"></i>
+                                        Gerar Relatório
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Botões de ação *@
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="pull-right">
+                                <button type="button" class="btn btn-default">
+                                    <i class="fa fa-arrow-left"></i>
+                                    Voltar
+                                </button>
+                                <button type="button" class="btn btn-primary">
+                                    <i class="fa fa-save"></i>
+                                    Salvar Configurações
+                                </button>
+                                <button type="button" class="btn btn-success">
+                                    <i class="fa fa-paper-plane"></i>
+                                    Solicitar Cotação
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Modal de sugestões *@
+@Html.Partial("_ModalSugestoesJustificativa")
+
+@* Scripts *@
+@section Scripts {
+    <script src="~/Scripts/Diaria/trecho-passagem.js"></script>
+    
+    <script type="text/javascript">
+        $(document).ready(function () {
+            // Calcular economia estimada
+            TrechoPassagem.calcularEconomia(@Model.DiariaSolicitacaoID, 1000, function (response) {
+                if (response.success) {
+                    $('#valorEconomia').html('<i class="fa fa-money"></i> ' + response.economia);
+                } else {
+                    $('#valorEconomia').html('<i class="fa fa-exclamation-triangle"></i> Erro ao calcular');
+                }
+            });
+            
+            // Gerar relatório
+            $('#btnGerarRelatorio').on('click', function () {
+                TrechoPassagem.gerarRelatorio(@Model.DiariaSolicitacaoID, function (response) {
+                    if (response.success) {
+                        // Abrir relatório em nova janela ou fazer download
+                        var blob = new Blob([response.relatorio], { type: 'text/plain' });
+                        var url = window.URL.createObjectURL(blob);
+                        var a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'relatorio-trechos-especificos.txt';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        window.URL.revokeObjectURL(url);
+                    } else {
+                        alert('Erro ao gerar relatório: ' + response.message);
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+@functions {
+    private string GetBadgeClassForTrecho(ETipoTrechoPassagem tipoTrecho)
+    {
+        return tipoTrecho switch
+        {
+            ETipoTrechoPassagem.Apenas_Ida => "badge-info",
+            ETipoTrechoPassagem.Apenas_Volta => "badge-warning",
+            ETipoTrechoPassagem.Ida_e_Volta => "badge-success",
+            _ => "badge-secondary"
+        };
+    }
+    
+    private string GetDescricaoTrecho(ETipoTrechoPassagem tipoTrecho)
+    {
+        return tipoTrecho switch
+        {
+            ETipoTrechoPassagem.Apenas_Ida => "Apenas Ida",
+            ETipoTrechoPassagem.Apenas_Volta => "Apenas Volta",
+            ETipoTrechoPassagem.Ida_e_Volta => "Ida e Volta",
+            _ => "Não definido"
+        };
+    }
+}

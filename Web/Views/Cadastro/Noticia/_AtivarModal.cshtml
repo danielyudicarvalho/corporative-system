@@ -1,0 +1,55 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Cadastro.Noticia.AtivarNoticiaViewModel
+
+@using (Ajax.BeginForm("Ativar", "Noticia", null, new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "limparCampos", UpdateTargetId = "resultadoPesquisa" }, new { id = "frmReco" }))
+{
+    @Html.HiddenFor(x => x.NoticiaID)
+
+    <div id="ativar-noticia-modal" class="modal fade">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Ativar Notícia</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Titulo, model => model.Titulo)
+                                <div class="controls">
+                                    @Model.Titulo
+                                </div>
+                            </div>
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Grupos, model => model.Grupos)
+                                <div class="controls">
+                                    <ul class="nav">
+                                        @foreach (var grupo in Model.GrupoAcesso.GetType().EnumToSelectListItem())
+                                        {
+                                            var checado = string.Empty;
+                                            if (Model.Grupos.Contains(int.Parse(grupo.Value)))
+                                            {
+                                                checado = "checked";
+                                            }
+
+                                            <li class="dropdown">
+                                                <label class="checkbox-inline">
+                                                    <input type="checkbox" name="Grupos" @checado value="@grupo.Value" />@grupo.Text
+                                                </label>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Ativar</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

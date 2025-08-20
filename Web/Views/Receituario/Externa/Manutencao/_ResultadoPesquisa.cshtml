@@ -1,0 +1,102 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Receituario.Externa.Manutencao.ConsultaReceitaAgroExternaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Número</th>
+                @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                {
+                    <th>CPF/CNPJ Interessado</th>
+                    <th>Nome Interessado</th>
+                    <th>CPF Profissional</th>
+                    <th>Nome Profissional</th>
+                }
+                else if (Model.UsuarioLogado.EhProfissionalSistema)
+                {
+                    <th>CPF/CNPJ Interessado</th>
+                    <th>Nome Interessado</th>
+                }
+                else if (Model.UsuarioLogado.EhEmpresaSistema)
+                {
+                    <th>CPF Profissional</th>
+                    <th>Nome Profissional</th>
+                }
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var receitaAgroExterna in Model.Receitas)
+            {
+                <tr>
+                    <td>@receitaAgroExterna.NumeroReceita</td>
+                    @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                    {
+                        <td>@receitaAgroExterna.CpfCnpjInteressado.FormatarIeCpfCnpj()</td>
+                        <td>@receitaAgroExterna.NomeInteressado</td>
+                        <td>@receitaAgroExterna.CpfProfissional.FormatarCPF()</td>
+                        <td>@receitaAgroExterna.NomeProfissional</td>
+                    }
+                    else if (Model.UsuarioLogado.EhProfissionalSistema)
+                    {
+                        <td>@receitaAgroExterna.CpfCnpjInteressado.FormatarIeCpfCnpj()</td>
+                        <td>@receitaAgroExterna.NomeInteressado</td>
+                    }
+                    else if (Model.UsuarioLogado.EhEmpresaSistema)
+                    {
+                        <td>@receitaAgroExterna.CpfProfissional.FormatarCPF()</td>
+                        <td>@receitaAgroExterna.NomeProfissional</td>
+                    }
+                    <td>@receitaAgroExterna.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", new { id = receitaAgroExterna.ReceitaAgroExternaID }, null)
+
+                        @if (receitaAgroExterna.PodeReprocessar)
+                        {
+
+
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone(), Model.PermissoesPagina,"Reprocessar", new
+                               {
+                                   id = receitaAgroExterna.ReceitaAgroExternaID,
+                                   Model.NumeroReceita,
+                                   Model.CpfCnpj,
+                                   Model.CpfProfissional,
+                                   Model.SituacaoValorID,
+                                   Model.PaginaAtual
+                               }, new AjaxOptions
+                               {
+                                   HttpMethod = "POST",
+                                   InsertionMode = InsertionMode.Replace,
+                                   OnBegin = "iniciarRequisicaoAjax",
+                                   OnComplete = "finalizarRequisicaoAjax",
+                                   UpdateTargetId = "resultadoPesquisa",
+                                   Confirm = "Tem certeza que deseja reprocessar a Receita Agronômica nº " + receitaAgroExterna.NumeroReceita + "?"
+                               })
+
+                        }
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaReceitaAgroExternaPaginacao", "ReceitaAgroExterna", new { Model.NumeroReceita, Model.CpfCnpj, Model.CpfProfissional, Model.SituacaoValorID, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhuma receita enviada!</strong>
+    </p>
+}

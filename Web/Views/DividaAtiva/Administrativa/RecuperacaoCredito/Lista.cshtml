@@ -1,0 +1,56 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model  IList<Application.ViewModel.RecuperacaoCredito.Manutencao.ResultadoConsultaRecuperacaoCreditoViewModel>
+<div class="page-header">
+    <h3>Gerar Processo de Dívida Ativa - Recuperação de Crédito</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="alert alert-info">
+                    <p>Não foram encontradas Recuperações de Crédito com a situação (ENCAMINHAR PARA DÍVIDA ATIVA)!</p>
+                </div>
+            }
+            else
+            {
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>CPF/CNPJ</th>
+                            <th>Nome</th>
+                            <th>Número do Processo</th>
+                            <th>Tipo
+                            </th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cobranca in Model)
+                        {
+                            <tr>
+                                <td>@cobranca.CpfCnpj.FormatarIeCpfCnpj()</td>
+                                <td>@cobranca.Nome</td>
+                                <td>@cobranca.NumeroProtocoloFormatado</td>
+                                <td>@cobranca.TipoDividaRecuperacaoCreditoValorID.Descricao()</td>
+                                <td>
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone(), "GerarProcessoDividaAtivaRC", "DividaAtivaAdministrativa", new { id = cobranca.RecuperacaoCreditoID }, new { @class = "btn btn-info",target ="_blanck", data_toggle = "tooltip", data_placement = "top", title = "Gerar Processo de Dívida" })
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.ActionLink("Cancelar", "Index", "DividaAtivaAdministrativa", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>

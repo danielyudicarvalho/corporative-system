@@ -1,0 +1,39 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  List<Application.ViewModel.Cadastro.Componentes.Telefone.TelefoneViewModel>
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Tipo Telefone</th>
+                <th>Operadora</th>
+                <th>DDD</th>
+                <th>Número</th>
+                <th>Contato</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.TipoTelefoneValorID.Descricao()</td>
+                    <td>@item.OperadoraValorID.Descricao()</td>
+                    <td>@item.DDD.Descricao()</td>
+                    <td>@item.Numero</td>
+                    <td>@item.Contato</td>
+                    <td class="text-center" width="10%">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverTelefone", "InstituicaoCampus", new { item.Numero, item.TipoTelefoneValorID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divtelefonesadicionados", OnFailure = "error" }, new { @class = "btn btn-default btn-sm", title = "Remover", data_toggle = "tooltip", data_placement = "top" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

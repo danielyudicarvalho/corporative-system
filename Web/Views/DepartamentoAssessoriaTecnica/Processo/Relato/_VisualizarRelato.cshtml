@@ -1,0 +1,339 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.HistoricoRelatoViewModel
+@{
+    Layout = null;
+}
+
+<style>
+    .modal-lg {
+        width: 99% !important;
+    }
+</style>
+<div class="modal fade" role="dialog" aria-labelledby="labelModalRelato" id="modalRelato" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="labelModalRelato">Relato</h4>
+            </div>
+            <div class="modal-body" id="modalBodyRelato">
+                <div class="row-fluid">
+                    <div class="row">
+                        @if (Model.Relato.EhFuncionarioCrea)
+                        {
+                            <div class="form-group col-md-4">
+                                @Html.Label("Relator:")
+                                <div class="controls">
+                                    @Model.Relato.PessoaArea.Pessoa.Nome
+                                </div>
+                            </div>
+                        }
+                        <div class="form-group col-md-4">
+                            @Html.Label("Situação:")
+                            <div class="controls">
+                                @Model.Relato.SituacaoRelatoValorID.Descricao()
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.Relato.SituacaoRelatoValorID.HasValue && new[] { ESituacaoRelato.DILIGÊNCIA_INTERNA, ESituacaoRelato.DILIGÊNCIA_EXTERNA }.Contains(Model.Relato.SituacaoRelatoValorID.Value))
+                {
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @Html.Label("Motivo:", new { @class = "control-label", @for = "MotivoDiligencia" })
+                                <div class="controls">
+                                    @Html.TextArea("MotivoDiligencia", Model.DiligenciaRelato.Motivo, new { @class = "form-control", @readonly = "readonly", rows = 6, cols = 4 })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (new[] { EServicoPF.Registro, EServicoPF.Inclusão_de_Novo_Título, EServicoPF.Conversão_de_Registro_Provisório_para_Registro_Definitivo, EServicoPF.Revisão_de_Atribuição }.Contains((EServicoPF)Model.ServicoID))
+                {
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @Html.Label("Restrição:")
+                                <div class="controls">
+                                    @if (!string.IsNullOrEmpty(Model.Relato.RelatoPessoaFisica.Restricao))
+                                    {
+                                        @Html.TextArea("RestricaoText", Model.Relato.RelatoPessoaFisica.Restricao, new { @class = "form-control", @readonly = "readonly", rows = 6, cols = 4 })
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (new[] { EServicoPessoaJuridica.Alteração_Contratual, EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico, EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica, EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_Consórcio, EServicoPessoaJuridica.Inclusão_de_Responsável_Técnico, EServicoPessoaJuridica.Reabilitação_de_Registro_de_Pessoa_Jurídica, EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial, EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial }.Contains((EServicoPessoaJuridica)Model.ServicoID))
+                {
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @Html.Label("Restrição:")
+                                <div class="controls">
+                                    @Html.TextArea("RestricaoPJText", Model.Relato.RelatoPessoaJuridica.RestricaoPJ, new { @readonly = "readonly", @class = "form-control", rows = 6, cols = 4 })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            @Html.Label("Relato:")
+                            <div class="controls">
+                                @Html.TextArea("DescricaoRelatoText", Model.Relato.DescricaoRelato, new { @readonly = "readonly", @class = "form-control", rows = 6, cols = 4 })
+                            </div>
+                        </div>
+                        <div class="form-group col-md-12">
+                            @Html.Label("Voto:")
+                            <div class="controls">
+                                @Html.TextArea("VotoText", Model.Relato.Voto, new { @readonly = "readonly", @class = "form-control", rows = 6, cols = 4 })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.Relato.RelatoPessoaJuridica != null)
+                {
+                    <div class="row-fluid">
+                        <div class="row">
+                            @if (EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços == (EServicoPessoaJuridica)Model.ServicoID)
+                            {
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Data de Validade:")
+                                    <div class="controls">
+                                        @Model.Relato.RelatoPessoaJuridica.DataValidade.DateToStr()
+                                    </div>
+                                </div>
+                            }
+
+                            @if ((ETipoEmpresa)Model.TipoEmpresaValorID == ETipoEmpresa.Empresa_Especial_no_Sistema_CREA__CONFEA || new[] { EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial, EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial }.Contains((EServicoPessoaJuridica)Model.ServicoID))
+                            {
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Grau de Risco:")
+                                    <div class="controls">
+                                        @Model.Relato.RelatoPessoaJuridica.GrauRiscoValorID.Descricao()
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Pontuação:")
+                                    <div class="controls">
+                                        @Model.Relato.RelatoPessoaJuridica.Pontuacao
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    if (new[] { EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial, EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica, EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_Consórcio, EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços, EServicoPessoaJuridica.Visto_para_Licitação, EServicoPessoaJuridica.Inclusão_de_Responsável_Técnico, EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico, EServicoPessoaJuridica.Reabilitação_de_Registro_de_Pessoa_Jurídica, EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial, EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial }.Contains((EServicoPessoaJuridica)Model.ServicoID) && Model.Relato.RelatoPessoaJuridica.Itens.Any())
+                    {
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="form-group col-md-12">
+                                    <fieldset>
+                                        <legend>Itens Relato</legend>
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Responsável Técnico</th>
+                                                    <th>Situação</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var itemRelato in Model.Relato.RelatoPessoaJuridica.Itens)
+                                                {
+                                                    <tr>
+                                                        <td>@string.Format("{0} - {1}", itemRelato.ResponsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.CpfCnpj.FormatarIeCpfCnpj(), itemRelato.ResponsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.Nome)</td>
+                                                        <td>@itemRelato.SituacaoValorID.Descricao()</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </fieldset>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else if (Model.Relato.RelatoPessoaFisica != null)
+                {
+                    <div class="row-fluid">
+                        <div class="row">
+                            @if (Model.Relato.RelatoPessoaFisica.DataInicioDesconto.HasValue)
+                            {
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Data de Início do Desconto:")
+                                    <div class="controls">
+                                        @Model.Relato.RelatoPessoaFisica.DataInicioDesconto.DateToStr()
+                                    </div>
+                                </div>
+                            }
+
+                            @if (new[] { EServicoPF.Registro, EServicoPF.Registro_Definitivo__________Diplomados_no_exterior, EServicoPF.Anotação_de_Curso, EServicoPF.Inclusão_de_Novo_Título, EServicoPF.Revisão_de_Atribuição, EServicoPF.Conversão_de_Registro_Provisório_para_Registro_Definitivo }.Contains((EServicoPF)Model.ServicoID))
+                            {
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Possui Georreferenciamento?")
+                                    <div class="controls">
+                                        @Model.Relato.RelatoPessoaFisica.PossuiGeorreferenciamento.SimNao()
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Tipo do Título:")
+                                    <div class="controls">
+                                        @Model.Relato.RelatoPessoaFisica.TipoRegistroPessoaFisicaValorID.Descricao()
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-12">
+                                    @Html.Label("Atribuição:")
+                                    <div class="controls">
+                                        @Html.TextArea("AtribuicaoText", Model.Relato.RelatoPessoaFisica.Atribuicao, new { @readonly = "readonly", @class = "form-control", rows = 6, cols = 4 })
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    if (Model.Relato.RelatoPessoaFisica.Itens.Any())
+                    {
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="form-group col-md-12">
+                                    <fieldset>
+                                        <legend>Itens Relato</legend>
+                                        @switch ((EServicoPF)Model.ServicoID)
+                                        {
+                                            case EServicoPF.Registro_de_Atestado:
+                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>ART</th>
+                                                            <th>Atestado Possui Restrição</th>
+                                                            <th>Restrição</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var itemRelato in Model.Relato.RelatoPessoaFisica.Itens)
+                                                        {
+                                                            <tr>
+                                                                <td class="text-center">@itemRelato.NumeroArt</td>
+                                                                <td class="text-center">@itemRelato.AtestadoPossuiRestricao.SimNao()</td>
+                                                                <td>@itemRelato.Restricao</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                                break;
+                                            case EServicoPF.Baixa_de_ART:
+                                            case EServicoPF.Baixa_de_ART_com_Registro_de_Atestado:
+                                            case EServicoPF.Registro_de_ART_a_Posteriori:
+                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>ART</th>
+                                                            <th>Situação</th>
+                                                            <th>Atestado Vinculado ao Processo</th>
+                                                            <th>Motivo do Indeferimento</th>
+                                                            <th>Atestado Possui Restrição</th>
+                                                            <th>Restrição</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var itemRelato in Model.Relato.RelatoPessoaFisica.Itens)
+                                                        {
+                                                            <tr>
+                                                                <td class="text-center">@itemRelato.NumeroArt</td>
+                                                                <td>@itemRelato.SituacaoValorID.Descricao()</td>
+                                                                <td class="text-center">@itemRelato.AtestadoVinculadoAoProcesso.SimNao()</td>
+                                                                <td>@itemRelato.MotivoIndeferimentoValorID.Descricao()</td>
+                                                                <td class="text-center">@itemRelato.AtestadoPossuiRestricao.SimNao()</td>
+                                                                <td>@itemRelato.Restricao</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                                break;
+                                            case EServicoPF.Cancelamento_de_ART:
+                                            case EServicoPF.Cancelamento_de_ART_com_ressarcimento_do_valor_pago:
+                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>ART</th>
+                                                            <th>Motivo do Cancelamento</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var itemRelato in Model.Relato.RelatoPessoaFisica.Itens)
+                                                        {
+                                                            <tr>
+                                                                <td class="text-center">@itemRelato.NumeroArt</td>
+                                                                <td>@itemRelato.MotivoCancelamentoValorID.Descricao()</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                                break;
+                                            case EServicoPF.Exclusão_de_Responsabilidade_Técnica:
+                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>ART</th>
+                                                            <th>Empresa Sistema</th>
+                                                            <th>Título</th>
+                                                            <th>Situação</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var itemRelato in Model.Relato.RelatoPessoaFisica.Itens)
+                                                        {
+                                                            <tr>
+                                                                <td class="text-center">@itemRelato.NumeroArt</td>
+                                                                <td>@itemRelato.NomeEmpresa</td>
+                                                                <td>@itemRelato.DescricaoTitulo</td>
+                                                                <td>@itemRelato.SituacaoValorID.Descricao()</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                                break;
+                                        }
+                                    </fieldset>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $('#modalRelato').modal('show');
+    CKEDITOR.config.height = '20em';
+    CKEDITOR.config.readOnly = true;
+
+    if ($("#AtribuicaoText").length > 0) {
+        $('#AtribuicaoText').ckeditor();
+    }
+
+    if ($("#RestricaoText").length > 0) {
+        $('#RestricaoText').ckeditor();
+    }
+
+    if ($("#RestricaoPJText").length > 0) {
+        $('#RestricaoPJText').ckeditor();
+    }
+
+    $('#DescricaoRelatoText').ckeditor();
+    $('#VotoText').ckeditor();
+    $('#MotivoDiligencia').ckeditor();
+    $('#MotivoDiligencia').ckeditor();
+</script>

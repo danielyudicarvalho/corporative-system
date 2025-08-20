@@ -1,0 +1,53 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.Manutencao.Solicitacao.ConsultaDiariaSolicitacaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Solicitacoes.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Beneficiário</th>
+                <th>Tipo Beneficiário</th>
+                <th>Tipo Participação</th>
+                <th>Data Conclusão</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var solicitacao in Model.Solicitacoes)
+            {
+                <tr>
+                    <td class="text-center">@solicitacao.NumeroProtocoloFormatado</td>
+                    <td>@solicitacao.PessoaFisica</td>
+                    <td>@solicitacao.TipoBeneficiarioValorID.Descricao()</td>
+                    <td>@solicitacao.TipoParticipacaoValorID.Descricao()</td>
+                    <td class="text-center">@solicitacao.DataConclusao.DateToStr()</td>
+                    <td>@Html.Raw(solicitacao.DescricaoSituacao())</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = solicitacao.Id })
+                        @if (Model.TemPermissao(EOperacao.INCLUIR) && (solicitacao.PodeSerAlterada || solicitacao.PodeSerSubstituidaParaCorrecao))
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), solicitacao.ObterUltimoPassoAction(), "DiariaSolicitacao", new { id = solicitacao.DiariaSolicitacaoID }, new { @class = "btn btn-default", title = "Alterar", data_toggle = "tooltip", data_placement = "top" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaDiariaSolicitacaoPaginacao", "DiariaSolicitacao", new { Model.NumeroProtocolo, Model.CPFBeneficiario, Model.NomeBeneficiario, Model.TipoParticipacaoValorID, Model.TipoBeneficiarioValorID, Model.SituacaoValorID, Model.AgendaReuniaoID, Model.DataConclusaoInicial, Model.DataConclusaoFinal, Model.TodosDocumentosForamAssinados, Model.PossuiDocumentoPendenteDeAssinatura,Model.PossuiBloqueioAtivo,Model.MotivoBloqueioValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong> Não existem solicitações de diária para esta consulta!</strong>
+}

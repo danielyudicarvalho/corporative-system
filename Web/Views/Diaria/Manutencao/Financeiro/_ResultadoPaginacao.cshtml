@@ -1,0 +1,108 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.Manutencao.Financeiro.ConsultaDiariaGestaoFinanceiroViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Solicitacoes.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Beneficiário</th>
+                <th>Tipo Participação</th>
+                <th>Data Conclusão</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var solicitacao in Model.Solicitacoes)
+            {
+                var possuiReembolsoParaAnalisarOuInformarPagamento = solicitacao.Reembolsos.Any(r => r.PodeAnalisar || r.PodeInformarPagamento);
+
+                <tr>
+                    <td class="text-center">@solicitacao.NumeroProtocoloFormatado</td>
+                    <td>@solicitacao.PessoaFisica</td>
+                    <td>@solicitacao.TipoParticipacaoValorID.Descricao()</td>
+                    <td class="text-center">@solicitacao.DataConclusao.DateToStr()</td>
+                    <td>@Html.Raw(solicitacao.DescricaoSituacao())</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = solicitacao.Id, urlRetorno = "ConsultaGestaoFinanceiro" })
+
+                        @if (solicitacao.SituacaoValorID == ESituacaoDiariaSolicitacao.AGUARDANDO_DISPONIBILIDADE_ORÇAMENTÁRIA && Model.TemPermissao("EnviarDisponibilidadeOrcamentaria", "DiariaSolicitacao"))
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), "EnviarDisponibilidadeOrcamentaria", "DiariaSolicitacao", new { id = solicitacao.DiariaSolicitacaoID }, new { @class = "btn btn-default", title = "Enviar Disponibilidade Orçamentária", data_toggle = "tooltip", data_placement = "left" })
+                        }
+                        else if (solicitacao.SituacaoValorID == ESituacaoDiariaSolicitacao.AUTORIZADA && Model.TemPermissao("InformarPagamento", "DiariaSolicitacao"))
+                        {
+                            <button type="button" class="btn btn-default" title="Informar Pagamento" data-toggle="tooltip" data-placement="top" onclick="abrirModalInformarAnexoPagamentoDiaria(@solicitacao.DiariaSolicitacaoID, '@solicitacao.NumeroProtocoloFormatado')">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())</button>
+                        }
+
+                        @if (possuiReembolsoParaAnalisarOuInformarPagamento)
+                        {
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoReembolso{0}", solicitacao.DiariaSolicitacaoID)" title="Exibir Reembolsos" aria-expanded="false" aria-controls="@string.Format("trInformacaoReembolso{0}", solicitacao.DiariaSolicitacaoID)">
+                                <i class="glyphicon glyphicon-th-list"></i>
+                            </button>
+                        }
+                    </td>
+                </tr>
+
+                if (possuiReembolsoParaAnalisarOuInformarPagamento)
+                {
+                    <tr class="collapse" id="@string.Format("trInformacaoReembolso{0}", solicitacao.DiariaSolicitacaoID)">
+                        <td colspan="6">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Protocolo</th>
+                                        <th>Responsável</th>
+                                        <th>Data</th>
+                                        <th>Situação</th>
+                                        <th>Valor</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var reembolso in solicitacao.Reembolsos.Where(r => r.PodeAnalisar || r.PodeInformarPagamento).OrderByDescending(r => r.DataCadastro))
+                                    {
+                                        <tr>
+                                            <td class="text-center">@reembolso.NumeroProtocoloFormatado</td>
+                                            <td>@reembolso.UsuarioCadastro</td>
+                                            <td class="text-center">@reembolso.DataCadastro</td>
+                                            <td>@reembolso.SituacaoValorID.Descricao()</td>
+                                            <td class="text-right">@reembolso.Valor.ToString("C")</td>
+                                            <td class="text-center">
+                                                @if (reembolso.PodeAnalisar)
+                                                {
+                                                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "AnalisarReembolso", "DiariaSolicitacao", new { id = solicitacao.Id, diariaReembolsoID = reembolso.DiariaReembolsoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Analisar Reembolso" })
+                                                }
+
+                                                @if (reembolso.PodeInformarPagamento)
+                                                {
+                                                    <button type="button" class="btn btn-default" title="Informar Comprovante Pagamento" data-toggle="tooltip" data-placement="top" onclick="abrirModalInformarAnexoPagamentoReembolso(@reembolso.DiariaReembolsoID, '@reembolso.NumeroProtocoloFormatado')">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone() + " " + EIcone.fa__fa_money.MontarIcone())</button>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaGestaoFinanceiroPaginacao", "DiariaSolicitacao", new { Model.NumeroProtocolo, Model.CPFBeneficiario, Model.NomeBeneficiario, Model.TipoParticipacaoValorID, Model.SituacaoValorID, Model.SituacaoDevolucaoValorDocumentoDiariaValorID,Model.MotivoBloqueioValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong> Não existem solicitações de diária para esta consulta!</strong>
+}

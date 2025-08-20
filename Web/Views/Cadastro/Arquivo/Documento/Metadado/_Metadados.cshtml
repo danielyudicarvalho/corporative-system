@@ -1,0 +1,37 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model List<Application.ViewModel.Cadastro.Arquivo.Documento.MetadadoViewModel>
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Metadado</th>
+                <th>Tipo</th>
+                <th>É Obrigatório?</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (var item in Model.OrderBy(x => x.Descricao))
+            {
+                <tr>
+                    <td>@item.Descricao</td>
+                    <td>@item.TipoMetaDadoValorID.Descricao()</td>
+                    <td class="text-center">@item.EhObrigatorio.SimNao()</td>
+                    <td class="text-center">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverMetadado", "Documento", new { descricao = item.Descricao, tipo = item.TipoMetaDadoValorID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoMetadado", Confirm = "Deseja remover o metadado " + item.Descricao + "?" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Remover" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhum Metadado Adicionado!</strong></p>
+}

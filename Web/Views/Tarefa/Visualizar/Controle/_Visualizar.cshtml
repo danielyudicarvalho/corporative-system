@@ -1,0 +1,101 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Tarefa.Visualizar.VisualizarTarefaViewModel
+@if (Model != null)
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Tarefa", "primary", false, true))
+            {
+                @Html.HiddenFor(x => x.TarefaID)
+                @Html.HiddenFor(x => x.AreaUltimoApontamentoID)
+
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.AreaOrigem)
+                        <div class="controls">
+                            @Model.AreaOrigem
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.AreaDestino)
+                        <div class="controls">
+                            @Model.AreaDestino
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.Servico)
+                        <div class="controls">
+                            @Model.Servico
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-2 form-group">
+                        @Html.LabelFor(model => model.DataAbertura)
+                        <div class="controls">
+                            @Model.DataAbertura.ToShortDateString()
+                        </div>
+                    </div>
+                    <div class="col-md-2 form-group">
+                        @Html.LabelFor(model => model.DataPrevisaoAtendimento)
+                        <div class="controls">
+                            @Model.DataPrevisaoAtendimento.ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.SituacaoValorID)
+                        <div class="controls">
+                            @Model.SituacaoValorID.Descricao()
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Contato:")
+                        <div class="controls">
+                            @Model.Contato
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @Html.LabelFor(model => model.Descricao)
+                        <div class="controls">
+                            @Html.Raw(Model.Descricao)
+                        </div>
+                    </div>
+                </div>
+
+            }
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div>
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active"><a href="#anexo" aria-controls="anexo" role="tab" data-toggle="tab">Anexo</a></li>
+                    <li role="presentation"><a href="#ocorrencias" aria-controls="ocorrencias" role="tab" data-toggle="tab">Ocorrência</a></li>
+                    <li role="presentation"><a href="#classificacao" aria-controls="classificacao" role="tab" data-toggle="tab">Classificação</a></li>
+                    <li role="presentation"><a href="#anotacao" aria-controls="anotacao" role="tab" data-toggle="tab">Anotação</a></li>
+                </ul>
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane fade in active" id="anexo">
+                        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/Visualizar/_Anexos.cshtml", Model.Anexo)
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade in" id="ocorrencias">
+                        @{ Html.RenderPartial("~/views/Tarefa/Visualizar/Controle/_VisualizarApontamento.cshtml", Model); }
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade in" id="classificacao">
+                        @{ Html.RenderPartial("~/views/Tarefa/Visualizar/Controle/_VisualizarClassificacao.cshtml", Model); }
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade in" id="anotacao">
+                        @{ Html.RenderPartial("~/views/Tarefa/Visualizar/Controle/_VisualizarAnotacao.cshtml", Model); }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Não existe tarefa cadastrada!</strong></p>
+}

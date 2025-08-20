@@ -1,0 +1,77 @@
+﻿@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Cotacao.EscolherPassagemViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+<div class="page-header">
+    <h3>Escolher Passagem da Cotação da Solicitação <strong>Nº @Model.Cotacao.NumeroProtocoloFormatado</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("EscolherPassagem", "DiariaSolicitacao", FormMethod.Post, new { id = "formEscolherPassagem" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Codigo)
+    @Html.HiddenFor(model => model.Cotacao.NumeroProtocoloFormatado)
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Cotação", "primary", false, true))
+            {
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @Html.LabelFor(model => model.Cotacao.Descricao)
+                        <div class="controls">
+                            @Model.Cotacao.Descricao
+                        </div>
+                    </div>
+                </div>
+
+                using (Html.BeginFiltro("Passagens", "primary", false, false))
+                {
+                    if (Model.Cotacao.Anexo != null)
+                    {
+                        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/Visualizar/_Anexos.cshtml", Model.Cotacao.Anexo)
+                    }
+                }
+            }
+        </div>
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.RetornarParaCotacao, model => model.RetornarParaCotacao, new { @for = "RetornarParaCotacao" })
+            <div class="controls">
+                @Html.CheckBoxFor(model => model.RetornarParaCotacao, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.RetornarParaCotacao, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group" id="divOpcao" @Model.StyleDivOpcao>
+            @Html.LabelFor(model => model.Opcao, model => model.Opcao, new { @for = "Opcao" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Opcao, new { @class = "form-control", rows = 10 })
+                @Html.ValidationMessageFor(model => model.Opcao, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group" id="divJustificativa" @Model.StyleDivJustificativa>
+            @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Justificativa" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = 10 })
+                @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.RawActionLink("Cancelar", "VisualizarCotacao", "DiariaSolicitacao", new { id = Model.Codigo }, new { @class = "btn btn-default" })
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Diaria/Cotacao/EscolherPassagem.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+}

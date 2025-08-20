@@ -1,0 +1,73 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Application.ViewModel.Processo.Administrativo.Visualizar;
+@using Commons.Util;
+@using MVC.Helpers;
+@model VisualizarProcessoAdministrativoViewModel
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.DocumentosEmEdicao.Any(d => d.AreaCadastroID == Model.AreaAtualID))
+{
+    <div class="row">
+        <div class="col-lg-12 table-responsive">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Texto</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var documento in Model.DocumentosEmEdicao.Where(d => d.AreaCadastroID == Model.AreaAtualID).OrderByDescending(x => x.DataCadastro))
+                    {
+                        <tr>
+                            <td width="40%">@documento.Titulo</td>
+                            <td width="40%">
+                                @using (Html.BeginFiltro("Detalhar", "primary", false, true))
+                                {
+                                    @Html.Raw(documento.Texto)
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (Model.PodeIncluirOuAlterarDocumento)
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), "AlterarDocumento", "ProcessoAdministrativo", new { id = documento.ProcessoAdministrativoID, processoAdmDocumentoID = documento.ProcessoAdmDocumentoID }, new { @class = "btn btn-default", title = "Alterar Documento", data_toggle = "tooltip", data_placement = "top" })
+                                    @Html.Raw(" ")
+                                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_OK_CIRCLE.MontarIcone(), Model.PermissoesPagina, "FinalizarDocumento", new { documento.ProcessoAdmDocumentoID, documento.ProcessoAdministrativoID }, new AjaxOptions
+                                    {
+                                        HttpMethod = "POST",
+                                        InsertionMode = InsertionMode.Replace,
+                                        OnBegin = "iniciarRequisicaoAjax",
+                                        OnComplete = "finalizarDocumentoProcessoAdm",
+                                        UpdateTargetId = "dvDadosProcesso",
+                                        OnFailure = "error",
+                                        Confirm = string.Format("Deseja finalizar o documento {0}?", documento.Titulo)
+                                    }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Finalizar Documento" })
+
+                                    if (Model.TemPermissao("ExcluirDocumento"))
+                                    {
+                                        @Html.Raw(" ")
+                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirDocumentoEmEdicao", "ProcessoAdministrativo", new { documento.ProcessoAdmDocumentoID, documento.ProcessoAdministrativoID }, new AjaxOptions
+                                        {
+                                            HttpMethod = "POST",
+                                            InsertionMode = InsertionMode.Replace,
+                                            OnBegin = "iniciarRequisicaoAjax",
+                                            OnComplete = "finalizarDocumentoProcessoAdm",
+                                            UpdateTargetId = "dvDadosProcesso",
+                                            OnFailure = "error",
+                                            Confirm = string.Format("Deseja excluir o documento {0}?", documento.Titulo)
+                                        }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Excluir Documento" })
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum documento pendente!</strong></p>
+}

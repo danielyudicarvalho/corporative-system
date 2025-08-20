@@ -1,0 +1,65 @@
+﻿@model Application.ViewModel.Fiscalizacao.FichaVisita.Responsavel.EnderecoResponsavelFichaViewModel
+@{
+    Layout = null;
+}
+<div class="modal fade" role="dialog" id="modalEnderecoResponsavel">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Endereço do responsável</h4>
+            </div>
+            <div class="modal-body" id="modalbodyenderecoResponsavel">
+                @using (Ajax.BeginForm("ObterEnderecoResponsavel", "FichaVisita",null, new AjaxOptions
+                {
+                    InsertionMode = InsertionMode.Replace,
+                    HttpMethod = "POST",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    OnFailure = "error",
+                    OnSuccess = "prepararModalEndereco",
+                    UpdateTargetId = "dvEndereco"
+                }, new { id = "frmPesquisaEnderecoResponsavel" }))
+                {
+                    @Html.HiddenFor(model => model.FichaVisitaID)
+                    @Html.HiddenFor(x=>x.ResponsavelFichaVisitaID)
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.EhCaixaPostal, model => model.EhCaixaPostal, new { @for = "EhCaixaPostal" })
+                                <div class="controls">
+                                    @Html.CheckBoxFor(model => model.EhCaixaPostal, new { @class = "form-control" })
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="row">
+                            <div id="dvCep" class="form-group col-md-12">
+                                @Html.LabelFor(model => model.Cep, model => model.Cep, new {@class = "label-form labelCep", @for = "Cep"})
+                                <div class="controls form-inline">
+                                    <div class="col-md-2" style="padding-left: 0;">
+                                        @Html.EditorFor(model => model.Cep, new {htmlAttributes = new {@class = "form-control"}})
+                                        @Html.ValidationMessageFor(model => model.Cep, "", new {@class = "text-danger"})
+                                    </div>
+                                    <input id="btnPesquisarCep" type="submit" name="btnPesquisarCep" value="Pesquisar" class="btn btn-info"/>
+                                    <button id="btnLiberarCep" type="button" name="btnLiberarCep" class="btn hide">Liberar pesquisa</button>
+                                    <a href="http://www.buscacep.correios.com.br/sistemas/buscacep/" target="_blank">Não sei meu CEP</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                <div id="dvEndereco">
+                    @if (Model.EnderecoFiscalizacaoID > 0)
+                    {
+                        Html.RenderPartial("~/Views/Fiscalizacao/FichaVisita/Responsavel/Endereco/_Endereco.cshtml", Model);
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="@(Model.EnderecoFiscalizacaoID > 0 ? "" :"hide") btn btn-primary" onclick="$('#frmEnderecoResponsavel').submit();" id="btnsalvarendereco">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,72 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.GestaoDocumento.Manutencao.ConsultaGeDocViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Área</th>
+                <th>Serviço</th>
+                <th>Descrição</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var documento in Model.Docs)
+            {
+                <tr>
+                    <td>@documento.Area</td>
+                    <td>@documento.Servico</td>
+                    <td>@documento.Descricao</td>
+                    <td>@documento.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = documento.Id })
+
+                        @if (Model.TemPermissao(EOperacao.INCLUIR) && documento.PodeSerAlterado)
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), documento.ObterUltimoPassoAction(), "GeDoc", new { id = documento.Id }, new { @class = "btn btn-default", title = "Alterar", data_toggle = "tooltip", data_placement = "top" })
+                        }
+
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", documento.Id)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", documento.Id)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInformacao{0}", documento.Id)">
+                    <td colspan="1">
+                        <label>Versão:</label> @documento.Versao
+                    </td>
+                    <td colspan="1">
+                        <label>Data Próxima Revisão:</label> @documento.DataProximaRevisao.DateToStr()
+                    </td>
+                    <td colspan="1">
+                        <label>Data Cadastro:</label> @documento.DataCadastro
+                    </td>
+                    <td colspan="2">
+                        <label>Usuário Cadastro:</label> @documento.UsuarioCadastro
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaDocumentoPaginacao", "GeDoc", new { Model.ServicoID, Model.AreaID, Model.Descricao, Model.DataInicio, Model.DataFim, Model.Versao, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem documentos para esta consulta!</strong>
+    <br />
+}

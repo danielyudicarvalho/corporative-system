@@ -1,0 +1,144 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using Application.ViewModel.Reuniao.Convocacao;
+@model  GerarOuAlterarConvocacaoViewModel
+
+@Html.AntiForgeryToken()
+@Html.HiddenFor(model => model.ReuniaoPautaID)
+@Html.HiddenFor(model => model.Agenda.FinalidadeValorID)
+@Html.HiddenFor(model => model.Agenda.TipoReuniaoValorID)
+@Html.HiddenFor(model => model.Agenda.Numero)
+@Html.HiddenFor(model => model.Agenda.Exercicio)
+@Html.HiddenFor(model => model.Agenda.DataHoraInicio)
+@Html.HiddenFor(model => model.Agenda.DataHoraPrevisaoFim)
+@Html.HiddenFor(model => model.AreaID)
+@Html.HiddenFor(model => model.Area)
+@Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Pauta</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.Agenda.FinalidadeValorID)
+                            <div class="controls">
+                                @Model.Agenda.FinalidadeValorID.Descricao()
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.Agenda.TipoReuniaoValorID)
+                            <div class="controls">
+                                @Model.Agenda.TipoReuniaoValorID.Descricao()
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.Agenda.Numero)
+                            <div class="controls">
+                                @Model.Agenda.Numero
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.Agenda.Exercicio)
+                            <div class="controls">
+                                @Model.Agenda.Exercicio
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.Agenda.DataHoraInicio)
+                            <div class="controls">
+                                @Model.Agenda.DataHoraInicio.DateTimeToStr()
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.Agenda.DataHoraPrevisaoFim)
+                            <div class="controls">
+                                @Model.Agenda.DataHoraPrevisaoFim.DateTimeToStr()
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.AreaID > 0)
+                    {
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.Area)
+                                <div class="controls">
+                                    @Model.Area
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (new[] { EFinalidadeReuniao.Plenária, EFinalidadeReuniao.Diretoria }.Contains(Model.Agenda.FinalidadeValorID) && Model.Presidente != null)
+        {
+            <div class="col-md-12 form-group">
+                <div class="panel panel-@string.Format("{0}", !Model.Presidente.IntegranteEstaEmDiaComAnuidade ? "danger" : "primary")">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">@Model.Presidente.Cargo @Html.Raw(string.Format("{0}", !Model.Presidente.IntegranteEstaEmDiaComAnuidade ? "<strong>Não está em dia com a anuidade</strong>" : string.Empty))</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            @Html.HiddenFor(model => model.Presidente.PessoaID)
+                            @Html.HiddenFor(model => model.Presidente.PessoaAreaID)
+                            @Html.HiddenFor(model => model.Presidente.Cargo)
+                            @Html.HiddenFor(model => model.Presidente.Nome)
+
+                            <div class="form-group col-md-8">
+                                @Html.Label("Nome:")
+                                <div class="controls">
+                                    @Model.Presidente.Nome
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.Label("Convocar?")
+                                <div class="controls">
+                                    @Html.CheckBoxFor(model => model.Presidente.Selecionado)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (new[] { EFinalidadeReuniao.Plenária, EFinalidadeReuniao.Câmara_especializada }.Contains(Model.Agenda.FinalidadeValorID))
+        {
+            @Html.Partial("~/Views/Reuniao/Convocacao/GerarOuAlterar/_Conselheiros.cshtml", Model.Conselheiros)
+        }
+
+        @if (new[] { EFinalidadeReuniao.Diretoria, EFinalidadeReuniao.Comissão }.Contains(Model.Agenda.FinalidadeValorID))
+        {
+            @Html.Partial("~/Views/Reuniao/Convocacao/GerarOuAlterar/_Integrantes.cshtml", Model.Integrantes)
+        }
+
+        <div class="col-md-12 form-group">
+            <button type="button" class="btn btn-info" data-toggle="modal" data-target="#modalAdicionarConvocado">Adicionar Convocado</button>
+        </div>
+        <div class="col-md-12 form-group" id="tabelaConvocadosAdicionados">
+            @Html.Partial("~/Views/Reuniao/Convocacao/GerarOuAlterar/_ConvocadosAdicionados.cshtml")
+        </div>
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Texto, model => model.Texto, new { @for = "Texto" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Texto, new { @class = "form-control", row = "8" })
+                @Html.ValidationMessageFor(model => model.Texto, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Visualizar", "ReuniaoPauta", new { id = Model.ReuniaoPautaID }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+</div>

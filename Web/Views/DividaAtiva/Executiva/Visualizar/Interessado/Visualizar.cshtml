@@ -1,0 +1,32 @@
+﻿@model Application.ViewModel.DividaAtiva.Executiva.Visualizar.VisualizarDividaAtivaCobrancaExecucaoFiscalViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Visualizar Processo em Cobrança Judicial <strong>@Model.NumeroProcessoJudicial</strong></h3>
+        </div>
+    </div>
+    <div id="dvDadosTermoConfissaoDivida">
+        @Html.Partial("~/Views/DividaAtiva/Executiva/Visualizar/Interessado/_Visualizar.cshtml", Model)
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.ActionLink("Voltar", "ConsultaInteressado", "DividaAtivaExecutiva", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+</div>
+<div id="divModal"></div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+
+            $(function () {
+                $(".btnTooltip").tooltip();
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

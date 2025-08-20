@@ -1,0 +1,88 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.Pessoa.Simplificada.ConsultaPessoaSimplificadaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>CPF/CNPJ</th>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Possui usuario?</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pessoa in Model.Pessoas)
+            {
+                <tr>
+                    <td>@pessoa.CpfCnpj.FormatarIeCpfCnpj()</td>
+                    <td>@pessoa.Nome</td>
+                    <td>@pessoa.Email</td>
+                    <td>@pessoa.PossuiUsuario.SimNao()</td>
+                    <td>@pessoa.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @if (pessoa.PodeSerEditadoPessoaSimplificada)
+                        {
+                            if (pessoa.TipoPessoaValorID == ETipoPessoa.JURÍDICA && Model.TemPermissao("EditarPJ"))
+                            {
+                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), "EditarPJ", "PessoaSimplificada", new { id = pessoa.PessoaID }, new { title = "Editar PJ", @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top" })
+                            }
+                            else if (pessoa.TipoPessoaValorID == ETipoPessoa.FÍSICA && Model.TemPermissao("EditarPF"))
+                            {
+                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), "EditarPF", "PessoaSimplificada", new { id = pessoa.PessoaID }, new { title = "Editar PF", @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top" })
+                            }
+                        }
+
+                        @if (pessoa.TipoPessoaValorID == ETipoPessoa.JURÍDICA && new[] { ESituacaoPessoa.ATIVO, ESituacaoPessoa.PENDENTE }.Contains(pessoa.SituacaoValorID))
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_LINK.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone(), Model.PermissoesPagina, "VincularUsuario", new { id = pessoa.PessoaID }, new { title = "Vincular Usuário", @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top" })
+                            @Html.Raw(" ")
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "VisualizarPJ", new { id = pessoa.PessoaID }, new { title = "Visualizar PJ", @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top" })
+                        }
+
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "ContasBancarias", new { id = pessoa.PessoaID }, null)
+
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", pessoa.PessoaID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", pessoa.PessoaID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInformacao{0}", pessoa.PessoaID)">
+                    <td>
+                        <b>Usuário de cadastro: </b> @pessoa.UsuarioCadastro
+                    </td>
+                    <td>
+                        <b>Data de cadastro: </b> @pessoa.DataCadastro
+                    </td>
+                    <td>
+                        <b>Usuário de atualização: </b> @pessoa.UsuarioAtualizacao
+                    </td>
+                    <td>
+                        <b>Data de atualização: </b> @pessoa.DataAtualizacao
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaPessoaSimplificadaPaginacao", "PessoaSimplificada", new { Model.CpfCnpj, Model.Nome, Model.SituacaoValorID, Model.Email, paginaAtual = _ }), "", "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem pessoas para esta consulta!</strong>
+    <br />
+}

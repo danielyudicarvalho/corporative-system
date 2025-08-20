@@ -1,0 +1,57 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Anexo;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.Entities.Cadastro.PF;
+@model Application.ViewModel.Atendimento.Solicitacao.PF.FinalizarSolicitacaoViewModel
+@{
+    Layout = null;
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Responsabilidades Técnicas para Exclusão</h3>
+            </div>
+            <div class="panel-body">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>ART</th>
+                            <th>Empresa Sistema</th>
+                            <th>Título</th>
+                            <th>Anexos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Solicitacao.ResponsabilidadesTecnicasExclusao.Where(x => x.SituacaoValorID == ESituacaoSolicitacaoPFExclusaoResponsabilidade.ATIVO))
+                        {
+                            var tr_id = string.Format("trAnexosSolicitacaoPFExclusaoResponsabilidade{0}", item.SolicitacaoPFExclusaoResponsabilidadeID);
+                            var anexos = Model.Solicitacao.ItensConferencia.Where(i => i.SolicitacaoPFExclusaoResponsabilidadeID == item.SolicitacaoPFExclusaoResponsabilidadeID).Select(i => i.Anexo).ToList();
+
+                            <tr>
+                                <td class="text-center">@item.NumeroArt</td>
+                                <td>@string.Format("{0} - {1}", item.EmpresaSistema.CpfCnpj.FormatarCNPJ(), item.EmpresaSistema.RazaoSocial)</td>
+                                <td>@item.TituloProfissional.ObterDescricaoTitulo(((PessoaFisica)Model.Solicitacao.Pessoa).TipoSexoID)</td>
+                                <td class="text-center">
+                                    <button class="btn btn-default" type="button" data-toggle="collapse" data-placement="top" data-target="#@tr_id" title="Expandir Anexos" aria-expanded="false" aria-controls="@tr_id">
+                                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="collapse" id="@tr_id">
+                                <td colspan="4">
+                                    @if (anexos.Any())
+                                    {
+                                        var anexoViewModel = new AnexoViewModel { Anexos = anexos };
+                                        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,140 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@model Application.ViewModel.Fiscalizacao.FichaVisita.EnderecoFiscalizacaoViewModel
+
+@Html.HiddenFor(x => x.Cep)
+<br />
+<div class="row">
+    <div class="col-md-8">
+        <div class="form-group">
+            @Html.LabelFor(model => model.Logradouro, model => model.Logradouro)
+            <div class="controls">
+                @Html.TextBoxFor(model => model.Logradouro, string.IsNullOrEmpty(Model.Logradouro) ? (object)new { id = "Logradouro", @class = "form-control" } : new { id = "Logradouro", @class = "form-control", @readonly = "readonly" })
+                @Html.ValidationMessageFor(model => model.Logradouro, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="form-group">
+            @Html.LabelFor(model => model.Numero, model => model.Numero)
+            <div class="controls">
+                @Html.TextBoxFor(model => model.Numero, new { id = "Numero", @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Numero, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="form-group">
+            @Html.LabelFor(model => model.Bairro, model => model.Bairro)
+            @Html.TextBoxFor(model => model.Bairro, string.IsNullOrEmpty(Model.Bairro) ? (object)new { id = "Bairro", @class = "form-control" } : new { id = "Bairro", @class = "form-control", @readonly = "readonly" })
+            <div class="controls">
+                @Html.ValidationMessageFor(model => model.Bairro, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-group">
+            @Html.LabelFor(model => model.Complemento, model => model.Complemento)
+            <div class="controls">
+                @Html.TextBoxFor(model => model.Complemento, new { id = "Complemento", @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Complemento, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4">
+        <div class="form-group">
+            @Html.LabelFor(model => model.UnidadeFederativaID, model => model.UnidadeFederativaID)
+            <div class="controls">
+                @if (Model.UnidadeFederativaID != null)
+                {
+                    @Model.UnidadeFederativaID.ToString().FormatarNomeEnum()
+                    @Html.HiddenFor(x => x.UnidadeFederativaID, new { id = "UnidadeFederativaID" })
+                }
+                else
+                {
+                    @Html.EnumDropDownListFor(model => model.UnidadeFederativaID, "SELECIONE", new { id = "UnidadeFederativaID", @class = "form-control select2" })
+                }
+                @Html.ValidationMessageFor(model => model.UnidadeFederativaID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="form-group">
+            @Html.LabelFor(model => model.MunicipioID, model => model.MunicipioID)
+            <div class="controls">
+                @if (Model.MunicipioID != null)
+                {
+                    @Model.Municipios.First(x => x.MunicipioID == Model.MunicipioID).Nome
+                    @Html.HiddenFor(x => x.MunicipioID, new { id = "MunicipioID" })
+                }
+                else
+                {
+                    @Html.DropDownListFor(model => model.MunicipioID, Model.Municipios != null ? new SelectList(Model.Municipios, "MunicipioID", "Nome") : Enumerable.Empty<SelectListItem>(), "SELECIONE", new { id = "MunicipioID", @class = "form-control select2" })
+                }
+                @Html.ValidationMessageFor(model => model.MunicipioID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        @if (Model.Coordenada.CoordenadaGeograficaID != 0)
+            {
+            @Html.HiddenFor(x => x.Coordenada.CoordenadaGeograficaID)
+        }
+        <div class="form-group">
+            <label>Coordenada Geográfica</label>
+        </div>
+    </div>
+    <div class="form-inline">
+        <div class="col-xs-2">
+            <label>Latitude</label>
+        </div>
+        <div class="col-xs-3">
+            @Html.EnumDropDownListFor(model => model.Coordenada.TipoPosicaoGeograficaLatitudeValorID, "SELECIONE", new { @class = "form-control select2" })
+        </div>
+        <div class="input-group col-xs-2">
+            <div class="input-group-addon">º</div>
+            @Html.EnumDropDownListFor(model => model.Coordenada.LatitudeGrau, model => model.Coordenada.LatitudeGrau, "SELECIONE", new { @class = "form-control select2" })
+        </div>
+        <div class="input-group col-xs-2">
+            <div class="input-group-addon">'</div>
+            @Html.EnumDropDownListFor(model => model.Coordenada.LatitudeMinuto, model => model.Coordenada.LatitudeMinuto, "SELECIONE", new { @class = "form-control select2" })
+        </div>
+        <div class="input-group col-xs-2">
+            <div class="input-group-addon">"</div>
+            @Html.TextBoxFor(model => model.Coordenada.LatitudeSegundo, new { @class = "form-control decimal" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-inline">
+        <div class="col-xs-2">
+            <label>Longitude</label>
+        </div>
+        <div class="col-xs-3">
+            @Html.EnumDropDownListFor(model => model.Coordenada.TipoPosicaoGeograficaLongitudeValorID, "SELECIONE", new { @class = "form-control select2" })
+        </div>
+        <div class="input-group col-xs-2">
+            <div class="input-group-addon">º</div>
+            @Html.EnumDropDownListFor(model => model.Coordenada.LongitudeGrau, model => model.Coordenada.LongitudeGrau, "SELECIONE", new { @class = "form-control select2" })
+        </div>
+        <div class="input-group col-xs-2">
+            <div class="input-group-addon">'</div>
+            @Html.EnumDropDownListFor(model => model.Coordenada.LongitudeMinuto, model => model.Coordenada.LongitudeMinuto, "SELECIONE", new { @class = "form-control select2" })
+        </div>
+        <div class="input-group col-xs-2">
+            <div class="input-group-addon">"</div>
+            @Html.TextBoxFor(model => model.Coordenada.LongitudeSegundo, new { @class = "form-control decimal" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <button type="submit" id="AdicionarTelefone" class="btn btn-primary">Adicionar Endereço</button>
+    </div>
+</div>

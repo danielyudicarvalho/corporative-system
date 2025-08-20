@@ -1,0 +1,68 @@
+﻿@using Application.ViewModel.RecuperacaoCredito.Passo2;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model RecuperacaoCreditoPasso2ViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        @Html.Partial("~/Views/RecuperacaoCredito/_MenuPassos.cshtml", Model)
+        <div class="col-lg-9">
+            @Html.Action("ApresentarMensagem", "Home")
+
+            @using (Html.BeginForm("Passo2", "RecuperacaoCredito", FormMethod.Post, new { id = "formPasso2" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.DataLimiteDebito)
+                @Html.HiddenFor(model => model.TipoDividaRecuperacaoCreditoValorID)
+
+                @Html.Partial("~/Views/RecuperacaoCredito/_CabecalhoPassos.cshtml", Model)
+                switch (Model.TipoDividaRecuperacaoCreditoValorID)
+                {
+                    case ETipoDividaRecuperacaoCredito.Anuidade:
+                        @Html.Partial("~/Views/RecuperacaoCredito/Passo2/_Anuidade.cshtml", Model)
+                        break;
+                    case ETipoDividaRecuperacaoCredito.Dívida_Ativa:
+                        @Html.Partial("~/Views/RecuperacaoCredito/Passo2/DividaAtiva/_DividaAtiva.cshtml", Model)
+                        break;
+                    case ETipoDividaRecuperacaoCredito.Processo_de_Auto_de_Infração:
+                        @Html.Partial("~/Views/RecuperacaoCredito/Passo2/_ProcessoAutoInfracao.cshtml", Model)
+                        break;
+                }
+
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <div class="controls">
+                            @Html.ActionLink("Cancelar", "Index", "RecuperacaoCredito", false, new { @class = "btn btn-default" })
+                            <button type="submit" class="btn btn-primary">Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @switch (Model.TipoDividaRecuperacaoCreditoValorID)
+            {
+                case ETipoDividaRecuperacaoCredito.Anuidade:
+                    break;
+                case ETipoDividaRecuperacaoCredito.Dívida_Ativa:
+                    @Html.Partial("~/Views/RecuperacaoCredito/Passo2/DividaAtiva/_ModalAdicionarDividaAtiva.cshtml", new RecuperacaoCreditoDividaAtivaPasso2ViewModel { RecuperacaoCreditoID = Model.RecuperacaoCreditoID })
+                    break;
+                case ETipoDividaRecuperacaoCredito.Processo_de_Auto_de_Infração:
+                    break;
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+    @Content.CalendarioComLimiteDataFinal("DataEmissaoCDA", Model.DataLimiteDebito, Url)
+    @Content.CalendarioComLimiteDataFinal("ProcessoAIDataUltimoJulgamento", Model.DataLimiteDebito, Url)
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/RecuperacaoCredito/Passo2.js"))
+}

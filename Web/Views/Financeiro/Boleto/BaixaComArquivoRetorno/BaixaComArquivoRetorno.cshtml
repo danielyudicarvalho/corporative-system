@@ -1,0 +1,79 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Financeiro.TitulosReceber.ResumoArquivoRetornoViewModel
+
+<div class="page-header">
+    <h3>Baixa de Boleto com Arquivo de Retorno</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+<link href="@Url.Content("~/Content/bootstrap-fileinput/css/fileinput.css")" rel="stylesheet" />
+
+<div id="divArquivos">
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-heading">
+                        <strong>Arquivo de Retorno:*</strong>
+                    </div>
+                    <div class="panel-body">
+                        <label class="control-label">Selecione o Arquivo de Retorno</label>
+                        <input name="arquivoRetorno" id="arquivoRetorno" type="file" class="file-loading" multiple accept=".RET">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="resumoretorno"></div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="controls">
+                    <input type="button" disabled value="Salvar" class="btn btn-primary" id="btnSalvarBaixaArquivoRetorno" />
+                    @Html.ActionLink("Cancelar", "Index", "Boleto", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="divProcessarBaixaBoleto" style="display: none;">
+    <link href="@Url.Content("~/Content/Componentes/ModalLarga.css")" rel="stylesheet" />
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12 hide btninformarnovoarquivo">
+                <button type="button" onclick="exibirDivArquivos();" class="btn btn-primary">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_LEFT.MontarIcone())</button>
+
+                @Ajax.RawAjaxActionLink("Alterar situação após pagamento", "AtualizarSituacaoAposProcessamentoArquivoRetorno", "Boleto", null, new AjaxOptions
+           {
+               HttpMethod = "GET",
+               InsertionMode = InsertionMode.Replace,
+               OnBegin = "iniciarRequisicaoAjax",
+               OnComplete = "finalizarRequisicaoAjax",
+               UpdateTargetId = "errosprocessamento"
+           }, new { @class = "btn btn-primary", data_toggle = "tooltip", data_placement = "top", title = "Alterar situação após pagamento" })
+            </div>
+            <div class="form-group col-md-12">
+                <div class="btn-group" role="group" style="padding-bottom: 1%">
+                    <button class="btn btn-default" type="button">Processados <span class="badge" id="spanProcessados">0</span></button>
+                    <button class="btn btn-success" type="button">Baixados <span class="badge" id="spanBaixados">0</span></button>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar progress-bar-success progress-bar-striped active"></div>
+                </div>
+
+                <div id="errosprocessamento" style="width: 100%; max-height: 600px; overflow-y: scroll;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="dvAlterarSituacao"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Financeiro/Boleto/BaixaComAqruivoRetorno.js"))
+}

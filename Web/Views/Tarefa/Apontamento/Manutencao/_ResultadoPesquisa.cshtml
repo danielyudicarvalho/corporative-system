@@ -1,0 +1,59 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Tarefa.Apontamento.PesquisaApontamentoViewModel
+
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº da Tarefa</th>
+                <th>Origem</th>
+                <th>Serviço Solicitado</th>
+                <th>Dt Cadastro</th>
+                <th>Previsão de Atendimento</th>
+                <th>Tempo Decorrido</th>
+                <th>Serviço Apontamento</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var tarefa in Model.Apontamentos)
+            {
+                <tr class="@tarefa.ObterCorLinhaTabela()">
+                    <td class="text-center">@tarefa.TarefaID</td>
+                    <td>@tarefa.TarefaAreaOrigem</td>
+                    <td>@tarefa.TarefaServico</td>
+                    <td class="text-center">@Html.Raw(string.Format("{0} {1}", tarefa.TarefaPossuiAnexo ? EIcone.GLYPHICON__GLYPHICON_PAPERCLIP.MontarIcone() : string.Empty, tarefa.DataCadastro))</td>
+                    <td class="text-center">@tarefa.TarefaDataPrevisaoAtendimento.ToString("dd/MM/yyyy hh:mm")</td>
+                    <td class="text-center">@tarefa.TempoDecorridoFormatado()</td>
+                    <td>@tarefa.Servico</td>
+                    <td>@tarefa.SituacaoValorAcaoID.Descricao()</td>
+                    <td class="text-center">
+                        @if (tarefa.PodeInteragir)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone(), Model.PermissoesPagina, "Interagir", "Apontamento", new { id = tarefa.TarefaID }, null)
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisaApontamento", "Apontamento", new { Model.MinhasOcorrencias, Model.Atribuida, Model.AreaID, Model.AreaFilhaID, Model.TarefaID, Model.SituacaoValorAcaoID, Model.DataInicial, Model.DataFinal, paginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

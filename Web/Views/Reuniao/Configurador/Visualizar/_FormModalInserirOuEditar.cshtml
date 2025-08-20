@@ -1,0 +1,58 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Reuniao.Pauta.Configurador.InserirOuEditarReuniaoConfiguradorPautaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.EhValido)
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ReuniaoConfiguradorPautaID)
+    @Html.HiddenFor(model => model.ReuniaoConfiguradorPautaPaiID)
+    @Html.HiddenFor(model => model.FinalidadeValorID)
+    @Html.HiddenFor(model => model.TituloModal)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.Sequencia, model => model.Sequencia, new { @for = "Sequencia" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Sequencia, new { @class = "form-control inteiro", type = "number" })
+                    @Html.ValidationMessageFor(model => model.Sequencia, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-10 form-group">
+                @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.DeveHaverVotacao, model => model.DeveHaverVotacao, new { @for = "DeveHaverVotacao" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.DeveHaverVotacao, model => model.DeveHaverVotacao, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DeveHaverVotacao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.TipoVotacaoValorID, model => model.TipoVotacaoValorID, new { @for = "TipoVotacaoValorID" })
+                <div class="controls">
+                    @if (Model.DeveHaverVotacao == EBoleano.SIM)
+                    {
+                        @Html.EnumDropDownListFor(model => model.TipoVotacaoValorID, model => model.TipoVotacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    }
+                    else
+                    {
+                        @Html.EnumDropDownListFor(model => model.TipoVotacaoValorID, model => model.TipoVotacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                    }
+
+                    @Html.ValidationMessageFor(model => model.TipoVotacaoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+}

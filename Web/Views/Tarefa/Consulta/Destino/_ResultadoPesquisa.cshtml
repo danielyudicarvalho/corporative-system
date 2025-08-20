@@ -1,0 +1,54 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Tarefa.Manutencao.ConsultaDestinoTarefaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Tarefas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Origem</th>
+                <th>Destino</th>
+                <th>Serviço</th>
+                <th>Data Abertura</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Tarefas)
+            {
+                <tr>
+                    <td class="text-center">@item.TarefaID</td>
+                    <td>@item.AreaOrigem</td>
+                    <td>@item.AreaDestino</td>
+                    <td>@item.Servico</td>
+                    <td class="text-center">@Html.Raw(string.Format("{0} {1}", item.PossuiAnexo ? EIcone.GLYPHICON__GLYPHICON_PAPERCLIP.MontarIcone() : string.Empty, item.DataAbertura.ToShortDateString()))</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.TarefaID })
+                        @if (Model.TemPermissao(EOperacao.BAIXAR))
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "ConsultaTarefa", new { id = item.TarefaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Imprimir" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaDestinoTarefaPaginacao", "ConsultaTarefa", new { Model.AreaDestinoID, Model.AreaFilhaDestinoID, Model.AreaOrigemID, Model.TarefaID, Model.SituacaoValorID, Model.DataInicial, Model.DataFinal, Model.Descricao, paginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong> Não existem tarefas para esta consulta!</strong>
+}

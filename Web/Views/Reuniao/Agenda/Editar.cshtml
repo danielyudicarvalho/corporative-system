@@ -1,0 +1,129 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@model  Application.ViewModel.Reuniao.Agenda.AgendaReuniaoViewModel
+<div class="page-header">
+    <h3>Editar Agendamento de Reunião</h3>
+</div>
+<link href="~/Content/bootstrap-timepicker.css" rel="stylesheet" />
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Editar", "AgendaReuniao", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.AgendaReuniaoID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.FinalidadeValorID, model => model.FinalidadeValorID, new { @for = "FinalidadeValorID" })
+                <div class="controls">
+                    @Model.FinalidadeValorID.Descricao()
+                    @Html.HiddenFor(x => x.FinalidadeValorID)
+                </div>
+            </div>
+
+            @if (Model.AreaID.HasValue)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AreaID, model => model.AreaID, new { @for = "AreaID" })
+                    <div class="controls">
+                        @Model.Area
+                        @Html.HiddenFor(x => x.Area)
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (Model.TipoReuniaoValorID.HasValue)
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoReuniaoValorID, model => model.TipoReuniaoValorID, new { @for = "TipoReuniaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoReuniaoValorID, model => model.TipoReuniaoValorID, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoReuniaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.Numero, model => model.Numero, new { @for = "Numero" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Numero, new { @class = "form-control valor" })
+                        @Html.ValidationMessageFor(model => model.Numero, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.Exercicio, model => model.Exercicio, new { @for = "Exercicio" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Exercicio, new { @class = "form-control valor" })
+                        @Html.ValidationMessageFor(model => model.Exercicio, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataInicio, model => model.DataInicio, new { @for = "DataInicio" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataInicio, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.HoraInicio, model => model.HoraInicio, new { @for = "HoraInicio" })
+                <div class="controls">
+                    <div class="input-group bootstrap-timepicker timepicker">
+                        @Html.TextBoxFor(model => model.HoraInicio, new { @class = "form-control" })
+                        <span class="input-group-addon"><i class="glyphicon glyphicon-time"></i></span>
+                    </div>
+                    @Html.ValidationMessageFor(model => model.HoraInicio, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataFim, model => model.DataFim, new { @for = "DataFim" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataFim, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataFim, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.HoraFim, model => model.HoraFim, new { @for = "HoraFim" })
+                <div class="controls">
+                    <div class="input-group bootstrap-timepicker timepicker">
+                        @Html.TextBoxFor(model => model.HoraFim, new { @class = "form-control" })
+                        <span class="input-group-addon"><i class="glyphicon glyphicon-time"></i></span>
+                    </div>
+                    @Html.ValidationMessageFor(model => model.HoraFim, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Index", "AgendaReuniao", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="~/Scripts/bootstrap-timepicker.js"></script>
+    @Content.Calendario("DataInicio", Url)
+    @Content.Calendario("DataFim", Url)
+
+    <script type="text/javascript">
+        $(document).on("focus", ".valor", function () {
+            $(this).keypress(somenteNumeros);
+        });
+
+        $(function () {
+            $('#HoraInicio').timepicker();
+            $('#HoraFim').timepicker();
+        });
+    </script>
+}

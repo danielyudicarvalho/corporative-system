@@ -1,0 +1,73 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Art;
+@using MVC.Helpers
+@model Application.ViewModel.Art.Emissao.AtividadeTecnica.NovaAtividadeTecnicaArtViewModel
+@{
+    var passo = Model.TipoArtValorID == ETipoArt.CARGO__FUNÇÃO ? (int)EPassoArtCargoFuncao.Passo_3________Atividade_Técnica :
+        Model.TipoArtValorID == ETipoArt.OBRA_SERVIÇO ? (int)EPassoArtObraServico.Passo_5________Atividade_Técnica : (int)EPassoArtMultiplaMensal.Passo_2________Atividade_Técnica;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "Art", new { id = Model.ArtID, passo })
+        <div class="col-lg-9">
+            <h3>Emissão de ART @Model.TipoArtValorID.Descricao()</h3>
+            <hr />
+
+            @using (Ajax.BeginForm("IncluirAtividade", "Art", new AjaxOptions
+            {
+                InsertionMode = InsertionMode.Replace,
+                HttpMethod = "POST",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnFailure = "mensagenErro",
+                OnSuccess = "limparCampos",
+                UpdateTargetId = "dvResultado"
+            }, new { id = "frmAtividade" }))
+            {
+                @Html.HiddenFor(model => model.ArtID)
+                @Html.Hidden("TipoArtValorID",(int)Model.TipoArtValorID)
+
+                <div class="row">
+                    @Html.Partial("~/Views/Art/Emissao/Atividade/_AtividadesSemDeXPara.cshtml", Model)
+                </div>
+                <div id="dvAtividade">
+                    @Html.Partial("~/Views/Art/Emissao/Atividade/_FormeAtividade.cshtml", Model)
+                </div>
+            }
+
+            <div id="dvResultado" class="row">
+                @Html.Partial("~/Views/Art/Emissao/Atividade/_Atividades.cshtml", Model)
+            </div>
+
+            <div class="row">
+                @using (Html.BeginForm())
+                {
+                    @Html.HiddenFor(model => model.ArtID)
+                    <div class="form-group col-md-12">
+                        <div class="alert alert-warning" role="alert">
+                            <strong>Adicione, pelo menos, uma atividade clicando no botão "Salvar Atividade"!</strong>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-12">
+                        @Html.ActionLink("Cancelar", "Index", "Art", null, new { @class = "btn btn-default" })
+                        <button type="submit" class="btn btn-primary">Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="dvModal"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/Art/Emissao/Atividade/AtividadeTecnica.js")" type="text/javascript"></script>
+    @(Model.TipoArtValorID == ETipoArt.MULTIPLA_MENSAL ? Html.IncludeVersionedJs(Url.Content("~/Scripts/Art/Emissao/Atividade/MultiplaMensal.js")) : Html.IncludeVersionedJs(Url.Content("~/Scripts/Art/Emissao/Atividade/ObraServicoCargoFuncao.js")))
+}

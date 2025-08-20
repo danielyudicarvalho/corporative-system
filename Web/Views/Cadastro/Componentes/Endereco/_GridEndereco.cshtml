@@ -1,0 +1,70 @@
+﻿@model Application.ViewModel.Cadastro.Componentes.Endereco.EnderecoViewModel
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (Model.Enderecos.Any())
+{
+    <br />
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th data-class="expand">Logradouro</th>
+                <th data-hide="phone">Número</th>
+                <th data-hide="phone">Caixa Postal</th>
+                <th data-hide="phone">Cep</th>
+                <th data-hide="phone">Bairro</th>
+                <th data-hide="phone">Município</th>
+                <th data-hide="phone">Tipo Endereço</th>
+                <th data-hide="phone"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int indice = 0;
+                foreach (var item in Model.Enderecos.Where(x=>x.SituacaoValorID != ESituacaoEndereco.EXCLUÍDO))
+                {
+            <tr>
+                <td>@item.Logradouro</td>
+                <td>@item.Numero</td>
+                <td>@item.CaixaPostal</td>
+                <td>@item.Cep.FormatarCep()</td>
+                <td>@item.Bairro</td>
+                <td>@(item.Municipio != null ? item.Municipio.Nome : "")</td>
+                <td>@item.TipoEnderecoValorID</td>
+                <td>
+                    @Html.Hidden("EnderecoViewModel.Enderecos[" + indice + "].EnderecoID", item.EnderecoID)
+                    @Html.Hidden("EnderecoViewModel.Enderecos[" + indice + "].Logradouro", item.Logradouro)
+                    @Html.Hidden("EnderecoViewModel.Enderecos[" + indice + "].Numero", item.Numero)
+                    @Html.Hidden("EnderecoViewModel.Enderecos[" + indice + "].CaixaPostal", item.CaixaPostal)
+                    @Html.Hidden("EnderecoViewModel.Enderecos[" + indice + "].Cep", item.Cep)
+                    @Html.Hidden("EnderecoViewModel.Enderecos[" + indice + "].Bairro", item.Bairro)
+                    @Html.Hidden("EnderecoViewModel.Enderecos[" + indice + "].Complemento", item.Complemento)
+                    @Html.Hidden("EnderecoViewModel.Enderecos[" + indice + "].MunicipioID", item.MunicipioID)
+                    @Html.Hidden("EnderecoViewModel.Enderecos[" + indice + "].SituacaoValorID", item.SituacaoValorID)
+                    @Html.Hidden("EnderecoViewModel.Enderecos[" + indice + "].TipoEnderecoValorID", ((int)item.TipoEnderecoValorID))
+                    @Html.Hidden("EnderecoGrid", string.Empty, new
+               {
+                   enderecoID = item.EnderecoID,
+                   logradouro = item.Logradouro,
+                   numero = item.Numero,
+                   caixaPostal = item.CaixaPostal,
+                   cep = item.Cep,
+                   bairro = item.Bairro,
+                   complemento = item.Complemento,
+                   municipioID = item.MunicipioID,
+                   situacaoValorID = item.SituacaoValorID,
+                   tipoEnderecoValorID = (int)item.TipoEnderecoValorID
+               })
+
+                    <a class="btn btn-danger" title="Remover" href="#GridEndereco" onclick="return RemoverEndereco('@indice')">
+                        <i class="glyphicon glyphicon-trash"></i>
+                    </a>
+                </td>
+            </tr>
+                    indice++;
+                }
+            }
+        </tbody>
+    </table>
+}

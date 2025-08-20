@@ -1,0 +1,53 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model List<Application.ViewModel.Receituario.Credencimamento.VisualizarProfissional.VisualizarCredenciamentoProfissionalViewModel>
+@Html.Action("ApresentarMensagem", "Home")
+<ul class="nav nav-tabs" role="tablist" id="tabCredenciamento">
+    @if (Model.Any(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.AGUARDANDO_APROVAÇÃO))
+    {
+        <li role="presentation" class="active"><a href="#aguardandoaprovacao" aria-controls="aguardandoaprovacao" role="tab" data-toggle="tab">Aguardando Aprovação</a></li>
+    }
+
+    @if (Model.Any(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.ATIVO))
+    {
+        var css = Model.Any(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.AGUARDANDO_APROVAÇÃO) ? "" : "active";
+
+        <li role="presentation" class="@css"><a href="#ativos" aria-controls="ativos" role="tab" data-toggle="tab">Ativos</a></li>
+    }
+
+    @if (Model.Any(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.CANCELADO))
+    {
+        <li role="presentation"><a href="#cancelados" aria-controls="cancelados" role="tab" data-toggle="tab">Cancelados</a></li>
+    }
+    @if (Model.Any(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.NÃO_AUTORIZADO))
+    {
+        <li role="presentation"><a href="#rejeitados" aria-controls="rejeitados" role="tab" data-toggle="tab">Rejeitados</a></li>
+    }
+</ul>
+<div class="tab-content">
+    @if (Model.Any(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.AGUARDANDO_APROVAÇÃO))
+    {
+        <div role="tabpanel" class="tab-pane active" id="aguardandoaprovacao">
+            @Html.Partial("~/Views/Receituario/Credenciamento/Visualizar/Profissional/_AguardandoAprovacao.cshtml", Model)
+        </div>
+    }
+    @if (Model.Any(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.ATIVO))
+    {
+        var css = Model.Any(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.AGUARDANDO_APROVAÇÃO) ? "" : "active";
+
+        <div role="tabpanel" class="tab-pane @css" id="ativos">
+            @Html.Partial("~/Views/Receituario/Credenciamento/Visualizar/Profissional/_Ativos.cshtml", Model)
+        </div>
+    }
+    @if (Model.Any(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.CANCELADO))
+    {
+        <div role="tabpanel" class="tab-pane" id="cancelados">
+            @Html.Partial("~/Views/Receituario/Credenciamento/Visualizar/Profissional/_Cancelados.cshtml", Model)
+        </div>
+    }
+    @if (Model.Any(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.NÃO_AUTORIZADO))
+    {
+        <div role="tabpanel" class="tab-pane" id="rejeitados">
+            @Html.Partial("~/Views/Receituario/Credenciamento/Visualizar/Profissional/_Rejeitados.cshtml", Model)
+        </div>
+    }
+</div>

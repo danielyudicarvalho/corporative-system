@@ -1,0 +1,188 @@
+﻿@using Domain.Logic.Entities.Cadastro.Arquivo
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.DocumentosProcesso
+@{
+    Layout = null;
+    var identificador = Guid.NewGuid().ToString();
+    var anexosSolicitacao = Model.AnexosSolicitacao.GroupBy(i => i.DataCadastro.Date).ToList();
+    var anexosProcesso = Model.AnexosProcesso.GroupBy(i => i.DataCadastro.Date).ToList();
+    Anexo item = null;
+
+    if (anexosSolicitacao.Any())
+    {
+        item = anexosSolicitacao.First().FirstOrDefault();
+    }
+    else if (anexosProcesso.Any())
+    {
+        item = anexosProcesso.First().FirstOrDefault();
+    }
+}
+
+@if (anexosSolicitacao.Any() || anexosProcesso.Any())
+{
+    <div class="col-md-4 form-group pull-left" style="padding-left: 0;" id="@string.Format("pane-nav-anexos-{0}", identificador)">
+        <ul class="componenteAnexo" id="@string.Format("componenteAnexo-{0}", identificador)">
+            <li>
+                Solicitação
+                <ul>
+                    @foreach (var anexos in anexosSolicitacao)
+                    {
+                        <li>
+                            @anexos.First().DataCadastro.ToShortDateString()
+                            <ul>
+                                @foreach (var anexo in anexos)
+                                {
+                                    var nome = anexo.NomeAnexo.Length > 60 ? anexo.NomeAnexo.Substring(0, 55) + "..." : anexo.NomeAnexo;
+                                    string src;
+                                    string type;
+                                    var ehImagem = false;
+                                    var selecionado = anexo.ArquivoID == (item != null ? item.ArquivoID : Guid.Empty);
+                                    var active = selecionado ? "active" : string.Empty;
+
+                                    if (anexo.EhPdf)
+                                    {
+                                        type = "application/pdf";
+                                        src = Url.Action("PdfPorArquivoID", "Anexo", new { arquivoID = anexo.ArquivoID });
+                                    }
+                                    else
+                                    {
+                                        ehImagem = true;
+                                        type = "image/" + anexo.NomeAnexo.Split('.').Last();
+                                        src = Url.Action("DownloadArquivo", "Anexo", new { arquivoID = anexo.ArquivoID });
+                                    }
+
+                                    <li class="podeservisalizado">
+                                        <a class="btn btn-sm btnanexo btnanexoview @active"
+                                           data-observacao="@string.Format("{0}", anexo.SolicitacaoItem != null ? anexo.SolicitacaoItem.Observacao : string.Empty)"
+                                           data-descricaoanexoprocesso="@string.Format("{0}", anexo.AnexoProcesso != null ? anexo.AnexoProcesso.Descricao : string.Empty)"
+                                           data-toggle="tooltip" data-placement="top" title="@anexo.NomeAnexo"
+                                           data-src="@src"
+                                           data-type="@type"
+                                           data-ehimagem="@ehImagem.ToString().ToLower()"
+                                           data-selecionado="@selecionado.ToString().ToLower()"
+                                           data-arquivoid="@anexo.ArquivoID"
+                                           data-identificador="@identificador">
+                                            @Html.Raw(string.Format("<i class='fa {0}' aria-hidden='true'> {1}</i>", ehImagem ? "fa-file-image-o" : "fa-file-pdf-o", nome))
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                    }
+                </ul>
+            </li>
+            <li>
+                Processo
+                <ul>
+                    @foreach (var anexos in anexosProcesso)
+                    {
+                        <li>
+                            @anexos.First().DataCadastro.ToShortDateString()
+                            <ul>
+                                @foreach (var anexo in anexos)
+                                {
+                                    var nome = anexo.NomeAnexo.Length > 60 ? anexo.NomeAnexo.Substring(0, 55) + "..." : anexo.NomeAnexo;
+                                    if (!string.IsNullOrWhiteSpace(anexo.NomeTabela) && anexo.NomeTabela.Contains("Diligencia"))
+                                    {
+                                        nome += " <span class='label label-default'>Diligência</span>";
+                                    }
+
+                                    string src;
+                                    string type;
+                                    var ehImagem = false;
+                                    var selecionado = anexo.ArquivoID == (item != null ? item.ArquivoID : Guid.Empty);
+                                    var active = selecionado ? "active" : string.Empty;
+
+                                    if (anexo.EhPdf)
+                                    {
+                                        type = "application/pdf";
+                                        src = Url.Action("PdfPorArquivoID", "Anexo", new { arquivoID = anexo.ArquivoID });
+                                    }
+                                    else
+                                    {
+                                        ehImagem = true;
+                                        type = "image/" + anexo.NomeAnexo.Split('.').Last();
+                                        src = Url.Action("DownloadArquivo", "Anexo", new { arquivoID = anexo.ArquivoID });
+                                    }
+
+                                    <li class="podeservisalizado">
+                                        <a class="btn btn-sm btnanexo btnanexoview @active"
+                                           data-observacao="@string.Format("{0}", anexo.SolicitacaoItem != null ? anexo.SolicitacaoItem.Observacao : string.Empty)"
+                                           data-descricaoanexoprocesso="@string.Format("{0}", anexo.AnexoProcesso != null ? anexo.AnexoProcesso.Descricao : string.Empty)"
+                                           data-toggle="tooltip" data-placement="top" title="@anexo.NomeAnexo"
+                                           data-src="@src"
+                                           data-type="@type"
+                                           data-ehimagem="@ehImagem.ToString().ToLower()"
+                                           data-selecionado="@selecionado.ToString().ToLower()"
+                                           data-arquivoid="@anexo.ArquivoID"
+                                           data-identificador="@identificador">
+                                            @Html.Raw(string.Format("<i class='fa {0}' aria-hidden='true'> {1}</i>", ehImagem ? "fa-file-image-o" : "fa-file-pdf-o", nome))
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                    }
+                </ul>
+            </li>
+        </ul>
+    </div>
+    <div class="col-md-8 form-group" id="@string.Format("anexo-content-viwe-{0}", identificador)">
+        <div id="@string.Format("anexo-title-{0}", identificador)">
+            <div id="@string.Format("nav-buttons-anexo-{0}", identificador)" class="pull-right" style="padding: 8px;">
+                <a id="@string.Format("btnprintanexo-{0}", identificador)" href="javascript:printImage('@identificador');">
+                    <i class="fa fa-print" data-toggle="tooltip" data-placement="top" title="Imprimir"></i>
+                </a>
+                <a id="@string.Format("btnrotateanexo-{0}", identificador)" href="javascript:rotateImage('@identificador');">
+                    <i class="fa fa-repeat" data-toggle="tooltip" data-placement="top" title="Rodar"></i>
+                </a>
+                <a class="btnvisualizaranexo">
+                    <i class="glyphicon glyphicon-eye-open" data-toggle="tooltip" data-placement="top" title="Visualizar"></i>
+                </a>
+                <a class="btnanexoanterior">
+                    <i class="fa fa-arrow-up" data-toggle="tooltip" data-placement="top" title="Anterior"></i>
+                </a>
+                <a class="btnanexoproximo">
+                    <i class="fa fa-arrow-down" data-toggle="tooltip" data-placement="top" title="Próximo"></i>
+                </a>
+            </div>
+            <ol class="@string.Format("breadcrumb-{0}", identificador)">
+                <li class="active">
+                    <a class="btn btn-sm btnanexo" data-toggle="tooltip" data-placement="top" title="">
+                        @if (item != null)
+                        {
+                            @Html.Raw(string.Format("<i class='fa {0}' aria-hidden='true'> {1}</i>", !item.EhPdf ? "fa-file-image-o" : "fa-file-pdf-o", item.NomeAnexo))
+                        }
+                    </a>
+                </li>
+            </ol>
+        </div>
+        <div id="@string.Format("viwer-anexo-{0}", identificador)">
+            @if (item != null)
+            {
+                if (item.SolicitacaoItem != null)
+                {
+                    <h3 id="@string.Format("observacao-{0}", identificador)"><b>Observação: </b>@item.SolicitacaoItem.Observacao</h3>
+                }
+                else if (item.AnexoProcesso != null)
+                {
+                    <h3 id="@string.Format("descricao-{0}", identificador)"><b>Descrição: </b>@item.AnexoProcesso.Descricao</h3>
+                }
+
+                if (item.EhPdf)
+                {
+                    <embed id="@string.Format("embedanexo-{0}", identificador)" src="@Url.Action("PdfPorArquivoID", "Anexo", new {arquivoID = item.ArquivoID})" style="width: 100%;" height="500" type="application/pdf" />
+                }
+                else
+                {
+                    <div style="width: 100%; overflow: auto" align="center">
+                        <img data-rotatevalue="0" id="@string.Format("imganexo-{0}", identificador)" class="img-responsive" src="@Url.Action("DownloadArquivo", "Anexo", new {arquivoID = item.ArquivoID})" width="100%" height="500" />
+                    </div>
+                }
+            }
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum documento anexado ao processo!</strong></p>
+}

@@ -1,0 +1,25 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao.Julgamento;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model GerarOficioJulgamentoProcessoAIViewModel
+@{
+    Layout = null;
+}
+
+<div class="row">
+    <div class="col-md-6 form-group">
+        @Html.LabelFor(model => model.TipoAssinaturaValorID, model => model.TipoAssinaturaValorID, new { @class = "control-label", @for = "TipoAssinaturaValorID" })
+        <div class="controls">
+            @Html.EnumDropDownListFor(model => model.TipoAssinaturaValorID, model => model.TipoAssinaturaValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.TipoAssinaturaValorID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-6 form-group">
+        @Html.LabelFor(model => model.UsuarioDeveAssinarID, model => model.UsuarioDeveAssinarID, new { @class = "control-label", @for = "UsuarioDeveAssinarID" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.UsuarioDeveAssinarID, Model.Usuarios, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.UsuarioDeveAssinarID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>

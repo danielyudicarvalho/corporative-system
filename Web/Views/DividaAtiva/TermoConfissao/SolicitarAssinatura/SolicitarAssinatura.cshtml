@@ -1,0 +1,144 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.TermoConfissao.SolicitarAssinaturaDividaAtivaTermoConfissaoViewModel
+
+<div class="page-header">
+    <h3 class="headline">Solicitar Assinatura Termo de Confissão de Dívida <strong>@Model.Numero</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("SolicitarAssinatura", "DividaAtivaTermoConfissao", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.DividaAtivaTermoConfissaoID)
+    @Html.HiddenFor(model => model.DevedorEhEmpresa)
+    @Html.HiddenFor(model => model.Numero)
+    @Html.HiddenFor(model => model.CpfCnpjInteressado)
+    @Html.HiddenFor(model => model.NomeInteressado)
+    @Html.HiddenFor(model => model.PessoaInteressadoID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @using (Html.BeginFiltro("Devedor", "primary", false, true))
+                {
+                    <div class="row">
+                        <div class="@string.Format("col-md-{0}", Model.DevedorEhEmpresa ? 4 : 6) form-group">
+                            @Html.LabelFor(model => model.CpfCnpjInteressado)
+                            <div class="controls">
+                                @Model.CpfCnpjInteressado.FormatarIeCpfCnpj()
+                            </div>
+                        </div>
+                        <div class="@string.Format("col-md-{0}", Model.DevedorEhEmpresa ? 4 : 6) form-group">
+                            @Html.LabelFor(model => model.NomeInteressado)
+                            <div class="controls">
+                                @Model.NomeInteressado
+                            </div>
+                        </div>
+
+                        @if (Model.DevedorEhEmpresa)
+                        {
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.PessoaInteressadoID)
+                                <div class="controls">
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.fa__fa_building.MontarIcone(), "Visualizar", "PessoaJuridica", new { id = Model.PessoaInteressadoID }, new { @class = "btn btn-info", title = "Visualizar Devedor", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ColaboradorID, model => model.ColaboradorID, new { @for = "ColaboradorID" })
+                <div class="controls">
+                    @Html.DropDownListFor(x => x.ColaboradorID, new SelectList(Model.Colaboradores, "ColaboradorID", "CpfNomePessoaFisica", Model.ColaboradorID), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.ColaboradorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.UsuarioPrimeiraTestemunhaID, model => model.UsuarioPrimeiraTestemunhaID, new { @for = "UsuarioPrimeiraTestemunhaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(x => x.UsuarioPrimeiraTestemunhaID, new SelectList(Model.UsuariosPrimeiraTestemunha, "UsuarioID", "CpfNome", Model.UsuarioPrimeiraTestemunhaID), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.UsuarioPrimeiraTestemunhaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.UsuarioSegundaTestemunhaID, model => model.UsuarioSegundaTestemunhaID, new { @for = "UsuarioSegundaTestemunhaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(x => x.UsuarioSegundaTestemunhaID, new SelectList(Model.UsuariosSegundaTestemunha, "UsuarioID", "CpfNome", Model.UsuarioSegundaTestemunhaID), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.UsuarioSegundaTestemunhaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        @if (Model.DevedorEhEmpresa)
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.UsuarioRepresentanteLegalID, model =>
+                        model.UsuarioRepresentanteLegalID, new { @for = "UsuarioRepresentanteLegalID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(x => x.UsuarioRepresentanteLegalID, Model.Representantes , new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.UsuarioRepresentanteLegalID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.IdentificacaoRepresentanteLegal, model => model.IdentificacaoRepresentanteLegal, new { @for = "IdentificacaoRepresentanteLegal" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.IdentificacaoRepresentanteLegal, new { @class = "form-control", maxlength = 50 })
+                        @Html.ValidationMessageFor(model => model.IdentificacaoRepresentanteLegal, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+        }
+        else
+        {
+            <div class="row">
+
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ProprioDevedorVaiAssinar, model => model.ProprioDevedorVaiAssinar, new { @for = "ProprioDevedorVaiAssinar" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(x => x.ProprioDevedorVaiAssinar, x => x.ProprioDevedorVaiAssinar, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ProprioDevedorVaiAssinar, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div id="dvRepresentante" class="@(Model.ProprioDevedorVaiAssinar == null || Model.ProprioDevedorVaiAssinar == EBoleano.SIM ? "hide" :"")">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.UsuarioRepresentanteLegalID, model => model.UsuarioRepresentanteLegalID, new { @for = "UsuarioRepresentanteLegalID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(x => x.UsuarioRepresentanteLegalID, Model.Representantes, "Informe o CPF ou NOME", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.UsuarioRepresentanteLegalID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.IdentificacaoRepresentanteLegal, model => model.IdentificacaoRepresentanteLegal, new { @for = "IdentificacaoRepresentanteLegal" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.IdentificacaoRepresentanteLegal, new { @class = "form-control", maxlength = 50 })
+                            @Html.ValidationMessageFor(model => model.IdentificacaoRepresentanteLegal, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    @Html.ActionLink("Cancelar", "Visualizar", "DividaAtivaTermoConfissao", new { id = Model.DividaAtivaTermoConfissaoID }, new { @class = "btn btn-default" })
+                    <button type="submit" class="btn btn-primary">Salvar e Avançar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div id="divModal"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/DividaAtiva/TermoConfissao/SolicitarAssinatura.js"))
+}

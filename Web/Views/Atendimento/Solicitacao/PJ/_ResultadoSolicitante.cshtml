@@ -1,0 +1,16 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@model Application.ViewModel.Atendimento.Solicitacao.PJ.SolicitantePJViewModel
+@if (Model != null && !string.IsNullOrWhiteSpace(Model.Nome))
+{
+    using (Html.BeginForm("Solicitante", "SolicitacaoPJ", FormMethod.Post, new { id = "frmCadUsuario" }))
+    {
+        @Html.AntiForgeryToken()
+        Html.RenderPartial("~/Views/Atendimento/Solicitacao/PJ/_Solicitante.cshtml", Model);
+        @Html.HiddenFor(x => x.PessoaID)
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" class="btn btn-primary" value="Avançar" />
+            </div>
+        </div>
+    }
+}

@@ -1,0 +1,148 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Architecture;
+@using MVC.Helpers;
+@model  Application.ViewModel.Autenticacao.Usuario.VisualizarUsuarioViewModel
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_LOCK.MontarIcone(), "AlterarSenha", "Usuario", null, new { @class = "btn btn-info btnTooltip", title = "Alterar Senha", data_toggle = "tooltip", data_placement = "top" })
+        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_PICTURE.MontarIcone(), "AlterarFoto", "Usuario", null, new { @class = "btn btn-info btnTooltip", title = "Alterar Foto", data_toggle = "tooltip", data_placement = "top" })
+        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_BELL.MontarIcone(), "ConfiguracaoNotificacao", "Usuario", null, new { @class = "btn btn-info btnTooltip", title = "Alterar Configuração Notificação", data_toggle = "tooltip", data_placement = "top" })
+
+        @if (Model.TemPermissao("AtualizarMeusDados","PessoaFisica"))
+        {
+            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), "AtualizarMeusDados", "PessoaFisica", new { VoltarActionOrigem = "Visualizar", VoltarControllerOrigem = "Usuario" }, new { @class = "btn btn-info btnTooltip", title = "Atualizar meu cadastro", data_toggle = "tooltip", data_placement = "top" })
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Usuário", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <div class="controls">
+                        <img src="@(Model.AvatarArquivoID != null ? Url.Action("Imagem", "Anexo", new {id = Model.AvatarArquivoID}) : Url.Content("~/Content/images/default_profile.png"))" alt="foto" width="64" class="img-rounded" />
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Cpf)
+                    <div class="controls">
+                        @Model.Cpf.FormatarCPF()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Nome)
+                    <div class="controls">
+                        @Model.Nome
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Email)
+                    <div class="controls">
+                        @Model.Email
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.EmailValido)
+                    <div class="controls">
+                        @Model.EmailValido.Descricao()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataValidadeSenha)
+                    <div class="controls">
+                        @Model.DataValidadeSenha.DateToStr()
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoSenhaID)
+                    <div class="controls">
+                        @Model.SituacaoSenhaID.Descricao()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoUsuarioID)
+                    <div class="controls">
+                        @Model.SituacaoUsuarioID.Descricao()
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist" id="tabUsuario">
+            <li role="presentation" class="active"><a href="#configuracoesnotificacao" aria-controls="configuracoesnotificacao" role="tab" data-toggle="tab">Configuração Notificação</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="configuracoesnotificacao">
+                @Html.Partial("~/Views/Autenticacao/Usuario/Visualizar/_ConfiguracoesNotificacao.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastro)
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacao)
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

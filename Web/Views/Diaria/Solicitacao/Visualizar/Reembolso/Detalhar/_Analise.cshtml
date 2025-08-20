@@ -1,0 +1,71 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaReembolsoViewModel
+
+@if (Model.SituacaoAnaliseValorID.HasValue)
+{
+    var corPainel = Model.SituacaoAnaliseValorID == ESituacaoDiariaReembolsoAnalise.DEFERIDO ? "success" : "danger";
+
+    using (Html.BeginFiltro("Análise", corPainel, false, false))
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Situação:")
+                <div class="controls">
+                    @Model.SituacaoAnaliseValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Data:")
+                <div class="controls">
+                    @Model.DataAnalise
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Usuário:")
+                <div class="controls">
+                    @Model.UsuarioAnalise
+                </div>
+            </div>
+        </div>
+
+        if (!string.IsNullOrWhiteSpace(Model.JustificativaAnalise) || Model.MotivosRejeicao.Any())
+        {
+            <div class="row">
+                @if (!string.IsNullOrWhiteSpace(Model.JustificativaAnalise))
+                {
+                    <div class="col-md-12 form-group">
+                        @Html.Label("Justificativa:")
+                        <div class="controls">
+                            @Html.Raw(Model.JustificativaAnalise)
+                        </div>
+                    </div>
+                }
+
+                @if (Model.MotivosRejeicao.Any())
+                {
+                    <div class="col-md-12 form-group">
+                        @Html.Label("Motivos:")
+                        <div class="controls">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Motivo</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var motivo in Model.MotivosRejeicao.OrderBy(m => m.Descricao))
+                                    {
+                                        <tr>
+                                            <td>@motivo.Descricao</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+}

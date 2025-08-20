@@ -1,0 +1,77 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers
+@model  Application.ViewModel.Cadastro.Noticia.ConsultaNoticiaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+        <tr>
+            <th>Nº</th>
+            <th>Título</th>
+            <th>Resumo</th>
+            <th>Situação</th>
+            <th>Usuário</th>
+            <th>Dt Cadastro</th>
+            <th>Ações</th>
+        </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Noticias)
+            {
+                <tr>
+                    <td>@item.NoticiaID</td>
+                    <td>@item.Titulo</td>
+                    <td>@item.Resumo.RemoveTagHtml()</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>@item.NomeUsuarioCadastro</td>
+                    <td>@item.DataCadastro.ToShortDateString()</td>
+                    <td>@Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new {id = item.NoticiaID})
+                    @if (item.SituacaoValorID == ESituacaoNoticia.PENDENTE)
+                    {
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ATIVAR, new { id = item.NoticiaID })
+                    }
+                    @if (item.SituacaoValorID != ESituacaoNoticia.CANCELADO)
+                    {
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.NoticiaID })
+
+                        @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new
+                        {
+                            id = item.NoticiaID,
+                            Model.Titulo,
+                            Model.Descricao,
+                            Model.SituacaoValorID,
+                            Model.DataInicial,
+                            Model.DataFinal,
+                            Model.PaginaAtual
+                        }, new AjaxOptions {HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa",OnComplete = "finalizarRequisicaoAjax", Confirm = "Deseja cancelar a Notícia de nº " + item.NoticiaID + "?"})
+                    }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaNoticiaPaginacao", "Noticia",
+                                                                                               new
+                                                                                               {
+                                                                                                   Model.Titulo,
+                                                                                                   Model.Descricao,
+                                                                                                   Model.SituacaoValorID,
+                                                                                                   Model.DataInicial,
+                                                                                                   Model.DataFinal,
+                                                                                                   paginaAtual = _
+                                                                                               }), "", "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong> Não existem Notícias para esta consulta!</strong>
+    <br />
+}

@@ -1,0 +1,179 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Financeiro;
+@model Application.ViewModel.Anuidade.VisualizarAnuidadeViewModel
+@{
+    var anuidadesQuiteProfissional = Model.AnuidadesProfissional.Where(a => a.SituacaoPagamentoValorID == ESituacaoPagamento.Quite || (a.TotalParcelas > 0 && a.TotalParcelasPagas == a.TotalParcelas)).ToList();
+    var anuidadesQuiteEmpresa = Model.AnuidadesEmpresa.Where(a => a.SituacaoPagamentoValorID == ESituacaoPagamento.Quite || (a.TotalParcelas > 0 && a.TotalParcelasPagas == a.TotalParcelas)).ToList();
+}
+
+<br />
+<div class="form-group col-md-12">
+    <ul class="nav nav-tabs" role="tablist">
+        <li role="presentation" class="active"><a href="#anuidadespagasecrea" aria-controls="anuidadespagasecrea" role="tab" data-toggle="tab">e-Crea</a></li>
+        <li role="presentation"><a href="#anuidadespagasistemalegado" aria-controls="anuidadespagasistemalegado" role="tab" data-toggle="tab">Sistema Legado</a></li>
+    </ul>
+    <div class="tab-content">
+        <div role="tabpanel" class="tab-pane fade in active" id="anuidadespagasecrea">
+            <br />
+            @if (anuidadesQuiteProfissional.Any() || anuidadesQuiteEmpresa.Any())
+            {
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Exercício</th>
+
+                            @if (anuidadesQuiteProfissional.Any())
+                            {
+                                <th>Nível</th>
+                            }
+
+                            <th>Tipo</th>
+
+                            @if (anuidadesQuiteProfissional.Any(a => a.QuantidadeDuodecimo.HasValue) || anuidadesQuiteEmpresa.Any(a => a.QuantidadeDuodecimo.HasValue))
+                            {
+                                <th>Qtd Duodécimo</th>
+                            }
+
+                            <th>Tipo Desconto</th>
+
+                            @if (anuidadesQuiteEmpresa.Any())
+                            {
+                                <th>Faixa Capital Social</th>
+                            }
+
+                            <th>É Renegociação?</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var anuidade in anuidadesQuiteProfissional.Where(a => a.TituloID.HasValue).OrderByDescending(x => x.Ano).GroupBy(ap => ap.TituloID))
+                        {
+                            var anuidadeProfissional = anuidade.First();
+
+                            <tr>
+                                <td class="text-center">@string.Join(",", anuidade.Select(ap => ap.Ano))</td>
+                                <td>@string.Format("{0}", ((ETipoCriterioCobrancaAnuidade)anuidadeProfissional.TipoCriterioCobrancaID).Descricao().Replace("Anuidade PF - Nível ", string.Empty))</td>
+                                <td>@anuidadeProfissional.TipoAnuidadeValorID.Descricao()</td>
+
+                                @if (Model.AnuidadesProfissional.Any(a => a.QuantidadeDuodecimo.HasValue))
+                                {
+                                    <td class="text-center">@anuidadeProfissional.QuantidadeDuodecimo</td>
+                                }
+
+                                <td>
+                                    @if (anuidade.Count() > 1 && anuidade.Any(a => a.TipoDescontoValorID.HasValue))
+                                    {
+                                        <ul>
+                                            @foreach (var anuidadeDesconto in anuidade)
+                                            {
+                                                <li>@string.Format("{0} - {1}", anuidadeDesconto.TipoDescontoValorID.HasValue ? anuidadeDesconto.TipoDescontoValorID.Descricao() : "Sem desconto", anuidadeDesconto.Ano)</li>
+                                            }
+                                        </ul>
+                                    }
+                                    else
+                                    {
+                                        @Html.Raw(string.Format("{0}", anuidadeProfissional.TipoDescontoValorID.HasValue ? anuidadeProfissional.TipoDescontoValorID.Descricao() : "Sem desconto"))
+                                    }
+                                </td>
+                                <td class="text-center">@anuidadeProfissional.EhRenegociacao.SimNao()</td>
+                                <td class="text-right">@anuidade.Sum(a => a.Parcelas.Sum(p => p.ValorPago)).ToString("C")</td>
+                            </tr>
+                        }
+
+                        @foreach (var anuidade in anuidadesQuiteProfissional.Where(a => !a.TituloID.HasValue).OrderByDescending(x => x.Ano))
+                        {
+                            <tr>
+                                <td class="text-center">@anuidade.Ano</td>
+                                <td>@string.Format("{0}", ((ETipoCriterioCobrancaAnuidade)anuidade.TipoCriterioCobrancaID).Descricao().Replace("Anuidade PF - Nível ", string.Empty))</td>
+                                <td>@anuidade.TipoAnuidadeValorID.Descricao()</td>
+
+                                @if (Model.AnuidadesProfissional.Any(a => a.QuantidadeDuodecimo.HasValue))
+                                {
+                                    <td class="text-center">@anuidade.QuantidadeDuodecimo</td>
+                                }
+
+                                <td>@string.Format("{0}", anuidade.TipoDescontoValorID.HasValue ? anuidade.TipoDescontoValorID.Descricao() : "Sem desconto")</td>
+                                <td class="text-center">Não</td>
+                                <td class="text-right">@anuidade.Parcelas.Sum(p => p.ValorPago).ToString("C")</td>
+                            </tr>
+                        }
+
+                        @foreach (var anuidade in anuidadesQuiteEmpresa.OrderByDescending(x => x.Ano).GroupBy(ap => ap.TituloID))
+                        {
+                          var  anuidadeEmpresa = anuidade.First();
+
+                            <tr>
+                                <td class="text-center">@string.Join(",", anuidade.Select(ap => ap.Ano))</td>
+                                <td>@anuidadeEmpresa.TipoAnuidadeValorID.Descricao()</td>
+
+                                @if (anuidadesQuiteEmpresa.Any(a => a.QuantidadeDuodecimo.HasValue))
+                                {
+                                    <td class="text-center">@anuidadeEmpresa.QuantidadeDuodecimo</td>
+                                }
+
+                                <td>
+                                    @if (anuidade.Count() > 1 && anuidade.Any(a => a.TipoDescontoValorID.HasValue))
+                                    {
+                                        <ul>
+                                            @foreach (var anuidadeDesconto in anuidade)
+                                            {
+                                                <li>@string.Format("{0} - {1}", anuidadeDesconto.TipoDescontoValorID.HasValue ? anuidadeDesconto.TipoDescontoValorID.Descricao() : "Sem desconto", anuidadeDesconto.Ano)</li>
+                                            }
+                                        </ul>
+                                    }
+                                    else
+                                    {
+                                        @Html.Raw(string.Format("{0}", anuidadeEmpresa.TipoDescontoValorID.HasValue ? anuidadeEmpresa.TipoDescontoValorID.Descricao() : "Sem desconto"))
+                                    }
+                                </td>
+                                <td>@anuidadeEmpresa.FaixaCriterioCobranca.IntervaloFaixaStr()</td>
+                                <td class="text-center">@anuidadeEmpresa.EhRenegociacao.SimNao()</td>
+                                <td class="text-right">@anuidade.Sum(a => a.Parcelas.Sum(p => p.ValorPago)).ToString("C")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+        <div role="tabpanel" class="tab-pane fade" id="anuidadespagasistemalegado">
+            <br />
+            @if (Model.AnuidadesEmpresaGalera.Any() || Model.AnuidadesProfissionalGalera.Any())
+            {
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Exercício</th>
+                            <th>Valor Pago</th>
+                            <th>Data Pagamento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.AnuidadesEmpresaGalera.Any())
+                        {
+                            foreach (var item in Model.AnuidadesEmpresaGalera.OrderByDescending(x => x.ExercicioAnuidade))
+                            {
+                                <tr>
+                                    <td class="text-center">@item.ExercicioAnuidade.ToString()</td>
+                                    <td class="text-right">@string.Format("{0:C}", item.ValorPago)</td>
+                                    <td class="text-center">@string.Format("{0}", item.DataPagamento.HasValue ? item.DataPagamento.DateToStr() : string.Empty)</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            foreach (var item in Model.AnuidadesProfissionalGalera.OrderByDescending(x => x.ExercicioAnuidade))
+                            {
+                                <tr>
+                                    <td class="text-center">@item.ExercicioAnuidade.ToString()</td>
+                                    <td class="text-right">@string.Format("{0:C}", item.ValorPago)</td>
+                                    <td class="text-center">@string.Format("{0}", item.DataPagamento.HasValue ? item.DataPagamento.DateToStr() : string.Empty)</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

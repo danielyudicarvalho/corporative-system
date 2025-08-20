@@ -1,0 +1,50 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaPrestacaoContaAnaliseViewModel
+
+<div class="col-md-6 form-group">
+    @Html.Label("Possui Comprovante de Devolução de Valor Anexado?")
+    <div class="controls">
+        @Model.PossuiComprovanteDevolucaoValor.SimNao()
+    </div>
+</div>
+<div class="col-md-12 form-group">
+    @Html.Label("Observações:")
+    <div class="controls">
+        @Html.Raw(Model.Observacao)
+    </div>
+</div>
+
+@if (Model.SituacaoValorID == ESituacaoDiariaPrestacaoContaAnalise.REJEITADA)
+{
+    <div class="col-md-12 form-group">
+        @Html.Label("Justificativa:")
+        <div class="controls">
+            @Html.Raw(Model.Justificativa)
+        </div>
+    </div>
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Motivos</h3>
+            </div>
+            <div class="panel-body">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var motivo in Model.Motivos.OrderBy(m => m.Descricao))
+                        {
+                            <tr>
+                                <td>@motivo.Descricao</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

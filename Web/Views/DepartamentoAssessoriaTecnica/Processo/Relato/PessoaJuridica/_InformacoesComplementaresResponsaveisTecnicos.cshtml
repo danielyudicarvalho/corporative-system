@@ -1,0 +1,338 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@using MVC.Helpers;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.ProcessoViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.ProcessoPessoaJuridica.ResponsaveisTecnicoProcessoPessoaJuridica.Any())
+{
+    var existeRelatoAguardandoRespostaDiligencia = Model.Processo.AreasResponsaveisAtivas.Any(ar => ar.Historico.Any(h => !h.HistoricoRelatoProximoID.HasValue && h.SituacaoValorID == ESituacaoHistoricoRelato.Aguardando_Resposta_Diligência));
+    var podeRealizarAcoes = Model.ProcessoPessoaJuridica.ResponsaveisTecnicoProcessoPessoaJuridica.Any(x => x.SituacaoValorID == ESituacaoResponsavelTecnicoProcessoPessoaJuridica.ATIVO && !x.SolicitacaoPessoaJuridicaItemID.HasValue);
+    var servicoPodeRequererExcepcionalidade = false;//!new[] { EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial, EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial }.Contains((EServicoPessoaJuridica)Model.Solicitacao.ServicoID);
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            @if (EServicoPessoaJuridica.Regularização == (EServicoPessoaJuridica)Model.Solicitacao.ServicoID)
+            {
+                <thead>
+                    <tr>
+                        <th>CPF</th>
+                        <th>Nome</th>
+                        <th>Título</th>
+                        <th>ART de Cargo/Função</th>
+
+                        @if (servicoPodeRequererExcepcionalidade)
+                        {
+                            <th>Requer Excepcionalidade</th>
+                        }
+
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var responsavelTecnicoProcessoPessoaJuridica in Model.ProcessoPessoaJuridica.ResponsaveisTecnicoProcessoPessoaJuridica)
+                    {
+                        var tr_id = string.Format("trAnexosResponsavel{0}", responsavelTecnicoProcessoPessoaJuridica.SolicitacaoPessoaJuridicaItemID);
+                        var stringArt = responsavelTecnicoProcessoPessoaJuridica.NumeroArt;
+
+                        if (!string.IsNullOrWhiteSpace(responsavelTecnicoProcessoPessoaJuridica.NumeroArt))
+                        {
+                            if (responsavelTecnicoProcessoPessoaJuridica.ArtID == null)
+                            {
+                                stringArt += " (ART do sistema legado)";
+                            }
+                            else
+                            {
+                                stringArt += string.Format("{0}", responsavelTecnicoProcessoPessoaJuridica.Art != null && responsavelTecnicoProcessoPessoaJuridica.Art.SituacaoValorID != ESituacaoART.ATIVA ? " (" + responsavelTecnicoProcessoPessoaJuridica.Art.SituacaoValorID.Descricao() + ")" : string.Empty);
+                            }
+                        }
+
+                        <tr>
+                            <td class="text-center">@responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.CpfCnpj.FormatarCPF()</td>
+                            <td>@responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.Nome</td>
+                            <td>@string.Format("{0}", responsavelTecnicoProcessoPessoaJuridica.TituloProfissionalID.HasValue ? responsavelTecnicoProcessoPessoaJuridica.TituloProfissional.ObterDescricaoTitulo(responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.TipoSexoID) : string.Empty)</td>
+                            <td class="text-center">
+                                @if (!responsavelTecnicoProcessoPessoaJuridica.ProfissionalParaExclusao)
+                                {
+                                    @stringArt
+
+                                    if (responsavelTecnicoProcessoPessoaJuridica.SituacaoValorID == ESituacaoResponsavelTecnicoProcessoPessoaJuridica.ATIVO && responsavelTecnicoProcessoPessoaJuridica.Art != null && responsavelTecnicoProcessoPessoaJuridica.Art.PodeSerImpressa)
+                                    {
+                                        <text>&nbsp;</text>
+                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = responsavelTecnicoProcessoPessoaJuridica.ArtID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "modal" }, new { @class = "btn btn-warning btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                                    }
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (servicoPodeRequererExcepcionalidade && !responsavelTecnicoProcessoPessoaJuridica.ProfissionalParaExclusao)
+                                {
+                                    @responsavelTecnicoProcessoPessoaJuridica.RequerExcepcionalidade.SimNao()
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (!responsavelTecnicoProcessoPessoaJuridica.ProfissionalParaExclusao)
+                                {
+                                    <button class="btn btn-default" type="button" data-toggle="collapse" data-placement="top" data-target="#@tr_id" title="Mais informações do Responsável Técnico" aria-expanded="false" aria-controls="@tr_id">
+                                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+
+                        if (!responsavelTecnicoProcessoPessoaJuridica.ProfissionalParaExclusao)
+                        {
+                            <tr class="collapse" id="@tr_id">
+                                <td colspan="@string.Format("{0}", servicoPodeRequererExcepcionalidade ? 6 : 5)">
+                                    <div class="form-group col-md-12">
+                                        @if (servicoPodeRequererExcepcionalidade && responsavelTecnicoProcessoPessoaJuridica.RequerExcepcionalidade && responsavelTecnicoProcessoPessoaJuridica.SolicitacaoExcepcionalidadeID.HasValue)
+                                        {
+                                            <div class="panel panel-default">
+                                                <div class="panel-heading">
+                                                    <h3 class="panel-title">Justificativa Excepcionalidade</h3>
+                                                </div>
+                                                <div class="panel-body">
+                                                    @responsavelTecnicoProcessoPessoaJuridica.SolicitacaoExcepcionalidade.JustificativaExcepcionalidade
+                                                </div>
+                                            </div>
+                                        }
+
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Prolabore/Remuneração</th>
+                                                    <th>Cargo que Desempenha</th>
+                                                    <th>Carga Horária de Trabalho Diária</th>
+                                                    <th>Forma de Contratação</th>
+                                                    <th>Vínculo Empregatício</th>
+                                                    <th>Profissional consta como Responsável Técnico na certidão da empresa do CREA de origem</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="text-right">@string.Format("{0:C}", (responsavelTecnicoProcessoPessoaJuridica.ProlaboreRemuneracao ?? 0))</td>
+                                                    <td>@responsavelTecnicoProcessoPessoaJuridica.CargoDesempenhoValorID.Descricao()</td>
+                                                    <td class="text-center">@responsavelTecnicoProcessoPessoaJuridica.CargaHorariaTrabalhoDiaria</td>
+                                                    <td>@responsavelTecnicoProcessoPessoaJuridica.FormaContratacaoValorID.Descricao()</td>
+                                                    <td>@responsavelTecnicoProcessoPessoaJuridica.VinculoEmpregaticioValorID.Descricao()</td>
+                                                    <td class="text-center">@responsavelTecnicoProcessoPessoaJuridica.ConstaComoResponsavelNaCertidao.SimNao()</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            }
+            else if (EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico == (EServicoPessoaJuridica)Model.Processo.Solicitacao.ServicoID)
+            {
+                <thead>
+                    <tr>
+                        <th>CPF</th>
+                        <th>Nome</th>
+                        <th>Título</th>
+                        <th>ART de Cargo/Função</th>
+                        <th>Situação</th>
+
+                        @if (podeRealizarAcoes && existeRelatoAguardandoRespostaDiligencia)
+                        {
+                            <th>Ações</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var responsavelTecnicoProcessoPessoaJuridica in Model.ProcessoPessoaJuridica.ResponsaveisTecnicoProcessoPessoaJuridica)
+                    {
+                        var registroSemTituloProfissional = !responsavelTecnicoProcessoPessoaJuridica.SolicitacaoPessoaJuridicaItemID.HasValue || !responsavelTecnicoProcessoPessoaJuridica.SolicitacaoPessoaJuridicaItem.TituloProfissionalID.HasValue || !responsavelTecnicoProcessoPessoaJuridica.TituloProfissionalID.HasValue;
+                        var stringArt = responsavelTecnicoProcessoPessoaJuridica.NumeroArt;
+
+                        if (!string.IsNullOrWhiteSpace(responsavelTecnicoProcessoPessoaJuridica.NumeroArt))
+                        {
+                            if (responsavelTecnicoProcessoPessoaJuridica.ArtID == null)
+                            {
+                                stringArt += " (ART do sistema legado)";
+                            }
+                            else
+                            {
+                                stringArt += string.Format("{0}", responsavelTecnicoProcessoPessoaJuridica.Art != null && responsavelTecnicoProcessoPessoaJuridica.Art.SituacaoValorID != ESituacaoART.ATIVA ? " (" + responsavelTecnicoProcessoPessoaJuridica.Art.SituacaoValorID.Descricao() + ")" : string.Empty);
+                            }
+                        }
+
+                        <tr>
+                            <td class="text-center">@responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.CpfCnpj.FormatarCPF()</td>
+                            <td>@responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.Nome</td>
+                            <td class="text-center">
+                                @if (registroSemTituloProfissional && Model.Processo.AreasResponsaveisAtivas.Any(x => x.PodeResponderDiligencia(Model.AreasUsuario, Model.Usuario.GrupoAcessoID == (int)EGrupoAcesso.EXTERNO)) && Model.TemPermissao("ResponderDiligencia") && existeRelatoAguardandoRespostaDiligencia)
+                                {
+                                    if (responsavelTecnicoProcessoPessoaJuridica.SituacaoValorID == ESituacaoResponsavelTecnicoProcessoPessoaJuridica.ATIVO)
+                                    {
+                                        <div class="col-md-10 form-group">
+                                            <select class="form-control select2 ResponsaveisTecnicoProcessoPessoaJuridicaTituloProfissionalID @string.Format("ResponsaveisTecnicoProcessoPessoaJuridicaTituloProfissionalID{0}", responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnicoProcessoPessoaJuridicaID)" data-val="true" data-val-required="Informe o Título!">
+                                                <option value="">SELECIONE</option>
+                                                @if (responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.ObterTitulosParaMontagemDeProcesso().Any())
+                                                {
+                                                    foreach (var t in responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.ObterTitulosParaMontagemDeProcesso())
+                                                    {
+                                                        <option @(responsavelTecnicoProcessoPessoaJuridica.TituloProfissionalID == t.TituloProfissionalID ? " selected='selected' " : "") value="@(t.TituloProfissionalID)">@t.DescricaoTitulo</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2 form-group">
+                                            <button class="btn btn-primary btnSalvarTituloProfissional" value="@responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnicoProcessoPessoaJuridicaID" data-toggle="tooltip" data-placement="top" title="Salvar Título" type="button">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_FLOPPY_DISK.MontarIcone())</button>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    @Html.Raw(string.Format("{0}", responsavelTecnicoProcessoPessoaJuridica.TituloProfissional == null ? string.Empty : (responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.TipoSexoID == ETipoSexo.MASCULINO ? responsavelTecnicoProcessoPessoaJuridica.TituloProfissional.TituloMasculino : responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.TipoSexoID == ETipoSexo.FEMININO ? responsavelTecnicoProcessoPessoaJuridica.TituloProfissional.TituloFeminino : responsavelTecnicoProcessoPessoaJuridica.TituloProfissional.Abreviacao)))
+                                }
+                            </td>
+                            <td class="text-center">@stringArt</td>
+                            <td>@responsavelTecnicoProcessoPessoaJuridica.SituacaoValorID.Descricao()</td>
+
+                            @if (podeRealizarAcoes && existeRelatoAguardandoRespostaDiligencia)
+                            {
+                                <td class="text-center">
+                                    @if (!responsavelTecnicoProcessoPessoaJuridica.SolicitacaoPessoaJuridicaItemID.HasValue && responsavelTecnicoProcessoPessoaJuridica.SituacaoValorID == ESituacaoResponsavelTecnicoProcessoPessoaJuridica.ATIVO && Model.TemPermissao("ResponderDiligencia") && Model.Usuario.EhFuncionarioDoCrea && existeRelatoAguardandoRespostaDiligencia)
+                                    {
+                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirResponsavelTecnico", "Processo", new { id = Model.Solicitacao.SolicitacaoID, responsavelTecnicoProcessoPessoaJuridicaID = responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnicoProcessoPessoaJuridicaID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divInformacoesComplementaresResponsaveisTecnicos", OnSuccess = "onSucessResponsavelTecnico", OnFailure = "error", Confirm = string.Format("Deseja remover o Responsável Técnico {0}?", responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.Nome) }, new { @class = "btn btn-default", title = "Excluir" })
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            }
+            else
+            {
+                <thead>
+                    <tr>
+                        <th>CPF</th>
+                        <th>Nome</th>
+                        <th>Título</th>
+                        <th>ART de Cargo/Função</th>
+
+                        @if (servicoPodeRequererExcepcionalidade)
+                        {
+                            <th>Requer Excepcionalidade</th>
+                        }
+
+                        <th>Situação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var responsavelTecnicoProcessoPessoaJuridica in Model.ProcessoPessoaJuridica.ResponsaveisTecnicoProcessoPessoaJuridica)
+                    {
+                        var id_tr = string.Format("trInformacaoResponsavelTecnico{0}", responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnicoProcessoPessoaJuridicaID);
+                        var stringArt = responsavelTecnicoProcessoPessoaJuridica.NumeroArt;
+
+                        if (!string.IsNullOrWhiteSpace(responsavelTecnicoProcessoPessoaJuridica.NumeroArt))
+                        {
+                            if (responsavelTecnicoProcessoPessoaJuridica.ArtID == null)
+                            {
+                                stringArt += " (ART do sistema legado)";
+                            }
+                            else
+                            {
+                                stringArt += string.Format("{0}", responsavelTecnicoProcessoPessoaJuridica.Art != null && responsavelTecnicoProcessoPessoaJuridica.Art.SituacaoValorID != ESituacaoART.ATIVA ? " (" + responsavelTecnicoProcessoPessoaJuridica.Art.SituacaoValorID.Descricao() + ")" : string.Empty);
+                            }
+                        }
+
+                        <tr>
+                            <td class="text-center">@responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.CpfCnpj.FormatarCPF()</td>
+                            <td>@responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.Nome</td>
+                            <td>@string.Format("{0}", responsavelTecnicoProcessoPessoaJuridica.TituloProfissional != null ? responsavelTecnicoProcessoPessoaJuridica.TituloProfissional.ObterDescricaoTitulo(responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.TipoSexoID) : string.Empty)</td>
+                            <td class="text-center">
+                                @stringArt
+
+                                @if (responsavelTecnicoProcessoPessoaJuridica.SituacaoValorID == ESituacaoResponsavelTecnicoProcessoPessoaJuridica.ATIVO && responsavelTecnicoProcessoPessoaJuridica.Art != null && responsavelTecnicoProcessoPessoaJuridica.Art.PodeSerImpressa)
+                                {
+                                    <text>&nbsp;</text>
+                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = responsavelTecnicoProcessoPessoaJuridica.ArtID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "modal" }, new { @class = "btn btn-warning btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                                }
+                            </td>
+
+                            @if (servicoPodeRequererExcepcionalidade)
+                            {
+                                <td class="text-center">
+                                    @responsavelTecnicoProcessoPessoaJuridica.RequerExcepcionalidade.SimNao()
+                                    @if (responsavelTecnicoProcessoPessoaJuridica.SituacaoValorID == ESituacaoResponsavelTecnicoProcessoPessoaJuridica.ATIVO && responsavelTecnicoProcessoPessoaJuridica.RequerExcepcionalidade && !responsavelTecnicoProcessoPessoaJuridica.SolicitacaoExcepcionalidadeID.HasValue && Model.TemPermissao("VincularExcepcionalidade"))
+                                    {
+                                        <button type="button" class="btn btn-primary btn-sm btnvincularexcepcionalidade" data-toggle="modal" data-target="#informacoes-complementares-excepcionalidades-dialog-modal" data-profissionalid="@responsavelTecnicoProcessoPessoaJuridica.ProfissionalSistemaID" data-responsaveltecnicoprocessopessoajuridicaid="@responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnicoProcessoPessoaJuridicaID" data-empresaid="@responsavelTecnicoProcessoPessoaJuridica.ProcessoPessoaJuridica.Solicitacao.PessoaID">Vincular Excepcionalidade</button>
+                                    }
+                                </td>
+                            }
+
+                            <td>@responsavelTecnicoProcessoPessoaJuridica.SituacaoValorID.Descricao()</td>
+                            <td class="text-center">
+                                <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="#@id_tr" title="Mais informações do Responsável Técnico"
+                                        aria-expanded="false" aria-controls="@id_tr">
+                                    <i class="glyphicon glyphicon-th-list"></i>
+                                </button>
+                                @if (responsavelTecnicoProcessoPessoaJuridica.SituacaoValorID == ESituacaoResponsavelTecnicoProcessoPessoaJuridica.ATIVO && Model.TemPermissao("ResponderDiligencia") && Model.Usuario.EhFuncionarioDoCrea && existeRelatoAguardandoRespostaDiligencia)
+                                {
+                                    <button class="btnsubstituirresponsaveltecnicomodal btn btn-default" data-responsaveltecnicoprocessopessoajuridicaid="@responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnicoProcessoPessoaJuridicaID">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_RETWEET.MontarIcone())</button>
+                                    if (!responsavelTecnicoProcessoPessoaJuridica.SolicitacaoPessoaJuridicaItemID.HasValue && !responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnicoProcessoPessoaJuridicaAnteriorID.HasValue)
+                                    {
+                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirResponsavelTecnico", "Processo", new { id = Model.Solicitacao.SolicitacaoID, responsavelTecnicoProcessoPessoaJuridicaID = responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnicoProcessoPessoaJuridicaID, view = "_ResponsaveisTecnicos" }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divInformacoesComplementaresResponsaveisTecnicos", OnSuccess = "onSucessResponsavelTecnico", Confirm = string.Format("Deseja remover o Responsável Técnico {0}?", responsavelTecnicoProcessoPessoaJuridica.ResponsavelTecnico.Nome) }, new { @class = "btn btn-default", title = "Excluir" })
+                                    }
+                                }
+                            </td>
+                        </tr>
+                        <tr class="collapse" id="@id_tr">
+                            <td colspan="@string.Format(" {0}", servicoPodeRequererExcepcionalidade ? 7 : 6)">
+                                @if (servicoPodeRequererExcepcionalidade && responsavelTecnicoProcessoPessoaJuridica.RequerExcepcionalidade && responsavelTecnicoProcessoPessoaJuridica.SolicitacaoExcepcionalidadeID.HasValue)
+                                {
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading">
+                                            <h3 class="panel-title">Justificativa Excepcionalidade</h3>
+                                        </div>
+                                        <div class="panel-body">
+                                            @responsavelTecnicoProcessoPessoaJuridica.SolicitacaoExcepcionalidade.JustificativaExcepcionalidade
+                                        </div>
+                                    </div>
+                                }
+
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Prolabore/Remuneração</th>
+                                            <th>Cargo que Desempenha</th>
+                                            <th>Carga Horária de Trabalho Diária</th>
+                                            <th>Forma de Contratação</th>
+                                            <th>Vínculo Empregatício</th>
+                                            <th>Profissional consta como Responsável Técnico na certidão da empresa do CREA de origem</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-right">@string.Format("{0:C}", (responsavelTecnicoProcessoPessoaJuridica.ProlaboreRemuneracao ?? 0))</td>
+                                            <td>@responsavelTecnicoProcessoPessoaJuridica.CargoDesempenhoValorID.Descricao()</td>
+                                            <td class="text-center">@responsavelTecnicoProcessoPessoaJuridica.CargaHorariaTrabalhoDiaria</td>
+                                            <td>@responsavelTecnicoProcessoPessoaJuridica.FormaContratacaoValorID.Descricao()</td>
+                                            <td>@responsavelTecnicoProcessoPessoaJuridica.VinculoEmpregaticioValorID.Descricao()</td>
+                                            <td class="text-center">@responsavelTecnicoProcessoPessoaJuridica.ConstaComoResponsavelNaCertidao.SimNao()</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            }
+        </table>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum responsável técnico cadastrado!</strong> </p>
+}

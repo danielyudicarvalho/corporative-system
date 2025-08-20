@@ -1,0 +1,62 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@model Application.ViewModel.DividaAtiva.Visualizar.Interessado.VisualizarDividaAtivaInteressadoViewModel
+
+<div class="page-header">
+    <h3>Visualização de Débitos</h3>
+</div>
+
+@using (Html.BeginForm("VisualizarInteressado", "DividaAtiva", FormMethod.Get))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.LabelFor(model => model.PessoaID, model => model.PessoaID, new { @class = "control-label", @for = "PessoaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.PessoaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.PessoaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="controls">
+                    <input type="submit" value="Selecionar" class="btn btn-primary" />
+                    @Html.BotaoVoltar()
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#PessoaID").select2({
+                language: "pt-BR",
+                minimumInputLength: 3,
+                placeholder: "Digite pelo menos 3 caracteres para pesquisa, Nome ou CPF/CNPJ.",
+                ajax: {
+                    url: window.contentRoot + "DividaAtiva/ObterPessoasSelect2Query",
+                    dataType: 'json',
+                    delay: 500,
+                    data: function (params) {
+                        return {
+                            q: params.term,
+                            page: params.page
+                        };
+                    },
+                    processResults: function (data, page) {
+                        return {
+                            results: data
+                        };
+                    },
+                    cache: true
+                }
+            });
+        });
+    </script>
+}

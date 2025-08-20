@@ -1,0 +1,188 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@model  Application.ViewModel.Atendimento.Solicitacao.PF.SolicitacaoPFViewModel
+
+<div class="page-header">
+    <h3>Solicitação de Serviço Pessoa Física > @string.Format("{0}", ((EServicoPF)Model.ServicoID).Descricao())</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    @using (Html.BeginForm("CancelamentoArt", "SolicitacaoPF", FormMethod.Post, new { id = "formcancelamentoart" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+        @Html.HiddenFor(x => x.Solicitacao.SolicitacaoID)
+
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PF/_Solicitante.cshtml", Model)
+        @Html.Action("ExibirGeDocAjudaPorServico", "ProcedimentoOuManual", new { id = Model.ServicoID })
+
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.MotivoCancelamentoArtValorID, model => model.MotivoCancelamentoArtValorID, new { @for = "MotivoCancelamentoArtValorID", @class = "control-label" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.MotivoCancelamentoArtValorID, model => model.MotivoCancelamentoArtValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.MotivoCancelamentoArtValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        @Html.HiddenFor(model => model.NumeroArt)
+        @Html.ValidationMessageFor(model => model.NumeroArt, string.Empty, new { @class = "text-danger" })
+    }
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <fieldset>
+                <legend>ART</legend>
+                @using (Ajax.BeginForm("PesquisarArtAtivas", "Art", null, new AjaxOptions
+                {
+                    HttpMethod = "Post",
+                    InsertionMode = InsertionMode.Replace,
+                    LoadingElementId = "progress",
+                    UpdateTargetId = "resultadoPesquisa",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    OnSuccess = "SetarValorArt"
+                }, new { id = "formPesquisaArt" }))
+                {
+                    if (Model.EhFuncionarioCrea)
+                    {
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.Label("CPF do Profissional:", new { @for = "CpfProfissional" })
+                                <div class="controls">
+                                    @Html.TextBox("CpfProfissional", string.Empty, new { @class = "form-control", @readonly = "readonly" })
+                                    @Html.ValidationMessage("CpfProfissional", string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.Label("Nome do Profissional:", new { @for = "NomeProfissional" })
+                                <div class="controls">
+                                    @Html.TextBox("NomeProfissional", string.Empty, new { @class = "form-control" })
+                                    @Html.ValidationMessage("NomeProfissional", string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.Label("Número do Registro/Visto do Profissional:", new { @for = "NumeroRegistroVistoProfissional" })
+                                <div class="controls">
+                                    @Html.TextBox("NumeroRegistroVistoProfissional", string.Empty, new { @class = "form-control" })
+                                    @Html.ValidationMessage("NumeroRegistroVistoProfissional", string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            @Html.Label("Número:", new { @for = "Numero" })
+                            <div class="controls">
+                                @Html.TextBox("Numero", string.Empty, new { @class = "form-control", maxlength = 13, style = "text-transform:uppercase;" })
+                                @Html.ValidationMessage("Numero", string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("CPF/CNPJ do Contratante:", new { @for = "CpfCnpjContratante" })
+                            <div class="controls">
+                                @Html.TextBox("CpfCnpjContratante", string.Empty, new { @class = "form-control" })
+                                @Html.ValidationMessage("CpfCnpjContratante", string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Período de Conclusão:")
+                            <div class="controls">
+                                <div class="col-md-5" style="padding-left: 0">
+                                    @Html.TextBox("DataConclusaoInicial", string.Empty, new { @class = "form-control" })
+                                    @Html.ValidationMessage("DataConclusaoInicial", string.Empty, new { @class = "text-danger" })
+                                </div>
+                                <div class="col-md-2">
+                                    <span>até</span>
+                                </div>
+                                <div class="col-md-5">
+                                    @Html.TextBox("DataConclusaoFinal", string.Empty, new { @class = "form-control" })
+                                    @Html.ValidationMessage("DataConclusaoFinal", string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <div class="form-group">
+                                <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                                <input class="btn btn-default" onclick="LimparPesquisaArt()" type="button" value="Limpar Pesquisa" id="limparpesquisaart" />
+                            </div>
+                        </div>
+                    </div>
+                }
+            </fieldset>
+        </div>
+        <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <input type="button" value="Salvar e Avançar" class="btn btn-primary" onclick="$('#formcancelamentoart').submit();" />
+            @Html.ActionLink("Cancelar", "Index", "SolicitacaoPF", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataConclusaoInicial", Url)
+    @Content.Calendario("DataConclusaoFinal", Url)
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#ComRegistroAtestado").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+            $("#CpfProfissional").val("@Model.Solicitacao.Pessoa.CpfCnpj").mask("999.999.999-99");
+            $("#Numero").mask("?9999999999999");
+
+            $(document).on("change", "#CpfCnpjContratante", function () {
+                if (verificaValor(this.value)) {
+                    this.value = this.value.replace(/\D/g, '');
+                    if (this.value.length === 11) {
+                        this.value = FormatarCpf(this.value);
+                    }
+                    else if (this.value.length === 14) {
+                        this.value = FormatarCnpj(this.value);
+                    }
+                }
+            });
+            $(document).on("change", "input[name='NumeroArtPesquisa']", function () {
+                $("#NumeroArt", "#formcancelamentoart").val(this.value);
+                if ($(this).is(":checked")) {
+                    $("input[name='NumeroArtPesquisa']").each(function (index, element) {
+                        if ($("#NumeroArt").val() != $(element).val()) {
+                            $(element).removeAttr("checked");
+                            $(element).parent().removeClass("active");
+                        }
+                    });
+                }
+            });
+
+            if (verificaValor($("#NumeroArt").val()))
+                $("#formPesquisaArt").submit();
+        });
+
+        function LimparPesquisaArt() {
+            $("#NumeroRegistroVistoProfissional").val("");
+            $("#Numero").val("");
+            $("#CpfCnpjContratante").val("");
+            $("#DataConclusaoInicial").val("");
+            $("#DataConclusaoFinal").val("");
+            $("#resultadoPesquisa").empty();
+        }
+        function SetarValorArt() {
+            if (verificaValor($("#NumeroArt").val())) {
+                $("input[name='NumeroArtPesquisa']").each(function (index, element) {
+                    if ($("#NumeroArt").val() == $(element).val()) {
+                        $(element).prop("checked", true);
+                        $(element).parent().addClass("active");
+                    }
+                });
+            }
+        }
+    </script>
+}

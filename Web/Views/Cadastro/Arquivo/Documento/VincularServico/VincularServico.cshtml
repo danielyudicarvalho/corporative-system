@@ -1,0 +1,120 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Documento;
+@using Domain.Logic.ConstantTypes;
+@model VincularServicoDocumentoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Documento - Vincular Serviços</h3>
+    </div>
+</div>
+
+@using (Ajax.BeginForm("VincularServico", "Documento", new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "limparCamposVincularServico",
+    UpdateTargetId = "dvServicos"
+}, new { id = "frmVincularServico" }))
+{
+    @Html.HiddenFor(x => x.DocumentoID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.AreaID, model => model.AreaID, new { @class = "control-label", @for = "AreaInteressadaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.AreaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.AreaID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.ServicoID, model => model.ServicoID, new { @class = "control-label", @for = "ServicoID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.ServicoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control", disabled = true })
+                    @Html.ValidationMessageFor(x => x.ServicoID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <button type="submit" class="btn btn-info">Adicionar Serviço</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12 table-responsive" id="dvServicos">
+            @Html.Partial("~/Views/Cadastro/Arquivo/Documento/VincularServico/_Servicos.cshtml", Model.Documento.Servicos)
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.ActionLink("Cancelar", "Index", "Documento", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#ServicoID").select2({ language: "pt-BR", placeholder: "Informe o Serviço", allowClear: true, data: [] });
+            $("#AreaID").select2({
+                language: "pt-BR",
+                placeholder: "Informe a Área",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: contentRoot + "Documento/Select2QueryArea",
+                    dataType: 'json',
+                    delay: 500,
+                    data: function (params) {
+                        return {
+                            q: params.term,
+                            page: params.page
+                        };
+                    },
+                    processResults: function (data, page) {
+                        return {
+                            results: data
+                        };
+                    },
+                    cache: true
+                }
+            });
+
+            $(document).on("change", "#AreaID", function () {
+                var servico = $("#ServicoID");
+                servico.select2("val", "");
+                servico.attr("disabled", !verificaValor(this.value));
+
+                if (verificaValor(this.value))
+                    obterServicos(this.value);
+                else
+                    $("#ServicoID").select2({ language: "pt-BR", placeholder: "Informe o Serviço", allowClear: true, data: [] });
+            });
+        });
+
+        function obterServicos(areaID) {
+            $.get(contentRoot + "Documento/ObterServicosArea", { areaID: areaID }).success(function (data) {
+                $("#ServicoID").empty().select2({ language: "pt-BR", placeholder: "Informe o Serviço", allowClear: true, data: data }).select2("val", "");
+            });
+        }
+        function limparCamposVincularServico() {
+            $("#AreaID").select2("val", "");
+            atualizarCssAplicarConfiguracaoBotoes();
+        }
+        function atualizarCssAplicarConfiguracaoBotoes() {
+            aplicarCSSModal();
+            $('[data-toggle="tooltip"]').tooltip();
+        }
+    </script>
+}

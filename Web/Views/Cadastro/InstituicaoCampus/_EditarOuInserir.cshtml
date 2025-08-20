@@ -1,0 +1,133 @@
+﻿@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Cadastro.InstituicaoCampus.InstituicaoCampusViewModel
+@{
+    Layout = null;
+}
+
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title">Instituição</h3>
+    </div>
+    <div class="panel-body">
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-3 form-group">
+                    @Html.LabelFor(model => model.Cnpj, model => model.Cnpj, new { @class = "control-label", @for = "Cnpj" })
+                    <div class="controls">
+                        <div class="col-md-8" style="padding-left: 0;">
+                            @Html.TextBoxFor(model => model.Cnpj, new { @class = "form-control" })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.Cnpj, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-5 form-group">
+                    @Html.LabelFor(model => model.NomeInstituicao, model => model.NomeInstituicao, new { @class = "control-label", @for = "NomeInstituicao" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeInstituicao, new { @class = "form-control", maxlength = 200 })
+                        @Html.ValidationMessageFor(model => model.NomeInstituicao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.EmailInstituicao, model => model.EmailInstituicao, new { @class = "control-label", @for = "EmailInstituicao" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.EmailInstituicao, new { @class = "form-control", maxlength = 200 })
+                        @Html.ValidationMessageFor(model => model.EmailInstituicao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title">Campus</h3>
+    </div>
+    <div class="panel-body">
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-8 form-group">
+                    @Html.LabelFor(model => model.Nome, model => model.Nome, new { @class = "control-label", @for = "Nome" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Nome, new { @class = "form-control", maxlength = 100 })
+                        @Html.ValidationMessageFor(model => model.Nome, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Email, model => model.Email, new { @class = "control-label", @for = "Email" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Email, new { @class = "form-control", maxlength = 50 })
+                        @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.UnidadeFederativaID, model => model.UnidadeFederativaID, new { @class = "control-label", @for = "UnidadeFederativaID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.UnidadeFederativaID, model => model.UnidadeFederativaID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.UnidadeFederativaID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.MunicipioID, model => model.MunicipioID, new { @class = "control-label", @for = "MunicipioID" })
+                    <div class="controls divmunicipio">
+                        @Html.DropDownListFor(model => model.MunicipioID, Model.Municipios, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.MunicipioID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="panel panel-default" id="divcursos">
+    <div class="panel-heading">
+        <h3 class="panel-title">Cursos</h3>
+    </div>
+    <div class="panel-body">
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <button data-toggle="modal" data-target="#modalNovoCurso" type="button" class="btn btn-info" id="btnAdicionarCurso" name="btnAdicionarCurso">Adicionar Curso</button>
+                </div>
+                <div class="col-md-12  form-group" id="divcursosadicionados">
+                    @Html.Partial("~/Views/Cadastro/InstituicaoCampus/Curso/_Cursos.cshtml", Model.Cursos)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="panel panel-default" id="divenderecos">
+    <div class="panel-heading">
+        <h3 class="panel-title">Endereços</h3>
+    </div>
+    <div class="panel-body">
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <button data-toggle="modal" data-target="#modalNovoEndereco" type="button" class="btn btn-info" id="btnAdicionarEndereco" name="btnAdicionarEndereco">Adicionar Endereco</button>
+                </div>
+                <div class="col-md-12 form-group" id="divenderecosadicionados">
+                    @Html.Partial("~/Views/Cadastro/InstituicaoCampus/Endereco/_Enderecos.cshtml", Model.Enderecos)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="panel panel-default" id="divtelefones">
+    <div class="panel-heading">
+        <h3 class="panel-title">Telefones</h3>
+    </div>
+    <div class="panel-body">
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Ajax.RawAjaxActionLink("Adicionar Telefone", "CarregarTelefone", "InstituicaoCampus", null, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "modalBodyTelefone", OnFailure = "error" }, new { @class = "btn btn-info", title = "Adicionar Telefone", data_toggle = "tooltip", data_placement = "top" })
+                </div>
+                <div class="col-md-12 form-group" id="divtelefonesadicionados">
+                    @Html.Partial("~/Views/Cadastro/InstituicaoCampus/Telefone/_Telefones.cshtml", Model.Telefones)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

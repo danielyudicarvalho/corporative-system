@@ -1,0 +1,23 @@
+﻿@using Domain.Logic.ConstantTypes.Atendimento;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.RelatoViewModel
+@{
+    Layout = null;
+}
+
+@if (new[] { EServicoPF.Desconto_por_Tempo_de_Registro_no_Sistema_Confea__Crea______35_anos_Masculino_e_30_anos_Feminino______, EServicoPF.Desconto_Portador_de_Doença_Grave_ }.Contains((EServicoPF)Model.ServicoID))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.LabelFor(model => model.RelatoPessoaFisica.DataInicioDesconto, model => model.RelatoPessoaFisica.DataInicioDesconto, new { @class = "control-label", @for = "RelatoPessoaFisica_DataInicioDesconto" })
+                <div class="controls">
+                    <div class="col-md-2" style="padding-left: 0;">
+                        @Html.TextBoxFor(model => model.RelatoPessoaFisica.DataInicioDesconto, new { @class = "form-control" })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.RelatoPessoaFisica.DataInicioDesconto, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+    @Content.Calendario("RelatoPessoaFisica_DataInicioDesconto", Url)
+}

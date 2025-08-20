@@ -1,0 +1,212 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Tarefa.Visualizar.VisualizarTarefaViewModel
+
+@{
+    var labelPrevisaoAtendimento = "primary";
+
+    if (Model.SituacaoValorID == ESituacaoTarefa.ATIVA)
+    {
+        if (Model.DataPrevisaoAtendimento < DateTime.Now)
+        {
+            labelPrevisaoAtendimento = "danger";
+        }
+        else if (Model.DataPrevisaoAtendimento.ToShortDateString() == DateTime.Today.ToShortDateString())
+        {
+            labelPrevisaoAtendimento = "warning";
+        }
+    }
+}
+
+@if (Model != null)
+{
+    using (Html.BeginFiltro("Tarefa", "primary", false, true))
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Origem:")
+                <div class="controls">
+                    @Model.AreaOrigem
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Destino:")
+                <div class="controls">
+                    @Model.AreaDestino
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Serviço:")
+                <div class="controls">
+                    @Model.Servico
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Data de Cadastro:")
+                <div class="controls">
+                    @Model.DataCadastro.DateTimeToStr()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Data de Abertura:")
+                <div class="controls">
+                    @Model.DataAbertura.DateToStr()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Previsão de Atendimento:")
+                <div class="controls">
+                    <span class="label label-@labelPrevisaoAtendimento" style="font-size: 100% !important;">@Model.DataPrevisaoAtendimento.DateTimeToStr()</span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            @if (!string.IsNullOrWhiteSpace(Model.Contato))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.Label("Contato:")
+                    <div class="controls">
+                        @Model.Contato
+                    </div>
+                </div>
+            }
+
+            <div class="col-md-12 form-group">
+                @Html.Label("Solicitação:")
+                <div class="controls">
+                    @Html.Raw(Model.Descricao)
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <ul class="nav nav-tabs" role="tablist">
+                <li role="presentation" class="active"><a href="#historico" aria-controls="historico" role="tab" data-toggle="tab">Histórico das Ocorrências</a></li>
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active" id="historico">
+                    <br />
+                    @if (Model.Anexo != null && Model.Anexo.Anexos.Any())
+                    {
+                        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/Visualizar/_Anexos.cshtml", Model.Anexo)
+                    }
+
+                    @if (Model.Apontamentos.Any())
+                    {
+                        var index = Model.Apontamentos.Count(x => x.SituacaoValorApontamentoID != ESituacao.AGUARDANDO_RESPOSTA);
+                        var primeira = index;
+
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                                    @foreach (var apontamento in Model.Apontamentos.Where(x => x.SituacaoValorApontamentoID != ESituacao.AGUARDANDO_RESPOSTA && x.ApontamentoPaiID == null).OrderByDescending(u => u.DataCadastro))
+                                    {
+                                        if (Model.Apontamentos.Any(x => x.ApontamentoPaiID == apontamento.ApontamentoID))
+                                        {
+                                            var apontamentofilho = Model.Apontamentos.First(x => x.ApontamentoPaiID == apontamento.ApontamentoID);
+
+                                            <div class="panel panel-default">
+                                                <div class="panel-heading" role="tab" id="@("heading" + index)">
+                                                    <a role="button" data-toggle="collapse" data-parent="#accordion" href="@("#collapse" + index)" aria-expanded="true" aria-controls="@("collapse" + index)">
+                                                        Nº @index
+                                                    </a>
+                                                </div>
+                                                <div id="@("collapse" + index)" class="@(index == primeira ? "panel-collapse collapse in" : "panel-collapse collapse")" role="tabpanel" aria-labelledby="@("heading" + index)">
+                                                    <div class="panel-body">
+                                                        <p> <b> Usuário Cadastro:</b> @apontamentofilho.UsuarioCadastro</p>
+
+                                                        @if (apontamentofilho.Usuario != null)
+                                                        {
+                                                            <p> <b>Responsável:</b> @Html.Raw(apontamentofilho.Usuario)</p>
+                                                        }
+
+                                                        <p><b>Situação:</b> @apontamentofilho.SituacaoValorAcaoID.Descricao()</p>
+                                                        <p><b>Data Cadastro:</b> @apontamentofilho.DataCadastro</p>
+
+                                                        @if (!string.IsNullOrWhiteSpace(apontamentofilho.Descricao))
+                                                        {
+                                                            <p><b>Descrição:</b></p>
+                                                            @Html.Raw(apontamentofilho.Descricao)
+                                                        }
+
+                                                        @if (apontamentofilho.ServicoID.HasValue)
+                                                        {
+                                                            <p><b>Serviço:</b> @apontamentofilho.Servico</p>
+                                                        }
+
+                                                        @if (!string.IsNullOrWhiteSpace(apontamentofilho.ServicoAnterior))
+                                                        {
+                                                            <p><b>Serviço Anterior:</b> @apontamentofilho.ServicoAnterior</p>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            index--;
+                                        }
+
+                                        <div class="panel panel-default">
+                                            <div class="panel-heading" role="tab" id="@("heading" + index)">
+                                                <a role="button" data-toggle="collapse" data-parent="#accordion" href="@("#collapse" + index)" aria-expanded="true" aria-controls="@("collapse" + index)">Nº @index</a>
+                                            </div>
+                                            <div id="@("collapse" + index)" class="@(index == primeira ? "panel-collapse collapse in" : "panel-collapse collapse")" role="tabpanel" aria-labelledby="@("heading" + index)">
+                                                <div class="panel-body">
+                                                    <p> <b> Usuário Cadastro:</b> @apontamento.UsuarioCadastro</p>
+
+                                                    @if (apontamento.Usuario != null)
+                                                    {
+                                                        <p> <b>Responsável:</b> @Html.Raw(apontamento.Usuario)</p>
+                                                    }
+
+                                                    <p><b>Situação:</b> @apontamento.SituacaoValorAcaoID.Descricao()</p>
+
+                                                    @if (apontamento.SituacaoValorAcaoID == ESituacaoAcaoApontamento.TRANSFERIDA)
+                                                    {
+                                                        <p><b>Destino:</b> @apontamento.Area</p>
+                                                    }
+
+                                                    <p><b>Data Cadastro:</b> @apontamento.DataCadastro</p>
+
+                                                    @if (!string.IsNullOrWhiteSpace(apontamento.Descricao))
+                                                    {
+                                                        <p><b>Descrição:</b></p>
+                                                        @Html.Raw(apontamento.Descricao)
+                                                    }
+
+                                                    @if (apontamento.ServicoID.HasValue)
+                                                    {
+                                                        <p><b>Serviço:</b> @apontamento.Servico</p>
+                                                    }
+
+                                                    @if (!string.IsNullOrWhiteSpace(apontamento.ServicoAnterior))
+                                                    {
+                                                        <p><b>Serviço Anterior:</b> @apontamento.ServicoAnterior</p>
+                                                    }
+
+                                                    @if (apontamento.Anexo != null && apontamento.Anexo.Anexos.Any())
+                                                    {
+                                                        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/Visualizar/_Anexos.cshtml", apontamento.Anexo)
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        index--;
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Não existe tarefa cadastrada!</strong></p>
+}

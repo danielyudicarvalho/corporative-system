@@ -1,0 +1,81 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.Curriculo.Inserir.CurriculoViewModel
+
+<fieldset>
+    <legend>Curso/Especialização/Pós-Graduação:</legend>
+    @Ajax.ActionLink("Adicionar Curso", "CarregarModalCurso", new { },
+                        new AjaxOptions
+                        {
+                            HttpMethod = "GET",
+                            InsertionMode = InsertionMode.Replace,
+                            OnSuccess = "carregaModal",
+                            OnComplete = "finalizarRequisicaoAjax",
+                            UpdateTargetId = "divModal"
+                        },
+                        new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-info", title = "Clique aqui para adicionar Curso" })
+    <br />
+
+    <div class="row">
+        <div class="col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped" style="margin-top:20px">
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Ano início</th>
+                        <th>Ano Término</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{int indice = 0;}
+                    @if (Model.CursosCurriculo.Any())
+                    {
+                        foreach (var item in Model.CursosCurriculo.OrderBy(x => x.Descricao))
+                        {
+                            <tr>
+                                <td>@item.Descricao</td>
+                                <td>@item.AnoInicio</td>
+                                <td>@item.AnoTermino</td>
+                                <td>
+                                    @*botao excluir*@
+                                    <button class="btn btn-default btnRemoverCurso" id="btnRemoverCurso@(indice)"
+                                            type="button" title="Excluir Curso" data-toggle="tooltip">
+                                        <i class="glyphicon glyphicon-trash"></i>
+                                    </button>
+
+                                    @*para submit*@
+                                    <input id="CursosCurriculo_@(indice)__CursoCurriculoID" name="CursosCurriculo[@(indice)].CursoCurriculoID" type="hidden" value="@Model.CursosCurriculo[indice].CursoCurriculoID">
+                                    <input id="CursosCurriculo_@(indice)__Descricao" name="CursosCurriculo[@(indice)].Descricao" type="hidden" value="@Model.CursosCurriculo[indice].Descricao">
+                                    <input id="CursosCurriculo_@(indice)__AnoInicio" name="CursosCurriculo[@(indice)].AnoInicio" type="hidden" value="@Model.CursosCurriculo[indice].AnoInicio">
+                                    <input id="CursosCurriculo_@(indice)__AnoTermino" name="CursosCurriculo[@(indice)].AnoTermino" type="hidden" value="@Model.CursosCurriculo[indice].AnoTermino">
+
+                                    @*usado no adicionar/excluir (getCursos())*@
+                                    @Html.Hidden("CursoCurriculoGrid", string.Empty, new
+                               {
+                                   CursoCurriculoID = Model.CursosCurriculo[indice].CursoCurriculoID,
+                                   Descricao = Model.CursosCurriculo[indice].Descricao,
+                                   AnoInicio = Model.CursosCurriculo[indice].AnoInicio,
+                                   AnoTermino = Model.CursosCurriculo[indice].AnoTermino,
+
+                               })
+                                    @{indice++;}
+                                </td>
+                            </tr>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <tr>
+                                                <td colspan="4">
+                                                    Nenhum registro cadastrado!
+                                                </td>
+                                            </tr>
+                                        }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</fieldset>

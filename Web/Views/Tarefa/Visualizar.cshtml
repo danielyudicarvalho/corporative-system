@@ -1,0 +1,18 @@
+﻿@using MVC.Helpers;
+@model Application.ViewModel.Tarefa.Visualizar.VisualizarTarefaViewModel
+@Html.AntiForgeryToken()
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualização da Tarefa <strong>@Model.TarefaID</strong></h3>
+    </div>
+</div>
+@{ Html.RenderPartial("~/views/tarefa/_visualizar.cshtml", Model); }
+<div class="row">
+    <div class="col-md-12">
+        @Html.BotaoVoltar()
+    </div>
+</div>
+@section scripts {
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+    <script src="@Url.Content("~/Scripts/Tarefa/Visualizar/Visualizar.js")" type="text/javascript"></script>
+}

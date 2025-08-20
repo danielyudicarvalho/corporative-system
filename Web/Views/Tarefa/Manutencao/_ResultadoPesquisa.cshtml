@@ -1,0 +1,59 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Tarefa.PesquisaTarefaViewModel
+
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Numero da tarefa</th>
+                <th>Origem</th>
+                <th>Destino</th>
+                <th>Serviço</th>
+                <th>Data abertura</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var tarefa in Model.Tarefas)
+            {
+                <tr class="@string.Format("{0}", tarefa.SituacaoValorID == ESituacaoTarefa.ENCERRADA && !tarefa.EncerradaLida ? "info": string.Empty)">
+                    <td class="text-center">@tarefa.TarefaID</td>
+                    <td>@tarefa.AreaOrigem</td>
+                    <td>@tarefa.AreaDestino</td>
+                    <td>@tarefa.Servico</td>
+                    <td class="text-center">@Html.Raw(string.Format("{0} {1}", tarefa.PossuiAnexo ? EIcone.GLYPHICON__GLYPHICON_PAPERCLIP.MontarIcone() : string.Empty, tarefa.DataAbertura.ToShortDateString()))</td>
+                    <td>@tarefa.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = tarefa.TarefaID })
+                        @if (Model.TemPermissao(EOperacao.BAIXAR))
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Tarefa", new { id = tarefa.TarefaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-default" })
+                        }
+
+                        @if (tarefa.SituacaoValorID != ESituacaoTarefa.CANCELADA && tarefa.TotalDeApntamentos == 1)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new { id = tarefa.TarefaID, Model.TarefaID, Model.SituacaoValorID, Model.DataInicial, Model.DataFinal, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar esta tarefa: " + tarefa.TarefaID + "?" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisaTarefa", "Tarefa", new { Model.TarefaID, Model.SituacaoValorID, Model.DataInicial, Model.DataFinal, Model.Descricao, paginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

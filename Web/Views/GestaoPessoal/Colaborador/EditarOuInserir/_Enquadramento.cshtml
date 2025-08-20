@@ -1,0 +1,107 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.GestaoPessoal.Colaborador.EditarOuInserirColaboradorViewModel
+
+@if (Model.EhEdicao && Model.ColaboradorEnquadramentoFuncionalID > 0)
+{
+    var nomeCargo = Model.Cargos.Any() ? Model.Cargos.First().Nome : string.Empty;
+
+    <div id="divEnquadramento">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.CargoID, model => model.CargoID, new { @for = "CargoID" })
+                <div class="controls">
+                    @nomeCargo
+                    @Html.HiddenFor(model => model.CargoID)
+                    @Html.ValidationMessageFor(model => model.CargoID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataInicioEnquadramento, model => model.DataInicioEnquadramento, new { @for = "DataInicioEnquadramento" })
+                <div class="controls">
+                    @Model.DataInicioEnquadramento.DateToStr()
+                    @Html.HiddenFor(model => model.DataInicioEnquadramento)
+                    @Html.ValidationMessageFor(model => model.DataInicioEnquadramento, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+
+            @if (Model.TipoConselhoValorID.HasValue || !string.IsNullOrWhiteSpace(Model.NumeroConselho))
+            {
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.TipoConselhoValorID, model => model.TipoConselhoValorID, new { @for = "TipoConselhoValorID" })
+                    <div class="controls">
+                        @Model.TipoConselhoValorID.Descricao()
+                        @Html.HiddenFor(model => model.TipoConselhoValorID)
+                        @Html.ValidationMessageFor(model => model.TipoConselhoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.NumeroConselho, model => model.NumeroConselho, new { @for = "NumeroConselho" })
+                    <div class="controls">
+                        @Model.NumeroConselho
+                        @Html.HiddenFor(model => model.NumeroConselho)
+                        @Html.ValidationMessageFor(model => model.NumeroConselho, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            }
+
+            <div class="col-md-2 form-group">
+                <label class="label-form">&nbsp;</label>
+                <div class="controls">
+                    @Ajax.RawAjaxActionLink("Remover Enquadramento", "CarregarEnqudramentoEditar", "Colaborador", null, new AjaxOptions { Confirm = "Deseja realmente remover o enquadramento?", HttpMethod = "GET", UpdateTargetId = "divEnquadramento", OnBegin = "iniciarRequisicaoAjax", OnComplete = "onCompleteCarregarEnqudramentoEditar" }, new { @class = "btn btn-info", title = "Remove o enquadramento para que um novo possa ser informado. Somente utilizar se o enquadramento informado possuir informações incorretas.", data_toggle = "tooltip", data_placement = "top" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.CargoID, model => model.CargoID, new { @for = "CargoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.CargoID, new SelectList(Model.Cargos, "CargoID", "Nome", Model.CargoID), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.CargoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.DataInicioEnquadramento, model => model.DataInicioEnquadramento, new { @for = "DataInicioEnquadramento" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.DataInicioEnquadramento, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.DataInicioEnquadramento, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.TipoConselhoValorID, model => model.TipoConselhoValorID, new { @for = "TipoConselhoValorID" })
+            <div class="controls">
+                @if (!Model.EnquadramentoFuncionalExigeInfoConselho)
+                {
+                    @Html.DropDownListFor(model => model.TipoConselhoValorID, new SelectList(Model.TiposConselho, "ValorID", "Descricao", Model.TipoConselhoValorID), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                }
+                else
+                {
+                    @Html.DropDownListFor(model => model.TipoConselhoValorID, new SelectList(Model.TiposConselho, "ValorID", "Descricao", Model.TipoConselhoValorID), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                }
+                @Html.ValidationMessageFor(model => model.TipoConselhoValorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.NumeroConselho, model => model.NumeroConselho, new { @for = "NumeroConselho" })
+            <div class="controls">
+                @if (!Model.EnquadramentoFuncionalExigeInfoConselho)
+                {
+                    @Html.TextBoxFor(model => model.NumeroConselho, new { @class = "form-control", maxlength = 20, @readonly = true })
+                }
+                else
+                {
+                    @Html.TextBoxFor(model => model.NumeroConselho, new { @class = "form-control", maxlength = 20 })
+                }
+
+                @Html.ValidationMessageFor(model => model.NumeroConselho, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+}

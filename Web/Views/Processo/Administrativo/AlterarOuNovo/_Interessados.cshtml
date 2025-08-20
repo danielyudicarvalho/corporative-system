@@ -1,0 +1,50 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model IEnumerable<Application.ViewModel.Processo.Administrativo.NovoAlterar.NovoProcessoAdmInteressadoViewModel>
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>CPF/CNPJ</th>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var indice = Model.ToList().FindIndex(x => x.CpfCnpj == item.CpfCnpj);
+
+                <tr>
+                    <td>@item.CpfCnpj.FormatarIeCpfCnpj()</td>
+                    <td>@item.Nome</td>
+                    <td>@item.Email</td>
+                    <td class="text-center tdInputInteressado">
+                        <button data-msginteressado="@string.Format("Deseja realmente remover o interessado <strong>{0} - {1}</strong>?", item.CpfCnpj.FormatarIeCpfCnpj(), item.Nome)"
+                                data-toggle="tooltip"
+                                data-placement="top"
+                                data-cpfcnpj="@item.CpfCnpj"
+                                title="Excluir Interessado"
+                                class="btnExcluirInteressado btn btn-default"
+                                type="button">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone())
+                        </button>
+
+                        <input type="hidden" name="@string.Format("Interessados[{0}].ProcessoAdmInteressadoID", indice)" id="@string.Format("Interessados_{0}__ProcessoAdmInteressadoID", indice)" value="@item.ProcessoAdmInteressadoID" />
+                        <input type="hidden" name="@string.Format("Interessados[{0}].CpfCnpj", indice)" id="@string.Format("Interessados_{0}__CpfCnpj", indice)" value="@item.CpfCnpj" />
+                        <input type="hidden" name="@string.Format("Interessados[{0}].Nome", indice)" id="@string.Format("Interessados_{0}__Nome", indice)" value="@item.Nome" />
+                        <input type="hidden" name="@string.Format("Interessados[{0}].Email", indice)" id="@string.Format("Interessados_{0}__Email", indice)" value="@item.Email" />
+                        <input type="hidden" name="@string.Format("Interessados[{0}].PessoaID", indice)" id="@string.Format("Interessados_{0}__PessoaID", indice)" value="@item.PessoaID" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

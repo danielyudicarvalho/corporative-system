@@ -1,0 +1,37 @@
+﻿@using Application.ViewModel.Fiscalizacao.Comunicado;
+@using MVC.Helpers;
+@model VisualizarComunicadoFiscalizacaoViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 2px;
+    }
+</style>
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Comunicado Nº @Model.Comunicado.Protocolo.ProtocoloFormatado</h3>
+    </div>
+</div>
+<div id="dadosComunicado">
+    @{Html.RenderPartial("~/Views/Fiscalizacao/Comunicado/Visualizar/_Visualizar.cshtml", Model); }
+</div>
+
+<div id="gerarRelatorio"></div>
+@{ Html.RenderPartial("~/Views/Fiscalizacao/Comunicado/Apontar/_ApontarModal.cshtml", new ApontamentoComunicadoViewModel { ComunicadoFiscalizacaoID = Model.Comunicado.ComunicadoFiscalizacaoID }); }
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Fiscalizacao/Comunicado/Visualizar.js"))
+
+    <script type="text/javascript">
+        function finalizarApontamento() {
+            $("#ObservacaoJustificativaArquivamento").val("");
+            $('#apontamento-modal').modal('hide');
+            $('.accordionfiltro').find(".collapse").collapse('hide');
+        }
+    </script>
+}

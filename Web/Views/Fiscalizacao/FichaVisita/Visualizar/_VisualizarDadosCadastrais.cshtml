@@ -1,0 +1,97 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@model Domain.Logic.Entities.Fiscalizacao.FichaVisita.FichaVisita
+@{
+    Layout = null;
+}
+<br />
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-3">
+            @Html.Label("Usuário de Cadastro:", new { calss = "control-label" })
+            <div class="controls">
+                @Model.UsuarioCadastro.PessoaFisica.Nome
+            </div>
+        </div>
+        <div class="form-group col-md-3">
+            @Html.Label("Data de Cadastro:", new { calss = "control-label" })
+            <div class="controls">
+                @Model.DataCadastro
+            </div>
+        </div>
+        <div class="form-group col-md-3">
+            @Html.Label("Agente Fiscal:", new { calss = "control-label" })
+            <div class="controls">
+                @(Model.FiscalPessoaID.HasValue ? Model.Fiscal.Nome : "")
+            </div>
+        </div>
+        <div class="form-group col-md-3">
+            @Html.Label("Situação:", new { calss = "control-label" })
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+        @if (Model.SituacaoValorID == ESituacaoFichaVisita.ARQUIVADO)
+        {
+            <div class="form-group col-md-3">
+                @Html.Label("Motivo do Arquivamento:", new { calss = "control-label" })
+                <div class="controls">
+                    @Model.MotivoFiscalizacaoArquivamento.Descricao
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                @Html.Label("Justificativa do Arquivamento:", new { calss = "control-label" })
+                <div class="controls">
+                    @Model.JustificativaArquivamento
+                </div>
+            </div>
+        }
+
+    </div>
+    <div class="row">
+        <div class="form-group col-md-3">
+            @Html.Label("Usuário de Atualização:", new { calss = "control-label" })
+            <div class="controls">
+                @(Model.UsuarioAtualizacaoID.HasValue ? Model.UsuarioAtualizacao.PessoaFisica.Nome :"")
+            </div>
+        </div>
+        <div class="form-group col-md-3">
+            @Html.Label("Data de Atualização:", new { calss = "control-label" })
+            <div class="controls">
+                @Model.DataAtualizacao
+            </div>
+        </div>
+    </div>
+    
+    @if(Model.FichaEhMobile())
+    {
+        <div class="row">
+            <div class="col-md-3 form-group">
+                @Html.Label("Nº FV Mobile", new {@class = "control-label"})
+                <div class="controls">
+                    @Model.NumeroFichaVisitaMobile
+                </div>
+            </div>
+            <div class="col-md-3 form-group">
+                @Html.Label("Data de Cadastro Mobile", new {@class = "control-label"})
+                <div class="controls">
+                    @Model.DataCadastroMobile
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                @Html.Label("Usuário de Transmissão:", new {calss = "control-label"})
+                <div class="controls">
+                    @Model.UsuarioTransmissao.PessoaFisica.Nome
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                @Html.Label("Data de Transmissão:", new {calss = "control-label"})
+                <div class="controls">
+                    @Model.DataTransmissao
+                </div>
+            </div>
+        </div>
+    }
+    
+</div>
+

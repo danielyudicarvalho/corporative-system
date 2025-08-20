@@ -1,0 +1,75 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@model Application.ViewModel.SistemaLegado.Art.Manutencao.ConsultaArtSistemaLegadoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Arts.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Número</th>
+
+                @if (!Model.UsuarioLogado.EhProfissionalSistema)
+                {
+                    <th>Profissional</th>
+                }
+
+                <th>Tipo</th>
+                <th>Modelo</th>
+                <th>Sistema</th>
+                <th>Contratante</th>
+                <th>Proprietário</th>
+                <th>Empresa Contratada</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var art in Model.Arts)
+            {
+                <tr>
+                    <td class="text-center" width="10%;">@art.NumeroArt</td>
+
+                    @if (!Model.UsuarioLogado.EhProfissionalSistema)
+                    {
+                        <td>@art.ProfissionalFormatado</td>
+                    }
+
+                    <td>@art.TipoArt.Descricao()</td>
+                    <td>@art.ModeloArt.Descricao()</td>
+                    <td>@art.SistemaID.Descricao()</td>
+                    <td>@art.ContratanteFormatado</td>
+                    <td>@art.ProprietarioFormatado</td>
+                    <td>@art.EmpresaContratadaFormatada</td>
+                    <td>@art.SituacaoAtual.Descricao()</td>
+                    <td class="text-center" width="10%;">
+                        @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = art.ArtID })
+                        }
+                        else
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "VisualizarPorProfissional", "ArtSistemaLegado", new { id = art.ArtID }, null)
+                        }
+
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = art.ArtID })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaArtSistemaLegadoPaginacao", "ArtSistemaLegado", new { Model.CpfProfissional, Model.NomeProfissional, Model.NumeroRegistroVistoProfissional, Model.Numero, Model.CpfCnpjContratante, Model.NomeContratante, Model.CpfCnpjProprietario, Model.NomeProprietario, Model.TipoArtValorID, Model.ModeloArtValorID, Model.SituacaoValorID, Model.SituacaoValorIDPesquisaProfissional, Model.CnpjEmpresaContratada, Model.RazaoSocialEmpresaContratada, Model.SistemaValorID, paginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

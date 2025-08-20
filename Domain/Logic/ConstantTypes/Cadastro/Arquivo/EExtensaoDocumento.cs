@@ -1,0 +1,31 @@
+﻿namespace Domain.Logic.ConstantTypes.Cadastro.Arquivo
+{
+    public enum EExtensaoDocumento
+    {
+        TXT,
+        ZIP,
+        RAR,
+        PDF,
+        P7S,
+        DOC,
+        DOCX,
+        PPT,
+        PPS,
+        XLS,
+        XLSX,
+        JPG,
+        JPEG,
+        GIF,
+        SVG,
+        PNG,
+        BMP,
+        MP3,
+        WAV,
+        MID,
+        AVI,
+        MPG,
+        WMV,
+        MOV,
+        MP4
+    }
+}

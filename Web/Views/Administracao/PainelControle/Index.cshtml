@@ -1,0 +1,132 @@
+﻿@model Application.ViewModel.Administracao.PainelControleViewModel
+
+<style>
+    .fa-check-circle {
+        color: darkgreen;
+    }
+
+    .fa-close {
+        color: darkred;
+    }
+</style>
+<div class="page-header">
+    <h3>Painel de Controle</h3>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <ul class="nav nav-tabs" role="tablist" id="tabServicos">
+                <li role="presentation" class="active"><a href="#servicoscrea" aria-controls="servicoscrea" role="tab" data-toggle="tab">Serviços e-Crea</a></li>
+                <li role="presentation"><a href="#servicosexternos" aria-controls="servicosexternos" role="tab" data-toggle="tab">Serviços Externos</a></li>
+                <li role="presentation"><a href="#servicosiagro" aria-controls="servicosiagro" role="tab" data-toggle="tab">Serviços IAGRO</a></li>
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane active" id="servicoscrea">
+                    @Html.Partial("~/Views/Administracao/PainelControle/_ServicosCrea.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane" id="servicosexternos">
+                    @Html.Partial("~/Views/Administracao/PainelControle/_ServicosExternos.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane" id="servicosiagro">
+                    @Html.Partial("~/Views/Administracao/PainelControle/_ServicosIAGRO.cshtml", Model)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        naoBloquear = true;
+        (function ($, window, document) {
+            $(document).on("click", "#btnVerificaWbsCrea", function () {
+                $(".divprocessamentowbscrea").show("slow");
+                $(".divprocessamentowbscrea").each(function () {
+                    var painelcontrolewbsid = $(this).data("painelcontrolewbsid");
+                    var url = $(this).data("url");
+
+                    verificarStatus("crea", url, painelcontrolewbsid);
+                });
+            });
+            $(document).on("click", "#btnVerificaWbsExterno", function () {
+                $(".divprocessamentowbsexterno").show("slow");
+                $(".divprocessamentowbsexterno").each(function () {
+                    var painelcontrolewbsid = $(this).data("painelcontrolewbsid");
+                    var url = $(this).data("url");
+
+                    verificarStatus("externo", url, painelcontrolewbsid);
+                });
+            });
+            $(document).on("click", "#btnVerificaApiIAGRO", function () {
+                $(".divprocessamentoapiiagro").show("slow");
+                $(".divprocessamentoapiiagro").each(function () {
+                    verificarStatusIAGRO($(this).data("metodo"));
+                });
+            });
+        }(window.jQuery, window, document));
+
+        function verificarStatus(creaOuExterno, url, painelcontrolewbsid) {
+            var icone = $("#" + painelcontrolewbsid + "-iconeprocessamento" + creaOuExterno + " > i");
+            icone.removeClass("fa-spinner fa-pulse");
+            icone.removeClass("fa-check-circle");
+            icone.removeClass("fa-close");
+            icone.addClass("fa-spinner fa-pulse");
+            naoBloquear = true;
+
+            $.ajax({
+                url: contentRoot + "PainelControle/VerificarSeServicoEstaRespondendo",
+                data: { url: url },
+                async: true
+            }).done(function (data) {
+                icone.removeClass("fa-spinner fa-pulse");
+                icone.addClass(data.toLowerCase() === "true" ? "fa-check-circle" : "fa-close");
+            });
+        }
+        function verificarStatusIAGRO(metodo) {
+            var icone = $("#" + metodo + "-iconeprocessamentoiagro > i");
+            icone.removeClass("fa-spinner fa-pulse");
+            icone.removeClass("fa-check-circle");
+            icone.removeClass("fa-close");
+            icone.addClass("fa-spinner fa-pulse");
+
+            if (metodo === "cultura") {
+                $.ajax({
+                    url: contentRoot + "ESaniagro/ObterCulturas",
+                    async: true
+                }).done(function (data) {
+                    icone.removeClass("fa-spinner fa-pulse");
+                    icone.addClass("fa-check-circle");
+                }).fail(function () {
+                    icone.removeClass("fa-spinner fa-pulse");
+                    icone.addClass("fa-close");
+                });
+            }
+            else if (metodo === "praga") {
+                $.ajax({
+                    url: contentRoot + "ESaniagro/ObterDiagnosticos",
+                    data: { culturaID: 1 },
+                    async: true
+                }).done(function (data) {
+                    icone.removeClass("fa-spinner fa-pulse");
+                    icone.addClass("fa-check-circle");
+                }).fail(function () {
+                    icone.removeClass("fa-spinner fa-pulse");
+                    icone.addClass("fa-close");
+                });
+            }
+            else if (metodo === "produto") {
+                $.ajax({
+                    url: contentRoot + "ESaniagro/ObterProdutos",
+                    data: { culturaID: 1, pragaID: 1 },
+                    async: true
+                }).done(function (data) {
+                    icone.removeClass("fa-spinner fa-pulse");
+                    icone.addClass("fa-check-circle");
+                }).fail(function () {
+                    icone.removeClass("fa-spinner fa-pulse");
+                    icone.addClass("fa-close");
+                });
+            }
+        }
+    </script>
+}

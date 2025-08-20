@@ -1,0 +1,152 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Reuniao;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Votacao.Visualizar.VisualizarReuniaoViewModel
+
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.Participantes.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Participante</th>
+                            <th>Ação</th>
+                            <th>Situação Quórum</th>
+                            <th>Data Confirmação Presença</th>
+                            <th class="text-center">
+                                @if (Model.TemPermissao("ParticiparVotacao", "Reuniao"))
+                                {
+                                    if (Model.Participantes.Any(p => p.AcaoValorID == EAcaoParticipanteReuniao.Não_Vota && p.EhEfetivo && p.PodePresidirOuParticiparReuniao))
+                                    {
+                                        <button type="button" class="btn btn-default btnTooltip" id="btnParticiparVotacaoTodos" data-toggle="tooltip" data-placement="top" title="Permitir Votação de Todos" data-mensagemconfirmacao="Deseja realmente que todos os participantes participem da votação?">
+                                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone())
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-default btnTooltip disabled" data-toggle="tooltip" data-placement="top" title="Permitir Votação de Todos">
+                                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone())
+                                        </button>
+                                    }
+
+                                    if (Model.Participantes.Any(p => p.AcaoValorID == EAcaoParticipanteReuniao.Vota && p.PodePresidirOuParticiparReuniao))
+                                    {
+                                        <button type="button" class="btn btn-default btnTooltip" id="btnRemoverParticipacaoTodos" data-toggle="tooltip" data-placement="top" title="Remover Permissão Votação de Todos" data-mensagemconfirmacao="Deseja realmente que todos os participantes sejam removidos da votação?">
+                                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-default btnTooltip disabled" data-toggle="tooltip" data-placement="top" title="Remover Permissão Votação de Todos">
+                                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                                        </button>
+                                    }
+                                }
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var participante in Model.Participantes.OrderBy(c => c.Usuario))
+                        {
+                            <tr>
+                                <td>@Html.Raw(string.Format("{0} - <strong>{1}</strong>{2}", participante.Usuario, participante.Cargo, !string.IsNullOrWhiteSpace(participante.UsuarioEfetivo) ? string.Format("<br /> de <strong>{0}</strong>", participante.UsuarioEfetivo) : string.Empty))</td>
+                                <td class="text-center">@participante.AcaoValorID.Descricao()</td>
+                                <td>@participante.SituacaoQuorumValorID.Descricao()</td>
+                                <td class="text-center">@participante.DataConfirmacaoPresenca.DateTimeToStr()</td>
+                                <td class="text-center">
+                                    <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacoesParticipante{0}", participante.Codigo)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trInformacoesParticipante{0}", participante.Codigo)">
+                                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                                    </button>
+
+                                    @if (Model.TemPermissao("PresidirReuniao", "Reuniao"))
+                                    {
+                                        if (participante.PodePresidirOuParticiparReuniao && participante.AcaoValorID == EAcaoParticipanteReuniao.Não_Vota)
+                                        {
+                                            var btnSubmitPresideReuniao = string.Format("btnSubmitPresideReuniao_{0}", participante.Codigo);
+
+                                            <button type="button" class="btn btn-default btnTooltip btnPresideReuniao" data-toggle="tooltip" data-placement="top" title="Presidir Reunião" data-mensagemconfirmacao="@string.Format("Deseja realmente que <strong>{0}</strong> presida a reunião?", participante.Usuario)" data-idbtnsubmit="@btnSubmitPresideReuniao">
+                                                @Html.Raw(EIcone.fa__fa_gavel.MontarIcone())
+                                            </button>
+
+                                            @Ajax.RawAjaxActionLink(string.Empty, "PresidirReuniao", "Reuniao", new { codigo = Model.Codigo, codigoParticipante = participante.Codigo }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "participantes", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "hide", id = btnSubmitPresideReuniao })
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-default btnTooltip disabled" data-toggle="tooltip" data-placement="top" title="Presidir Reunião">
+                                                @Html.Raw(EIcone.fa__fa_gavel.MontarIcone())
+                                            </button>
+                                        }
+                                    }
+
+                                    @if (Model.TemPermissao("ParticiparVotacao", "Reuniao"))
+                                    {
+                                        if (participante.AcaoValorID == EAcaoParticipanteReuniao.Não_Vota && participante.PodePresidirOuParticiparReuniao)
+                                        {
+                                            var btnSubmitParticiparVotacao = string.Format("btnSubmitParticiparVotacao_{0}", participante.Codigo);
+
+                                            <button type="button" class="btn btn-default btnTooltip btnParticiparVotacao" data-ehefetivo="@participante.EhEfetivo.ToString().ToLower()" data-presidereuniao="@string.Format("{0}", (participante.AcaoValorID == EAcaoParticipanteReuniao.Preside).ToString().ToLower())" data-toggle="tooltip" data-placement="top" title="Permitir Votação" data-mensagemconfirmacao="@string.Format("Deseja realmente que <strong>{0}</strong> participe da votação?", participante.Usuario)" data-idbtnsubmit="@btnSubmitParticiparVotacao">
+                                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone())
+                                            </button>
+
+                                            @Ajax.RawAjaxActionLink(string.Empty, "ParticiparVotacao", "Reuniao", new { codigo = Model.Codigo, codigoParticipante = participante.Codigo, participar = true }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "participantes", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "hide", id = btnSubmitParticiparVotacao })
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-default btnTooltip disabled" data-toggle="tooltip" data-placement="top" title="Permitir Votação">
+                                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone())
+                                            </button>
+                                        }
+
+                                        if (participante.AcaoValorID == EAcaoParticipanteReuniao.Vota && participante.PodePresidirOuParticiparReuniao)
+                                        {
+                                            var btnSubmitRemoverParticipacao = string.Format("btnSubmitRemoverParticipacaoVotacao_{0}", participante.Codigo);
+
+                                            <button type="button" class="btn btn-default btnTooltip btnRemoverParticipacao" data-toggle="tooltip" data-placement="top" data-presidereuniao="@string.Format("{0}", (participante.AcaoValorID == EAcaoParticipanteReuniao.Preside).ToString().ToLower())" title="Remover Permissão Votação" data-mensagemconfirmacao="@string.Format("Deseja realmente que <strong>{0}</strong> seja removido da votação?", participante.Usuario)" data-idbtnsubmit="@btnSubmitRemoverParticipacao">
+                                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                                            </button>
+
+                                            @Ajax.RawAjaxActionLink(string.Empty, "ParticiparVotacao", "Reuniao", new { codigo = Model.Codigo, codigoParticipante = participante.Codigo, participar = false }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "participantes", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "hide", id = btnSubmitRemoverParticipacao })
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-default btnTooltip disabled" data-toggle="tooltip" data-placement="top" title="Remover Permissão Votação">
+                                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                                            </button>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                            <tr class="collapse" id="@string.Format("trInformacoesParticipante{0}", participante.Codigo)">
+                                <td colspan="5">
+                                    <div class="row">
+                                        <div class="col-md-4 form-group">
+                                            @Html.Label("Foi Convocado?")
+                                            <div class="controls">
+                                                @participante.FoiConvocado.SimNao()
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            @Html.Label("Status da Convocação:")
+                                            <div class="controls">
+                                                @participante.TipoConfirmacaoValorID.Descricao()
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <strong>Nenhum particiante cadastrado!</strong>
+        }
+    </div>
+</div>

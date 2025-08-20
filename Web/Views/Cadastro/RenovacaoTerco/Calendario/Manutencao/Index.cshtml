@@ -1,0 +1,56 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.RenovacaoTerco.Calendario.PesquisaCalendarioRenovacaoTercoViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Calendário para Renovação do Terço</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaCalendarioRenovacaoTercoPaginacao", "CalendarioRenovacaoTerco", new { paginaAtual = 1 }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "finalizarRequisicaoAjax" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.ExercicioQuitacaoAnuidade, new { @for = "ExercicioQuitacaoAnuidade" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ExercicioQuitacaoAnuidade, Model.Exercicios, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ExercicioQuitacaoAnuidade, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoOpcaoValorID, new { @for = "TipoOpcaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoOpcaoValorID, model => model.TipoOpcaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoOpcaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="form-group">
+    @Html.PermissaoActionLink("Novo", Model.PermissoesPagina, EOperacao.INCLUIR, null, new { @class = "btn btn-info" })
+    @Html.PermissaoActionLink("Carga de Profissionais", Model.PermissoesPagina, EOperacao.FINALIZAR, null, new { @class = "btn btn-info" })
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+}

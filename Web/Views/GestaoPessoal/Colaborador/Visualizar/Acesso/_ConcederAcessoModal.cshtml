@@ -1,0 +1,63 @@
+﻿@model Application.ViewModel.GestaoPessoal.Colaborador.AcessoColaboradorViewModel
+
+<div id="conceder-acesso-modal" class="modal fade">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Conceder acesso do colaborador </h4>
+            </div>
+            @using (Ajax.BeginForm("ConcederAcesso", "Colaborador", null, new AjaxOptions
+            {
+                InsertionMode = InsertionMode.Replace,
+                HttpMethod = "POST",
+                OnBegin = "iniciarRequisicaoAjax",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnSuccess = "fecharModalAcesso",
+                OnFailure = "error",
+                UpdateTargetId = "acessos"
+            }, new { id = "frmAcessos" }))
+            {
+                @Html.HiddenFor(x => x.ColaboradorID)
+                <div class="modal-body">
+                    <div class="form-group">
+                        
+                        <div class="row">
+                            <div class="col-md-2 form-group">
+                                @Html.LabelFor(model => model.DataInicio, model => model.DataInicio, new { @for = "DataInicio" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataInicio, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-2 form-group">
+                                @Html.LabelFor(model => model.HoraInicio, model => model.HoraInicio, new { @for = "HoraInicio" })
+                                <div class="controls">
+                                    <div class="input-group bootstrap-timepicker timepicker">
+                                        @Html.TextBoxFor(model => model.HoraInicio, new { @class = "form-control" })
+                                        <span class="input-group-addon"><i class="glyphicon glyphicon-time"></i></span>
+                                    </div>
+                                    @Html.ValidationMessageFor(model => model.HoraInicio, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>                            
+                            <div class="col-md-2 form-group">
+                                @Html.LabelFor(model => model.HoraFim, model => model.HoraFim, new { @for = "HoraFim" })
+                                <div class="controls">
+                                    <div class="input-group bootstrap-timepicker timepicker">
+                                        @Html.TextBoxFor(model => model.HoraFim, new { @class = "form-control" })
+                                        <span class="input-group-addon"><i class="glyphicon glyphicon-time"></i></span>
+                                    </div>
+                                    @Html.ValidationMessageFor(model => model.HoraFim, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

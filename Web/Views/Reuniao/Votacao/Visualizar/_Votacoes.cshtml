@@ -1,0 +1,92 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers
+@model Application.ViewModel.Reuniao.Votacao.Visualizar.VisualizarReuniaoViewModel
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.Votacoes.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Dt Início</th>
+                            <th>Favorável</th>
+                            <th>Contrário</th>
+                            <th>Abstenções </th>
+                            <th>Não participou</th>
+                            <th>Resultado</th>
+                            <th>Resultado Final</th>
+                            <th>Dt Fim</th>
+                            <th>Situação</th>
+                            <th class="text-center">
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var votacao in Model.Votacoes.OrderByDescending(x=>x.ReuniaoVotacaoID))
+                        {
+                        <tr>
+                            <td>@votacao.TipoVotacaoValorID.Descricao()</td>
+                            <td class="text-center">@votacao.DataInicio.DateToStr()</td>
+                            <td class="text-center">@votacao.QtdFavoravel</td>
+                            <td class="text-center">@votacao.QtdContrario</td>
+                            <td class="text-center">@votacao.QtdAbstencao</td>
+                            <td class="text-center">@votacao.QtdNaoParticipou</td>
+                            <td class="text-center">@votacao.ResultadoVotacaoValorID.Descricao()</td>
+                            <td class="text-center">@votacao.ResultadoFinalVotacaoValorID.Descricao()</td>
+                            <td class="text-center">@votacao.DataFinal.DateToStr()</td>
+                            <td>@votacao.SituacaoValorID.Descricao()</td>
+                            <td class="text-center">
+
+
+                                @if (Model.TemPermissao("ColocarEmVotacao", "Reuniao"))
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "GerenciarVotacao", "Reuniao", new {id = Model.Codigo, votacao.ReuniaoVotacaoID}, new {@class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Gerenciar Votação"})
+                                }
+                                else
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "VisualizarVotacao", "Reuniao", new {id = Model.Codigo, votacao.ReuniaoVotacaoID}, new {@class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Votação"})
+
+                                }
+
+                                <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacoesVotacao{0}", votacao.ReuniaoVotacaoID)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trInformacoesVotacao{0}", votacao.ReuniaoVotacaoID)">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                                </button>
+                            </td>
+                        </tr>
+                            <tr class="collapse" id="@string.Format("trInformacoesVotacao{0}", votacao.ReuniaoVotacaoID)">
+                                <td colspan="4">
+                                    <div class="row">
+
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 form-group">
+                                            @Html.Label("Cadastro:")
+                                            <div class="controls">
+                                                @votacao.UsuarioCadastro @votacao.DataCadastro
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            @Html.Label("Atualização:")
+                                            <div class="controls">
+                                                @votacao.UsuarioAtualizacao @votacao.DataAtualizacao
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <strong>Nenhuma votação cadastrada!</strong>
+        }
+    </div>
+</div>

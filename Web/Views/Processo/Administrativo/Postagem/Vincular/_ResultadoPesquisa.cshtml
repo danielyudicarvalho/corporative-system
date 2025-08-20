@@ -1,0 +1,78 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.Administrativo.Postagem.Vincular.VincularControlePostagemPesquisaViewModel
+
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Número do Protocolo</th>
+                <th>Intetressado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var processo in Model.Processos)
+            {
+                <tr>
+                    <td>@processo.NumeroProtocoloFormatado</td>
+                    <td>
+                        <div class="panel panel-primary">
+                            <div class="panel-heading">
+                            </div> <div class="panel-body">
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>CPF/CNPJ</th>
+                                            <th>Nome</th>
+                                            <th>Possui Vínculo do Controle de Postagem</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var interessado in processo.Interessados)
+                                        {
+                                            <tr>
+                                                <td class="text-center">@interessado.CpfCnpj.FormatarIeCpfCnpj()</td>
+                                                <td>@interessado.Nome</td>
+                                                <td class="text-center">@interessado.PossuiVinculoControlePostagem.SimNao()</td>
+                                                <td class="text-center">
+                                                    @if (!interessado.PossuiVinculoControlePostagem)
+                                                    {
+                                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone(), "VincularControlePostagem", "ProcessoAdmPostagem", new { id = interessado.ProcessoAdmInteressadoID, Model.NumeroProtocolo, Model.CpfCnpjInteressado, Model.NomeInteressado, Model.ServicoID, Model.AreaAtualID, Model.PaginaAtual } , new AjaxOptions
+                                                        {
+                                                            HttpMethod = "POST",
+                                                            InsertionMode = InsertionMode.Replace,
+                                                            OnBegin = "iniciarRequisicaoAjax",
+                                                            OnComplete = "finalizarRequisicaoAjax",
+                                                            UpdateTargetId = "resultadoPesquisa",
+                                                            Confirm = string.Format("Deseja realmente vincular o interessado {0} ao controle de postagem?", interessado.Nome)
+                                                        }, new { @class = "btn btn-default", title = "Vincular Controle de Postagem", data_toggle = "tooltip", data_placement = "top" })
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaProcessoVincularControlePostagemPaginacao", "ProcessoAdmPostagem", new { Model.NumeroProtocolo, Model.CpfCnpjInteressado, Model.NomeInteressado, Model.ServicoID, Model.AreaAtualID, paginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

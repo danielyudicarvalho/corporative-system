@@ -1,0 +1,229 @@
+﻿@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Financeiro.TitulosReceber.Visualizar.VisualizarTituloFinanceiroViewModel
+
+<style>
+    .popover {
+        min-width: 50%;
+    }
+</style>
+<div class="page-header">
+    <h3>Visualizar Título</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm())
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.Label("Cliente:")
+                <div class="controls">
+                    @Model.Cliente
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Tipo do Título:")
+                <div class="controls">
+                    @Model.TipoTituloValorID.Descricao()
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Grupo Particionamento:")
+                <div class="controls">
+                    @Model.GrupoParticionamento
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.Label("Natureza Financeira:")
+                <div class="controls">
+                    @Model.NaturezaFinanceira
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Conta Contábil Crédito:")
+                <div class="controls">
+                    @Model.CreditoPlanoContasContabil
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Conta Contábil Débito:")
+                <div class="controls">
+                    @Model.DebitoPlanoContasContabil
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.Label("Valor:")
+                <div class="controls">
+                    @Model.Valor.ToString("C")
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Saldo:")
+                <div class="controls">
+                    @Model.Saldo.ToString("C")
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Situação:")
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.Label("Valor do Desconto:")
+                <div class="controls">
+                    @Model.ValorDesconto.ToString("C")
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Valor da Multa:")
+                <div class="controls">
+                    @Model.ValorMulta.ToString("C")
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Valor do Juros:")
+                <div class="controls">
+                    @Model.ValorJuros.ToString("C")
+                </div>
+            </div>
+        </div>
+
+        @if (Model.RestricaoID.HasValue)
+        {
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.Label("Nº Restrição:")
+                    <div class="controls">
+                        @Model.RestricaoID
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.Label("Restrição:")
+                    <div class="controls">
+                        @Model.TipoRestricaoValorID.Descricao()
+                    </div>
+                </div>
+
+            </div>
+        }
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.Label("Observação:")
+                <div class="controls">
+                    @Model.Observacao
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <button id="btnPopoverCriterios" type="button" class="btn btn-default" data-trigger="hover">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone()) Critérios
+                </button>
+                <div id="divcriterios" class="hide">
+                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Ano Referência</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var criterioCobranca in Model.Criterios)
+                            {
+                                <tr>
+                                    <td width="80%">@criterioCobranca.TipoCriterioCobranca</td>
+                                    <td width="20%" class="text-center">@criterioCobranca.AnoReferencia</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    @if (Model.TitulosOrigem.Any())
+                    {
+                        <h3>Títulos de Origem</h3>
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Descrição</th>
+                                    <th>Ano Referência</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var tituloOrigem in Model.TitulosOrigem.OrderByDescending(to => to.Ano))
+                                {
+                                    <tr>
+                                        <td width="80%">@tituloOrigem.TipoCriterioCobranca</td>
+                                        <td width="20%" class="text-center">@tituloOrigem.Ano</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+        <div id="movimentos">
+            @Html.Partial("~/Views/Financeiro/TitulosReceber/_Movimentos.cshtml", Model)
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.Label("Usuário de cadastro:")
+                <div class="controls">
+                    @Model.UsuarioCadastro
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Data de cadastro:")
+                <div class="controls">
+                    @Model.DataCadastro
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Usuário de atualização:")
+                <div class="controls">
+                    @Model.UsuarioAtualizacao
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Data de atualização:")
+                <div class="controls">
+                    @(Model.DataAtualizacao.HasValue ? Model.DataAtualizacao.ToString() : "")
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-6">
+                @Html.BotaoVoltar()
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        $("#btnPopoverCriterios").popover({
+            html: true,
+            placement: "rigth",
+            container: "body",
+            content: function () {
+                return $("#divcriterios").html();
+            }
+        });
+
+        function atualizarMovimentos() {
+            aplicarCSSModal();
+        }
+    </script>
+}

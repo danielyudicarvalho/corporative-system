@@ -1,0 +1,108 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.ProcessoViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.ProcessoPessoaFisica.Titulos.Any())
+{
+    var tipoSexo = Model.Solicitacao.SolicitantePF != null ? Model.Solicitacao.SolicitantePF.TipoSexoID : null;
+    var temInformacaoSolicitante = Model.ProcessoPessoaFisica.Titulos.Any(x => x.SolicitacaoItemRegistroID != null);
+    var temInformacaoModalidadeEnsino = Model.ProcessoPessoaFisica.Titulos.Any(x => x.ModalidadeEnsinoValorID.HasValue);
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Curso</th>
+                    <th>Título</th>
+
+                    @if (temInformacaoModalidadeEnsino)
+                    {
+                        <th>Modalidade</th>
+                    }
+
+                    <th>Tipo do Título</th>
+                    <th>Data Colação/Conclusão</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.ProcessoPessoaFisica.Titulos)
+                {
+                    <tr>
+                        <td>@item.InstituicaoCurso.Curso.Nome</td>
+                        <td>@item.TituloProfissional.ObterDescricaoTitulo(tipoSexo)</td>
+
+                        @if (temInformacaoModalidadeEnsino)
+                        {
+                            <td>@item.ModalidadeEnsinoValorID.Descricao()</td>
+                        }
+
+                        <td>@item.TipoRegistroPessoaFisicaValorID.Descricao()</td>
+                        <td class="text-center">@item.DataColacaoConclusao.DateToStr()</td>
+                        <td>@item.SituacaoValorID.Descricao()</td>
+                        <td width="10%" class="text-center">
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoTitulo{0}", item.TituloProcessoPessoaFisicaID)" title="Expandir Título" aria-expanded="false" aria-controls="@string.Format("trInformacaoTitulo{0}", item.TituloProcessoPessoaFisicaID)">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                            </button>
+
+                            @if (item.SituacaoValorID == ESituacaoTituloProcessoPessoaFisica.ATIVO && (Model.PodeRelatar || (Model.TemPermissao("ResponderDiligencia") && Model.Usuario.EhFuncionarioDoCrea && Model.ExisteRelatoAguardandoRespostaDiligencia)))
+                            {
+                                <button class="btnsubstituirtitulomodal btn btn-default" data-toggle="tooltip" data-placement="top" title="Substituir Título" data-tituloprocessopessoafisicaid="@item.TituloProcessoPessoaFisicaID">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_RETWEET.MontarIcone())</button>
+                            }
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="@string.Format("trInformacaoTitulo{0}", item.TituloProcessoPessoaFisicaID)">
+                        <td colspan="@string.Format("{0}", temInformacaoModalidadeEnsino ? 7 : 6)">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        @if (temInformacaoSolicitante)
+                                        {
+                                            <th>Informação Cedida pelo Solicitante</th>
+                                        }
+
+                                        <th>Instituição</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        @if (temInformacaoSolicitante)
+                                        {
+                                            <td>
+                                                @if (item.SolicitacaoItemRegistro != null)
+                                                {
+                                                    <ul>
+                                                        <li>@string.Format("Instituição: {0}", item.SolicitacaoItemRegistro.InstituicaoCampusID.HasValue ? item.SolicitacaoItemRegistro.InstituicaoCampus.Nome : item.SolicitacaoItemRegistro.DescricaoInstituicao)</li>
+                                                        <li>@string.Format("Curso: {0}", item.SolicitacaoItemRegistro.CursoID.HasValue ? item.SolicitacaoItemRegistro.Curso.Nome : item.SolicitacaoItemRegistro.DescricaoCurso)</li>
+                                                        <li>@string.Format("Título: {0}", item.SolicitacaoItemRegistro.TituloProfissional.ObterDescricaoTitulo(tipoSexo))</li>
+                                                        <li>Data Colação/Conclusão: @item.SolicitacaoItemRegistro.DataColacaoConclusao.ToShortDateString()</li>
+                                                    </ul>
+                                                }
+                                            </td>
+                                        }
+                                        <td>
+                                            <ul>
+                                                <li>Instituição: @item.InstituicaoCurso.InstituicaoCampus.Instituicao.Nome</li>
+                                                <li>Campus: @item.InstituicaoCurso.InstituicaoCampus.Nome</li>
+                                                <li>Município: @item.InstituicaoCurso.InstituicaoCampus.Municipio.Nome</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p><strong>Nenhuma art cadastrada!</strong> </p>
+}

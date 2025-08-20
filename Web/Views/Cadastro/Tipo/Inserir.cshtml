@@ -1,0 +1,36 @@
+﻿@model Application.ViewModel.Cadastro.Valor.TipoViewModel
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Novo Tipo</h3>
+    </div>
+</div>
+@using (Html.BeginForm("Inserir", "Tipo", FormMethod.Post))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoID, model => model.TipoID, new { @for = "TipoID" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.TipoID, new { @class = "form-control", @readonly = "readonly" })
+                    @Html.ValidationMessageFor(model => model.TipoID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Home", false, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+

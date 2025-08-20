@@ -1,0 +1,64 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.AutoInfracao.ApresentarRecurso.ApresentarRecursoProcessoAIViewModel
+
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.TipoRegistroValorID, model => model.TipoRegistroValorID, new { @for = "TipoRegistroValorID" })
+        <div class="controls">
+            @Html.EnumDropDownListFor(model => model.TipoRegistroValorID, model => model.TipoRegistroValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.TipoRegistroValorID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-8 form-group" id="divProfissionalPessoa" @Model.StyleDivProfissional>
+        @Html.LabelFor(model => model.ProfissionalPessoaID, model => model.ProfissionalPessoaID, new { @for = "ProfissionalPessoaID" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.ProfissionalPessoaID, new SelectList(Model.Profissionais, "PessoaID", "Nome"), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.ProfissionalPessoaID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-8 form-group" id="divEmpresaPessoa" @Model.StyleDivEmpresa>
+        @Html.LabelFor(model => model.EmpresaPessoaID, model => model.EmpresaPessoaID, new { @for = "EmpresaPessoaID" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.EmpresaPessoaID, new SelectList(Model.Empresas, "PessoaID", "Nome"), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.EmpresaPessoaID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group divNumeroRegistroUFRegistro" @Model.StyleDivNumeroRegistroUFRegistro>
+        @Html.LabelFor(model => model.NumeroRegistro, model => model.NumeroRegistro, new { @for = "NumeroRegistro" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.NumeroRegistro, new { @class = "form-control", maxlength = 20 })
+            @Html.ValidationMessageFor(model => model.NumeroRegistro, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group divNumeroRegistroUFRegistro" @Model.StyleDivNumeroRegistroUFRegistro>
+        @Html.LabelFor(model => model.UFRegistroID, model => model.UFRegistroID, new { @for = "UFRegistroID" })
+        <div class="controls">
+            @Html.EnumDropDownListFor(model => model.UFRegistroID, model => model.UFRegistroID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.UFRegistroID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row" id="divArtsRrts" @Model.StyleDivArtRrt>
+    <div class="form-group col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title" id="labelArtRrt">@Model.LabelDivArtRrt</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        <button id="btnCarregarModalAdicionarArtRrt" type="button" class="btn btn-info" title="Adicionar Art/Rrt">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone())</button>
+                    </div>
+                    <div class="form-group col-md-12 table-responsive" id="artsrrts">
+                        @if (Model.ArtsRrts.Any())
+                        {
+                            @Html.Partial("~/Views/Processo/AutoInfracao/ApresentarRecurso/_ArtsRrts.cshtml", Model.ArtsRrts)
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

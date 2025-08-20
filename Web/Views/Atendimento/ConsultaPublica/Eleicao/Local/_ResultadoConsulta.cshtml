@@ -1,0 +1,100 @@
+﻿@using Commons.Util
+@model  Application.ViewModel.Eleicao.ConsultaLocalVotacaoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @if (!string.IsNullOrEmpty(Model.Nome))
+        {
+            <div class="form-group col-md-2">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">@Html.LabelFor(x => x.NumeroRegistro)</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.NumeroRegistro
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">@Html.LabelFor(x => x.Rnp)</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.Rnp
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">@Html.LabelFor(x => x.Nome)</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.Nome.ToUpper()
+                    </div>
+                </div>
+            </div>
+
+        }
+        @if (!string.IsNullOrEmpty(Model.Urna))
+        {
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">@Html.LabelFor(x => x.Inspetoria)
+                        
+                        
+                        @if (Model.Inspetoria.Contains("www"))
+                        { 
+                            <a href="@Model.Inspetoria" target="_blank">@Model.Inspetoria </a>
+                        }
+                        else
+                        {
+                            @Model.Inspetoria
+                        }
+                                </h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="col-md-2 form-group">
+                                    @Html.LabelFor(x => x.Urna)
+                                    <div class="controls">
+                                        @Model.Urna
+                                    </div>
+                                </div>
+                                <div class="col-md-2 form-group">
+                                    @Html.LabelFor(x => x.MunicipioEndereco)
+                                    <div class="controls">
+                                        @Model.MunicipioEndereco
+                                    </div>
+                                </div>
+                                <div class="col-md-2 form-group">
+                                    @Html.LabelFor(x => x.TipoVotacaoValorID)
+                                    <div class="controls">
+                                        @Model.TipoVotacaoValorID.Descricao()
+                                    </div>
+                                </div>
+                                <div class="col-md-2 form-group">
+                                    @Html.LabelFor(x => x.Ano)
+                                    <div class="controls">
+                                        @Model.Ano
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        }
+    </div>
+</div>
+
+
+

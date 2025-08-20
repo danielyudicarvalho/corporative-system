@@ -1,0 +1,86 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.Manutencao.Solicitacao.Demonstrativo.ConsultaDemonstrativoDiariaSolicitacaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Beneficiarios.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Beneficiário</th>
+                <th>Ano Referência</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var beneficiario in Model.Beneficiarios)
+            {
+
+
+                foreach (var exercicio in beneficiario.ObterExercicios())
+                {
+
+                    if (Model.AnoReferencia.HasValue && Model.AnoReferencia != exercicio)
+                    {
+                        continue;
+                    }
+
+
+                <tr>
+                    <td>@string.Format("{0} - {1}", beneficiario.Cpf.FormatarCPF(), beneficiario.Nome)</td>
+                    <td class="text-center">@exercicio</td>
+                    <td class="text-center">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirDemonstrativo", "DiariaSolicitacao", new { pessoaFisicaID = beneficiario.PessoaID, anoReferencia = exercicio }, new AjaxOptions
+                   {
+                       HttpMethod = "GET",
+                       InsertionMode = InsertionMode.Replace,
+                       OnBegin = "iniciarRequisicaoAjax",
+                       OnComplete = "finalizarRequisicaoAjax",
+                       UpdateTargetId = "divRelatorio"
+                   }, new { @class = "btn btn-default", title = "Imprimir Demonstrativo", data_toggle = "tooltip", data_placement = "top" })
+
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trDiarias{0}{1}", beneficiario.PessoaID,exercicio)" title="Exibir Diárias" aria-expanded="false" aria-controls="@string.Format("trDiarias{0}{1}", beneficiario.PessoaID,exercicio)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trDiarias{0}{1}", beneficiario.PessoaID,exercicio)">
+                    <td colspan="3">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Protocolo</th>
+                                    <th>Tipo Beneficiário</th>
+                                    <th>Tipo Participação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var solicitacao in beneficiario.DiarisPorExercicio(exercicio))
+                                {
+                                    <tr>
+                                        <td class="text-center">@solicitacao.NumeroProtocoloFormatado</td>
+                                        <td>@solicitacao.TipoBeneficiarioValorID.Descricao()</td>
+                                        <td>@solicitacao.TipoParticipacaoValorID.Descricao()</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                } 
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaDemonstrativoDiariaSolicitacaoPaginacao", "DiariaSolicitacao", new { Model.CPFBeneficiario, Model.NomeBeneficiario, Model.AnoReferencia, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong> Não existem demonstrativos de diária para esta consulta!</strong>
+}

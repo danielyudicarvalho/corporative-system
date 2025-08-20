@@ -1,0 +1,137 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Documento.AutorizacaoParaPagamentoDiariaViewModel
+
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+<div class="page-header">
+    <h3>Informar Autorização para pagamento</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("InformarAutorizacaoPagamento", "DiariaSolicitacao", FormMethod.Post, new { id = "formAutorizacaoPagamento" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    
+    @Html.HiddenFor(model => model.Codigo)
+    @Html.HiddenFor(model => model.DiariaSolicitacaoID)
+    @Html.HiddenFor(model => model.NumeroProtocoloFormatado)
+    @Html.HiddenFor(model => model.PessoaFisica)
+    @Html.HiddenFor(model => model.TipoBeneficiarioValorID)
+    @Html.HiddenFor(model => model.TipoParticipacaoValorID)
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Dados Diária", "primary", false, true))
+            {
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.NumeroProtocoloFormatado)
+                        <div class="controls">
+                            @Model.NumeroProtocoloFormatado
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.PessoaFisica)
+                        <div class="controls">
+                            @Model.PessoaFisica
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.TipoBeneficiarioValorID)
+                        <div class="controls">
+                            @Model.TipoBeneficiarioValorID.Descricao()
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.TipoParticipacaoValorID)
+                        <div class="controls">
+                            @Model.TipoParticipacaoValorID.Descricao()
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "TipoAssinaturaValorID" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control", rows = 10 })
+                @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.TipoAssinaturaValorID, model => model.TipoAssinaturaValorID, new { @for = "TipoAssinaturaValorID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.TipoAssinaturaValorID, model => model.TipoAssinaturaValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.TipoAssinaturaValorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group form-group">
+                @Html.LabelFor(model => model.PrimeiroUsuarioID, model => model.PrimeiroUsuarioID, new { @class = "label-form" })
+                <div class="controls">
+                    @Html.DropDownListFor(x => x.PrimeiroUsuarioID, Model.Usuarios ?? Enumerable.Empty<SelectListItem>(), new { @class = "form-control usuarios" })
+                    @Html.ValidationMessageFor(model => model.PrimeiroUsuarioID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group form-group">
+                @Html.LabelFor(model => model.SegundoUsuarioID, model => model.SegundoUsuarioID, new { @class = "label-form" })
+                <div class="controls">
+                    @Html.DropDownListFor(x => x.SegundoUsuarioID, Model.Usuarios ?? Enumerable.Empty<SelectListItem>(), new { @class = "form-control usuarios" })
+                    @Html.ValidationMessageFor(model => model.SegundoUsuarioID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.RawActionLink("Cancelar", "Visualizar", "DiariaSolicitacao", new { id = Model.Codigo }, new { @class = "btn btn-default" })
+                <button type="submit" class="btn btn-primary">
+                    Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            CKEDITOR.config.readOnly = false;
+            $("#Descricao").ckeditor();
+        });
+
+        $(".usuarios", "#formAutorizacaoPagamento").select2({
+            language: "pt-BR",
+            placeholder: "Pesquise informando o Nome, E-mail ou CPF",
+            allowClear: true,
+            minimumInputLength: 3,
+            ajax: {
+                url: contentRoot + "DiariaSolicitacao/ObterUsuariosLotadosEmAreasAtivasSelect2",
+                dataType: "json",
+                delay: 500,
+                data: function (params) {
+                    return { q: params.term, page: params.page };
+                },
+                processResults: function (data, page) {
+                    return { results: data };
+                },
+                cache: true
+            }
+        });
+    </script>
+
+}

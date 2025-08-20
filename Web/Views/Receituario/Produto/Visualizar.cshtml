@@ -1,0 +1,108 @@
+﻿@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model  Application.ViewModel.Receituario.Produto.VisualizarProdutoComercialViewModel
+
+<div class="page-header">
+    <h3>Visualizar: @Model.ProdutoComercial.Nome</h3>
+</div>
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Nome:", new {@class = "label-form"})
+                <div class="controls">
+                    @Model.ProdutoComercial.Nome
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Número do registro:", new {@class = "label-form"})
+                <div class="controls">
+                    @Model.ProdutoComercial.NumeroRegistro
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Classe Toxicológica:", new {@class = "label-form"})
+                <div class="controls">
+                    @Model.ProdutoComercial.ClasseToxicologica.Nome
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Unidade de medida:", new {@class = "label-form"})
+                <div class="controls">
+                    <ul>
+                        @foreach (var un in Model.ProdutoComercial.Unidades)
+                        {
+                            <li>
+                                @un.Nome
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.Label("Classe Agronômica:", new {@class = "label-form"})
+                <div class="controls">
+                    <ul>
+                        @foreach (var cl in Model.ProdutoComercial.ClasseAgronomicas)
+                        {
+                            <li>
+                                @cl.Nome
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+
+        @if (Model.ProdutoComercial.SituacaoValorID != ESituacao.CANCELADO)
+        {
+            <div class="col-md-12">
+                <button id="btnAssociar" type="button" class="btn btn-info" data-toggle="modal" data-target="#culturaDiagnostico-modal">
+                    Associar Cultura e Diagnóstico
+                </button>
+            </div>
+        }
+        <br/><br/>
+        <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+            @{ Html.RenderPartial("~/Views/Receituario/Produto/_CulturaDiagnostico.cshtml", Model.CulturaDiagnosticoViewModel); }
+        </div>
+    </div>
+    
+    <hr />
+    <div class="row">
+        <div class="col-md-12">
+           
+
+            @Html.ActionLink("Cancelar", "Index", "ProdutoComercial", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+
+@{ Html.RenderPartial("~/Views/Receituario/Produto/_CulturaDiagnosticoModal.cshtml", Model.CulturaDiagnosticoViewModel); }
+
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+    <script type="text/javascript">
+        function limparCampos() {
+            $('#culturaDiagnostico-modal').modal('hide');
+            $('#CodigoCulturaIagroID').select2("val", "");
+            $('#CodigoDiagnosticoIagroID').select2("val", "");
+        }
+    </script>
+}

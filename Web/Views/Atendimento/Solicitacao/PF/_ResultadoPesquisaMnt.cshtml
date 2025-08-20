@@ -1,0 +1,97 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@model Application.ViewModel.Atendimento.Solicitacao.ConsultaSolicitacaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº Protocolo</th>
+                <th>CPF</th>
+                <th>Solicitante</th>
+                <th>Serviço</th>
+                <th>Data Cadastro</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Solicitacoes)
+            {
+                <tr>
+                    <td class="text-center">@string.Format("{0}", item.ProtocoloID != null ? item.Protocolo.ProtocoloFormatado : string.Empty)</td>
+                    <td class="text-center">@item.Pessoa.CpfCnpj.FormatarIeCpfCnpj()</td>
+                    <td>@item.Pessoa.Nome</td>
+                    <td>@item.Servico.Descricao</td>
+                    <td class="text-center">@item.DataCadastro.ToShortDateString()</td>
+                    <td>@item.SituacaoDescricao</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.SolicitacaoID })
+
+                        @if (item.SituacaoValorID == ESituacaoSolicitacao.PENDENTE)
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.SolicitacaoID, servicoid = item.ServicoID })
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new { id = item.SolicitacaoID, Model.Cnpj, Model.NomePessoaJuridica, Model.NomeResponsavel, Model.NumeroProtocolo, Model.DataInicial, Model.DataFinal, Model.ServicoID, Model.SituacaoValorID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar a solicitação do serviço: " + item.Servico.Descricao + "?" })
+                        }
+
+                        @if (item.PodeReceberDocumentacao)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_DUPLICATE, Model.PermissoesPagina, "ReceberDocumento", new { id = item.SolicitacaoID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Receber Documento" })
+                        }
+
+                        @if (item.PodeConferirDocumentacao)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_CHECK, Model.PermissoesPagina, "ConferenciaDocumento", new { id = item.SolicitacaoID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Conferência de Documento" })
+                        }
+
+                        @if (item.PodeReenviarDocumentacao)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_UPLOAD, Model.PermissoesPagina, "ReenviarAnexo", new { id = item.SolicitacaoID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Reenviar Anexos" })
+                        }
+
+                        @if (item.PodeEmitirBoleto)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), Model.PermissoesPagina, EOperacao.LIBERAR, new
+                            {
+                                id = item.SolicitacaoID,
+                                Model.Cpf,
+                                Model.NomePessoaFisica,
+                                Model.NomeResponsavel,
+                                Model.NumeroProtocolo,
+                                Model.DataInicial,
+                                Model.DataFinal,
+                                Model.ServicoID,
+                                Model.SituacaoValorID,
+                                paginaAtual = Model.PaginaAtual
+                            }, new AjaxOptions
+                            {
+                                HttpMethod = "Get",
+                                InsertionMode = InsertionMode.Replace,
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "resultadoPesquisa",
+                                Confirm = "Deseja gerar o Boleto para " + item.Servico.Descricao + "?"
+                            }, new {@class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Gera Boleto"})
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarSolicitacao", "SolicitacaoPF", new { Model.Cpf, Model.NomePessoaFisica, Model.NomeResponsavel, Model.NumeroProtocolo, Model.DataInicial, Model.DataFinal, Model.ServicoID, Model.ComRegistroAtestado, Model.SituacaoValorID, paginaAtual = _ }), "", "Post")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

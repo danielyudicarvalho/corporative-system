@@ -1,0 +1,43 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Administrativa.DividaAtivaAdmFisicaMenuViewModel
+@{
+    var metodoLinkHref = "javascript:void(0)";
+}
+
+<style>
+    .col-lg-3 {
+        width: auto !important;
+        max-width: 25%;
+    }
+</style>
+<div class="col-lg-3" style="height: 500px; max-height: 500px; overflow: auto;">
+    <ul class="nav nav-pills nav-stacked">
+        @foreach (var item in typeof(EPassoDividaAtiva).GetEnumValues())
+        {
+            var url = metodoLinkHref;
+            if (Model.JaCadastrouOpasso(EPassoDividaAtiva.Passo_2________Informações_sobre_o_Processo) || Model.JaCadastrouOpasso(EPassoDividaAtiva.Passo_1________Dados_Cadastrais) && new[]
+            {
+            EPassoDividaAtiva.Passo_1________Dados_Cadastrais,
+            EPassoDividaAtiva.Passo_2________Informações_sobre_o_Processo
+        }.Contains((EPassoDividaAtiva)item))
+            {
+                url = Url.Action(item.ToString().Substring(0, 7).RemoveMascara(), "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID });
+            }
+
+            var css = Model.Passo == (EPassoDividaAtiva)item ? "active" : string.Empty;
+            if (url == metodoLinkHref)
+            {
+                css += " disabled";
+            }
+
+            <li class="@css">
+                <a title="@item.ToString().FormatarNomeEnum()" href="@url">
+                    @item.ToString().FormatarNomeEnum()
+                    @Html.Raw(Model.JaCadastrouOpasso((EPassoDividaAtiva)item) ? EIcone.GLYPHICON__GLYPHICON_OK.MontarIcone() : string.Empty)
+                </a>
+            </li>
+        }
+    </ul>
+</div>

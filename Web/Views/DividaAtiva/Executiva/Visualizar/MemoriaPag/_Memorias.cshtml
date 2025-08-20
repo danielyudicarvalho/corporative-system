@@ -1,0 +1,113 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Executiva.Visualizar.VisualizarDividaAtivaCobrancaExecucaoFiscalViewModel
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.TemPermissao("GerarMemoriaCalculoPagamento", "DividaAtivaExecutiva"))
+        {
+            if (Model.PodeGerarMemoriaCalculoPagamento)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "GerarMemoriaCalculoPagamento", new { id = Model.DividaAtivaCobrancaExecucaoFiscalID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Geração de Cálculo do Valor Devido" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Geração de Cálculo do Valor Devido" data-toggle="tooltip" data-placement="top" onclick="javascript:void(0);">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                </button>
+            }
+        }
+    </div>
+</div>
+
+@if (Model.MemoriasDeCalculoPagamento.Any())
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Usuário</th>
+                        <th>Data de Cadastro</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var memoriaCalculoPagamento in Model.MemoriasDeCalculoPagamento.OrderByDescending(x => x.DataCadastro))
+                    {
+                        <tr>
+                            <td width="20%">@memoriaCalculoPagamento.UsuarioCadastro</td>
+                            <td class="text-center" width="15%">@memoriaCalculoPagamento.DataCadastro</td>
+                            <td>
+                                @using (Html.BeginFiltro("Detalhar", "primary", false, false))
+                                {
+                                    <div class="row">
+                                        <div class="col-md-4 form-group">
+                                            @Html.Label("Memória de Cálculo:")
+                                            <div class="controls">
+                                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirMemoriaCalculo", "DividaAtivaExecutiva", new { id = memoriaCalculoPagamento.MemoriaCalculoFinalID }, new AjaxOptions
+                                                {
+                                                    HttpMethod = "GET",
+                                                    InsertionMode = InsertionMode.Replace,
+                                                    OnBegin = "iniciarRequisicaoAjax",
+                                                    OnComplete = "finalizarRequisicaoAjax",
+                                                    UpdateTargetId = "divModal",
+                                                    OnSuccess = "inicializarComponentes"
+                                                }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Memória de Cálculo" })
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            @Html.Label("Valor Original:")
+                                            <div class="controls">
+                                                @memoriaCalculoPagamento.MemoriaCalculoValorOriginalFinal.ToString("C")
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            @Html.Label("Valor Atualizado:")
+                                            <div class="controls">
+                                                @memoriaCalculoPagamento.ValorAtualizadoSemDesconto.ToString("C")
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 form-group">
+                                            @Html.Label("Valor Desconto:")
+                                            <div class="controls">
+                                                @string.Format("{0:C}", memoriaCalculoPagamento.ValorDesconto ?? 0)
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            @Html.Label("Valor Atualizado Com Desconto:")
+                                            <div class="controls">
+                                                @memoriaCalculoPagamento.MemoriaCalculoValorAtualizadoFinal.ToString("C")
+                                            </div>
+                                        </div>
+                                       
+                                    </div>
+                                    <div class="row">
+                                       
+                                        <div class="col-md-12 form-group">
+                                            @Html.Label("Valor Honorário Sucumbência:")
+                                            <div class="controls">
+                                                @memoriaCalculoPagamento.ObterDescricaoValorHonorairioSucumbencia()
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @Html.Partial("~/Views/DividaAtiva/Executiva/Visualizar/MemoriaPag/_Acompanhamentos.cshtml", memoriaCalculoPagamento)
+                                    @Html.Partial("~/Views/DividaAtiva/Executiva/Visualizar/MemoriaPag/_Descontos.cshtml", memoriaCalculoPagamento)
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Nenhuma memória de cálculo para pagamento cadastrada!</strong></p>
+}

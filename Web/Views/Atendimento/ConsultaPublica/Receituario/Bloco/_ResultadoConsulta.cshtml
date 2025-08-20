@@ -1,0 +1,49 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@model  Application.ViewModel.Receituario.ConsultaPublica.ConsultaPublicaNumeroBlocoReceitaAgronomicaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Numeros.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>N° do Registro/Visto</th>
+                <th>Número de Receita</th>
+                <th>Data Geração</th>
+                <th>Número ART</th>
+                <th>Situação</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var numero in Model.Numeros)
+            {
+                <tr>
+                    <td>@numero.NomeProfissional</td>
+                    <td class="text-center">@numero.NumeroRegistroVisto</td>
+                    <td class="text-center">@numero.NumeroReceitaFormatado</td>
+                    <td class="text-center">@numero.PeriodoEmissao</td>
+                    <td class="text-center">@numero.NumeroArt</td>
+                    <td>@numero.SituacaoValorID.Descricao()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarNumeroBlocoReceitaAgronomica", "ConsultaPublica", new { Model.NumeroReceita, Model.NumeroArt, Model.ValorCaptcha, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".btnTooltip").tooltip();
+        });
+    </script>
+}
+else
+{
+    <div class="alert alert-info">Nenhum número encontrado!</div>
+}

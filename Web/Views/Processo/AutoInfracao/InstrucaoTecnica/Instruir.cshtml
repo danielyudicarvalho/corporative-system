@@ -1,0 +1,80 @@
+﻿@using System.Web.Mvc.Html;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.AutoInfracao.InstruirProcessoAIViewModel
+
+<div class="page-header">
+    <h3>Instrução Técnica Processo Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Instruir", "ProcessoAutoInfracao", FormMethod.Post, new { id = "formInstruirProcessoAI" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+    @Html.HiddenFor(model => model.NumeroProtocoloFormatado)
+    @Html.HiddenFor(model => model.EnviandoParaRelato)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.SituacaoPenalidadeValorID, model => model.SituacaoPenalidadeValorID, new { @for = "SituacaoPenalidadeInstrucaoTecnicaValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.SituacaoPenalidadeValorID, model => model.SituacaoPenalidadeValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.SituacaoPenalidadeValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group" id="divMotivoPenalidade" @Model.StyleDivMotivo>
+                @Html.LabelFor(model => model.MotivoPenalidadeID, model => model.MotivoPenalidadeID, new { @for = "ProcessoMotivoInstrucaoTecnicaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.MotivoPenalidadeID, new SelectList(Model.Motivos, "ProcessoMotivoID", "Descricao"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.MotivoPenalidadeID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row" id="divFundamentacaoSugestaoVoto" @Model.StyleDivFundamentacaoSugestaoVoto>
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Fundamentacao, model => model.Fundamentacao, new { @for = "Fundamentacao" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Fundamentacao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.Fundamentacao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.SugestaoVoto, model => model.SugestaoVoto, new { @for = "SugestaoVoto" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.SugestaoVoto, new { @class = "form-control", rows = 14 })
+                    @Html.ValidationMessageFor(x => x.SugestaoVoto, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group" id="divJustificativaPenalidade" @Model.StyleDivJustificativa>
+                @Html.LabelFor(model => model.JustificativaPenalidade, model => model.JustificativaPenalidade, new { @for = "JustificativaPenalidade" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.JustificativaPenalidade, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.JustificativaPenalidade, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar Como Rascunho" class="btn btn-primary" />
+                    <input type="button" id="btnSalvarEnviandoParaRelato" value="Salvar Enviando Para Relato" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Visualizar", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/ckeditor.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/adapters/jquery.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/configuracao.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Processo/AutoInfracao/Instruir.js"))
+}

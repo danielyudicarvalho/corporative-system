@@ -1,0 +1,66 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.Pessoa.Simplificada.PessoaSimplificadaViewModel
+@{
+    Layout = null;
+}
+
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Endereco.Logradouro, model => model.Endereco.Logradouro)
+        <div class="controls">
+            @Html.TextBoxFor(model => model.Endereco.Logradouro, !string.IsNullOrWhiteSpace(Model.Endereco.Logradouro) ? (object)new { @class = "form-control", @readonly = "readonly" } : new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.Endereco.Logradouro, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Endereco.Numero, model => model.Endereco.Numero)
+        <div class="controls">
+            @Html.TextBoxFor(model => model.Endereco.Numero, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.Endereco.Numero, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Endereco.Bairro, model => model.Endereco.Bairro)
+        <div class="controls">
+            @Html.TextBoxFor(model => model.Endereco.Bairro, !string.IsNullOrWhiteSpace(Model.Endereco.Bairro) ? (object)new { @class = "form-control", @readonly = "readonly" } : new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.Endereco.Bairro, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Endereco.Complemento, model => model.Endereco.Complemento)
+        <div class="controls">
+            @Html.TextBoxFor(model => model.Endereco.Complemento, new { @class = "form-control" })
+        </div>
+    </div>
+
+    @if (Model.Endereco.MunicipioEnderecoID != null)
+    {
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Endereco.MunicipioEnderecoID, model => model.Endereco.MunicipioEnderecoID)
+            <div class="input-group">
+                @Html.TextBoxFor(model => model.Endereco.MunicipioNome, new { @class = "form-control", @readonly = true, ariadescribedby = "basic-addon2" })
+                <span class="input-group-addon" id="basic-addon2">@Model.Endereco.UnidadeFederativaEnderecoID</span>
+                @Html.HiddenFor(model => model.Endereco.MunicipioEnderecoID)
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Endereco.UnidadeFederativaEnderecoID, model => model.Endereco.UnidadeFederativaEnderecoID)
+            <div class="controls">
+                @Html.EnumDropDownListFor(x => x.Endereco.UnidadeFederativaEnderecoID, x => x.Endereco.UnidadeFederativaEnderecoID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group" id="municipio">
+            @Html.LabelFor(model => model.Endereco.MunicipioEnderecoID, model => model.Endereco.MunicipioEnderecoID)
+            <div class="controls">
+                @Html.DropDownListFor(x => x.Endereco.MunicipioEnderecoID, Model.Endereco.Municipios != null ? new SelectList(Model.Endereco.Municipios, "MunicipioID", "Nome") : Enumerable.Empty<SelectListItem>(), "Selecione", new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Endereco.MunicipioEnderecoID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    }
+</div>

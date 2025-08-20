@@ -1,0 +1,41 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model List<Application.ViewModel.Fiscalizacao.DefesaRecurso.ArtRrtDefesaRecursoViewModel>
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                @if (Model.Any(x => x.TipoArtValorID.HasValue))
+                {
+                    <th>Tipo</th>
+                }
+                <th>Número</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+                {
+                <tr>
+                    @if (item.TipoArtValorID.HasValue)
+                    {
+                        <td>@item.TipoArtValorID.Descricao()</td>
+                    }
+                    <td>@item.Numero</td>
+                    <td class="text-center" width="10%">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverArtRrt", "ProcessoAutoInfracao", new { numero = item.Numero }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "artsrrts", OnFailure = "error", Confirm = string.Format("Deseja realmente remover o item n° {0}", item.Numero) }, new { @class = "btn btn-default", title = "Remover" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+

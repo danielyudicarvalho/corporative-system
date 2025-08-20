@@ -1,0 +1,66 @@
+﻿@using MVC.Helpers;
+@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@model Application.ViewModel.Diaria.PrestacaoConta.Conferencia.ConfirmarRefazerPrestacaoContaDiariaViewModel
+
+@using (Ajax.BeginForm("ConfirmarRefazer", "DiariaPrestacaoConta", null, new AjaxOptions
+{
+    HttpMethod = "POST",
+    UpdateTargetId = "resultadoPesquisa",
+    OnSuccess = "fecharModalConfirmarRefazer",
+    OnFailure = "error"
+}, new { id = "frmConfirmarRefazer" }))
+{
+    @Html.HiddenFor(x => x.Id)
+
+    <div class="modal fade" id="modal-confirmar-refazer" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Conferir Prestação de Contas</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.NumeroProtocoloFormatado, model => model.NumeroProtocoloFormatado, new { @for = "NumeroProtocoloFormatado" })
+                                <div class="controls">
+                                    <span id="NumeroProtocoloFormatado"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.Beneficiario, model => model.Beneficiario, new { @for = "Beneficiario" })
+                                <div class="controls">
+                                    <span id="Beneficiario"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Conferencia, model => model.Conferencia, new { @for = "Conferencia" })
+                                <div class="controls">
+                                    @Html.EnumDropDownListFor(model => model.Conferencia, model => model.Conferencia, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.Conferencia, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Observacao, model => model.Observacao, new { @for = "Observacao" })
+                                <div class="controls">
+                                    @Html.TextAreaFor(model => model.Observacao, new { @class = "form-control", rows = 5 })
+                                    @Html.ValidationMessageFor(model => model.Observacao, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

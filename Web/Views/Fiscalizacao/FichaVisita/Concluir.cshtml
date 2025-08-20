@@ -1,0 +1,81 @@
+﻿@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.FichaVisitaViewModel
+
+<style>
+    .accordionfiltro {
+        margin-bottom: 0;
+    }
+</style>
+
+@Html.AntiForgeryToken()
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Confirmação Para Concluir Ficha de Visita Nº <strong>@Model.FichaVisita.FichaVisitaID</strong></h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Concluir", "FichaVisita", FormMethod.Post))
+{
+    <div class="alert alert-info" role="alert">Confira todas as informações da Ficha de Visita antes de concluir!</div>
+    @Html.Hidden("FichaVisitaID", Model.FichaVisita.FichaVisitaID)
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div>
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li role="presentation" class="active"><a href="#AbaFiscal" aria-controls="AbaFiscal" role="tab" data-toggle="tab">Fiscal</a></li>
+                        <li role="presentation"><a href="#AbaProprietario" aria-controls="AbaProprietario" role="tab" data-toggle="tab">Dados do Proprietário</a></li>
+                        <li role="presentation"><a href="#AbaContratante" aria-controls="AbaContratante" role="tab" data-toggle="tab">Dados do Contratante</a></li>
+                        <li role="presentation"><a href="#AbaObraServico" aria-controls="AbaObraServico" role="tab" data-toggle="tab">Dados da Obra/Serviço</a></li>
+                        <li role="presentation"><a href="#AbaAnexos" aria-controls="AbaAnexos" role="tab" data-toggle="tab">Anexos</a></li>
+                        <li role="presentation"><a href="#AbaResponsavel" aria-controls="AbaResponsavel" role="tab" data-toggle="tab">Responsável</a></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div role="tabpanel" class="tab-pane fade in active" id="AbaFiscal">
+                            @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_Fiscal.cshtml", Model.FichaVisita)
+                        </div>
+                        <div role="tabpanel" class="tab-pane fade in" id="AbaProprietario">
+                            @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_Proprietario.cshtml", Model.FichaVisita)
+                        </div>
+                        <div role="tabpanel" class="tab-pane fade in" id="AbaContratante">
+                            @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_Contratante.cshtml", Model.FichaVisita)
+                        </div>
+                        <div role="tabpanel" class="tab-pane fade in" id="AbaObraServico">
+                            @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_DadosObraServico.cshtml", Model.FichaVisita)
+                        </div>
+                        <div role="tabpanel" class="tab-pane fade in" id="AbaAnexos">
+                            @if (Model.AnexoViewModel != null && Model.AnexoViewModel.Anexos.Any())
+                            {
+                                <br />
+                                @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", Model.AnexoViewModel)
+                            }
+                        </div>
+                        <div role="tabpanel" class="tab-pane fade in" id="AbaResponsavel">
+                            @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_Responsaveis.cshtml", Model)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <input type="submit" value="Concluir FV" class="btn btn-primary" />
+                @Html.ActionLink("Voltar", "Fiscal", "FichaVisita", new { id = Model.FichaVisita.FichaVisitaID }, new { @class = "btn btn-default" })
+                @Html.ActionLink("Cancelar", "Index", "FichaVisita", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+
+    <script type="text/javascript">
+        CKEDITOR.config.readOnly = true;
+
+        $("#Observacao").ckeditor();
+    </script>
+}

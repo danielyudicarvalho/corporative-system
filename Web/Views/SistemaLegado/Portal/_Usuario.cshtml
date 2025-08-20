@@ -1,0 +1,33 @@
+﻿
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers
+@model Application.ViewModel.SistemaLegado.Portal.UsuarioPortalLegadoViewModel
+@Html.Action("ApresentarMensagem", "Home")
+<div class="col-md-4 form-group">
+    @Html.LabelFor(model => model.NomeUsuario, model => model.NomeUsuario)
+    <div class="controls">
+        @Model.NomeUsuario
+    </div>
+</div>
+<div class="col-md-4 form-group">
+    @Html.LabelFor(model => model.Senha, model => model.Senha)
+    <div class="controls">
+        @Model.SenhaExibicao
+    </div>
+
+    @Ajax.PermissaoAjaxActionLink("Alterar Senha",Model.PermissoesPagina,"AlterarSenha",null,
+        new AjaxOptions
+        {
+            HttpMethod = "GET",
+            InsertionMode = InsertionMode.Replace,
+            LoadingElementId = "progress",
+            UpdateTargetId = "dvUsuario",
+            OnBegin = "iniciarRequisicaoAjax",
+            OnComplete = "finalizarRequisicaoAjax",
+            OnSuccess = "fianlizarAtivacao",
+            Confirm = "Deseja alterar sua senha do Sistema Legado?"
+        },new { @class="btn btn-info"})
+   
+</div>
+
+

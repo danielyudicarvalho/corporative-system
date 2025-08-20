@@ -1,0 +1,39 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.DividaAtiva.Administrativa.Passo2.DividaAtivaFisicaPasso2ViewModel
+<div class="col-md-12 form-group">
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            <h3 class="panel-title">Endereço Autuado</h3>
+        </div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CadastrarCaixaPostal, model => model.CadastrarCaixaPostal, new { @for = "CadastrarCaixaPostal" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.CadastrarCaixaPostal, new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="col-md-8 form-group">
+                    @Html.LabelFor(model => model.EnderecoAutuado.Cep, model => model.EnderecoAutuado.Cep, new { @for = "EnderecoAutuado_Cep" })
+                    <div class="controls form-inline">
+                        @Html.TextBoxFor(model => model.EnderecoAutuado.Cep, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.EnderecoAutuado.Cep, string.Empty, new { @class = "text-danger" })
+                        <input id="btnPesquisarCep" type="button" name="btnPesquisarCep" value="Pesquisar" class="btn btn-info" />
+                        <button id="btnLiberarCep" type="button" name="btnLiberarCep" class="btn hide">Liberar pesquisa</button>
+                        <a href="http://www.buscacep.correios.com.br/sistemas/buscacep/" target="_blank">Não sei meu CEP</a>
+                        <button id="btnInserirEndereco" data-toggle="modal" data-target="#endereco-dialog-modal" class="btn btn-info" type="button">
+                            Copiar Endereço e-Crea @Html.Raw(EIcone.GLYPHICON__GLYPHICON_COPY.MontarIcone())
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="dvEndereco">
+                @if (Model.EnderecoAutuado != null && !string.IsNullOrWhiteSpace(Model.EnderecoAutuado.Cep))
+                {
+                    Html.RenderPartial("~/Views/DividaAtiva/Administrativa/Passo2/Endereco/_Endereco.cshtml", Model);
+                }
+            </div>
+        </div>
+    </div>
+</div>

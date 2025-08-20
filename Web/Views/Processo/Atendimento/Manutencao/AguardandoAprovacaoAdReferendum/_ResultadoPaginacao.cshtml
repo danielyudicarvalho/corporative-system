@@ -1,0 +1,112 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@model Application.ViewModel.Processo.Atendimento.Manutencao.ConsultaProcessoAtendimentoViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº Proc.</th>
+                <th>CPF/CNPJ</th>
+                <th>Nome</th>
+                <th>Serviço</th>
+                <th>Data Processo</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var processo in Model.Processos)
+            {
+                var areasResponsaveisAtivasValidas = processo.AreasResponsaveisAtivas.Where(area => area.UltimoHistorico != null && area.PodeAprovarAdReferendum);
+
+                <tr>
+                    <td width="9%">@processo.NumeroProtocoloFormatado</td>
+                    <td>@processo.CpfCnpjInteressado.FormatarIeCpfCnpj()</td>
+                    <td width="20%">@processo.NomeInteressado</td>
+                    <td width="20%">@processo.DescricaoServico</td>
+                    <td>@processo.DataCadastro.ToShortDateString()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = processo.ProcessoID })
+
+                        @if (areasResponsaveisAtivasValidas.Any())
+                        {
+                            if (areasResponsaveisAtivasValidas.Count() > 1)
+                            {
+                                <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoPorArea{0}", processo.ProcessoID)" title="Expandir Relatos" aria-expanded="false" aria-controls="@string.Format("trInformacaoPorArea{0}", processo.ProcessoID)">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                                </button>
+                            }
+                            else
+                            {
+                                var areaResponsavel = areasResponsaveisAtivasValidas.First();
+                                if (areaResponsavel.PodeAprovarAdReferendumPorUsuarioLogado(Model.UsuarioLogado))
+                                {
+                                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone(), Model.PermissoesPagina, "AprovacaoAdReferendum", new { id = processo.ProcessoID, areaResponsavelProcessoID = areaResponsavel.AreaResponsavelProcessoID }, null)
+                                }
+                            }
+                        }
+                    </td>
+                </tr>
+
+                if (areasResponsaveisAtivasValidas.Any() && areasResponsaveisAtivasValidas.Count() > 1)
+                {
+                    <tr class="collapse" id="@string.Format("trInformacaoPorArea{0}", processo.ProcessoID)">
+                        <td colspan="7">
+                            @if (areasResponsaveisAtivasValidas.Any())
+                            {
+                                using (Html.BeginFiltro("Relatos", "default", false, true))
+                                {
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <td><strong>Câmara</strong></td>
+                                                <td><strong>Situação</strong></td>
+                                                <th><strong>Ações</strong></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var areaResponsavel in areasResponsaveisAtivasValidas)
+                                            {
+                                                <tr>
+                                                    <td>@areaResponsavel.ObterDescricaoArea()</td>
+                                                    <td>@areaResponsavel.UltimoHistorico.SituacaoValorID.Descricao()</td>
+                                                    <td align="center">
+                                                        @if (areaResponsavel.PodeAprovarAdReferendumPorUsuarioLogado(Model.UsuarioLogado))
+                                                        {
+                                                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone(), Model.PermissoesPagina, "AprovacaoAdReferendum", new { id = processo.ProcessoID, areaResponsavelProcessoID = areaResponsavel.AreaResponsavelProcessoID }, null)
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaProcessoAguardandoAprovacaoAdReferendumPaginacao", "Processo", new { Model.CpfCnpj, Model.NomeSolicitante, Model.NumeroProtocoloProcesso, Model.ServicoID, paginaAtual = _ }), string.Empty, "Post")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

@@ -1,0 +1,88 @@
+﻿@model Application.ViewModel.Administracao.PessoaArea.PessoaAreaViewModel
+
+<div id="pessoa-area-modal" class="modal fade">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Associar pessoa a área</h4>
+            </div>
+            @using (Ajax.BeginForm("Associar", "PessoaArea", null, new AjaxOptions
+            {
+                InsertionMode = InsertionMode.Replace,
+                HttpMethod = "POST",
+                OnBegin = "iniciarRequisicaoAjax",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnSuccess = "fecharModal",
+                OnFailure = "error",
+                UpdateTargetId = "resultadoPesquisa"
+            }, new { id = "frmPessoaArea" }))
+            {
+                @Html.HiddenFor(x => x.PessoaID)
+                @Html.HiddenFor(x => x.PessoaAreaID)
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(x => x.AreaID, x => x.AreaID)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.AreaID, Model.Areas ?? Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.AreaID, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(x => x.CargoID, x => x.CargoID)
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.CargoID, Model.Cargos ?? Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.CargoID, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.DataInicio, model => model.DataInicio)
+                                    <div class="controls">
+                                        @Html.EditorFor(model => model.DataInicio, new { htmlAttributes = new { @class = "form-control" } })
+                                        @Html.ValidationMessageFor(model => model.DataInicio, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            @if (Model.PessoaAreaID > 0)
+                            {
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.DataFinal, model => model.DataFinal)
+                                        <div class="controls">
+                                            @Html.EditorFor(model => model.DataFinal, new { htmlAttributes = new { @class = "form-control" } })
+                                            @Html.ValidationMessageFor(model => model.DataFinal, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.DataPrevisaoTermino, model => model.DataPrevisaoTermino)
+                                    <div class="controls">
+                                        @Html.EditorFor(model => model.DataPrevisaoTermino, new { htmlAttributes = new { @class = "form-control" } })
+                                        @Html.ValidationMessageFor(model => model.DataPrevisaoTermino, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

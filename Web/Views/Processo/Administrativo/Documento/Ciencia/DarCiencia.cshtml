@@ -1,0 +1,100 @@
+﻿@model Application.ViewModel.Processo.Administrativo.Documento.Ciencia.CienciaDocumentoProcessoAdmViewModel
+
+<style>
+    .btn-xs, .btn-group-xs > .btn {
+        padding: 0.5px 2px !important;
+        font-size: 8px !important;
+    }
+</style>
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Ciência a Documento</h3>
+    </div>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row-fluid">
+    <div class="row">
+        @if (!Model.Ciencias.Any() && (Model.ConsultaCienciaJaRealizada == null || !Model.ConsultaCienciaJaRealizada.CienciasJaRealizadas.Any()))
+        {
+            <div class="form-group col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-body">Atenção</div>
+                    <div class="panel-footer">Nenhum documento pendente de ciência para você ou para a sua área!</div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="form-group col-md-12">
+                <ul class="nav nav-tabs" role="tablist">
+                    @if (Model.Ciencias.Any(c => c.UsuarioNotificadoID.HasValue))
+                    {
+                        <li role="presentation" class="active"><a href="#porusuario" aria-controls="porusuario" role="tab" data-toggle="tab">Ciência Por Usuário</a></li>
+                    }
+
+                    @if (Model.Ciencias.Any(c => c.AreaNotificadaID.HasValue))
+                    {
+                        <li role="presentation" class="@string.Format("{0}", Model.Ciencias.Any(c => c.UsuarioNotificadoID.HasValue) ? string.Empty : "active")"><a href="#porareas" aria-controls="porareas" role="tab" data-toggle="tab">Ciência Por Área</a></li>
+                    }
+
+                    @if (Model.ConsultaCienciaJaRealizada.CienciasJaRealizadas.Any())
+                    {
+                        <li role="presentation" class="@string.Format("{0}", Model.Ciencias.Any(c => c.UsuarioNotificadoID.HasValue || c.AreaNotificadaID.HasValue) ? string.Empty : "active")"><a href="#jarealizadas" aria-controls="jarealizadas" role="tab" data-toggle="tab">Ciência Já Realizada</a></li>
+                    }
+                </ul>
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane @string.Format("{0}", Model.Ciencias.Any(c => c.UsuarioNotificadoID.HasValue) ? "active" : string.Empty)" id="porusuario">
+                        @Html.Partial("~/Views/Processo/Administrativo/Documento/Ciencia/_DarCienciaPorUsuario.cshtml", Model)
+                    </div>
+                    <div role="tabpanel" class="tab-pane @string.Format("{0}", !Model.Ciencias.Any() || Model.Ciencias.Any(c => c.UsuarioNotificadoID.HasValue) ? string.Empty : "active")" id="porareas">
+                        @Html.Partial("~/Views/Processo/Administrativo/Documento/Ciencia/_DarCienciaPorArea.cshtml", Model)
+                    </div>
+
+                    @if (Model.ConsultaCienciaJaRealizada.CienciasJaRealizadas.Any())
+                    {
+                        <div role="tabpanel" class="tab-pane @string.Format("{0}", Model.Ciencias.Any(c => c.UsuarioNotificadoID.HasValue || c.AreaNotificadaID.HasValue) ? string.Empty : "active")" id="jarealizadas">
+                            @Html.Partial("~/Views/Processo/Administrativo/Documento/Ciencia/_CienciaJaRealizada.cshtml", Model)
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div id="dvDocumentos"></div>
+@Html.Partial("~/Views/Processo/Administrativo/Documento/_VisualizarDocumentoModal.cshtml")
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $(document).on("click", ".visualizarDocumento", function (e) {
+                e.preventDefault();
+                $("#tituloDocumento").text($(this).data("documento-titulo"));
+                $("#textoDocumento").empty().append($(this).data("documento-texto"));
+
+                $("#modal-visualizar-documento").modal("show");
+            });
+            $(document).on("change", "input[name='TodosOsDocumentosPorUsuario']", function () {
+                if ($("input[name='TodosOsDocumentosPorUsuario']:checked").length > 0) {
+                    $("input[name='CienciasPorUsuario']").prop("checked", true);
+                    $("input[name='CienciasPorUsuario']").parent().addClass("active");
+                } else {
+                    $("input[name='CienciasPorUsuario']").prop("checked", false);
+                    $("input[name='CienciasPorUsuario']").parent().removeClass("active");
+                }
+            });
+            $(document).on("change", "input[name='TodosOsDocumentosPorAreas']", function () {
+                if ($("input[name='TodosOsDocumentosPorAreas']:checked").length > 0) {
+                    $("input[name='CienciasPorAreas']").prop("checked", true);
+                    $("input[name='CienciasPorAreas']").parent().addClass("active");
+                } else {
+                    $("input[name='CienciasPorAreas']").prop("checked", false);
+                    $("input[name='CienciasPorAreas']").parent().removeClass("active");
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,80 @@
+﻿namespace Application.Interfaces.Modules.Processo.AutoInfracao
+{
+    using Architecture;
+    using Domain.Architecture;
+    using Domain.Logic.ConstantTypes;
+    using Domain.Logic.Entities;
+    using Domain.Logic.Entities.Autenticacao;
+    using Domain.Logic.Entities.Processo.AutoInfracao;
+    using System;
+    using System.Collections.Generic;
+    using ViewModel.Financeiro.Boleto;
+    using ViewModel.Processo;
+    using ViewModel.Processo.AutoInfracao;
+    using ViewModel.Processo.AutoInfracao.ApresentarRecurso;
+    using ViewModel.Processo.AutoInfracao.Confissao;
+    using ViewModel.Processo.AutoInfracao.Distribuir;
+    using ViewModel.Processo.AutoInfracao.Distribuir.Parecer;
+    using ViewModel.Processo.AutoInfracao.Julgamento;
+    using ViewModel.Processo.AutoInfracao.Julgamento.Decicao;
+    using ViewModel.Processo.AutoInfracao.Novo;
+    using ViewModel.Processo.AutoInfracao.Relatorio;
+    using ViewModel.Processo.AutoInfracao.Visualizar;
+
+    public interface IProcessoAutoInfracaoApplication : IBaseApplication<ProcessoAutoInfracao>
+    {
+        void Novo(NovoProcessoAutoInfracaoViewModel viewModel, UsuarioLogado usuarioLogado);
+        ProcessoAutoInfracaoViewModel ObterParaInformarJulgamento(int processoAutoInfracaoID);
+        InformarJulgamentoProcessoAIViewModel InformarJulgamento(InformarJulgamentoProcessoAIViewModel viewModel, string nomeBanco, UsuarioLogado usuarioLogado);
+        VisualizarProcessoAutoInfracaoViewModel ObterParaVisualizar(int processoAutoInfracaoID);
+        VisualizarProcessoAutoInfracaoViewModel ObterParaVisualizarPorAutuado(int processoAutoInfracaoID, UsuarioLogado usuarioLogado);
+        AtualizarSituacaoProcessoAIViewModel AtualizarSituacao(AtualizarSituacaoProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        AlterarTipoProcessoAIViewModel AlterarTipoProcesso(AlterarTipoProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        ConfissaoDividaProcessoAIViewModel ObterParaInformarConfissaoDivida(int processoAutoInfracaoID);
+        ConfissaoDividaProcessoAIViewModel ObterParaSolicitarAssinaturaConfissaoDivida(int processoAutoInfracaoID);
+        BoletoViewModel ObterBoletoAutuadoPorNossoNumero(int numeroParcela, string nossoNumero, int processoAutoInfracaoID);
+        ConfissaoDividaProcessoAIViewModel NovaConfissao(ConfissaoDividaProcessoAIViewModel viewModel, string nomeBanco, UsuarioLogado usuarioLogado);
+        ConfissaoDividaProcessoAIViewModel SolicitarAssinaturaConfissao(ConfissaoDividaProcessoAIViewModel viewModel, string nomeBanco, UsuarioLogado usuarioLogado);
+        ConfissaoDividaProcessoAIViewModel GerarTermoConfissao(ConfissaoDividaProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        ParcelaConfissaoDividaProcessoAIViewModel AlterarNossoNumeroParcelaConfissaoDivida(ParcelaConfissaoDividaProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        ConfissaoDividaProcessoAIViewModel CalcularParcelamentoConfissaoDivida(int processoAutoInfracaoID, int quantidadeDeParcelas, UsuarioLogado usuarioLogado);
+        decimal ObterValorTituloFinanceiroJulgamentoProcessoAI(int processoAutoInfracaoID, UsuarioLogado usuarioLogado);
+        EmissorDeRelatorio EmitirRelatorioTermoConfissao(ConfissaoDividaProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        GerarProcessoAutoInfracaoViewModel GerarProcessoAutoInfracao(GerarProcessoAutoInfracaoViewModel viewModel, string nomeDoBancoArquivoAtivo, UsuarioLogado usuarioLogado);
+        ProcessoAutoInfracaoViewModel InformarQuitacaoParcelaConfissaoDivida(int processoAutoInfracaoID, ProcessoAIConfissaoDividaParcelaViewModel viewModel, UsuarioLogado usuarioLogado);
+        ParcelaConfissaoDividaProcessoAIViewModel GerarSegundaViaBoletoParcelaConfissaoDivida(int processoAutoInfracaoID, ParcelaConfissaoDividaProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        ApresentarRecursoProcessoAIViewModel ObterParaApresentarRecurso(string numeroProtocolo, string cpfCnpj, UsuarioLogado usuarioLogado);
+        ApresentarRecursoProcessoAIViewModel ApresentarRecurso(ApresentarRecursoProcessoAIViewModel viewModel, string nomeDoBancoArquivoAtivo, string enderecoDaAplicacao, UsuarioLogado usuarioLogado);
+        ProcessoAutoInfracaoViewModel ObterParaEnviarParaJulgamento(int processoAutoInfracaoID);
+        EnviarParaJulgamentoProcessoAIViewModel EnviarParaJulgamento(EnviarParaJulgamentoProcessoAIViewModel viewModel, string nomeDoBancoArquivoAtivo, UsuarioLogado usuarioLogado);
+        void DistribuirProcesso(DistribuirProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        DistribuirInstrucaoTecnicaProcessoAIViewModel DistribuirInstrucaoTecnica(DistribuirInstrucaoTecnicaProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        RelatarJulgamentoProcessoAIViewModel Relatar(RelatarJulgamentoProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        RelatarJulgamentoProcessoAIViewModel ObterParaRelatar(int processoAutoInfracaoID, UsuarioLogado usuarioLogado);
+        void InformarDecisaoInstancia(DecisaoInstanciaProcessoAIViewModel viewModel, string nomeBanco, UsuarioLogado usuarioLogado);
+        AtualizarProcessoAIViewModel AtualizarProcessos(Action<int, int> atualizacaoProcesso, Action<string> fimAtualizacaoProcesso, UsuarioLogado usuarioLogado);
+        GerarOficioJulgamentoProcessoAIViewModel CarregarTextoPadraoGerarOficioJulgamento(int processoAutoInfracaoID, UsuarioLogado usuarioLogado);
+        GerarOficioJulgamentoProcessoAIViewModel SalvarOficio(GerarOficioJulgamentoProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        GerarOficioJulgamentoProcessoAIViewModel SalvarEmitindoOficio(GerarOficioJulgamentoProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        VisualizarProcessoAutoInfracaoViewModel GerarTituloFinanceiro(int processoAutoInfracaoID, UsuarioLogado usuarioLogado);
+        Gerar2ViaBoletoProcessoAIViewModel GerarSegundaViaBoleto(Gerar2ViaBoletoProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        VisualizarProcessoAutoInfracaoViewModel CancelarConfissao(int processoAutoInfracaoID, UsuarioLogado usuarioLogado);
+        VisualizarProcessoAutoInfracaoViewModel BloquearDesbloquearCertidao(int processoAutoInfracaoID, UsuarioLogado usuarioLogado);
+        VisualizarProcessoAutoInfracaoViewModel Interromper(int processoAutoInfracaoID, UsuarioLogado usuarioLogado);
+        VisualizarProcessoAutoInfracaoViewModel RemoverImpedimento(int processoAutoInfracaoID, UsuarioLogado usuarioLogado);
+        AtualizarSituacaoProcessoAIViewModel DevolverParaInstrucao(AtualizarSituacaoProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        ProcessoMotivoViewModel ObterProcessoMotivoNulidadeUltimoJulgamento(int processoAutoInfracaoID);
+        EmissorDeRelatorio EmitirRelatorioPrazoRelatoRelator(ProcessoAIRelatadoViewModel viewModel, UsuarioLogado usuarioLogado);
+        EmissorDeRelatorio EmitirRelatorioPrazoRelato(ProcessoAIRelatadoViewModel viewModel, UsuarioLogado usuarioLogado);
+        EmissorDeRelatorio EmitirRelatorioPrazoRelatoInstrucaoTecnica(RelatorioInstrucaoTecnicaProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        TransferirJulgamentoProcessoAIViewModel CarregarModalParaTransferirJulgamento(int processoAutoInfracaoID);
+        TransferirJulgamentoProcessoAIViewModel TransferirJulgamento(TransferirJulgamentoProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        AlterarModalidadeProcessoAIViewModel AlterarModalidade(AlterarModalidadeProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        AlterarSituacaoRelatoJulgamentoProcessoAIViewModel AlterarSituacaoRelato(AlterarSituacaoRelatoJulgamentoProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        AlterarSituacaoJulgamentoProcessoAIViewModel AlterarSituacaoPenalidadeJulgamento(AlterarSituacaoJulgamentoProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        InstruirProcessoAIViewModel InstruirRelato(InstruirProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        InstruirProcessoAIViewModel InstruirEnviandoParaRelato(InstruirProcessoAIViewModel viewModel, UsuarioLogado usuarioLogado);
+        InstruirProcessoAIViewModel ObterParaInstruir(int processoAutoInfracaoID, UsuarioLogado usuarioLogado);
+        List<Select2> ObterAnalistaRelatoresDiligenciaImpedimentoEmProcessoAutoInfracaoSelect2(ESituacaoProcessoAutoInfracao situacao);
+    }
+}

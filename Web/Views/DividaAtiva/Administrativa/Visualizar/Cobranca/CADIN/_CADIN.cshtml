@@ -1,0 +1,111 @@
+﻿@using Application.ViewModel.DividaAtiva.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model VisualizarDividaAtivaViewModel
+
+<br />
+
+@if (Model.AbaAtivaPainelVisualizacao == EAbaPainelVisualizacaoDividaAtiva.CADIN)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+@if (Model.CobrancasAtivas.Any(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.CADIN))
+{
+    var cobrancaCADIN = Model.CobrancasAtivas.First(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.CADIN);
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (cobrancaCADIN.CADIN.ProcessoAdmPostagemID.HasValue)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdmPostagem", new { id = cobrancaCADIN.CADIN.ProcessoAdmPostagemID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Postagem", target = "_blank" })
+            }
+
+            @if (Model.TemPermissao("AtualizarInformacoesCADIN", "DividaAtivaAdministrativa"))
+            {
+                var iconeAtualizarInformacoesCADIN = EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone();
+                if (Model.PodeAtualizarInformacoesCADIN)
+                {
+                    <button type="button" id="btnAtualizarInformacoesCADIN" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Atualizar Informações CADIN">
+                        @Html.Raw(iconeAtualizarInformacoesCADIN)
+                    </button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Atualizar Informações CADIN" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(iconeAtualizarInformacoesCADIN)
+                    </button>
+                }
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Número do AR:")
+            <div class="controls">
+                @cobrancaCADIN.CADIN.NumeroAR
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Data da Postagem do AR:")
+            <div class="controls">
+                @cobrancaCADIN.CADIN.DataPostagemAR.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Data do Recebimento do AR:")
+            <div class="controls">
+                @cobrancaCADIN.CADIN.DataRecebimentoAR.DateToStr()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Data do Envio:")
+            <div class="controls">
+                @cobrancaCADIN.CADIN.DataEnvio.DateToStr()
+            </div>
+        </div>
+
+        @if (cobrancaCADIN.MemoriasDeCalculos.Any())
+        {
+            <div class="col-md-4 form-group">
+                @Html.Label("Memória de Cálculo:")
+                <div class="controls">
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirMemoriaCalculoCobranca", "DividaAtivaAdministrativa", new { id = cobrancaCADIN.DividaAtivaCobrancaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal", OnSuccess = "inicializarComponentes" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Memória de Cálculo" })
+                </div>
+            </div>
+
+            @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/_ModalVisualizarMemoriaCalculo.cshtml", cobrancaCADIN)
+        }
+    </div>
+
+    @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/CADIN/_Historicos.cshtml", cobrancaCADIN.CADIN)
+}
+else
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("EnviarParaCADIN", "DividaAtivaAdministrativa"))
+            {
+                if (Model.PodeEnviarProcessoParaCADIN)
+                {
+                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_SEND.MontarIcone(), Model.PermissoesPagina, "EnviarParaCADIN", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "Post", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDividaAtivaAdm", Confirm = "Tem certeza que deseja enviar o processo para o CADIN?" }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Enviar Processo para CADIN" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Enviar Processo para CADIN" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_SEND.MontarIcone())
+                    </button>
+                }
+            }
+        </div>
+        <div class="col-md-12 form-group">
+            <strong>Não existe CADIN gerado!</strong>
+        </div>
+    </div>
+}
+
+@Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Cancelada/_Cancelada.cshtml", new VisualizarDividaAtivaCobrancaCanceladaViewModel { TipoCobrancaValorID = ETipoCobrancaDividaAtiva.CADIN, CobrancasCanceladas = Model.CobrancasCanceladas })

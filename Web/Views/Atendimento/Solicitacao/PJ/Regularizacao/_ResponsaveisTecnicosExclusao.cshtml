@@ -1,0 +1,55 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Cadastro
+@using MVC.Helpers
+@model Application.ViewModel.Atendimento.Solicitacao.PJ.ProfissionalSolicitacaoServicoPJViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.ResponsaveisTecnicosSolicitacao.Any(x => x.ProfissionalParaExclusao))
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Cpf</th>
+                    <th>Nome</th>
+                    <th>Título</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.ResponsaveisTecnicosSolicitacao.Where(x => x.ProfissionalParaExclusao))
+                {
+                    <tr>
+                        <td>@item.ResponsavelTecnico.CpfCnpj.FormatarCPF()</td>
+                        <td>@item.ResponsavelTecnico.Nome</td>
+                        <td>@string.Format("{0}", item.TituloProfissionalID.HasValue ? (item.ResponsavelTecnico.TipoSexoID == ETipoSexo.MASCULINO ? item.TituloProfissional.TituloMasculino : item.ResponsavelTecnico.TipoSexoID == ETipoSexo.FEMININO ? item.TituloProfissional.TituloFeminino : item.TituloProfissional.Abreviacao) : string.Empty)</td>
+                        <td align="center">
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirResponsavelTecnicoRegularizacao", "SolicitacaoPJ", new { id = Model.SolicitacaoID, solicitacaoPessoaJuridicaItemID = item.SolicitacaoPessoaJuridicaItemID, view = "_ResponsaveisTecnicosExclusao" }, new AjaxOptions
+                            {
+                                HttpMethod = "POST",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "divResponsaveisTecnicosExclusao",
+                                Confirm = string.Format("Deseja remover o Responsável Técnico {0}?", item.ResponsavelTecnico.Nome)
+                            }, new { @class = "btn btn-default", title = "Excluir" })
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum responsável técnico cadastrado!</strong> </p>
+}
+
+@section scripts {
+    <script type="text/javascript">
+        $(".btn").tooltip();
+    </script>
+}

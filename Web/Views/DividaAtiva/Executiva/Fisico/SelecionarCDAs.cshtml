@@ -1,0 +1,44 @@
+﻿@model Application.ViewModel.DividaAtiva.Executiva.SelecionarProcessoDividaCDAViewModel
+
+<div class="page-header">
+    <h3>Cadastrar Processo Físico de Dívida Ativa em Fase Executiva</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    @using (Html.BeginForm("SelecionarProcessos", "DividaAtivaExecutiva", FormMethod.Post, new { id = "frmDividaAtivaExecutiva" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(x => x.CpfCnpjInteressado, x => x.CpfCnpjInteressado, new { @class = "control-label", @for = "CpfCnpjInteressado" })
+                <div class="controls form-inline">
+                    @Html.TextBoxFor(model => model.CpfCnpjInteressado, new { @class = "form-control" })
+
+                    <input id="btnPesquisarCDA" type="button" value="Pesquisar" class="btn btn-info" />
+                    <button id="btnLiberarCDA" type="button" class="btn hide">Liberar pesquisa</button>
+                </div>
+                @Html.ValidationMessageFor(model => model.CpfCnpjInteressado, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="row" id="dvCDA">
+            @if (Model.DividaAtivaCDAs != null && Model.DividaAtivaCDAs.Any())
+            {
+                Html.RenderPartial("~/Views/DividaAtiva/Executiva/Fisico/_ResultadoCDA.cshtml", Model);
+            }
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    @Html.ActionLink("Cancelar", "Index", "DividaAtivaExecutiva", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    }
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/DividaAtiva/Executiva/Cadastro/SelecionarCDA.js")" type="text/javascript"></script>
+}

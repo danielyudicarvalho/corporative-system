@@ -1,0 +1,88 @@
+﻿@using Commons.Util;
+@using Newtonsoft.Json.Linq
+@model Application.ViewModel.Anuidade.Cobranca.Gerar.ResultadoConsultaEmpresaViewModel
+
+<br />
+@if (Model.AnuidadesEmpresaValidas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Exercício</th>
+                <th>Origem</th>
+                <th>Tipo</th>
+                <th>Total de Parcelas</th>
+                <th>Total de Par. Pagas</th>
+                <th>Dt Último Pagamento</th>
+                <th>Situação do Pagamento</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.AnuidadesEmpresaValidas.Where(x => x.Ano < DateTime.Today.Year && x.TotalParcelas != x.TotalParcelasPagas).OrderByDescending(x => x.Ano).GroupBy(ap => ap.TituloID))
+            {
+                var anuidadeEmpresa = item.OrderBy(x => x.Ano).Last();
+                var exercicios = string.Join(", ", item.Select(x => x.Ano));
+
+                <tr>
+                    <td class="text-center">@exercicios</td>
+                    <td class="text-center">@anuidadeEmpresa.Origem</td>
+                    <td>@anuidadeEmpresa.TipoAnuidadeValorID.Descricao()</td>
+                    <td class="text-center">@anuidadeEmpresa.TotalParcelas</td>
+                    <td class="text-center">@anuidadeEmpresa.TotalParcelasPagas</td>
+                    <td class="text-center">@anuidadeEmpresa.DataPagamento.DateToStr()</td>
+                    <td>@string.Format("{0}", anuidadeEmpresa.TotalParcelas == anuidadeEmpresa.TotalParcelasPagas ? "Quite" : "Aberto")</td>
+                    <td class="text-center">
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trParcelasAnuidadeEcrea{0}", item.Key)" title="Expandir Parcelas"
+                                aria-expanded="false" aria-controls="@string.Format("trParcelasAnuidadeEcrea{0}", item.Key)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trParcelasAnuidadeEcrea{0}", item.Key)">
+                    <td colspan="8">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nº Parcela</th>
+                                    <th>Data do Vencimento</th>
+                                    <th>Data do Pagamento</th>
+                                    <th>Valor Devido</th>
+                                    <th>Valor Pago</th>
+                                    <th>Tipo Baixa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var parcela in anuidadeEmpresa.Parcelas.OrderBy(p => p.NumeroParcela))
+                                {
+                                    var str = JObject.Parse("{EmpresaSistemaID:" + anuidadeEmpresa.EmpresaSistemaID + ", TituloID:" + anuidadeEmpresa.TituloID + ", NumeroParcela:" + parcela.NumeroParcela + ",Exercicio:'" + exercicios + "'}");
+
+                                    <tr>
+                                        <td class="text-center">@parcela.NumeroParcela</td>
+                                        <td class="text-center">@parcela.DataVencimento.ToShortDateString()</td>
+                                        <td class="text-center">@parcela.DataPagamento.DateToStr()</td>
+                                        <td class="text-right">@parcela.ValorDevido.ToString("C")</td>
+                                        <td class="text-right">@parcela.ValorPago.ToString("C")</td>
+                                        <td>@parcela.SituacaoBaixaValorID.Descricao()</td>
+                                    </tr>
+                                }
+
+                                <tr class="info">
+                                    <td colspan="3"><b><p class="text-right">Total:</p></b></td>
+                                    <td><b> <span class="badge">@anuidadeEmpresa.Parcelas.Sum(t => t.ValorDevido).ToString("C")</span></b></td>
+                                    <td colspan="3"><b> <span class="badge">@anuidadeEmpresa.Parcelas.Sum(t => t.ValorPago).ToString("C")</span></b></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>
+        <strong>Não existe anuidade gerada pelo sistema e-Crea!</strong>
+    </p>
+}

@@ -1,0 +1,42 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Fiscalizacao.Comunicado.EnderecoComunicadoViewModel
+@{
+    Layout = null;
+}
+
+@{
+    @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.Logradouro", Model.Indice), Model.Logradouro)
+    @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.Numero", Model.Indice), Model.Numero)
+    @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.Cep", Model.Indice), Model.Cep)
+    @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.Bairro", Model.Indice), Model.Bairro)
+    @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.MunicipioID", Model.Indice), Model.MunicipioID)
+    @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.MunicipioNome", Model.Indice), Model.MunicipioNome)
+    @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.UnidadeFederativaID", Model.Indice), (int?)Model.UnidadeFederativaID)
+    @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.Complemento", Model.Indice), Model.Complemento)
+
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>CEP</th>
+                <th>Logradouro</th>
+                <th>Número</th>
+                <th>Município</th>
+                <th>Complemento</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>@Model.Cep.FormatarCep()</td>
+                <td>@Model.Logradouro</td>
+                <td>@Model.Numero</td>
+                <td>@string.Format("{0}", Model.Municipio != null ? string.Format("{0}/{1}", Model.Municipio.Nome, Model.Municipio.UnidadeFederativa.UF) : string.Empty)</td>
+                <td>@Model.Complemento</td>
+                <td class="text-center">
+                    <button type="button" title="Remover Endereço" class="btn btn-default" onclick="$('#dvResultadoEnderecoResponsavel' + @Model.Indice).empty();">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone())</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+}

@@ -1,0 +1,117 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using MVC.Helpers;
+@model  Application.ViewModel.Atendimento.MontagemProcesso.PesquisaMontagemProcessoViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Montagem de Processo</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("Index", "MontagemProcesso", new { paginaAtual = 1 }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "finalizarRequisicaoAjax" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, new { @for = "CpfCnpj" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control  inteiro" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpj)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo, model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                    <div class="controls input-group">
+                        <span class="input-group-addon">F/J</span>
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Nome, model => model.Nome, new { @for = "Nome" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Nome, new { @class = "form-control", maxlength = 200 })
+                        @Html.ValidationMessageFor(model => model.Nome)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroRegistro, model => model.NumeroRegistro, new { @for = "NumeroRegistro" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroRegistro, new { @class = "form-control inteiro", maxlength = 100 })
+                        @Html.ValidationMessageFor(model => model.NumeroRegistro)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ServicoID, model => model.ServicoID, new { @for = "ServicoID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ServicoID, new SelectList(Model.Servicos, "ServicoID", "Descricao"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ServicoID)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.UsuarioMontagemID, model => model.UsuarioMontagemID, new { @for = "UsuarioMontagemID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.UsuarioMontagemID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.UsuarioMontagemID)
+                    </div>
+                </div>
+            </div>
+            <div id="dvSecai" class="row hide">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.EhSecai, model => model.EhSecai)
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.EhSecai, model => model.EhSecai, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.EhSecai, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar">Pesquisar</button>
+        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('#NumeroProtocolo').mask("9999/999999-9");
+        });
+
+        $("#ServicoID").on("change", function () {
+            if (this.value === '@((int) EServicoPF.Registro)') {
+                $('#dvSecai').removeClass('hide');
+            } else {
+                $('#dvSecai').addClass('hide');
+                $("#EhSecai").select2('val', '');
+            }
+        });
+
+        $(".btn").tooltip();
+        $("#UsuarioMontagemID").select2({
+            language: "pt-BR",
+            placeholder: "Informe o usuário responsável pela montagem",
+            allowClear: true,
+            minimumInputLength: 3,
+            ajax: {
+                url: '@Url.Action("ObterUsuariosMontagemProcesso", "MontagemProcesso")',
+                dataType: 'json',
+                delay: 500,
+                data: function (params) { return { q: params.term, page: params.page }; },
+                processResults: function (data, page) { return { results: data }; },
+                cache: true
+            }
+        });
+    </script>
+}

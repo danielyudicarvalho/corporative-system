@@ -1,0 +1,81 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.GestaoPessoal.Colaborador.Manutencao.ConsultaColaboradorViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>CPF</th>
+                <th>Nome</th>
+                <th>Enquadramento</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var colaborador in Model.Colaboradores)
+            {
+                <tr>
+                    <td>@colaborador.Cpf.FormatarCPF()</td>
+                    <td>@colaborador.Nome</td>
+                    <td>@colaborador.NomeCargo</td>
+                    <td>@colaborador.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = colaborador.ColaboradorID })
+
+                       
+
+                        @if (colaborador.Lotacoes.Any())
+                        {
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trLotacoes{0}", colaborador.ColaboradorID)" title="Exibir Lotações" aria-expanded="false" aria-controls="@string.Format("trLotacoes{0}", colaborador.ColaboradorID)">
+                                <i class="glyphicon glyphicon-th-list"></i>
+                            </button>
+                        }
+                    </td>
+                </tr>
+
+                if (colaborador.Lotacoes.Any())
+                {
+                    <tr class="collapse" id="@string.Format("trLotacoes{0}", colaborador.ColaboradorID)">
+                        <td colspan="5">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Descrição</th>
+                                        <th>Data Início</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var lotacao in colaborador.Lotacoes.OrderBy(l => l.DescricaoArea))
+                                    {
+                                        <tr>
+                                            <td>@lotacao.DescricaoArea</td>
+                                            <td>@lotacao.DataInicio.DateToStr()</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaColaboradorPaginacao", "Colaborador", new { Model.Cpf, Model.Nome, Model.AreaID, Model.CargoID, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem colaboradores para esta consulta!</strong>
+}

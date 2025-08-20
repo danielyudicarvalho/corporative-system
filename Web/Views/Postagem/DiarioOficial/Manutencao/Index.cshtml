@@ -1,0 +1,100 @@
+﻿@using System.Web.Mvc.Html;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Postagem.DiarioOficial.Manutencao.ConsultaPublicacaoDiarioOficialViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Publicação em Diário Oficial</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaPaginacao", "PublicacaoDiarioOficial", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.Secao, new { @for = "Secao" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Secao, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Secao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.Edicao, new { @for = "Edicao" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Edicao, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Edicao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.Pagina, new { @for = "Pagina" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Pagina, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Pagina, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-3 form-group">
+                    @Html.LabelFor(model => model.DataPublicacao, new { @for = "DataPublicacao" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataPublicacao, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataPublicacao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+                <div class="col-md-3 form-group">
+                    @Html.LabelFor(model => model.TipoDocumentoValorID, new { @for = "TipoDocumentoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoDocumentoValorID, model => model.TipoDocumentoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoDocumentoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-3 form-group">
+                    @Html.LabelFor(model => model.TipoPublicacaoDiarioOficialValorID, new { @for = "TipoPublicacaoDiarioOficialValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoPublicacaoDiarioOficialValorID, model => model.TipoPublicacaoDiarioOficialValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoPublicacaoDiarioOficialValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-3 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+    }
+}
+
+<div class="form-group">
+    <div class="btn-toolbar">
+        @if (Model.TemPermissao("Inserir"))
+        {
+            @Html.RawActionLink("Novo", "Inserir", "PublicacaoDiarioOficial", null, new { title = "Novo", @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top" })
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    @Content.Calendario("DataPublicacao", Url)
+}

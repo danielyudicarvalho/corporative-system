@@ -1,0 +1,24 @@
+﻿@model Application.ViewModel.Diaria.Solicitacao.Passo.Roteiro.AdicionarDiariaSolicitacaoRoteiroViewModel
+
+@using (Ajax.BeginForm("AdicionarAlterarRoteiro", "DiariaSolicitacao", null, new AjaxOptions { HttpMethod = "POST", UpdateTargetId = "divRoteiros", OnBegin = "iniciarRequisicaoAjax", OnSuccess = "fecharModalAdicionarRoteiro", OnFailure = "error" }, new { id = "formAdicionarRoteiro" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="modal fade" id="modalAdicionarRoteiro" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Roteiro</h4>
+                </div>
+                <div class="modal-body" id="modalBodyAdicionarRoteiro">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

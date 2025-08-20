@@ -1,0 +1,27 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.HistoricoRelatoViewModel
+@{
+    Layout = null;
+}
+<div class="form-group col-md-12">
+    <fieldset>
+        <legend>Diligência</legend>
+        <div class="form-group col-md-12" style="padding-left:0;">
+            @Html.LabelFor(model => model.DiligenciaRelato.Motivo, model => model.DiligenciaRelato.Motivo, new { @class = "control-label", @for = "DiligenciaRelato_Motivo" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.DiligenciaRelato.Motivo, new { @class = "form-control", rows = 3, cols = 4 })
+                @Html.ValidationMessageFor(model => model.DiligenciaRelato.Motivo, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        @if (Model.Relato.SituacaoRelatoValorID == ESituacaoRelato.DILIGÊNCIA_INTERNA)
+        {
+            <div class="form-group col-md-12" style="padding-left:0;">
+                @Html.LabelFor(model => model.DiligenciaRelato.AreaDiligenciaID, model => model.DiligenciaRelato.AreaDiligenciaID, new { @class = "control-label", @for = "DiligenciaRelato_AreaDiligenciaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.DiligenciaRelato.AreaDiligenciaID, Model.DiligenciaRelato.Areas, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DiligenciaRelato.AreaDiligenciaID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        }
+    </fieldset>
+</div>

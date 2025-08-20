@@ -1,0 +1,71 @@
+﻿@using Application.ViewModel.Cadastro.Cartorio;
+@using Application.ViewModel.DividaAtiva;
+@using Application.ViewModel.DividaAtiva.Administrativa;
+@using Application.ViewModel.DividaAtiva.Administrativa.Cobranca;
+@using Application.ViewModel.DividaAtiva.Administrativa.Cobranca.Financeiro;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+<div class="page-header">
+    <h3>Visualizar Cobrança da Dívida Ativa Administrativa Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+</div>
+<div class="row-fluid">
+    <div id="dvDadosDividaAtivaAdm">
+        @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/_Visualizar.cshtml", Model)
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.ActionLink("Voltar", "Index", "DividaAtivaAdministrativa", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+</div>
+<div id="divModal"></div>
+<div id="divRelatorio"></div>
+
+@Html.Partial("~/Views/DividaAtiva/Administrativa/Andamento/_AndamentoModal.cshtml", new AndamentoDividaAtivaViewModel { DividaAtivaID = Model.DividaAtivaID })
+
+@if (Model.TemPermissao("AtualizarSituacao", "DividaAtivaAdministrativa"))
+{
+    @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/_ModalAtualizarSituacao.cshtml", new AtualizarSituacaoDividaAtivaViewModel { DividaAtivaID = Model.DividaAtivaID, TipoProcessoValorID = Model.TipoProcessoValorID })
+}
+
+@if (Model.TemPermissao("EnviarProcessoParaProtesto", "DividaAtivaAdministrativa"))
+{
+    @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Protesto/_ModalEnviarProcessoProtesto.cshtml", new EnviarProcessoParaProtestoViewModel { DividaAtivaID = Model.DividaAtivaID })
+    @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Protesto/_ModalInformarCartorioDataProtesto.cshtml", new InformarCartorioDataProtestoViewModel { DividaAtivaID = Model.DividaAtivaID })
+}
+
+@if (Model.TemPermissao("InformarDataPagamentoCartorio", "DividaAtivaAdministrativa"))
+{
+    @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Protesto/_ModalInformarDataPagamentoCartorio.cshtml", new InformarDataPagamentoCartorioViewModel { DividaAtivaID = Model.DividaAtivaID })
+}
+
+@if (Model.TemPermissao("AtualizarInformacoesCADIN", "DividaAtivaAdministrativa"))
+{
+    @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/_ModalAtualizarInformacoesCADIN.cshtml", new AtualizarInformacoesCADINViewModel { DividaAtivaID = Model.DividaAtivaID })
+}
+
+@if (Model.TemPermissao("AlterarDataTermoInicial", "DividaAtivaAdministrativa"))
+{
+    @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/_ModalAlterarDataTermoInicial.cshtml", new AlterarDataTermoInicialViewModel { DividaAtivaID = Model.DividaAtivaID })
+}
+@Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Pagamento/_ModalGerar2ViaBoleto.cshtml", new GerarBoletoDividaAtivaViewModel())
+@Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Pagamento/_ModalGerarBoleto.cshtml", new GerarBoletoDividaAtivaViewModel())
+@{ Html.RenderPartial("~/Views/DividaAtiva/Administrativa/_NovoCartorioModal.cshtml", new CartorioViewModel()); }
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    @Content.Calendario("DataEnvioProtesto", Url)
+    @Content.Calendario("DataProtesto", Url)
+    @Content.Calendario("DataPagamentoCartorio", Url)
+    @Content.Calendario("DataVencimento", Url)
+    @Content.Calendario("DataVencimentoBoleto", Url)
+    @Content.Calendario("Data", Url)
+    @Content.Calendario("DataTermoInicial", Url)
+    @Content.Calendario("DataInicioJuros", Url)
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/DividaAtiva/Administrativa/Visualizar.js"))
+}

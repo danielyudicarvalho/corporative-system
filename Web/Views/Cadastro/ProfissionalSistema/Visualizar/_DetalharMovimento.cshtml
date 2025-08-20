@@ -1,0 +1,151 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Cadastro.PF;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaMovimentoViewModel
+
+@if (Model.AcaoValorID == null || new[] { EAcaoProfissionalSistema.Novo, EAcaoProfissionalSistema.Alteração_de_Dados }.Contains(Model.AcaoValorID.Value))
+{
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Número Registro:")
+            <div class="controls">
+                @Model.UFRegistroID.Descricao() @Model.NumeroRegistro
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Número Visto")
+            <div class="controls">
+                @Model.NumeroVisto
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Teve Desconto Primeiro Registro?")
+            <div class="controls">
+                @Model.TeveDescontoPrimeiroRegistro.SimNao()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Data Solicitação Registro:")
+            <div class="controls">
+                @Model.DataSolicitacaoRegistro.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Data Registro:")
+            <div class="controls">
+                @Model.DataRegistro.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("RNP:")
+            <div class="controls">
+                @Model.RegistroNacionalProfissional
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Situação:")
+            <div class="controls">
+                @Model.SituacaoProfissionalValorID.Descricao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Motivo:")
+            <div class="controls">
+                @Model.MotivoSituacaoValorID.Descricao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Data de Início de Desconto:")
+            <div class="controls">
+                @Model.DataInicioDesconto.DateToStr()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Tipo de Desconto:")
+            <div class="controls">
+                @Model.TipoDataDeDescontoValorID.Descricao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Pontuação:")
+            <div class="controls">
+                @Model.Pontuacao
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Observacao))
+        {
+            <div class="col-md-12 form-group">
+                @Html.Label("Observação:")
+                <div class="controls">
+                    @Model.Observacao
+                </div>
+            </div>
+        }
+    </div>
+}
+else if (EAcaoProfissionalSistema.Atualiza_Situação == Model.AcaoValorID)
+{
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.Label("Situação:")
+            <div class="controls">
+                @Model.SituacaoProfissionalValorID.Descricao()
+            </div>
+        </div>
+
+        @if (Model.MotivoSituacaoValorID.HasValue)
+        {
+            <div class="col-md-6 form-group">
+                @Html.Label("Motivo:")
+                <div class="controls">
+                    @Model.MotivoSituacaoValorID.Descricao()
+                </div>
+            </div>
+        }
+    </div>
+}
+else if (EAcaoProfissionalSistema.RNP == Model.AcaoValorID)
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Registro Nacional do Profissional:")
+            <div class="controls">
+                @Model.RegistroNacionalProfissional
+            </div>
+        </div>
+    </div>
+}
+else if (EAcaoProfissionalSistema.Tipo_de_Desconto == Model.AcaoValorID)
+{
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.Label("Data de Início de Desconto:")
+            <div class="controls">
+                @Model.DataInicioDesconto.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-6 form-group">
+            @Html.Label("Tipo de Desconto:")
+            <div class="controls">
+                @Model.TipoDataDeDescontoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+}
+else if (EAcaoProfissionalSistema.Pontuação == Model.AcaoValorID)
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Pontuação:")
+            <div class="controls">
+                @Model.Pontuacao
+            </div>
+        </div>
+    </div>
+}

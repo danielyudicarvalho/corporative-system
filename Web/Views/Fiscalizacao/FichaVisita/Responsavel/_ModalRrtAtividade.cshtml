@@ -1,0 +1,46 @@
+﻿@model Application.ViewModel.Fiscalizacao.FichaVisita.ArtRrtAtividadeResponsavelViewModel
+@{
+    Layout = null;
+    Model.NumerosArtRrt = null;
+}
+
+<div class="modal fade modalRrt" id="modal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Adicionar RRT/ART</h4>
+            </div>
+            <div class="modal-body" id="divModalBodyIncluirArtRrtAtividade">
+                @using (Ajax.BeginForm("IncluirArtRrtAtividade", "FichaVisita", null, new AjaxOptions
+                {
+                    InsertionMode = InsertionMode.Replace,
+                    HttpMethod = "POST",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    OnFailure = "error",
+                    OnSuccess = "successModalAdicionarArtAtividade",
+                    UpdateTargetId = string.Format("dvtableartrrt{0}", Model.AtividadeResponsavelFichaVisitaID)
+                }, new { id = "formModal" }))
+                {
+                    @Html.HiddenFor(model => model.AtividadeResponsavelFichaVisitaID)
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.NumerosArtRrt, model => model.NumerosArtRrt, new { @class = "control-label", @for = "NumerosArtRrt" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.NumerosArtRrt, new { @class = "form-control", maxlength = 21 })
+                                    @Html.ValidationMessageFor(x => x.NumerosArtRrt, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="$('#formModal').submit();">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>

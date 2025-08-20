@@ -1,0 +1,36 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@model List<Application.ViewModel.Receituario.Credencimamento.VisualizarProfissional.VisualizarCredenciamentoProfissionalViewModel>
+<br />
+<div class="row">
+    <div class="form-group col-md-12 table-responsive">
+        @if (Model.Any(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.CANCELADO))
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Cpf/Cnpj</th>
+                        <th>Interresado</th>
+                        <th>Data Cadastro</th>
+                        <th>Data Cancelamento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var empresa in Model.Where(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.CANCELADO).OrderBy(p => p.NomeInteressado))
+                    {
+                        <tr>
+                            <td>@empresa.CnpjInteressado.FormatarIeCpfCnpj()</td>
+                            <td>@empresa.NomeInteressado</td>
+                            <td>@empresa.DataCadastro</td>
+                            <td>@empresa.DataCancelamento</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p>Não existe solicitação cancelada!</p>
+        }
+    </div>
+</div>

@@ -1,0 +1,44 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.AutoInfracao.Distribuir.Parecer.DistribuirInstrucaoTecnicaProcessoAIViewModel
+
+<div class="modal fade" id="modal-distribuir-instrucao" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Distribuir para Instrução Técnica</h4>
+            </div>
+            <div class="modal-body">
+                @using (Ajax.BeginForm("DistribuirInstrucaoTecnica", "ProcessoAutoInfracao", null, new AjaxOptions
+                {
+                    InsertionMode = InsertionMode.Replace,
+                    HttpMethod = "POST",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    OnFailure = "error",
+                    OnSuccess = "finalizarFechandoModal('modal-distribuir-instrucao')",
+                    UpdateTargetId = "dvDadosProcesso"
+                }, new { id = "formModalDistribuirInstrucaoTecnica" }))
+                {
+                    @Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+                    @Html.HiddenFor(model => model.ProcessoAIJulgamentoID)
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group ">
+                                @Html.LabelFor(model => model.AnalistaTecnicoPessoaID, model => model.AnalistaTecnicoPessoaID)
+                                <div class="controls">
+                                    @Html.DropDownListFor(model => model.AnalistaTecnicoPessoaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(x => x.AnalistaTecnicoPessoaID, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="$('#formModalDistribuirInstrucaoTecnica').submit();">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>

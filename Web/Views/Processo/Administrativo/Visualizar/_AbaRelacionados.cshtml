@@ -1,0 +1,113 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Application.ViewModel.Processo.Administrativo.Visualizar;
+@using Commons.Util
+@using MVC.Helpers
+@model VisualizarProcessoAdministrativoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<br />
+@if (Model.PodeInteragirNoProcesso && Model.TemPermissao("RelacionarProcesso"))
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <button type="button" class="btn btn-info btnTooltip" data-toggle="modal" data-target="#modal-relacionar-processo" title="Relacionar processo">Relacionar</button>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#dvRelacionadosAtivos" aria-controls="dvRelacionadosAtivos" role="tab" data-toggle="tab">Ativos</a></li>
+            <li role="presentation"><a href="#dvRelacionadosExcluidos" aria-controls="dvRelacionadosExcluidos" role="tab" data-toggle="tab">Excluídos</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="dvRelacionadosAtivos">
+                <br />
+
+                @if (Model.ProcessosRelacionadosComSituacao(ESituacao.ATIVO).Any())
+                {
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nº do Protocolo</th>
+                                        <th>Assunto</th>
+                                        <th>Usuário de Cadastro</th>
+                                        <th>Data de Cadastro</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var relacionado in Model.ProcessosRelacionadosComSituacao(ESituacao.ATIVO).OrderBy(x => x.DataCadastro))
+                                    {
+                                        <tr>
+                                            <td width="15%" class="text-center">@relacionado.ObterProtocoloProcessoParaVisualizacao(Model.ProcessoAdministrativoID)</td>
+                                            <td>@relacionado.ObterAssuontoProcessoParaVisualizacao(Model.ProcessoAdministrativoID)</td>
+                                            <td>@relacionado.NomeUsuarioCadastro</td>
+                                            <td class="text-center">@relacionado.DataCadastro</td>
+                                            <td class="text-center">
+                                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = relacionado.ObterProcessoIDParaVisualizacao(Model.ProcessoAdministrativoID) }, new { @class = "btn btn-default", title = "Visualizar o Processo", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+
+                                                @if (Model.TemPermissao("ExcluirRelacionamento"))
+                                                {
+                                                    var mensagem = "Deseja excluir o relacionamento com o processo nº " + relacionado.NumeroProtocoloRelacionado + "?";
+                                                    <button type="button" @string.Format("{0}", Model.PodeInteragirNoProcesso ? string.Empty : "disabled=disabled") class="btn btn-default removerRelacionamento @string.Format("{0}", Model.PodeInteragirNoProcesso ? string.Empty : "disabled")" data-toggle="tooltip" data-placement="top" data-relacionamento-id="@relacionado.ProcessoAdmRelacionadoID" data-processo-id="@Model.ProcessoAdministrativoID" data-mensagem="@mensagem" title="Excluir Relacionamento"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone()) </button>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Nenhum processo foi relacionado!</strong></p>
+                }
+            </div>
+            <div role="tabpanel" class="tab-pane" id="dvRelacionadosExcluidos">
+                <br />
+
+                @if (Model.ProcessosRelacionadosComSituacao(ESituacao.EXCLUÍDO).Any())
+                {
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nº do Protocolo</th>
+                                        <th>Assunto</th>
+                                        <th>Usuário de Cadastro</th>
+                                        <th>Data de Cadastro</th>
+                                        <th>Usuário da Exclusão</th>
+                                        <th>Data da Exclusão</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var relacionado in Model.ProcessosRelacionadosComSituacao(ESituacao.EXCLUÍDO).OrderByDescending(x => x.DataAtualizacao))
+                                    {
+                                        <tr>
+                                            <td width="15%" class="text-center">@relacionado.ObterProtocoloProcessoParaVisualizacao(Model.ProcessoAdministrativoID)</td>
+                                            <td>@relacionado.ObterAssuontoProcessoParaVisualizacao(Model.ProcessoAdministrativoID)</td>
+                                            <td>@relacionado.NomeUsuarioCadastro</td>
+                                            <td class="text-center">@relacionado.DataCadastro</td>
+                                            <td>@relacionado.NomeUsuarioAtualizacao</td>
+                                            <td class="text-center">@relacionado.DataAtualizacao</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Nenhum processo relacionado foi excluído!</strong></p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,38 @@
+﻿@using Commons.Util;
+@model Domain.Logic.Entities.Atendimento.Solicitacao
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.ProtocoloID.HasValue)
+{
+    @Html.HiddenFor(model => model.SolicitacaoID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Informações Solicitação - N° Protocolo @Model.Protocolo.ProtocoloFormatado</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="col-md-6">
+                            @Html.Label("Remetente:")
+                            <div class="controls">
+                                @(string.Format("{0} - {1}", Model.Pessoa.CpfCnpj.FormatarIeCpfCnpj(), Model.Pessoa.Nome))
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            @Html.Label("Forma de Entrega da Documentação Exigida:")
+                            <div class="controls">
+                                @Model.TipoEntregaDocumentoValorID.Descricao()
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+

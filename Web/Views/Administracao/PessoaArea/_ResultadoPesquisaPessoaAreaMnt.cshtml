@@ -1,0 +1,99 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Commons.Util;
+@model Application.ViewModel.Administracao.PessoaArea.PesquisaPessoaAreaViewModel
+
+@if (Model.Pessoa != null)
+{
+    <div class="row">
+        <div class="col-md-12">
+            <input type="button" class="btn btn-info" onclick="return Inserir(@(Model.Pessoa.PessoaID), '@Model.Pessoa.CpfCnpj')" value="Nova associação" />
+        </div>
+    </div>
+    <br />
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj)
+            <div class="controls">
+                @Model.Pessoa.CpfCnpj.FormatarIeCpfCnpj()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Nome:")
+            <div class="controls">
+                @Model.Pessoa.Nome
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("E-mail:")
+            <div class="controls">
+                @Model.Pessoa.Email
+            </div>
+        </div>
+    </div>
+
+    if (Model.Pessoa.PessoasAreas.Any())
+    {
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active"><a href="#ativo" aria-controls="ativo" role="tab" data-toggle="tab">Ativo</a></li>
+                    <li role="presentation"><a href="#finalizado" aria-controls="finalizado" role="tab" data-toggle="tab">Finalizado</a></li>
+                </ul>
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane fade in active" id="ativo">
+                        <br />
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Área</th>
+                                    <th>Cargo</th>
+                                    <th>Data de Início</th>
+                                    <th>Data Previsão Término</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Pessoa.PessoasAreas.Where(x => !x.DataFinal.HasValue).OrderBy(x => x.Area.Descricao))
+                                {
+                                    <tr>
+                                        <td>@item.Area.DescricaoComSigla</td>
+                                        <td>@string.Format("{0}", item.Cargo != null ? item.Cargo.Nome : string.Empty)</td>
+                                        <td class="text-center">@item.DataInicio.DateToStr()</td>
+                                        <td class="text-center">@item.DataPrevisaoTermino.DateToStr()</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-default" onclick="return Editar(@item.PessoaAreaID)"><span class="glyphicon glyphicon-edit"></span> </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade in" id="finalizado">
+                        <br />
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Área</th>
+                                    <th>Cargo</th>
+                                    <th>Data de Início</th>
+                                    <th>Data Final</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Pessoa.PessoasAreas.Where(x => x.DataFinal.HasValue).OrderBy(x => x.Area.Descricao))
+                                {
+                                    <tr>
+                                        <td>@item.Area.DescricaoComSigla</td>
+                                        <td>@string.Format("{0}", item.Cargo != null ? item.Cargo.Nome : string.Empty)</td>
+                                        <td class="text-center">@item.DataInicio.DateToStr()</td>
+                                        <td class="text-center">@item.DataFinal.DateToStr()</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}

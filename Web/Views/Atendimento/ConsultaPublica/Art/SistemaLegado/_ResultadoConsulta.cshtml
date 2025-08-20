@@ -1,0 +1,113 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.SistemaLegado.Art.Manutencao.ConsultaPublicaArtSistemaLegadoViewModel
+
+@if (Model.ART != null)
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Profissional</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.ART.NomeProfissional)
+                            <div class="controls">
+                                @Model.ART.NomeProfissional
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.ART.NumeroRegistroVistoProfissional)
+                            <div class="controls">
+                                @Model.ART.NumeroRegistroVistoProfissional
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.ART.TituloProfissionalSistema)
+                            <div class="controls">
+                                @Model.ART.TituloProfissionalSistema
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.ART.NumeroArt)
+            <div class="controls">
+                @Model.ART.NumeroArt
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.ART.TipoArt)
+            <div class="controls">
+                @Model.ART.TipoArt.Descricao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Valor Taxa:")
+            <div class="controls">
+                @Model.ART.ValorPago.ToString("C")
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.ART.DataART)
+            <div class="controls">
+                @Model.ART.DataART.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.ART.SituacaoAtual)
+            <div class="controls">
+                @Model.ART.SituacaoAtual.Descricao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.ART.DataPagamento)
+            <div class="controls">
+                @Model.ART.DataPagamento.DateToStr()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.ART.Sistema)
+            <div class="controls">
+                @Model.ART.Sistema.Descricao()
+            </div>
+        </div>
+        <div class="col-md-8 form-group">
+            @Html.Label("Local Obra/Serviço:")
+            <div class="controls">
+                @Html.Raw(Model.ART.LogradouroObra) @Html.Raw(Model.ART.BairroObra) - @Model.ART.CidadeEnderecoObra
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.Label("Contratante:")
+            <div class="controls">
+                @Html.Raw(Model.ART.Contratante)
+            </div>
+        </div>
+        <div class="col-md-6 form-group">
+            @Html.Label("Proprietário:")
+            <div class="controls">
+                @Html.Raw(Model.ART.NomeProprietario)
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">Nenhuma ART encontrada!</div>
+}
+
+<script type="text/javascript">
+    $("#btnNovaCaptcha").click();
+</script>

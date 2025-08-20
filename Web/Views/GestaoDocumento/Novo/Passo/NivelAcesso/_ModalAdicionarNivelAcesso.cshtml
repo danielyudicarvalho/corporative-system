@@ -1,0 +1,38 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.GestaoDocumento.Passo.NivelAcesso.AdicionarNivelAcessoGeDocViewModel
+
+@using (Ajax.BeginForm("AdicionarNivelAcesso", "GeDoc", null, new AjaxOptions { HttpMethod = "POST", UpdateTargetId = "divNiveis", OnBegin = "iniciarRequisicaoAjax", OnSuccess = "fecharModalAdicionarNivelAcesso", OnFailure = "error" }, new { id = "formAdicionarNivelAcesso" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Codigo)
+
+    <div class="modal fade" id="modalAdicionarNivelAcesso" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Adicionar Nível de Acesso</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            @Html.LabelFor(model => model.GrupoPerfilValorID, model => model.GrupoPerfilValorID, new { @for = "GrupoPerfilValorID" })
+                            <div class="controls">
+                                @Html.EnumDropDownListFor(model => model.GrupoPerfilValorID, model => model.GrupoPerfilValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.GrupoPerfilValorID, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div id="divPerfisGrupoAcesso"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

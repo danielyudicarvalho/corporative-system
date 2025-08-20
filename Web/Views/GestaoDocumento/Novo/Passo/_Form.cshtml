@@ -1,0 +1,51 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.GestaoDocumento.Passo.Passo1DadosGeDocViewModel
+@{
+    var arquivoOriginalID = Model.AnexoOriginal != null ? Model.AnexoOriginal.ArquivoID.ToString() : string.Empty;
+    var nomeAnexoOriginal = Model.AnexoOriginal != null ? Model.AnexoOriginal.NomeArquivo : string.Empty;
+
+    var arquivoVisualizacaoID = Model.AnexoVisualizacao != null ? Model.AnexoVisualizacao.ArquivoID.ToString() : string.Empty;
+    var nomeAnexoVisualizacao = Model.AnexoVisualizacao != null ? Model.AnexoVisualizacao.NomeArquivo : string.Empty;
+    var anexoVisualizacaoEhPdf = Model.AnexoVisualizacao != null ? Model.AnexoVisualizacao.EhPdf.ToString().ToLower() : "false";
+}
+
+<div class="row">
+    <div class="col-md-6 form-group">
+        @Html.LabelFor(model => model.AreaID, model => model.AreaID, new { @for = "AreaID" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.AreaID, Model.Areas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.AreaID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-6 form-group">
+        @Html.LabelFor(model => model.ServicoID, model => model.ServicoID, new { @for = "ServicoID" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.ServicoID, Model.Servicos, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.ServicoID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 form-group">
+        @Html.LabelFor(model => model.AnexoOriginal, model => model.AnexoOriginal, new { @for = "AnexoOriginal" })
+        <div class="controls">
+            <input type="file" accept=".docx, application/msword, .xlsx, application/excel, application/x-excel, application/x-msexcel, application/mspowerpoint, application/powerpoint, application/x-mspowerpoint, .bpm" class="fileinputuploadautomatico" name="AnexoOriginal" id="AnexoOriginal" data-arquivoid="@arquivoOriginalID" data-nomeanexo="@nomeAnexoOriginal" />
+        </div>
+    </div>
+    <div class="col-md-6 form-group">
+        @Html.LabelFor(model => model.AnexoVisualizacao, model => model.AnexoVisualizacao, new { @for = "AnexoVisualizacao" })
+        <div class="controls">
+            <input type="file" accept=".docx, application/msword, .xlsx, application/excel, application/x-excel, application/x-msexcel, application/mspowerpoint, application/powerpoint, application/x-mspowerpoint, .bpm, .pdf" class="fileinputuploadautomatico" name="AnexoVisualizacao" id="AnexoVisualizacao" data-arquivoid="@arquivoVisualizacaoID" data-nomeanexo="@nomeAnexoVisualizacao" data-ehpdf="@anexoVisualizacaoEhPdf"/>
+        </div>
+    </div>
+</div>

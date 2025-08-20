@@ -1,0 +1,24 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Conselheiro.CancelarConselheiroViewModel
+
+@Html.HiddenFor(model => model.ProfissionalSistemaConselheiroID)
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.MotivoID, model => model.MotivoID, new { @for = "MotivoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.MotivoID, Model.Motivos, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.MotivoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Justificativa" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = 4, cols = 4 })
+                @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,28 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao.Visualizar;
+@using Application.ViewModel.Cadastro.Arquivo.Anexo;
+@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model VisualizarProcessoAIRecursoViewModel
+
+@if (Model.AnexosDefesaRecurso.Any())
+{
+    var anexoViewModel = new AnexoViewModel { Anexos = Model.AnexosDefesaRecurso };
+    var accordionRecursoID = string.Format("accordionRecurso{0}", Model.ProcessoAIRecursoID);
+    var collapseRecursoID = string.Format("collapseRecurso{0}", Model.ProcessoAIRecursoID);
+
+    <div id="@accordionRecursoID" class="panel-group btnTooltip" role="tablist" aria-multiselectable="true" title="Visualizar Anexos">
+        <div class="panel panel-primary">
+            <div id="heading" role="tab" class="panel-heading">
+                <h4 class="panel-title">
+                    <a role="button" data-toggle="collapse" data-parent="#@accordionRecursoID" href="#@collapseRecursoID" aria-expanded="false" aria-controls="collapse" class="collapsed">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone())</a>
+                </h4>
+            </div><div id="@collapseRecursoID" class="panel-collapse collapse" role="tabpanel" aria-labelledby="heading" aria-expanded="false">
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

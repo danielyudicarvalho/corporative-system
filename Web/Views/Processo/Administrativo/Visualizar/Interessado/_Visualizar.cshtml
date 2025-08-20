@@ -1,0 +1,46 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.Administrativo.Visualizar.VisualizarProcessoAdministrativoViewModel
+
+@{
+    Layout = null;
+}
+
+@Html.HiddenFor(model => model.IdGuid)
+@Html.HiddenFor(model => model.ProcessoAdministrativoID)
+@Html.Hidden("SituacaoValorID", (int)Model.SituacaoValorID)
+@Html.HiddenFor(x => x.ServicoID)
+@Html.HiddenFor(x => x.AreaAtualID)
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+
+            @if (Model.TemPermissao("GerarPdf"))
+            {
+                var icone = "<i class='fa fa-file-pdf-o'></i>";
+                if (Model.PodeGerarPdf)
+                {
+                    @Html.PermissaoActionLink(icone, Model.PermissoesPagina, "GerarPdf", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info", title = "Gerar Pdf", data_toggle = "tooltip", data_placement = "top" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Pdf" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }          
+
+
+        </div>
+    </div>
+    @Html.Partial("~/Views/Processo/Administrativo/Visualizar/Interessado/_VisualizarDetalhado.cshtml", Model)
+    <div class="row">
+        <div class="col-lg-12">
+            @Html.ActionLink("Voltar", "IndexInteressado", "ProcessoAdministrativo", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>

@@ -1,0 +1,54 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers;
+@model Application.ViewModel.Tarefa.Visualizar.VisualizarTarefaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.PodeAlterarServico)
+        {
+            @Ajax.RawAjaxActionLink("Alterar Serviço", "CarregarModalAlterarServico", "Apontamento", new { id = Model.TarefaID }, new AjaxOptions
+            {
+                HttpMethod = "POST",
+                InsertionMode = InsertionMode.Replace,
+                OnBegin = "iniciarRequisicaoAjax",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnSuccess = "onSuccessCarregarModalAlterarServico",
+                UpdateTargetId = "dvResultado"
+            }, new { @class = "btn btn btn-info", title = "Alterar Serviço" })
+        }
+
+        @if (Model.PodeAutorizar)
+        {
+            <button type="button" id="btnAutorizar" class="btn btn btn-info">Autorizar</button>
+        }
+        else
+        {
+            if (Model.PodeInteragir)
+            {
+                <button type="button" id="btnTransferir" class="btn btn btn-info">Transferir</button>
+                <button type="button" id="btnIterar" class="btn btn btn-info">Nova Interação</button>
+            }
+
+            if (Model.PodeAtribuir)
+            {
+                <button type="button" id="btnAtribuir" class="btn btn btn-info">Atribuir</button>
+            }
+        }
+        
+        @if(Model.TemPermissao("Classificar", "ClassificacaoTarefa"))
+        {
+            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_SORT_BY_ALPHABET.MontarIcone(), "Visualizar", "ClassificacaoTarefa", new { id = Model.TarefaID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Classificar", target="_blanck" })
+        }
+
+        @if(Model.TemPermissao("Imprimir", "Tarefa"))
+        {
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Tarefa", new { id = Model.TarefaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvResultado" }, new { @class = "btn btn-info" })
+        }
+
+       
+
+    </div>
+</div>
+@Html.Partial("~/views/Tarefa/_Visualizar.cshtml", Model)

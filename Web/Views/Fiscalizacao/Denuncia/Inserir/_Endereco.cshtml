@@ -1,0 +1,76 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Fiscalizacao.Denuncia.DenunciaFiscalizacaoViewModel
+@{
+    Layout = null;
+}
+
+@Html.HiddenFor(x => x.EnderecoLocalDenuncia.Cep)
+<br />
+<div class="row">
+    <div class="col-md-9 form-group">
+        @Html.LabelFor(model => model.EnderecoLocalDenuncia.Logradouro, model => model.EnderecoLocalDenuncia.Logradouro, new { @for = "Logradouro" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.EnderecoLocalDenuncia.Logradouro, string.IsNullOrEmpty(Model.EnderecoLocalDenuncia.Logradouro) ? (object)new { id = "Logradouro", @class = "form-control" } : new { id = "Logradouro", @class = "form-control", @readonly = "readonly" })
+            @Html.ValidationMessageFor(model => model.EnderecoLocalDenuncia.Logradouro, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-3 form-group">
+        @Html.LabelFor(model => model.EnderecoLocalDenuncia.Numero, model => model.EnderecoLocalDenuncia.Numero, new { @for = "Numero" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.EnderecoLocalDenuncia.Numero, new { id = "Numero", @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.EnderecoLocalDenuncia.Numero, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.EnderecoLocalDenuncia.Bairro, model => model.EnderecoLocalDenuncia.Bairro, new { @for = "Bairro" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.EnderecoLocalDenuncia.Bairro, string.IsNullOrEmpty(Model.EnderecoLocalDenuncia.Bairro) ? (object)new { id = "Bairro", @class = "form-control" } : new { id = "Bairro", @class = "form-control", @readonly = "readonly" })
+            @Html.ValidationMessageFor(model => model.EnderecoLocalDenuncia.Bairro, "", new {@class = "text-danger"})
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.EnderecoLocalDenuncia.UnidadeFederativaID, model => model.EnderecoLocalDenuncia.UnidadeFederativaID, new { @for = "UnidadeFederativaID" })
+        <div class="controls">
+            @if (Model.EnderecoLocalDenuncia.UnidadeFederativaID != null)
+            {
+                @Model.EnderecoLocalDenuncia.UnidadeFederativaID.ToString().FormatarNomeEnum()
+                @Html.HiddenFor(x => x.EnderecoLocalDenuncia.UnidadeFederativaID, new { id = "UnidadeFederativaID" })
+            }
+            else
+            {
+                @Html.EnumDropDownListFor(model => model.EnderecoLocalDenuncia.UnidadeFederativaID, EItemSelecionado.SELECIONE.ToString(), new { id = "UnidadeFederativaID", @class = "form-control" })
+            }
+            @Html.ValidationMessageFor(model => model.EnderecoLocalDenuncia.UnidadeFederativaID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.EnderecoLocalDenuncia.MunicipioID, model => model.EnderecoLocalDenuncia.MunicipioID, new { @for = "MunicipioID" })
+        <div class="controls">
+            @if (Model.EnderecoLocalDenuncia.MunicipioID != null)
+            {
+                @Model.EnderecoLocalDenuncia.Municipios.First(x => x.MunicipioID == Model.EnderecoLocalDenuncia.MunicipioID).Nome
+                @Html.HiddenFor(x => x.EnderecoLocalDenuncia.MunicipioID, new { id = "MunicipioID" })
+            }
+            else
+            {
+                @Html.DropDownListFor(model => model.EnderecoLocalDenuncia.MunicipioID, Model.EnderecoLocalDenuncia.Municipios != null ? new SelectList(Model.EnderecoLocalDenuncia.Municipios, "MunicipioID", "Nome") : Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { id = "MunicipioID", @class = "form-control" })
+            }
+            @Html.ValidationMessageFor(model => model.EnderecoLocalDenuncia.MunicipioID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.LabelFor(model => model.EnderecoLocalDenuncia.Complemento, model => model.EnderecoLocalDenuncia.Complemento, new { @for = "Complemento" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.EnderecoLocalDenuncia.Complemento, new { id = "Complemento", @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.EnderecoLocalDenuncia.Complemento, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+
+
+

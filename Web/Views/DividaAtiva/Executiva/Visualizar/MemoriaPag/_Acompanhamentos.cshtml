@@ -1,0 +1,43 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.DividaAtiva.Executiva.Visualizar.VisualizarDividaAtivaCobrancaExecFiscMemoriaPagViewModel
+
+@if (Model.Acompanhamentos.Any())
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Acompanhamentos</h3>
+                </div>
+                <div class="panel-body">
+                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Valor Original</th>
+                                <th>Valor Atualizado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var acompanhamento in Model.Acompanhamentos.OrderBy(c => c.DataCadastro))
+                            {
+                                <tr>
+                                    <td>@acompanhamento.TipoAcompanhamento.Descricao()</td>
+                                    <td class="text-right">@acompanhamento.ValorAcompanhamento.ToString("C")</td>
+                                    <td class="text-right">@acompanhamento.MemoriaCalculoValorAtualizado.ToString("C")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th>Total</th>
+                                <th class="text-right">@Model.Acompanhamentos.Sum(a => a.ValorAcompanhamento).ToString("C")</th>
+                                <th class="text-right">@Model.Acompanhamentos.Sum(a => a.MemoriaCalculoValorAtualizado).ToString("C")</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}

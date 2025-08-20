@@ -1,0 +1,26 @@
+﻿@using Application.ViewModel.Anuidade.Cobranca;
+@using Application.ViewModel.Anuidade.Cobranca.Visualizar;
+@using MVC.Helpers;
+@model  VisualizarAnuidadeCobrancaViewModel
+
+<div class="page-header">
+    <h3>Visualizar Cobrança de Anuidades em Atraso</h3>
+</div>
+<div class="row-fluid">
+    <div id="dvDadosAnuidadeCobranca">
+        @Html.Partial("~/Views/Anuidade/Cobranca/Visualizar/_Visualizar.cshtml", Model)
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.ActionLink("Voltar", "Index", "AnuidadeCobranca", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+</div>
+@Html.Partial("~/Views/Anuidade/Cobranca/Visualizar/_ModalVisualizarDocumento.cshtml")
+@Html.Partial("~/Views/Anuidade/Cobranca/Visualizar/_ModalArquivar.cshtml", new ArquivarAnuidadeCobrancaViewModel())
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anuidade/Cobranca/Visualizar.js"))
+}

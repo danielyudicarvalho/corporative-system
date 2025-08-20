@@ -1,0 +1,135 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model Application.ViewModel.Anuidade.Cobranca.Gerar.Individual.GerarCobrancaIndividualEmpresaViewModel
+
+<div class="col-md-12 form-group">
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            Empresa
+        </div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Cnpj)
+                    <div>
+                        @Model.Cnpj.FormatarCNPJ()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroRegistro)
+                    <div>
+                        @Model.NumeroRegistro
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoEmpresaSistemaValorID)
+                    <div>
+                        @Model.TipoEmpresaSistemaValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(model => model.Nome)
+                    <div>
+                        @Model.Nome
+                    </div>
+                </div>
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(model => model.RazaoSocial)
+                    <div>
+                        @Model.RazaoSocial
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.AnuidadesEmAberto.Any())
+{
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                Anuiades em aberto
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Exercício</th>
+                                    <th>Origem</th>
+                                    <th>Tipo</th>
+                                    <th>Total de Parcelas</th>
+                                    <th>Total de Par. Pagas</th>
+                                    <th>Dt Último Pagamento</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.AnuidadesEmAberto.OrderByDescending(x => x.Ano).GroupBy(ap => ap.TituloID))
+                                {
+                                    var anuidadeEmpresa = item.OrderBy(x => x.Ano).Last();
+                                    var exercicios = string.Join("<b>/</b>", item.Select(x => x.Ano));
+
+                                    <tr>
+                                        <td class="text-center">@Html.Raw(exercicios)</td>
+                                        <td class="text-center">@anuidadeEmpresa.Origem</td>
+                                        <td>@anuidadeEmpresa.TipoAnuidadeValorID.Descricao()</td>
+                                        <td class="text-center">@anuidadeEmpresa.TotalParcelas</td>
+                                        <td class="text-center">@anuidadeEmpresa.TotalParcelasPagas</td>
+                                        <td class="text-center">@anuidadeEmpresa.DataPagamento.DateToStr()</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" href="@string.Format("#trParcelasAnuidadeEcrea{0}", item.Key)" title="Expandir parcelas" role="button" aria-expanded="false" aria-controls="@string.Format("trParcelasAnuidadeEcrea{0}", item.Key)">
+                                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone())
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr class="collapse" id="@string.Format("trParcelasAnuidadeEcrea{0}", item.Key)">
+                                        <td colspan="8">
+                                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Nº Parcela</th>
+                                                        <th>Data do Vencimento</th>
+                                                        <th>Valor Devido</th>
+                                                        <th>Valor Pago</th>
+                                                        <th>Data do Pagamento</th>
+                                                        <th>Tipo Baixa</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var parcela in anuidadeEmpresa.ParcelasAtivas.OrderBy(p => p.NumeroParcela))
+                                                    {
+                                                        <tr>
+                                                            <td class="text-center">@parcela.NumeroParcela</td>
+                                                            <td class="text-center">@parcela.DataVencimento.DateToStr()</td>
+                                                            <td class="text-right">@parcela.ValorDevido.ToString("C")</td>
+                                                            <td class="text-right">@parcela.ValorPago.ToString("C")</td>
+                                                            <td class="text-center">@parcela.DataPagamento.DateToStr()</td>
+                                                            <td>@parcela.SituacaoBaixaValorID.Descricao()</td>
+                                                        </tr>
+                                                    }
+
+                                                    <tr class="table-default">
+                                                        <td colspan="2" class="text-right"><b>Total</b></td>
+                                                        <td class="text-right"><b><span class="label label-danger">@anuidadeEmpresa.ParcelasAtivas.Sum(t => t.ValorDevido).ToString("C")</span></b></td>
+                                                        <td class="text-right"><b><span class="label label-@string.Format("{0}", anuidadeEmpresa.ParcelasAtivas.Any(p=> p.ValorPago > 0)? "success" : "default")">@anuidadeEmpresa.ParcelasAtivas.Sum(t => t.ValorPago).ToString("C")</span></b></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

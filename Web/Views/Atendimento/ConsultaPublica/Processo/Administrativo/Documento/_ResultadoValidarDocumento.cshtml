@@ -1,0 +1,26 @@
+﻿@model  Application.ViewModel.Processo.Administrativo.ConsultaPublica.Documento.ConsultaPublicaValidarDocumentoProcessoAdmViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.EhValido)
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @if (new[] { "internetexplorer", "ie" }.Contains(Request.Browser.Browser.ToLower()))
+                {
+                    <iframe id="pdfObjeto" style="width: 100%; height: 500px;" src="@Url.Action("ImprimirPdf", "Shared")" type="application/pdf"></iframe>
+                }
+                else
+                {
+                    <embed id="pdfObjeto" height="500" style="width: 100%;" src="@Url.Action("ImprimirPdf", "Shared")" type="application/pdf" />
+                }
+            </div>
+        </div>
+    </div>
+}
+<script>
+    $("#btnNovaCaptcha").click();
+    $("#ValorCaptcha").val("");
+</script>

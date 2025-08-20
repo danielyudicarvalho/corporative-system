@@ -1,0 +1,42 @@
+﻿@using Application.ViewModel.RecuperacaoCredito.Passo2;
+@model RecuperacaoCreditoPasso2ViewModel
+
+@if (Model.ParcelasTermoConfissao.Any())
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Data do Vencimento</th>
+                        <th>Valor INPC</th>
+                        <th>Valor Juros de Mora</th>
+                        <th>Valor Devido</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var parcela in Model.ParcelasTermoConfissao.OrderBy(p => p.Numero))
+                    {
+                        var indice = Model.ParcelasTermoConfissao.FindIndex(p => p.Numero == parcela.Numero);
+                        var idTrValorJuros = string.Format("trValorJurosMora{0}", parcela.Numero);
+                        var idTrValorINPC = string.Format("trValorINPC{0}", parcela.Numero);
+                        var idTrValorDevido = string.Format("trValorAtualDevido{0}", parcela.Numero);
+
+                        @Html.HiddenFor(model => model.ParcelasTermoConfissao[indice].Numero)
+                        <tr>
+                            <td class="text-center">@parcela.Numero</td>
+                            <td>
+                                @Html.TextBoxFor(model => model.ParcelasTermoConfissao[indice].DataVencimento, new { @class = "form-control datavencimentoparcelatermo", data_numeroparcela = parcela.Numero })
+                                @Html.ValidationMessageFor(model => model.ParcelasTermoConfissao[indice].DataVencimento, string.Empty, new { @class = "text-danger" })
+                            </td>
+                            <td id="@idTrValorINPC">@parcela.ValorINPC.ToString("C")</td>
+                            <td id="@idTrValorJuros">@parcela.ValorJurosMora.ToString("C")</td>
+                            <td id="@idTrValorDevido">@parcela.ValorAtualDevido.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

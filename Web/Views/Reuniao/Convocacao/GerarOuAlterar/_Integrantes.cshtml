@@ -1,0 +1,45 @@
+﻿@model  List<Application.ViewModel.Reuniao.Convocacao.AdicionarConvocadoIntegranteViewModel>
+
+@if (Model.Any())
+{
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Integrantes</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Cargo</th>
+                                    <th>Convocar?</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var integrante in Model.OrderBy(c => c.Nome))
+                                {
+                                    var indice = Model.IndexOf(integrante);
+
+                                    <tr>
+                                        <td>@integrante.Nome</td>
+                                        <td>@integrante.Cargo</td>
+                                        <td class="text-center">
+                                            @Html.Hidden(string.Format("Integrantes[{0}].PessoaAreaID", indice), integrante.PessoaAreaID)
+                                            @Html.Hidden(string.Format("Integrantes[{0}].Nome", indice), integrante.Nome)
+                                            @Html.Hidden(string.Format("Integrantes[{0}].Cargo", indice), integrante.Cargo)
+
+                                            @Html.CheckBox(string.Format("Integrantes[{0}].Selecionado", indice), integrante.Selecionado)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,92 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Art.ArtSubstituicao.ConsultaArtSubstituicaoViewModel
+<div class="page-header">
+    <h3>Análise da solicitação para Substituição de ART </h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaSubstituicaoPaginacao", "ArtSubstituicao", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoAnaliseValorID, model => model.SituacaoAnaliseValorID, new { @for = "SituacaoAnaliseValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoAnaliseValorID, model => model.SituacaoAnaliseValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoAnaliseValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfProfissional, model => model.CpfProfissional, new { @for = "CpfProfissional" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfProfissional, string.IsNullOrWhiteSpace(Model.CpfProfissional) ? (object)new { @class = "form-control", maxlength = 14 } : new { @class = "form-control", disabled = "disabled" })
+                        @Html.ValidationMessageFor(model => model.CpfProfissional, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeProfissional, model => model.NomeProfissional, new { @for = "NomeProfissional" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeProfissional, string.IsNullOrWhiteSpace(Model.NomeProfissional) ? (object)new { @class = "form-control", maxlength = 200 } : new { @class = "form-control", disabled = "disabled" })
+                        @Html.ValidationMessageFor(model => model.NomeProfissional, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NumeroArtOrigem, model => model.NumeroArtOrigem, new { @for = "NumeroArtOrigem" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroArtOrigem, new { @class = "form-control", maxlength = 13, style = "text-transform:uppercase;" })
+                        @Html.ValidationMessageFor(model => model.NumeroArtOrigem, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NumeroArtSubstituta, model => model.NumeroArtSubstituta, new { @for = "NumeroArtSubstituta" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroArtSubstituta, new { @class = "form-control", maxlength = 13, style = "text-transform:uppercase;" })
+                        @Html.ValidationMessageFor(model => model.NumeroArtSubstituta, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoArtValorID, model => model.TipoArtValorID, new { @for = "TipoArtValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoArtValorID, model => model.TipoArtValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoArtValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $("#NumeroArtOrigem, #NumeroArtSubstituta").mask("13?99999999999");
+        $("#CpfProfissional").mask("999.999.999-99");
+    </script>
+}

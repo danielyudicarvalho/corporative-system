@@ -1,0 +1,53 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Administracao.Area.EditarOuInserirAreaViewModel
+
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Sigla, model => model.Sigla, new { @for = "Sigla" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.Sigla, new { @class = "form-control", maxlength = 10 })
+            @Html.ValidationMessageFor(model => model.Sigla, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control", maxlength = 255 })
+            @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Email, model => model.Email, new { @for = "Email" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.Email, new { @class = "form-control", maxlength = 255 })
+            @Html.ValidationMessageFor(model => model.Email, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.AreaPaiID, model => model.AreaPaiID, new { @for = "AreaPaiID" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.AreaPaiID, new SelectList(Model.AreasAtivas, "AreaID", "DescricaoComSigla"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.AreaPaiID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.MunicipioID, model => model.MunicipioID, new { @for = "MunicipioID" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.MunicipioID, new SelectList(Model.MunicipiosMS, "MunicipioID", "Nome"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.MunicipioID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.PermiteTarefaExterna, model => model.PermiteTarefaExterna, new { @for = "PermiteTarefaExterna" })
+        <div class="controls">
+            @Html.CheckBoxFor(model => model.PermiteTarefaExterna, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.PermiteTarefaExterna, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div id="divRamais">
+    @Html.Partial("~/Views/Administracao/Area/EditarOuInserir/_Ramais.cshtml", Model.Ramais)
+</div>

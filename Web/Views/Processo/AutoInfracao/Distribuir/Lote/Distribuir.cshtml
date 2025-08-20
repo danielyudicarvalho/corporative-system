@@ -1,0 +1,163 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Processo.AutoInfracao
+@model Application.ViewModel.Processo.AutoInfracao.Distribuir.Lote.DistribuirProcessoAIEmLoteViewModel
+
+<div class="page-header">
+    <h3>Distribuir Processo de Auto de Infração em lote</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Distribuir", "DistribuicaoLoteProcessoAI", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoDistribuicaoValorID, model => model.TipoDistribuicaoValorID, new { @for = "TipoDistribuicaoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoDistribuicaoValorID, model => model.TipoDistribuicaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoDistribuicaoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div id="dvComInstrucao" class="col-md-4 form-group @(Model.TipoDistribuicaoValorID == ETipoDistribuicao.Relato ? "" : "hide")">
+                @Html.LabelFor(model => model.ProcessosComInstrucao, model => model.ProcessosComInstrucao, new { @for = "ProcessosComInstrucao" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.ProcessosComInstrucao, model => model.ProcessosComInstrucao, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.ProcessosComInstrucao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.NivelInstanciaValorID, model => model.NivelInstanciaValorID, new { @for = "NivelInstanciaValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.NivelInstanciaValorID, model => model.NivelInstanciaValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.NivelInstanciaValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.ProcessoAIInstanciaJulgadoraID, x => x.ProcessoAIInstanciaJulgadoraID, new { @class = "control-label", @for = "ProcessoAIInstanciaJulgadoraID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.ProcessoAIInstanciaJulgadoraID, Model.InstanciasJulgadorasSelectList ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), Model.ProcessoAIInstanciaJulgadoraID.HasValue ? (object)new { @class = "form-control" } : new { @class = "form-control", disabled = true })
+                    @Html.ValidationMessageFor(x => x.ProcessoAIInstanciaJulgadoraID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoProcessoProcessoAIValorID, model => model.TipoProcessoProcessoAIValorID, new { @for = "TipoProcessoProcessoAIValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoProcessoProcessoAIValorID, model => model.TipoProcessoProcessoAIValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoProcessoProcessoAIValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.SituacaoProcessoAIValorID, model => model.SituacaoProcessoAIValorID, new { @for = "SituacaoProcessoAIValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.SituacaoProcessoAIValorID, model => model.SituacaoProcessoAIValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.SituacaoProcessoAIValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div id="dvConselheiro" class="col-md-4 form-group @(Model.ConselheiroPessoaID.HasValue ? "" : "hide")">
+                @Html.LabelFor(x => x.ConselheiroPessoaID, x => x.ConselheiroPessoaID, new { @class = "control-label", @for = "ConselheiroPessoaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.ConselheiroPessoaID, Model.ConselheirosSelectList ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), Model.ConselheiroPessoaID.HasValue ? (object)new { @class = "form-control" } : new { @class = "form-control", disabled = true })
+                    @Html.ValidationMessageFor(x => x.ConselheiroPessoaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div id="dvAnalistaTecnico" class="col-md-4 form-group @(Model.AnalistaTecnicoPessoaID.HasValue ? "" : "hide")">
+                @Html.LabelFor(x => x.AnalistaTecnicoPessoaID, x => x.AnalistaTecnicoPessoaID, new { @class = "control-label", @for = "AnalistaTecnicoPessoaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.AnalistaTecnicoPessoaID, Model.SelectListAnalistas ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), Model.AnalistaTecnicoPessoaID.HasValue ? (object)new { @class = "form-control" } : new { @class = "form-control", disabled = true })
+                    @Html.ValidationMessageFor(x => x.AnalistaTecnicoPessoaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Index", "DistribuicaoLoteProcessoAI", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div id="dvResultado"></div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script type="text/javascript">
+        var situacaoProcessoAutoInfracao = Object.freeze({
+            AGUARDANDO_RELATO: 316,
+            AGUARDANDO_INSTRUÇÃO: 985,
+        });
+
+        (function ($, document) {
+            $("#TipoDistribuicaoValorID").on("change", function () {
+                var selected = $(this).val();
+                $("#ProcessosComInstrucao").select2("val", "");
+
+                //Relato 986
+                if (verificaValor(selected) && Number(selected) === 986)
+                    $("#dvComInstrucao").removeClass("hide");
+                else
+                    $("#dvComInstrucao").addClass("hide");
+            });
+            $("#NivelInstanciaValorID").on("change", function () {
+                var selected = $(this).val();
+                var select = $('#ProcessoAIInstanciaJulgadoraID');
+                select.empty();
+                select.select2("val", "");
+                $("#SituacaoProcessoAIValorID").select2("val", "");
+
+                if (verificaValor(selected)) {
+                    $.get(contentRoot + "DistribuicaoLoteProcessoAI/ObterTodasInstanciasAtivasPorNivelSelect2", { nivelInstancia: selected }).success(function (data) {
+                        select.select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                        select.prop("disabled", false);
+                    });
+                } else
+                    select.prop("disabled", true);
+            });
+            $("#ProcessoAIInstanciaJulgadoraID").on("change", function () {
+                $("#SituacaoProcessoAIValorID").select2("val", "");
+            });
+            $("#SituacaoProcessoAIValorID").on("change", function () {
+                var selectedSituacao = $(this).val();
+
+                if (verificaValor(selectedSituacao) &&
+                    !verificaValor($('#ProcessoAIInstanciaJulgadoraID').val())) {
+                    bootbox.alert("Selecione uma Instância Julgadora!");
+                    return;
+                }
+
+                var selectConselheiro = $('#ConselheiroPessoaID');
+                selectConselheiro.empty();
+                selectConselheiro.select2("val", "");
+
+                if (verificaValor(selectedSituacao) && Number(selectedSituacao) === situacaoProcessoAutoInfracao.AGUARDANDO_RELATO) {
+                    $.get(contentRoot + "DistribuicaoLoteProcessoAI/ObterProfissionaisRelatoresQuePossuamProcessosAiAtribuidosParaRelatoPorInstanciaJulgadoraSelect2", { instanciaJulgadoraID: $('#ProcessoAIInstanciaJulgadoraID').val() }).success(function (data) {
+                        selectConselheiro.select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                        selectConselheiro.prop("disabled", false);
+                        $("#dvConselheiro").removeClass("hide");
+                    });
+                } else {
+                    selectConselheiro.prop("disabled", true);
+                    $("#dvConselheiro").addClass("hide");
+                }
+
+                if (verificaValor(selectedSituacao) && Number(selectedSituacao) === situacaoProcessoAutoInfracao.AGUARDANDO_INSTRUÇÃO) {
+                    $.get(contentRoot + "DistribuicaoLoteProcessoAI/ObterProfissionaisAanlistasQuePossuamProcessosAiAtribuidosParaInstrucaoTecnicaPorInstanciaJulgadoraSelect2", { instanciaJulgadoraID: $('#ProcessoAIInstanciaJulgadoraID').val() }).success(function (data) {
+                        $("#AnalistaTecnicoPessoaID").select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                        $("#AnalistaTecnicoPessoaID").prop("disabled", false);
+                        $("#dvAnalistaTecnico").removeClass("hide");
+                    });
+                } else {
+                    $("#AnalistaTecnicoPessoaID").prop("disabled", true);
+                    $("#dvAnalistaTecnico").addClass("hide");
+                    $("#AnalistaTecnicoPessoaID").select2("val", "");
+                }
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

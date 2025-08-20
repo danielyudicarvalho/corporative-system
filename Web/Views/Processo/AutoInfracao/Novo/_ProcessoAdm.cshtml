@@ -1,0 +1,29 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.Administrativo.Visualizar.VisualizarProcessoAdministrativoViewModel
+<div class="col-lg-12 table-responsive">
+    @Html.HiddenFor(x => x.ProcessoAdministrativoID)
+    @Html.Action("ApresentarMensagem", "Home")
+    @if (Model.InteressadosComSituacao(ESituacao.ATIVO).Any())
+    {
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>CPF/CNPJ Autuado</th>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var interessado in Model.InteressadosComSituacao(ESituacao.ATIVO).OrderBy(x => x.Nome))
+                {
+                    <tr>
+                        <td width="15%" class="text-center">@interessado.CpfCnpj.FormatarIeCpfCnpj()</td>
+                        <td>@interessado.Nome</td>
+                        <td>@interessado.Email</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

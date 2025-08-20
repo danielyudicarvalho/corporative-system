@@ -1,0 +1,103 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao;
+@using Application.ViewModel.Processo.AutoInfracao.Confissao;
+@using Application.ViewModel.Processo.AutoInfracao.Distribuir;
+@using Application.ViewModel.Processo.AutoInfracao.Distribuir.Parecer
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.AutoInfracao.Visualizar.VisualizarProcessoAutoInfracaoViewModel
+
+<style>
+    .panel-group, .accordionfiltro {
+        margin-bottom: 0;
+    }
+
+    .cke_contents.cke_reset {
+        height: auto !important;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Processo de Auto de Infração Nº <strong>@Model.ProcessoAdministrativo.NumeroProtocoloFormatado</strong></h3>
+        </div>
+    </div>
+</div>
+<div id="dvDadosProcesso">
+    @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/_Visualizar.cshtml", Model)
+</div>
+<div id="dvResultado"></div>
+
+@Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/_ModalAtualizarSituacao.cshtml", new AtualizarSituacaoProcessoAIViewModel { PossuiRecursoAtivoParaUltimoJulgamento = Model.PossuiRecursoAtivoParaUltimoJulgamento })
+
+@if (Model.TemPermissao("AlterarNossoNumeroParcelaConfissaoDivida", "ProcessoAutoInfracao"))
+{
+    @Html.Partial("~/Views/Processo/AutoInfracao/Confissao/_ModalAlterarNossoNumero.cshtml", new ParcelaConfissaoDividaProcessoAIViewModel { ProcessoAutoInfracaoID = Model.ProcessoAutoInfracaoID })
+}
+
+@if (Model.TemPermissao("GerarSegundaViaBoletoParcelaConfissaoDivida", "ProcessoAutoInfracao"))
+{
+    @Html.Partial("~/Views/Processo/AutoInfracao/Confissao/_ModalGerarSegundaViaBoletoParcela.cshtml", new ParcelaConfissaoDividaProcessoAIViewModel { ProcessoAutoInfracaoID = Model.ProcessoAutoInfracaoID })
+}
+
+@if (Model.TemPermissao("EnviarParaJulgamento", "ProcessoAutoInfracao"))
+{
+    @Html.Partial("~/Views/Processo/AutoInfracao/Julgamento/ModalEnviarParaJulgamento.cshtml")
+}
+
+@if (Model.TemPermissao("DistribuirProcesso", "ProcessoAutoInfracao"))
+{
+    @Html.Partial("~/Views/Processo/AutoInfracao/Distribuir/_ModalDistribuir.cshtml", new DistribuirProcessoAIViewModel { ProcessoAutoInfracaoID = Model.ProcessoAutoInfracaoID })
+}
+
+@if (Model.TemPermissao("DistribuirInstrucaoTecnica", "ProcessoAutoInfracao"))
+{
+    @Html.Partial("~/Views/Processo/AutoInfracao/Distribuir/Parecer/_ModalDistribuirInstrucaoTecnica.cshtml", new DistribuirInstrucaoTecnicaProcessoAIViewModel())
+}
+
+@if (Model.TemPermissao("GerarOficio", "ProcessoAutoInfracao"))
+{
+    @Html.Partial("~/Views/Processo/AutoInfracao/Julgamento/ModalGerarOficio.cshtml")
+}
+
+@if (Model.TemPermissao("TransferirJulgamento", "ProcessoAutoInfracao"))
+{
+    @Html.Partial("~/Views/Processo/AutoInfracao/Julgamento/Transferir/ModalTransferirJulgamento.cshtml", new TransferirJulgamentoProcessoAIViewModel { ProcessoAutoInfracaoID = Model.ProcessoAutoInfracaoID })
+}
+
+@if (Model.TemPermissao("AlterarTipoProcesso", "ProcessoAutoInfracao"))
+{
+    @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/_ModalAlterarTipoProcesso.cshtml", new AlterarTipoProcessoAIViewModel { ProcessoAutoInfracaoID = Model.ProcessoAutoInfracaoID })
+}
+
+@if (Model.TemPermissao("AlterarModalidade", "ProcessoAutoInfracao"))
+{
+    @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/_ModalAlterarModalidade.cshtml")
+}
+
+@if (Model.TemPermissao("AlterarSituacaoRelato", "ProcessoAutoInfracao"))
+{
+    @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/_ModalAlterarSituacaoRelato.cshtml")
+}
+
+@if (Model.TemPermissao("AlterarSituacaoJulgamento", "ProcessoAutoInfracao"))
+{
+    @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/_ModalAlterarSituacaoJulgamento.cshtml")
+}
+
+@Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/_ModalGerar2ViaBoleto.cshtml", new Gerar2ViaBoletoProcessoAIViewModel { ProcessoAutoInfracaoID = Model.ProcessoAutoInfracaoID })
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/ckeditor.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/adapters/jquery.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/configuracao.js"))
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Processo/AutoInfracao/Visualizar.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+    @Content.Calendario("DataVencimentoBoleto", Url, DateTime.Today)
+}

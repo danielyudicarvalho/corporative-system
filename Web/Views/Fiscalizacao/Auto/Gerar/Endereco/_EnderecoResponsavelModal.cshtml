@@ -1,0 +1,17 @@
+﻿
+@model Application.ViewModel.Fiscalizacao.Auto.EnderecoAutoViewModel
+@{
+    Layout = null;
+}
+
+@using (Ajax.BeginForm("AdicionarEnderecoResponsavel", "AutoInfracao",null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "$('#modalEnderecoResponsavel').modal('hide')",
+    UpdateTargetId = string.Format("dvResultadoEnderecoResponsavel{0}", Model.Indice)
+}, new { id = "frmAdicionarEnderecoResponsavel" }))
+{
+    Html.RenderPartial("~/Views/Fiscalizacao/Auto/Gerar/Endereco/_EnderecoAuto.cshtml", Model);
+}

@@ -1,0 +1,126 @@
+﻿@using System.Web.Mvc.Html
+@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Cadastro.Arquivo
+@using MVC.Helpers
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaSolicitacaoViewModel
+
+<br />
+
+@if (Model.AnexosAtivos.Any())
+{
+    int count = 0;
+    <div class="row">
+        <div class="col-lg-3" style="height: 500px; max-height: 500px; overflow: auto;">
+            <ul class="nav nav-pills nav-stacked nav-tabs" role="tablist">
+                @foreach (var documento in Model.AnexosAtivos.OrderBy(x => x.Ordem))
+                {
+                    //class="@(count == 0 ? "active" :"")
+                    <li role="presentation">
+
+
+                        <a href="@("#tab"+count)" aria-controls="@("tab"+count)" role="tab" data-toggle="tab" class="docProcesso" data-id="@documento.SumarioAnexo.ArquivoID">
+                            @Html.Raw(documento.SumarioAnexo.ObterIcone().MontarIcone()) @documento.TipoAnexoValorID.Descricao()
+                            @if (documento.ProcessoAdmDocumento != null && documento.ProcessoAdmDocumento.PossuiSolicitacaoAssinaturaAtiva)
+                            {
+                                @Html.Raw(documento.ProcessoAdmDocumento.JaFoiAssinado ? EIcone.fa__fa_pencil.MontarIcone() : EIcone.fa__fa_pencil_square_o.MontarIcone())
+                            }
+
+                        </a>
+
+                    </li>
+                    count++;
+                }
+            </ul>
+        </div>
+        <div class="col-lg-9">
+            <div class="tab-content">
+                @{ count = 0;}
+                @foreach (var documento in Model.AnexosAtivos.OrderBy(x => x.Ordem))
+                {
+                    // @(count == 0 ? "active" :"")
+                    <div role="tabpanel" class="tab-pane" id="@("tab" + count)">
+                        <div class="col-lg-12">
+                            <div class="row">
+                                <div class="col-lg-12">
+
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_CLOUD_DOWNLOAD.MontarIcone(), "DownloadArquivo", "Anexo", new { arquivoID = documento.SumarioAnexo.ArquivoID }, new { @class = "btn btn-default", title = "Download", data_toggle = "tooltip", data_placement = "top" })
+
+                                    @if (documento.SumarioAnexo.ObterTipoExtensaoDocumento() == ETipoExtensaoDocumento.IMAGEM)
+                                    {
+                                        <button class="btn btn-default btnRotacionar" title="Rotacionar" data-id-img="@("img" + documento.SumarioAnexo.ArquivoID)" data-toggle="tooltip" data-placement="top"> <i class="glyphicon glyphicon-repeat"></i> </button>
+                                    }
+                                    @if (documento.ProcessoAdmDocumento != null && documento.ProcessoAdmDocumento.Assinaturas.Any())
+                                    {
+                                        <button class="btn btn-default btnTooltip" type="button" title="Controle de Assinaturas" data-toggle="collapse" data-target="@("#collapseAssinatura" + documento.ProcessoAdmDocumentoID)" aria-expanded="false" aria-controls="@("collapseAssinatura" + documento.ProcessoAdmDocumentoID)">
+                                            <i class="fa fa-id-card-o"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                @if (documento.ProcessoAdmDocumento != null)
+                                {
+                                    @Html.Partial("~/Views/Processo/Administrativo/Visualizar/Documento/_Assinaturas.cshtml", documento.ProcessoAdmDocumento)
+                                }
+                                <div class="col-lg-12">
+                                    <div class="thumbnail">
+                                        @if (documento.SumarioAnexo.ObterTipoExtensaoDocumento() == ETipoExtensaoDocumento.IMAGEM)
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-primary"
+                                                    style="margin-bottom: 10px;"
+                                                    data-toggle="modal"
+                                                    data-target="#modalImagem@(documento.SumarioAnexo.ArquivoID)">
+                                                Ampliar
+                                            </button>
+
+                                            <img src="@Url.Action("DownloadArquivo", "Anexo", new { arquivoID = documento.SumarioAnexo.ArquivoID })"
+                                                 class="img-thumbnail"
+                                                 style="max-width: 500px; max-height: 400px; cursor: pointer;"
+                                                 alt="Anexo imagem"
+                                                 data-toggle="modal"
+                                                 data-target="#modalImagem@(documento.SumarioAnexo.ArquivoID)" />
+
+                                            <!-- Modal para imagem ampliada -->
+                                            <div class="modal fade" id="modalImagem@(documento.SumarioAnexo.ArquivoID)" tabindex="-1" role="dialog" aria-labelledby="modalImagemLabel@(documento.SumarioAnexo.ArquivoID)" aria-hidden="true">
+                                                <div class="modal-dialog modal-lg" role="document">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" id="modalImagemLabel@(documento.SumarioAnexo.ArquivoID)">Visualizar Imagem</h5>
+                                                            <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                                                                <span aria-hidden="true">&times;</span>
+                                                            </button>
+                                                        </div>
+                                                        <div class="modal-body" style="text-align:center;">
+                                                            <img src="@Url.Action("DownloadArquivo", "Anexo", new { arquivoID = documento.SumarioAnexo.ArquivoID })"
+                                                                 class="img-fluid"
+                                                                 style="max-width: 100%; max-height: 80vh;"
+                                                                 alt="Anexo imagem ampliada" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                                @*<div class="col-lg-12" id="@(documento.SumarioAnexo.ArquivoID)_dvCarregaDocumento" style="max-width: 500px; max-height: 350px; overflow: auto; margin: 0 auto; display: block;">
+                                        @if (documento.SumarioAnexo.ObterTipoExtensaoDocumento() == ETipoExtensaoDocumento.IMAGEM)
+                                        {
+                                            <img src="@Url.Action("DownloadArquivo", "Anexo", new { arquivoID = documento.SumarioAnexo.ArquivoID })" class="img-responsive center-block" alt="Anexo imagem" />
+                                        }
+                                    </div>*@
+                            </div>
+                        </div>
+                    </div>
+                    count++;
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong> Não existe anexo cadastrado!</strong></p>
+}

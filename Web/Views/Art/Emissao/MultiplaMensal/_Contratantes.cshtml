@@ -1,0 +1,136 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@using MVC.Helpers;
+@model Application.ViewModel.Art.Multipla.ContratanteArtMultiplaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Contratantes.Any())
+{
+    <div class="form-group col-md-12">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Tipo Contratante</th>
+                    <th>Contratante</th>
+                    <th>Valor Contrato</th>
+                    <th>Dt. Início</th>
+                    <th>Dt. Previsão Término</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var contratante in Model.Contratantes)
+                {
+                    <tr>
+                        <td>@contratante.TipoContratanteValorID.Descricao()</td>
+                        <td>@string.Format("{0} - {1}", contratante.CpfCnpjContratante.FormatarIeCpfCnpj(), contratante.NomeContratante)</td>
+                        <td class="text-right">@contratante.ObraServicoArtMultiplaMensal.ValorContrato.ToString("C")</td>
+                        <td class="text-center">@contratante.ObraServicoArtMultiplaMensal.DataInicio.DateToStr()</td>
+                        <td class="text-center">@contratante.ObraServicoArtMultiplaMensal.PrevisaoTermino.DateToStr()</td>
+                        <td class="text-center">
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trDetalharContratante{0}", contratante.ContratanteArtID)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trDetalharContratante{0}", contratante.ContratanteArtID)">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                            </button>
+                            <a class="btn btn-default" href="javascript:void(0);" onclick="return editar(@contratante.ArtID, @contratante.ContratanteArtID)" title="Editar" data-toggle="tooltip" data-placement="top">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone())
+                            </a>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverContratante", "ArtMultiplaMensal", new { artID = Model.ArtID, contratanteArtID = contratante.ContratanteArtID }, new AjaxOptions { HttpMethod = "Get", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvContratantes", Confirm = "Deseja remover o contratante " + contratante.NomeContratante + "?" }, new { @class = "btn btn-default", title = "Excluir", data_toggle = "tooltip", data_placement = "top" })
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="@string.Format("trDetalharContratante{0}", contratante.ContratanteArtID)">
+                        <td colspan="6">
+                            <div class="row">
+                                <div class="col-md-3 form-group">
+                                    @Html.Label("Tipo do Documento:")
+                                    <div class="controls">
+                                        @contratante.ObraServicoArtMultiplaMensal.TipoDocumentoValorID.Descricao()
+                                    </div>
+                                </div>
+                                <div class="col-md-3 form-group">
+                                    @Html.Label("Número do Documento:")
+                                    <div class="controls">
+                                        @contratante.ObraServicoArtMultiplaMensal.NumeroDocumento
+                                    </div>
+                                </div>
+                                <div class="col-md-3 form-group">
+                                    @Html.Label("Tipo de Ação Institucional:")
+                                    <div class="controls">
+                                        @contratante.ObraServicoArtMultiplaMensal.TipoAcaoInstitucionalValorID.Descricao()
+                                    </div>
+                                </div>
+                                <div class="col-md-3 form-group">
+                                    @Html.Label("Número do Convênio:")
+                                    <div class="controls">
+                                        @contratante.ObraServicoArtMultiplaMensal.NumeroConvenio
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 form-group">
+                                    <div class="panel panel-primary">
+                                        <div class="panel-heading">Endereço</div>
+                                        <div class="panel-body">
+                                            <div class="row">
+                                                <div class="col-md-3 form-group">
+                                                    @Html.Label("País:")
+                                                    <div class="controls">
+                                                        @contratante.EnderecoArt.PaisID.Descricao()
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 form-group">
+                                                    @Html.Label("Logradouro:")
+                                                    <div class="controls">
+                                                        @contratante.EnderecoArt.Logradouro
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 form-group">
+                                                    @Html.Label("Número:")
+                                                    <div class="controls">
+                                                        @contratante.EnderecoArt.Numero
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 form-group">
+                                                    @Html.Label("Bairro:")
+                                                    <div class="controls">
+                                                        @contratante.EnderecoArt.Bairro
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-3 form-group">
+                                                    @Html.Label("Cep:")
+                                                    <div class="controls">
+                                                        @contratante.EnderecoArt.Cep.FormatarCep()
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 form-group">
+                                                    @Html.Label("Município:")
+                                                    <div class="controls">
+                                                        @string.Format("{0}/{1}", contratante.EnderecoArt.MunicipioNome, EPais.Brasil != contratante.EnderecoArt.PaisID ? contratante.EnderecoArt.UnidadeFederativaNome : contratante.EnderecoArt.UnidadeFederativaID.Descricao())
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 form-group">
+                                                    @Html.Label("Complemento:")
+                                                    <div class="controls">
+                                                        @contratante.EnderecoArt.Complemento
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 form-group">
+                                                    @Html.Label("Coordenada:")
+                                                    <div class="controls">
+                                                        @string.Format("{0}", contratante.EnderecoArt.Coordenada != null ? contratante.EnderecoArt.Coordenada.ToString() : string.Empty)
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

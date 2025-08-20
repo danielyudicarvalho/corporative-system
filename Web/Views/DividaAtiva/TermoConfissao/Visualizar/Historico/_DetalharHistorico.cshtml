@@ -1,0 +1,97 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaTermoConfissaoHistoricoViewModel
+@{
+    Layout = null;
+}
+
+@switch (Model.AcaoValorID)
+{
+    case EAcaoDividaAtivaTermoConfissao.Novo:
+    case EAcaoDividaAtivaTermoConfissao.Cancelado:
+    case EAcaoDividaAtivaTermoConfissao.Situação_Atualizada:
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDividaAtivaTermoConfissao.Informar_Assinadores:
+        <div class="row">
+           
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.NomeColaborador, new { @for = "NomeColaborador" })
+                <div class="controls">
+                    @Model.NomeColaborador
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.NomePrimeiraTestemunha, new { @for = "NomePrimeiraTestemunha" })
+                <div class="controls">
+                    @Model.NomePrimeiraTestemunha
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.NomeSegundaTestemunha, new { @for = "NomeSegundaTestemunha" })
+                <div class="controls">
+                    @Model.NomeSegundaTestemunha
+                </div>
+            </div>
+
+            @if (Model.UsuarioRepresentanteLegalID.HasValue)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.RepresentanteLegal, new { @for = "RepresentanteLegal" })
+                    <div class="controls">
+                        @Model.RepresentanteLegal
+                    </div>
+                </div>
+            }
+            
+            @if (!string.IsNullOrEmpty(Model.IdentificacaoRepresentanteLegal))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.IdentificacaoRepresentanteLegal, new { @for = "IdentificacaoRepresentanteLegal" })
+                    <div class="controls">
+                        @Model.IdentificacaoRepresentanteLegal
+                    </div>
+                </div>
+            }
+
+
+            @if (Model.UsuarioDevedorID.HasValue)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.UsuarioDevedor, new { @for = "UsuarioDevedor" })
+                    <div class="controls">
+                        @Model.UsuarioDevedor
+                    </div>
+                </div>
+            }
+
+        </div>
+        break;
+    case EAcaoDividaAtivaTermoConfissao.Assinado:
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.DataAssinatura, new { @for = "SituacaoValorID" })
+                <div class="controls">
+                    @Model.DataAssinatura
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDividaAtivaTermoConfissao.Rescindido:
+        break;
+}

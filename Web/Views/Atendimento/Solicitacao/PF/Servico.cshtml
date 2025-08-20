@@ -1,0 +1,54 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento
+@model Application.ViewModel.Atendimento.Solicitacao.PF.SolicitacaoPFViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Solicitação de Serviço Pessoa Física > Serviço</h3>
+    </div>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.CpfCnpj)
+
+    <div class="row-fluid">
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PF/_Solicitante.cshtml", Model)
+
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(x => x.ServicoID, x => x.ServicoID, new { @class = "label-form", @for = "ServicoID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.ServicoID, Model.Servicos != null ? new SelectList(Model.Servicos, "ServicoID", "Descricao") : Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control input-lg" })
+                    @Html.ValidationMessageFor(model => model.ServicoID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <input type="submit" value="Salvar e Avançar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "SolicitacaoPF", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+<div id="divProcedimentoOuManuais"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+<script type="text/javascript">
+        $(document).on("change", "#ServicoID", function () {
+            $("#divProcedimentoOuManuais").empty();
+
+            if (!verificaValor(this.value)) return;
+
+            $("#divProcedimentoOuManuais").load(window.contentRoot + "ProcedimentoOuManual/ExibirGeDocAjudaPorServico", { id: this.value });            
+
+        });
+</script>
+}

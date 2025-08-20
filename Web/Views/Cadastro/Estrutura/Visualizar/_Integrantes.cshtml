@@ -1,0 +1,26 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.Estrutura.Visualizar.VisualizarEstruturaBasicaViewModel
+
+<div class="col-md-12 form-group">
+    <ul class="nav nav-tabs" role="tablist">
+        <li role="presentation" class="active"><a href="#ativo" aria-controls="ativo" role="tab" data-toggle="tab">Integrantes Ativos</a></li>
+        <li role="presentation"><a href="#finalizado" aria-controls="finalizado" role="tab" data-toggle="tab">Integrantes Finalizados</a></li>
+    </ul>
+    <div class="tab-content">
+        <div role="tabpanel" class="tab-pane active" id="ativo">
+            @if (Model.TemPermissao("InserirIntegrante", "EstruturaBasica") && Model.SituacaoValorID == ESituacaoEstruturaBasica.ATIVO)
+            {
+                <br />
+                <button id="btnNovoIntegante" type="button" class="btn btn-info btnTooltip" data-id="@Model.EstruturaBasicaID" data-area-id="@Model.AreaID" title="Inserir Integrante" data-toggle="tooltip" data-placement="top">
+                    <span class="glyphicon glyphicon-plus"></span>
+                </button>
+            }
+            <div id="dvIntegrantesAtivos">
+                @Html.Partial("~/Views/Cadastro/Estrutura/Visualizar/_IntegrantesAtivos.cshtml", Model)
+            </div>
+        </div>
+        <div role="tabpanel" class="tab-pane" id="finalizado">
+            @Html.Partial("~/Views/Cadastro/Estrutura/Visualizar/_IntegrantesFinalizados.cshtml", Model)
+        </div>
+    </div>
+</div>

@@ -1,0 +1,35 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Votacao.ItemReuniaoViewModel
+
+@Html.HiddenFor(x => x.ReuniaoItemID)
+@Html.AntiForgeryToken()
+@Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+<div class="row">
+    @if (!string.IsNullOrWhiteSpace(Model.ResumoItemPai))
+    {
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.ResumoItemPai)
+            <div class="controls">
+                @Html.Raw(Model.ResumoItemPai.RemoveTagHtml())
+            </div>
+        </div>
+    }
+
+    <div class="col-md-6 form-group">
+        @Html.LabelFor(x => x.AcaoValorID, x => x.AcaoValorID, new { @for = "AcaoValorID" })
+        <div class="controls">
+            @Html.EnumDropDownListFor(model => model.AcaoValorID, model => model.AcaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.AcaoValorID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-12 form-group">
+        @Html.LabelFor(x => x.Resumo, x => x.Resumo, new { @for = "Resumo" })
+        <div class="controls">
+            @Html.TextAreaFor(model => model.Resumo, new { @class = "form-control", rows = 8, cols = 4 })
+            @Html.ValidationMessageFor(model => model.Resumo, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>

@@ -1,0 +1,140 @@
+﻿@using System.Web.Mvc.Html
+@using Commons.Util
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers
+@model  Application.ViewModel.Cadastro.Avaliacao.AvaliacaoPerguntaViewModel
+
+<div class="page-header">
+    <h3>Associar Pergunta na Avaliação </h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+
+    @Html.AntiForgeryToken()
+    <div class="row-fluid">
+      
+        <div class="row">
+            <div class="col-md-2">
+                <div class="panel panel-default">
+                    <div class="panel-heading">Data Inicial</div>
+                    <div class="panel-body">
+                        @Model.Avaliacao.DataInicial.ToShortDateString()
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="panel panel-default">
+                    <div class="panel-heading">Data Final</div>
+                    <div class="panel-body">
+                        @Model.Avaliacao.DataFinal.ToShortDateString()
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="panel panel-default">
+                    <div class="panel-heading">Tipo</div>
+                    <div class="panel-body">
+                        @Model.Avaliacao.TipoAvaliacaoID.Descricao()
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="panel panel-default">
+                    <div class="panel-heading">Descrição</div>
+                    <div class="panel-body">
+                        @Model.Avaliacao.Descricao
+                    </div>
+                </div>
+            </div>
+        </div>
+
+@using (Ajax.BeginForm("AssociarPergunta", "Avaliacao", new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "limparCampos",
+    UpdateTargetId = "dvPerguntas"
+}, new {id = "frmPergunta"}))
+{
+    @Html.HiddenFor(x=>x.Avaliacao.AvaliacaoID)
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.TipoCompetenciaValorID, model => model.TipoCompetenciaValorID, new {@for = "TipoAvaliacaoID"})
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoCompetenciaValorID, model => model.TipoCompetenciaValorID, "SELECIONE", new {@class = "form-control"})
+                    @Html.ValidationMessageFor(model => model.TipoCompetenciaValorID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="form-group form-group-lg">
+                @Html.LabelFor(model => model.PerguntasSelecionadas, model => model.PerguntasSelecionadas, new {@for = "PerguntasSelecionadas"})
+                <div class="controls">
+                    @Html.ListBoxFor(x => x.PerguntasSelecionadas, Enumerable.Empty<SelectListItem>(), new {@class = "form-control input-lg"})
+                    @Html.ValidationMessageFor(model => model.PerguntasSelecionadas, "", new {@class = "text-danger"})
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            <button type="submit" class="btn btn-info">Adicionar Pergunta</button>
+        </div>
+    </div>
+}
+        <div id="dvPerguntas" class="row">
+            <div class="col-md-12">
+                @{ Html.RenderPartial("~/Views/Cadastro/Avaliacao/Inserir/_Pergunta.cshtml", Model); }
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-md-12 ">
+                @Html.ActionLink("Cadastrar Pares", "CadastrarPar", "Avaliacao", new {id = Model.Avaliacao.AvaliacaoID }, new { @class = "btn btn-primary" })
+                @Html.ActionLink("Cancelar", "Index", "Avaliacao", null, new {@class = "btn btn-default"})
+            </div>
+        </div>
+    </div>
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicial", Url)
+    @Content.Calendario("DataFinal", Url)
+    <script type="text/javascript">
+
+        $("#PerguntasSelecionadas").select2({
+            language: "pt-BR",
+            
+            typeaheadNoMatchesText: "Pergunta não encontrado",
+            allowClear: true,
+            multiple: true,
+            minimumInputLength: 3,
+            ajax: {
+                url: '@Url.Action("ObterPerguntaAtivaComCodigo", "Pergunta")',
+                dataType: 'json',
+                delay: 500,
+                data: function (params) {
+                    return { descricao: params.term };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data
+                    };
+                },
+                cache: true
+            }
+        });
+
+        function limparCampos() {
+            // class dos select
+            $('.select2-hidden-accessible').each(function () {
+                $(this).select2("val", "");
+            });
+        }
+    </script>
+}

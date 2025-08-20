@@ -1,0 +1,102 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Denuncia.VisualizarDenunciaFiscalizacaoViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 2px;
+    }
+</style>
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Denúncia Protocolo <strong>@Model.Denuncia.Protocolo.ProtocoloFormatado</strong></h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            @if (Model.Denuncia.PodeSerDistribuida)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_RETWEET.MontarIcone(), Model.PermissoesPagina, "Distribuir", new { id = Model.Denuncia.DenunciaFiscalizacaoID }, new { @class = "btn btn-info", title = "Distribuir", data_toggle = "tooltip", data_placement = "top" })
+            }
+
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "DenunciaFiscalizacao", new { id = Model.Denuncia.DenunciaFiscalizacaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Denúncia" })
+
+            @if (Model.Denuncia.SituacaoValorID == ESituacaoDenuncia.AGUARDANDO_APROVAÇÃO)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_COPY.MontarIcone(), Model.PermissoesPagina, "AnalisarDenuncia", new { id = Model.Denuncia.DenunciaFiscalizacaoID }, new { @class = "btn btn-info", title = "Analisar Denúncia", data_toggle = "tooltip", data_placement = "top" })
+            }
+
+            @if (Model.Denuncia.SituacaoValorID == ESituacaoDenuncia.EM_ANDAMENTO)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone(), Model.PermissoesPagina, "ApontarDenuncia", new { id = Model.Denuncia.DenunciaFiscalizacaoID }, new { @class = "btn btn-info", title = "Apontar Denúncia", data_toggle = "tooltip", data_placement = "top" })
+            }
+        </div>
+        <div class="form-group col-md-12">
+            <ul class="nav nav-tabs" role="tablist">
+                <li role="presentation" class="active"><a href="#denuncia" aria-controls="denuncia" role="tab" data-toggle="tab">Denúncia</a></li>
+                <li role="presentation"><a href="#historico" aria-controls="historico" role="tab" data-toggle="tab">Histórico</a></li>
+
+                @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                {
+                    <li role="presentation"><a href="#apontamento" aria-controls="apontamento" role="tab" data-toggle="tab">Apontamento</a></li>
+                }
+
+                @if (Model.Denuncia.Anexos.Any())
+                {
+                    <li role="presentation"><a href="#anexo" aria-controls="anexo" role="tab" data-toggle="tab">Anexos</a></li>
+                }
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane active" id="denuncia">
+                    @Html.Partial("~/Views/Fiscalizacao/Denuncia/Visualizar/_AbaDenuncia.cshtml", Model.Denuncia)
+                </div>
+                <div role="tabpanel" class="tab-pane" id="historico">
+                    @Html.Partial("~/Views/Fiscalizacao/Denuncia/Visualizar/_AbaHistorico.cshtml", Model)
+                </div>
+
+                @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                {
+                    ViewBag.BaseViewModel = Model;
+                    <div role="tabpanel" class="tab-pane" id="apontamento">
+                        @Html.Partial("~/Views/Fiscalizacao/Denuncia/Visualizar/_AbaApontamento.cshtml", Model.Denuncia)
+                    </div>
+                }
+
+                @if (Model.Denuncia.Anexos.Any())
+                {
+                    <div role="tabpanel" class="tab-pane" id="anexo">
+                        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", Model.AnexoViewModel)
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Html.ActionLink("Voltar", "Index", "DenunciaFiscalizacao", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+<div id="gerarRelatorio"></div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+
+    <script type="text/javascript">
+        CKEDITOR.config.readOnly = true;
+
+        if ($(".DescricaoApontamentoTextArea").length > 0) {
+            $('.DescricaoApontamentoTextArea').ckeditor();
+        }
+
+        if ($("#Descricao").length > 0) {
+            $('#Descricao').ckeditor();
+        }
+    </script>
+}

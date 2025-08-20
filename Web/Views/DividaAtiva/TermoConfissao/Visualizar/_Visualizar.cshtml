@@ -1,0 +1,70 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaTermoConfissaoViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+@Html.HiddenFor(model => model.DividaAtivaTermoConfissaoID)
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Administrativo", target = "_blank" })
+
+        @if (Model.TemPermissao("SolicitarAssinatura", "DividaAtivaTermoConfissao"))
+        {
+            var iconeSolicitarAssinatura = EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone();
+            if (Model.PodeSolicitarAssinatura)
+            {
+                @Html.RawActionLink(iconeSolicitarAssinatura, "SolicitarAssinatura", "DividaAtivaTermoConfissao", new {id = Model.DividaAtivaTermoConfissaoID}, new {@class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Solicitar Assinatura"})
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Solicitar Assinatura" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeSolicitarAssinatura)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("Rescindir", "DividaAtivaTermoConfissao"))
+        {
+            var iconeRescindir = EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone();
+            if (Model.PodeRescindir)
+            {
+                <button type="button" id="btnRescindir" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Rescindir" data-mensagemconfirmacao="@string.Format("Deseja realmente rescindir o Termo de Confissão N° <strong>{0}</strong>?", Model.Numero)" data-idbtnsubmit="btnSubmitRescindir">
+                    @Html.Raw(iconeRescindir)
+                </button>
+                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "Rescindir", new {id = Model.DividaAtivaTermoConfissaoID}, new AjaxOptions {HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosTermoConfissaoDivida", OnSuccess = "aplicarConfiguracaoCss"}, new {@class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar", id = "btnSubmitRescindir"})
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Rescindir" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeRescindir)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("Cancelar", "DividaAtivaTermoConfissao"))
+        {
+            if (Model.PodeCancelar)
+            {
+                <button type="button" id="btnCancelar" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Cancelar" data-mensagemconfirmacao="@string.Format("Deseja realmente cancelar o Termo de Confissão N° <strong>{0}</strong>?", Model.Numero)" data-idbtnsubmit="btnSubmitCancelar">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                </button>
+                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "Cancelar", new {id = Model.DividaAtivaTermoConfissaoID}, new AjaxOptions {HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosTermoConfissaoDivida", OnSuccess = "aplicarConfiguracaoCss"}, new {@class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar", id = "btnSubmitCancelar"})
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                </button>
+            }
+        }
+    </div>
+</div>
+@Html.Partial("~/Views/DividaAtiva/TermoConfissao/Visualizar/_VisualizarDetalhado.cshtml", Model)

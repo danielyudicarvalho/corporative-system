@@ -1,0 +1,29 @@
+﻿@using Application.ViewModel.Reuniao.Convocacao;
+@using MVC.Helpers;
+@model  GerarOuAlterarConvocacaoViewModel
+
+<div class="page-header">
+    <h3>Alterar Convocação</h3>
+</div>
+
+<link rel="stylesheet" href="@Url.Content("~/Content/jqueryui-autocomplete-bootstrap/jqueryui-autocomplete-bootstrap.css")" type="text/css" media="all">
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("AlterarConvocacao", "ReuniaoConvocacao", FormMethod.Post))
+{
+    @Html.HiddenFor(model => model.ReuniaoConvocacaoID)
+
+    @Html.Partial("~/Views/Reuniao/Convocacao/GerarOuAlterar/_GerarOuAlterar.cshtml", Model)
+}
+
+@Html.Partial("~/Views/Reuniao/Convocacao/GerarOuAlterar/_ModalAdicionarConvocado.cshtml", new AdicionarConvocadoViewModel())
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript" src="@Url.Content("~/Scripts/jquery-ui-autocomplete-bootstrap.js")"></script>
+    <script type="text/javascript" src="@Url.Content("~/Scripts/jqueryui-autocomplete-bootstrap.js")"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/ckeditor.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/adapters/jquery.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/configuracao.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Reuniao/Convocacao/GerarOuAlterarConvocacao.js"))
+}

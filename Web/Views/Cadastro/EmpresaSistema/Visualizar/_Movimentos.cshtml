@@ -1,0 +1,74 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Cadastro.EmpresaSistema.Visualizar.VisualizarEmpresaSistemaViewModel
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.Movimentos.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Data</th>
+                        <th>Tipo Empresa Sistema</th>
+                        <th>Dt. Validade</th>
+                        <th>Pontuação</th>
+                        <th>Restrição</th>
+                        <th>Situação</th>
+                        <th>Motivo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Movimentos.OrderByDescending(x => x.EmpresaSistemaMovimentoID))
+                    {
+                    <tr>
+                        <td>@string.Format("{0}º", Model.Movimentos.ToList().FindIndex(x => x.EmpresaSistemaMovimentoID == item.EmpresaSistemaMovimentoID) + 1)</td>
+                        <td class="text-center">@item.DataCadastro</td>
+                        <td>@item.TipoEmpresaSistemaValorID.Descricao()</td>
+                        <td class="text-center">@item.DataValidadeVisto.DateToStr()</td>
+                        <td class="text-center">
+                            @if (item.FaixasPontuacao.Any())
+                            {
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped text-left">
+                                    <thead>
+                                        <tr>
+                                            <th>Tipo</th>
+                                            <th>Ponto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var faixaPontuacaoEmpresaEspecial in item.FaixasPontuacao)
+                                        {
+                                            <tr>
+                                                <td>@Html.Raw(string.Format("{0}{1}", faixaPontuacaoEmpresaEspecial.TipoPontuacaoValorID.Descricao(), faixaPontuacaoEmpresaEspecial.NivelPontuacaoValorID.HasValue ? string.Format(" <b>({0})</b>", faixaPontuacaoEmpresaEspecial.NivelPontuacaoValorID.Descricao()) : string.Empty))</td>
+                                                <td class="text-center">@faixaPontuacaoEmpresaEspecial.Ponto</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr><th colspan="1">Total</th><th>@item.FaixasPontuacao.Sum(f => f.Ponto)</th></tr>
+                                    </tfoot>
+                                </table>
+                            }
+                            else
+                            {
+                                @item.Pontuacao
+                            }
+                        </td>
+                        <td>@Html.Raw(item.Restricao)</td>
+                        <td class="text-center">@item.SituacaoEmpresaSistemaValorID.Descricao()</td>
+                        <td>@item.MotivoSituacaoValorID.Descricao()</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p>
+                <strong>Empresa não possui movimento cadastrado!</strong>
+            </p>
+        }
+    </div>
+</div>

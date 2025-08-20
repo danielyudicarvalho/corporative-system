@@ -1,0 +1,59 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Architecture;
+@{
+    var sessao = Context.Session[Context.Session.SessionID] as SessaoWeb;
+}
+
+@if (Request.IsAuthenticated && sessao != null)
+{
+    using (Html.BeginForm("LogOff", "Autenticacao", FormMethod.Post, new { id = "logoutForm", @class = "navbar-right" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <ul class="nav navbar-nav navbar-right" style="z-index: 2000 !important;">
+            @Html.Action("NotificacaoMensagem", "Home")
+            @Html.Action("Notificacao","Shared")
+            <li class="dropdown">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="False">
+                    <img src="@string.Format("{0}", sessao.Usuario.AvatarArquivoID != null ? Url.Action("Imagem", "Anexo", new {id = sessao.Usuario.AvatarArquivoID}) : Url.Content("~/Content/images/default_profile.png"))" alt="foto" width="32" class="img-circle" />
+                    @string.Format("{0}", sessao.Usuario.Nome.Contains(" ") ? sessao.Usuario.Nome.Remove(sessao.Usuario.Nome.IndexOf(" ")) : sessao.Usuario.Nome) <span class="caret"></span>
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a href="#" title="Grupo Acesso" class="btnTooltip" data-placement="left"><i class="glyphicon glyphicon-briefcase"></i> @sessao.Usuario.GrupoAcessoNome</a></li>
+                    <li><a href="@Url.Action("EscolhaGrupoAcessoPerfil", "Autenticacao")" title="Perfil" class="btnTooltip" data-placement="left"><i class="glyphicon glyphicon-user"></i> @sessao.Usuario.PerfilNome</a></li>
+                    <li><a href="@Url.Action("Visualizar", "Usuario")" title="Visualizar Usuário" class="btnTooltip" data-placement="left">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone()) Usuário</a></li>
+                    <li role="separator" class="divider"></li>
+
+                    @if (sessao.Usuario.UltimoHistoricoLogin != null)
+                    {
+                        <li><a href="javascript:void(0);">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_LOG_IN.MontarIcone()) Ult. Acesso em @sessao.Usuario.UltimoHistoricoLogin.DataLogin.ToShortDateString() às @sessao.Usuario.UltimoHistoricoLogin.DataLogin.ToString("HH:mm:ss")</a></li>
+                    }
+
+                        <li>
+                            @if (sessao.Usuario.UsuarioAcessoGovBrID.HasValue)
+                            {
+                                string urlRetornoGovBr = Configuracao.UrlProviderGovBr + "/logout?post_logout_redirect_uri=" + Configuracao.EnderecoDaAplicacao;
+                                urlRetornoGovBr       += Configuracao.TipoPublicacao.Equals("Producao") ? "/Autenticacao/LogOff" : "/LogOff";
+
+                                <a href="@urlRetornoGovBr"><b>Sair</b> eCrea/GovBr</a>
+                            }
+                            else
+                            {
+                                <a onclick="$('#logoutForm').submit();" href="javascript:void(0);">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_LOG_OUT.MontarIcone()) Sair</a>
+                            }
+                        </li>
+
+
+
+                </ul>
+            </li>
+        </ul>
+    }
+}
+else
+{
+    <ul class="nav navbar-nav navbar-right">
+        <li>@Html.ActionLink("Entrar", "Login", "Autenticacao", routeValues: null, htmlAttributes: new { id = "loginLink" })</li>
+    </ul>
+}

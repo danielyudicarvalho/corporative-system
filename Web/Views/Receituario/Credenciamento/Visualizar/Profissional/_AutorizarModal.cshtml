@@ -1,0 +1,65 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Receituario.Credencimamento.VisualizarProfissional.AutorizarCredenciamentoProfissionalViewModel
+
+<div class="modal fade" id="modalAutorizar" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Credenciamento pendente de autorização</h4>
+            </div>
+
+            @using (Ajax.BeginForm("Autorizar", "ReceitaAgroCredenciamento", null, new AjaxOptions
+            {
+                InsertionMode = InsertionMode.Replace,
+                HttpMethod = "POST",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnFailure = "error",
+                OnSuccess = "finalizarAutorizacao",
+                UpdateTargetId = "dvCredenciamento"
+            }, new { id = "formModalAutorizar" }))
+            {
+                @Html.HiddenFor(model => model.ReceitaAgroCredenciamentoID)
+                
+                <div class="modal-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group form-group">
+                                    @Html.LabelFor(model => model.Interessado, model => model.Interessado)
+                                    <div class="controls">
+                                        <span id="spInteressado"></span> 
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group form-group">
+                                    @Html.LabelFor(model => model.EBoleano, model => model.EBoleano, new {@class = "label-form"})
+                                    <div class="controls">
+                                        @Html.EnumDropDownListFor(x => x.EBoleano, x => x.EBoleano, EItemSelecionado.SELECIONE.Descricao(), new {@class = "form-control"})
+                                        @Html.ValidationMessageFor(model => model.EBoleano, "", new {@class = "text-danger"})
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group form-group">
+                                    @Html.LabelFor(model => model.Senha, model => model.Senha, new {@class = "label-form"})
+                                    <div class="controls">
+                                        @Html.PasswordFor(x => x.Senha, new {@class = "form-control"})
+                                        @Html.ValidationMessageFor(model => model.Senha, "", new {@class = "text-danger"})
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,124 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.EmpresaSistema.Visualizar.VisualizarEmpresaSistemaViewModel
+@{
+    Layout = null;
+}
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.ProfissionaisQuadroTecnicoAtivos.Any() || Model.ProfissionaisQuadroTecnicoInativos.Any())
+        {
+            <ul class="nav nav-tabs" role="tablist">
+                <li role="presentation" class="active"><a href="#quadrostecnicosativos" aria-controls="quadrostecnicosativos" role="tab" data-toggle="tab">Ativos</a></li>
+                <li role="presentation"><a href="#quadrostecnicosinativos" aria-controls="quadrostecnicosinativos" role="tab" data-toggle="tab">Inativos</a></li>
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane active" id="quadrostecnicosativos">
+                    <br />
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            @if (Model.ProfissionaisQuadroTecnicoAtivos.Any())
+                            {
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>CPF</th>
+                                            <th>Nome</th>
+                                            <th>Título</th>
+                                            <th>Data Início</th>
+                                            <th>Data Final</th>
+                                            <th>Nº ART</th>
+                                            <th>Situação</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var quadroTecnico in Model.ProfissionaisQuadroTecnicoAtivos.OrderBy(u => u.NomeProfissionalSistema))
+                                        {
+                                            <tr>
+                                                <td class="text-center">@quadroTecnico.CpfProfissionalSistema.FormatarCPF()</td>
+                                                <td>@quadroTecnico.NomeProfissionalSistema</td>
+                                                <td>@quadroTecnico.DescricaoTituloProfissionalResponsavelTecnicoProcessoPessoaJuridica</td>
+                                                <td class="text-center">@quadroTecnico.DataInicio.ToShortDateString()</td>
+                                                <td class="text-center">@quadroTecnico.DataFinal.DateToStr()</td>
+                                                <th class="text-center">
+                                                    @quadroTecnico.NumeroART
+                                                    @if (quadroTecnico.ArtID.HasValue)
+                                                    {
+                                                        @Html.RawActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone()).ToString(), "ImpressaoDocumentacao", "Art", new { id = quadroTecnico.ArtID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Impressão de Documentos" })
+                                                    }
+                                                </th>
+                                                <td>@quadroTecnico.SituacaoValorID.Descricao()</td>
+                                                <td class="text-center">@Html.RawActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone()).ToString(), "Visualizar", "ProfissionalSistema", new { id = quadroTecnico.ProfissionalPessoaID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar" })</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <strong>Empresa não possui quadro técnico ativo!</strong>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div role="tabpanel" class="tab-pane" id="quadrostecnicosinativos">
+                    <br />
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            @if (Model.ProfissionaisQuadroTecnicoInativos.Any())
+                            {
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>CPF</th>
+                                            <th>Nome</th>
+                                            <th>Título</th>
+                                            <th>Data Início</th>
+                                            <th>Data Final</th>
+                                            <th>Nº ART</th>
+                                            <th>Situação</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var quadroTecnico in Model.ProfissionaisQuadroTecnicoInativos.OrderBy(u => u.NomeProfissionalSistema))
+                                        {
+                                            <tr>
+                                                <td class="text-center">@quadroTecnico.CpfProfissionalSistema.FormatarCPF()</td>
+                                                <td>@quadroTecnico.NomeProfissionalSistema</td>
+                                                <td>@quadroTecnico.DescricaoTituloProfissionalResponsavelTecnicoProcessoPessoaJuridica</td>
+                                                <td class="text-center">@quadroTecnico.DataInicio.ToShortDateString()</td>
+                                                <td class="text-center">@quadroTecnico.DataFinal.DateToStr()</td>
+                                                <th class="text-center">
+                                                    @quadroTecnico.NumeroART
+                                                    @if (quadroTecnico.ArtID.HasValue)
+                                                    {
+                                                        @Html.RawActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone()).ToString(), "ImpressaoDocumentacao", "Art", new { id = quadroTecnico.ArtID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Impressão de Documentos" })
+                                                    }
+                                                </th>
+                                                <td>@quadroTecnico.SituacaoValorID.Descricao()</td>
+                                                <td class="text-center">@Html.RawActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone()).ToString(), "Visualizar", "ProfissionalSistema", new { id = quadroTecnico.ProfissionalPessoaID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar" })</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <strong>Empresa não possui quadro técnico inativo!</strong>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <strong>Empresa não possui quadro técnico cadastrado!</strong>
+        }
+    </div>
+</div>

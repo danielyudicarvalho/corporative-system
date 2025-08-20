@@ -1,0 +1,317 @@
+﻿@using System.Activities.Statements
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Financeiro;
+@using MVC.Helpers;
+@using Application.ViewModel.Anuidade.Profissional.Visualizar
+@using Application.ViewModel.Anuidade.Empresa.Visualizar
+@model Application.ViewModel.Anuidade.VisualizarAnuidadeViewModel
+@{
+    var anuidadesProfissionalEmAberto = Model.AnuidadesProfissional.Where(a => a.SituacaoValorID == ESituacaoAnuidade.ATIVA
+                                                                            && !((a.SituacaoPagamentoValorID == ESituacaoPagamento.Quite) || (a.TotalParcelas > 0 && a.TotalParcelasPagas == a.TotalParcelas))).ToList();
+    var anuidadesEmpresaEmAberto = Model.AnuidadesEmpresa.Where(a => a.SituacaoValorID == ESituacaoAnuidade.ATIVA
+                                                                            && !((a.SituacaoPagamentoValorID == ESituacaoPagamento.Quite) || (a.TotalParcelas > 0 && a.TotalParcelasPagas == a.TotalParcelas))).ToList();
+    bool podeGerarNovoParcelamento = Model.PodeGerarNovoParcelamento();
+}
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+@if (anuidadesProfissionalEmAberto.Any() || anuidadesEmpresaEmAberto.Any())
+{
+    <div class="form-group">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Exercício</th>
+
+                    @if (anuidadesProfissionalEmAberto.Any())
+                    {
+                        <th>Nível</th>
+                    }
+
+                    <th>Tipo</th>
+
+                    @if (anuidadesProfissionalEmAberto.Any(a => a.QuantidadeDuodecimo.HasValue) || anuidadesEmpresaEmAberto.Any(a => a.QuantidadeDuodecimo.HasValue))
+                    {
+                        <th>Qtd Duodécimo</th>
+                    }
+
+                    @if (anuidadesEmpresaEmAberto.Any())
+                    {
+                        <th>Faixa Capital Social</th>
+                    }
+
+                    <th>É Renegociação?</th>
+                    <th>Valor a Pagar</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in anuidadesProfissionalEmAberto.OrderByDescending(ap => ap.Ano).GroupBy(ap => ap.TituloID))
+                {
+                    var anuidadeProfissional = item.OrderBy(x => x.Ano).Last();
+
+                    <tr>
+                        <td class="text-center">@string.Join(", ", item.Select(x => x.Ano))</td>
+                        <td>@string.Format("{0}", ((ETipoCriterioCobrancaAnuidade)item.First().TipoCriterioCobrancaID).Descricao().Replace("Anuidade PF - Nível ", string.Empty))</td>
+                        <td>
+                            @anuidadeProfissional.TipoAnuidadeValorID.Descricao()
+
+                            @if (anuidadeProfissional.EstaNaDivida)
+                            {
+                                <span class="label label-danger">EM DÍVIDA ATIVA</span>
+                            }
+                        </td>
+
+                        @if (anuidadesProfissionalEmAberto.Any(a => a.QuantidadeDuodecimo.HasValue))
+                        {
+                            <td class="text-center">@anuidadeProfissional.QuantidadeDuodecimo</td>
+                        }
+
+                        <td class="text-center">@anuidadeProfissional.EhRenegociacao.SimNao()</td>
+                        <td class="text-right">@(anuidadeProfissional.EstaNaDivida ? "" : anuidadeProfissional.ValorAPagar())</td>
+                        <td class="text-center">
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trParcelasAnuidade{0}", item.Key)" title="Expandir Parcelas" aria-expanded="false" aria-controls="@string.Format("trParcelasAnuidade{0}", item.Key)">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                            </button>
+
+                            @if (anuidadeProfissional.EstaNaDivida)
+                            {
+                                var action = Model.UsuarioLogado.EhFuncionarioDoCrea ? "Visualizar" : "VisualizarInteressado";
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, action, "DividaAtivaAdministrativa", new { id = anuidadeProfissional.DividaAtivaID }, new { @class = "btn btn-default", title = "Visualizar Cobrança na Fase Administrativa", data_toggle = "tooltip", data_placement = "top" })
+
+                            }
+
+
+                            @if (podeGerarNovoParcelamento && ((!Model.PossuiRenegociacaoEmAberto && !anuidadeProfissional.EstaNaDivida && Model.AnuidadeDeveSerRenegociada(anuidadeProfissional.EhRenegociacao, anuidadeProfissional.DataPagamento, anuidadeProfissional.Ano, anuidadeProfissional.TipoAnuidadeValorID, anuidadeProfissional.Titulo))
+                                            || (Model.PossuiAnuidadesEmAbertoNaoParceladas(anuidadeProfissional.Ano) && !Model.AnuidedeEhDoExercicioENaoEstaNoPeriodoDeMulta(anuidadeProfissional.Ano))))
+                            {
+                                @Html.PermissaoActionLink(EIcone.fa__fa_handshake_o.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "Renegociar", new { id = anuidadeProfissional.ProfissionalSistemaID, exercicio = anuidadeProfissional.Ano }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Renegociar Anuidade " + anuidadeProfissional.Ano });
+                            }
+
+                            @if (Model.PermiteCancelamentoRenegociacao(anuidadeProfissional.EhRenegociacao, anuidadeProfissional.DataPagamento, anuidadeProfissional.SituacaoValorID, anuidadeProfissional.Titulo != null ? anuidadeProfissional.Titulo.SituacaoValorID : 0))
+                            {
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "CancelarRenegociacao", new { id = anuidadeProfissional.TituloID, pessoaID = anuidadeProfissional.ProfissionalSistemaID }, new { @class = "btn btn-default confirmarComMensagem", data_toggle = "tooltip", data_placement = "top", data_mensagem = "Deseja realmente cancelar a renegociação?", title = "Cancelar Renegociação" })
+                            }
+
+                            @if (Model.TemPermissao("Parcelar", "Anuidade"))
+                            {
+                                if (Model.PermiteParcelamento(anuidadeProfissional.DataPagamento, anuidadeProfissional.SituacaoValorID, anuidadeProfissional.Titulo, anuidadeProfissional.Ano, anuidadeProfissional.TipoAnuidadeValorID))
+                                {
+                                    var msgParcelar = anuidadeProfissional.Titulo.EhParcelamento ? "<p> Atenção a sua anuidade já está parcelada em " + anuidadeProfissional.TotalParcelas + " vezes, se prosseguir será gerado um novo parcelamento mas caso queira somente imprimir o boleto da parcela você deve clicar no botão ao lado com símbolo de uma impressora.</p> <p><b> Deseja realmente prosseguir? </b></p>" : "Atenção se prosseguir será gerado um parcelamento mas caso queira somente imprimir o boleto da sua anuidade você deve clicar no botão ao lado com símbolo de uma impressora. <p><b> Deseja realmente prosseguir? </b></p>";
+
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), "Parcelar", "Anuidade", new { id = item.Key, pessoaID = anuidadeProfissional.ProfissionalSistemaID }, new { @class = "btn btn-default confirmarComMensagem", data_toggle = "tooltip", data_placement = "top", data_mensagem = msgParcelar, title = "Parcelar Anuidade" })
+                                }
+                                else if (Model.DividaPodeSerAtualizada(anuidadeProfissional.EhDivida, anuidadeProfissional.SituacaoValorID, anuidadeProfissional.Ano, anuidadeProfissional.TipoAnuidadeValorID) && !Model.AnuidadesProfissional.Any(a => a.Ano < anuidadeProfissional.Ano && a.SituacaoPagamentoValorID != ESituacaoPagamento.Quite))
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone(), "AtualizarDividaParaParcelar", "Anuidade", new { id = anuidadeProfissional.ProfissionalSistemaID, ano = anuidadeProfissional.Ano }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Parcelar Anuidade" })
+                                }
+                            }
+
+                            @if (Model.PermiteCancelamento(anuidadeProfissional.TituloID, anuidadeProfissional.EhRenegociacao, anuidadeProfissional.DataPagamento, anuidadeProfissional.SituacaoValorID) && Model.TemPermissao("CancelarAnuidadeProfissional", "Anuidade"))
+                            {
+                                var btnSubmitCancelarAnuidadeProfissional = string.Format("btnSubmitCancelarAnuidadeProfissional{0}", anuidadeProfissional.AnuidadeProfissionalID);
+
+                                <button type="button" class="btn btn-default btnTooltip btnCancelarAnuidadeProfissional" data-toggle="tooltip" data-placement="top" title="Cancelar Anuidade" data-mensagemconfirmacao="@string.Format("Deseja cancelar a anuidade do exercício {0}?", anuidadeProfissional.Ano)" data-idbtnsubmit="@btnSubmitCancelarAnuidadeProfissional">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                                </button>
+
+                                @Ajax.RawAjaxActionLink(string.Empty, "CancelarAnuidadeProfissional", "Anuidade", new { anuidadeProfissionalID = anuidadeProfissional.AnuidadeProfissionalID, profissionalID = anuidadeProfissional.ProfissionalSistemaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", LoadingElementId = "progress", UpdateTargetId = "anuidadesemaberto", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "hide", id = btnSubmitCancelarAnuidadeProfissional })
+                            }
+
+                            @if (anuidadeProfissional.PermitePrescrever && Model.TemPermissao("PrescreverAnuidadeProfissional", "Anuidade"))
+                            {
+                                var btnSubmitPrescreverAnuidadeProfissional = string.Format("btnSubmitPrescreverAnuidadeProfissional{0}", anuidadeProfissional.AnuidadeProfissionalID);
+
+                                <button type="button" class="btn btn-default btnTooltip btnSubmitPrescreverAnuidadeProfissional" data-toggle="tooltip" data-placement="top" title="Prescrever Anuidade" data-mensagemconfirmacao="@string.Format("Deseja prescrever a anuidade do exercício {0}?", anuidadeProfissional.Ano)" data-idbtnsubmit="@btnSubmitPrescreverAnuidadeProfissional">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_FLOPPY_REMOVE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                                </button>
+
+                                @Ajax.RawAjaxActionLink(string.Empty, "PrescreverAnuidadeProfissional", "Anuidade", new { anuidadeProfissionalID = anuidadeProfissional.AnuidadeProfissionalID, profissionalID = anuidadeProfissional.ProfissionalSistemaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", LoadingElementId = "progress", UpdateTargetId = "anuidadesemaberto", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "hide", id = btnSubmitPrescreverAnuidadeProfissional })
+                            }
+
+                            @if (Model.TemPermissao("Imprimir", "Anuidade"))
+                            {
+                                if ((anuidadeProfissional.TipoAnuidadeValorID != ETipoAnuidade.Proporcional_de_Interrupção && anuidadeProfissional.PodeImprimir && !Model.AnuidadeDeveSerRenegociada(anuidadeProfissional.EhRenegociacao, anuidadeProfissional.DataPagamento, anuidadeProfissional.Ano, anuidadeProfissional.TipoAnuidadeValorID, anuidadeProfissional.Titulo))
+                                    || (anuidadeProfissional.TipoAnuidadeValorID == ETipoAnuidade.Proporcional_de_Interrupção && !anuidadesProfissionalEmAberto.Where(a => !a.EstaNaDivida).Any(a => a.Ano < anuidadeProfissional.Ano && a.ExisteParcelamentoEmAtraso) && anuidadeProfissional.PodeImprimir)
+                                    || anuidadeProfissional.PermiteGerarBoletoPorGuias)
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Anuidade", new { id = item.Key, pessoaID = anuidadeProfissional.ProfissionalSistemaID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Anuidade" })
+                                }
+                                else if (Model.DividaPodeSerAtualizada(anuidadeProfissional.EhDivida, anuidadeProfissional.SituacaoValorID, anuidadeProfissional.Ano, anuidadeProfissional.TipoAnuidadeValorID) && !Model.AnuidadesProfissional.Any(a => a.Ano < anuidadeProfissional.Ano && a.SituacaoPagamentoValorID != ESituacaoPagamento.Quite))
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "AtualizarDivida", "Anuidade", new { id = anuidadeProfissional.ProfissionalSistemaID, ano = anuidadeProfissional.Ano }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Atualizar Anuidade" })
+                                }
+                                else if (anuidadeProfissional.TipoAnuidadeValorID == ETipoAnuidade.Proporcional_de_Interrupção && anuidadeProfissional.PermiteGerarSegundaViaProporcionalInterrupcao)
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "AtualizarAnuidadeInterrupcaoProfissional", "Anuidade", new { id = item.Key }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Anuidade" })
+                                }
+                            }
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="@string.Format("trParcelasAnuidade{0}", item.Key)">
+                        <td colspan="7">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nº Parcela</th>
+                                        <th>Valor Devido</th>
+                                        <th>Data do Vencimento</th>
+                                        <th>Data do Pagamento</th>
+                                        <th>Valor Pago</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var parcela in anuidadeProfissional.Parcelas.OrderBy(p => p.NumeroParcela))
+                                    {
+                                        <tr>
+                                            <td class="text-center">@parcela.NumeroParcela</td>
+                                            <td class="text-right">@item.Sum(a => a.Parcelas.Where(p => p.NumeroParcela == parcela.NumeroParcela).Sum(p => p.ValorDevido)).ToString("C")</td>
+                                            <td class="text-center">@parcela.DataVencimento.ToShortDateString()</td>
+                                            <td class="text-center">@parcela.DataPagamento.DateToStr()</td>
+                                            <td class="text-right">@item.Sum(a => a.Parcelas.Where(p => p.NumeroParcela == parcela.NumeroParcela).Sum(p => p.ValorPago)).ToString("C")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var item in anuidadesEmpresaEmAberto.OrderByDescending(a => a.Ano).GroupBy(ap => ap.TituloID))
+                {
+                    var anuidadeEmpresa = item.OrderBy(x => x.Ano).Last();
+
+                    <tr>
+                        <td class="text-center">@string.Join(", ", item.Select(x => x.Ano))</td>
+                        <td>
+                            @anuidadeEmpresa.TipoAnuidadeValorID.Descricao()
+                            @if (anuidadeEmpresa.EstaNaDivida)
+                            {
+                                <span class="label label-danger">EM DÍVIDA ATIVA</span>
+                            }
+
+                        </td>
+
+                        @if (anuidadesEmpresaEmAberto.Any(a => a.QuantidadeDuodecimo.HasValue))
+                        {
+                            <td class="text-center">@anuidadeEmpresa.QuantidadeDuodecimo</td>
+                        }
+
+                        <td>@anuidadeEmpresa.FaixaCriterioCobranca.IntervaloFaixaStr()</td>
+                        <td class="text-center">@anuidadeEmpresa.EhRenegociacao.SimNao()</td>
+                        <td class="text-right">@(anuidadeEmpresa.EstaNaDivida ? "" : anuidadeEmpresa.ValorAPagar())</td>
+                        <td class="text-center">
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trParcelasAnuidade{0}", item.Key)" title="Expandir Parcelas" aria-expanded="false" aria-controls="@string.Format("trParcelasAnuidade{0}", item.Key)">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                            </button>
+
+                            @if (anuidadeEmpresa.EstaNaDivida)
+                            {
+                                var action = Model.UsuarioLogado.EhFuncionarioDoCrea ? "Visualizar" : "VisualizarInteressado";
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, action, "DividaAtivaAdministrativa", new { id = anuidadeEmpresa.DividaAtivaID }, new { @class = "btn btn-default", title = "Visualizar Cobrança na Fase Administrativa", data_toggle = "tooltip", data_placement = "top" })
+
+                            }
+
+
+
+                            @if (podeGerarNovoParcelamento && ((!Model.PossuiRenegociacaoEmAberto && !anuidadeEmpresa.EstaNaDivida && Model.AnuidadeDeveSerRenegociada(anuidadeEmpresa.EhRenegociacao, anuidadeEmpresa.DataPagamento, anuidadeEmpresa.Ano, anuidadeEmpresa.TipoAnuidadeValorID, anuidadeEmpresa.Titulo))
+                                    || (Model.PossuiAnuidadesEmAbertoNaoParceladas(anuidadeEmpresa.Ano) && !Model.AnuidedeEhDoExercicioENaoEstaNoPeriodoDeMulta(anuidadeEmpresa.Ano)))
+                                    )
+                            {
+                                @Html.PermissaoActionLink(EIcone.fa__fa_handshake_o.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "Renegociar", new { id = anuidadeEmpresa.EmpresaSistemaID, exercicio = anuidadeEmpresa.Ano }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Renegociar Anuidade " + anuidadeEmpresa.Ano });
+
+                            }
+
+                            @if (Model.PermiteCancelamentoRenegociacao(anuidadeEmpresa.EhRenegociacao, anuidadeEmpresa.DataPagamento, anuidadeEmpresa.SituacaoValorID, anuidadeEmpresa.Titulo.SituacaoValorID))
+                            {
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "CancelarRenegociacao", new { id = anuidadeEmpresa.TituloID, pessoaID = anuidadeEmpresa.EmpresaSistemaID }, new { @class = "btn btn-default confirmarComMensagem", data_toggle = "tooltip", data_placement = "top", data_mensagem = "Deseja realmente Cancelar a Renegociação?", title = "Cancelar Renegociação" })
+                            }
+
+                            @if (Model.TemPermissao("Parcelar", "Anuidade"))
+                            {
+                                if (Model.PermiteParcelamento(anuidadeEmpresa.DataPagamento, anuidadeEmpresa.SituacaoValorID, anuidadeEmpresa.Titulo, anuidadeEmpresa.Ano, anuidadeEmpresa.TipoAnuidadeValorID))
+                                {
+                                    var msgParcelar = anuidadeEmpresa.Titulo.EhParcelamento ? "<p> Atenção a sua anuidade já está parcelada em " + anuidadeEmpresa.TotalParcelas + " vezes, se prosseguir será gerado um novo parcelamento mas caso queira somente imprimir o boleto da parcela você deve clicar no botão ao lado com símbolo de uma impressora.</p> <p><b> Deseja realmente prosseguir? </b></p>" : "Atenção se prosseguir será gerado um parcelamento mas caso queira somente imprimir o boleto da sua anuidade você deve clicar no botão ao lado com símbolo de uma impressora. <p><b> Deseja realmente prosseguir? </b></p>";
+
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), "Parcelar", "Anuidade", new { id = item.Key, pessoaID = anuidadeEmpresa.EmpresaSistemaID }, new { @class = "btn btn-default confirmarComMensagem", data_toggle = "tooltip", data_placement = "top", data_mensagem = msgParcelar, title = "Parcelar Anuidade" })
+                                }
+                                else if (Model.DividaPodeSerAtualizada(anuidadeEmpresa.EhDivida, anuidadeEmpresa.SituacaoValorID, anuidadeEmpresa.Ano, anuidadeEmpresa.TipoAnuidadeValorID) && !Model.AnuidadesEmpresa.Any(a => a.Ano < anuidadeEmpresa.Ano && a.SituacaoPagamentoValorID != ESituacaoPagamento.Quite))
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone(), "AtualizarDividaParaParcelar", "Anuidade", new { id = anuidadeEmpresa.EmpresaSistemaID, ano = anuidadeEmpresa.Ano }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Parcelar Anuidade" })
+                                }
+                            }
+
+                            @if (Model.PermiteCancelamento(anuidadeEmpresa.TituloID, anuidadeEmpresa.EhRenegociacao, anuidadeEmpresa.DataPagamento, anuidadeEmpresa.SituacaoValorID) && Model.TemPermissao("CancelarAnuidadeEmpresa", "Anuidade"))
+                            {
+                                var btnSubmitCancelarAnuidadeEmpresa = string.Format("btnSubmitCancelarAnuidadeEmpresa{0}", anuidadeEmpresa.AnuidadeEmpresaID);
+
+                                <button type="button" class="btn btn-default btnTooltip btnCancelarAnuidadeEmpresa" data-toggle="tooltip" data-placement="top" title="Cancelar Anuidade" data-mensagemconfirmacao="@string.Format("Deseja cancelar a anuidade do exercício {0}?", anuidadeEmpresa.Ano)" data-idbtnsubmit="@btnSubmitCancelarAnuidadeEmpresa">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                                </button>
+
+                                @Ajax.RawAjaxActionLink(string.Empty, "CancelarAnuidadeEmpresa", "Anuidade", new { anuidadeEmpresaID = anuidadeEmpresa.AnuidadeEmpresaID, empresaID = anuidadeEmpresa.EmpresaSistemaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", LoadingElementId = "progress", UpdateTargetId = "anuidadesemaberto", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "hide", id = btnSubmitCancelarAnuidadeEmpresa })
+                            }
+
+                            @if (anuidadeEmpresa.PermitePrescrever && Model.TemPermissao("PrescreverAnuidadeEmpresa", "Anuidade"))
+                            {
+                                var btnSubmitPrescreverAnuidadeEmpresa = string.Format("btnSubmitPrescreverAnuidadeEmpresa{0}", anuidadeEmpresa.AnuidadeEmpresaID);
+
+                                <button type="button" class="btn btn-default btnTooltip btnSubmitPrescreverAnuidadeEmpresa" data-toggle="tooltip" data-placement="top" title="Prescrever Anuidade" data-mensagemconfirmacao="@string.Format("Deseja prescrever a anuidade do exercício {0}?", anuidadeEmpresa.Ano)" data-idbtnsubmit="@btnSubmitPrescreverAnuidadeEmpresa">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_FLOPPY_REMOVE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                                </button>
+
+                                @Ajax.RawAjaxActionLink(string.Empty, "PrescreverAnuidadeEmpresa", "Anuidade", new { anuidadeEmpresaID = anuidadeEmpresa.AnuidadeEmpresaID, empresaID = anuidadeEmpresa.EmpresaSistemaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", LoadingElementId = "progress", UpdateTargetId = "anuidadesemaberto", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "hide", id = btnSubmitPrescreverAnuidadeEmpresa })
+                            }
+
+
+                            @if (Model.TemPermissao("Imprimir", "Anuidade"))
+                            {
+                                if ((anuidadeEmpresa.TipoAnuidadeValorID != ETipoAnuidade.Proporcional_de_Interrupção && anuidadeEmpresa.PodeImprimir && !Model.AnuidadeDeveSerRenegociada(anuidadeEmpresa.EhRenegociacao, anuidadeEmpresa.DataPagamento, anuidadeEmpresa.Ano, anuidadeEmpresa.TipoAnuidadeValorID, anuidadeEmpresa.Titulo))
+                                    || (anuidadeEmpresa.TipoAnuidadeValorID == ETipoAnuidade.Proporcional_de_Interrupção && !anuidadesEmpresaEmAberto.Where(a=>!a.EstaNaDivida).Any(a => a.Ano < anuidadeEmpresa.Ano && a.ExisteParcelamentoEmAtraso) && anuidadeEmpresa.PodeImprimir)
+                                    || anuidadeEmpresa.PermiteGerarBoletoPorGuias)
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Anuidade", new { id = item.Key, pessoaID = anuidadeEmpresa.EmpresaSistemaID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Anuidade" })
+                                }
+                                else if (Model.DividaPodeSerAtualizada(anuidadeEmpresa.EhDivida, anuidadeEmpresa.SituacaoValorID, anuidadeEmpresa.Ano, anuidadeEmpresa.TipoAnuidadeValorID) && !Model.AnuidadesEmpresa.Any(a => a.Ano < anuidadeEmpresa.Ano && a.SituacaoPagamentoValorID != ESituacaoPagamento.Quite))
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "AtualizarDivida", "Anuidade", new { id = anuidadeEmpresa.EmpresaSistemaID, ano = anuidadeEmpresa.Ano }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Atualizar Anuidade" })
+                                }
+                                else if (anuidadeEmpresa.PermiteGerarSegundaViaProporcionalInterrupcao)
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "AtualizarAnuidadeInterrupcaoEmpresa", "Anuidade", new { id = item.Key }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Anuidade" })
+                                }
+                            }
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="@string.Format("trParcelasAnuidade{0}", item.Key)">
+                        <td colspan="7">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nº Parcela</th>
+                                        <th>Valor Devido</th>
+                                        <th>Data do Vencimento</th>
+                                        <th>Data do Pagamento</th>
+                                        <th>Valor Pago</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var parcela in anuidadeEmpresa.Parcelas.OrderBy(p => p.NumeroParcela))
+                                    {
+                                        <tr>
+                                            <td class="text-center">@parcela.NumeroParcela</td>
+                                            <td class="text-right">@item.Sum(a => a.Parcelas.Where(p => p.NumeroParcela == parcela.NumeroParcela).Sum(p => p.ValorDevido)).ToString("C")</td>
+                                            <td class="text-center">@parcela.DataVencimento.ToShortDateString()</td>
+                                            <td class="text-center">@parcela.DataPagamento.DateToStr()</td>
+                                            <td class="text-right">@item.Sum(a => a.Parcelas.Where(p => p.NumeroParcela == parcela.NumeroParcela).Sum(p => p.ValorPago)).ToString("C")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

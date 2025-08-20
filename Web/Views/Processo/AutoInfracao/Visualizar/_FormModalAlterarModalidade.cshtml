@@ -1,0 +1,58 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.AutoInfracao.AlterarModalidadeProcessoAIViewModel
+
+@Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+@Html.Hidden("ModalidadeAtualValorID", (int?)Model.ModalidadeAtualValorID)
+
+<div class="row-fluid">
+    @if (!Model.ModalidadeAtualValorID.HasValue)
+    {
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.ModalidadeValorID, model => model.ModalidadeValorID, new { @for = "ModalidadeValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.ModalidadeValorID, model => model.ModalidadeValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.ModalidadeValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.Label("Modalidade Atual:")
+                <div class="controls">
+                    @Model.ModalidadeAtualValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.ModalidadeValorID, model => model.ModalidadeValorID, new { @for = "ModalidadeValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.ModalidadeValorID, model => model.ModalidadeValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.ModalidadeValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.ProcessoMotivoModalidadeID, model => model.ProcessoMotivoModalidadeID, new { @for = "ProcessoMotivoModalidadeID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.ProcessoMotivoModalidadeID, new SelectList(Model.Motivos, "ProcessoMotivoID", "Descricao"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.ProcessoMotivoModalidadeID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.JustificativaModalidade, model => model.JustificativaModalidade, new { @for = "JustificativaModalidade" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.JustificativaModalidade, new { @class = "form-control", rows = 4, cols = 4 })
+                    @Html.ValidationMessageFor(model => model.JustificativaModalidade, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    }
+</div>

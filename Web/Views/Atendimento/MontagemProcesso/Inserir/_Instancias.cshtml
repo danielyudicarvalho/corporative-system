@@ -1,0 +1,164 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Administracao;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@using Domain.Logic.Entities.Cadastro.PF.Profissional;
+@model Application.ViewModel.Atendimento.MontagemProcesso.MontagemProcessoViewModel
+
+@Html.HiddenFor(x => x.ProcessoID)
+@Html.HiddenFor(x => x.AbaAtual)
+
+<br />
+@if (Model.Solicitacao.ServicoID != (int)EServicoPessoaJuridica.Regularização && Model.MontagemPessoaJuridicaViewModel != null && Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.Any())
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Sugestões de Instâncias por Responsável Técnico</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            @foreach (var item in Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.Where(x => x.TituloProfissional != null))
+                            {
+                                <div class="form-group col-md-4">
+                                    <div class="panel panel-primary">
+                                        <div class="panel-heading">
+                                            <h3 class="panel-title">@string.Format("Responsável: {0} - Título: {1}", item.ResponsavelTecnico.Nome, item.TituloProfissional.ObterDescricaoTitulo(item.ResponsavelTecnico.TipoSexoID))</h3>
+                                        </div>
+                                        <div class="panel-body">
+                                            <ul>
+                                                @foreach (var area in Model.InstanciasViewModel.AreaModalidades.Where(x => x.Modalidades.Any(m => m == item.TituloProfissional.ModalidadeCursoValorID)))
+                                                {
+                                                    <li>@string.Format("{0}", ((EAreaInstancia)area.AreaID).Descricao())</li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (Model.Solicitacao.ServicoID == (int)EServicoPF.Exclusão_de_Responsabilidade_Técnica && Model.MontagemPessoaFisicaViewModel != null && Model.MontagemPessoaFisicaViewModel.ResponsabilidadesTecnicasExclusao.Any())
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Sugestões de Instâncias por Responsabilidade Técnica</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            @foreach (var item in Model.MontagemPessoaFisicaViewModel.ResponsabilidadesTecnicasExclusao.Where(x => x.TituloProfissional != null))
+                            {
+                                <div class="form-group col-md-4">
+                                    <div class="panel panel-primary">
+                                        <div class="panel-heading">
+                                            <h3 class="panel-title">@string.Format("Empresa: {0} - Título: {1}", item.EmpresaSistema.RazaoSocial, item.TituloProfissional.ObterDescricaoTitulo((Model.Solicitacao.Pessoa as ProfissionalSistema).TipoSexoID))</h3>
+                                        </div>
+                                        <div class="panel-body">
+                                            <ul>
+                                                @foreach (var area in Model.InstanciasViewModel.AreaModalidades.Where(x => x.Modalidades.Any(m => m == item.TituloProfissional.ModalidadeCursoValorID)))
+                                                {
+                                                    <li>@string.Format("{0}", ((EAreaInstancia)area.AreaID).Descricao())</li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (Model.InstanciasViewModel != null && Model.InstanciasViewModel.Titulos != null && Model.InstanciasViewModel.Titulos.Any())
+{
+    var indice = 0;
+    <div class="row-fluid">
+        <div class="row">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Sugestões de Instâncias por Título</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            @foreach (var item in Model.InstanciasViewModel.Titulos)
+                            {
+                                var descricaoTitulo = Model.PessoaFisicaViewModel.TipoSexoID == ETipoSexo.MASCULINO ? item.TituloMasculino : Model.PessoaFisicaViewModel.TipoSexoID == ETipoSexo.FEMININO ? item.TituloFeminino : item.Abreviacao;
+                                @Html.Hidden("InstanciasViewModel.Titulos[" + indice + "].TituloProfissionalID", item.TituloProfissionalID)
+                                @Html.Hidden("InstanciasViewModel.Titulos[" + indice + "].TituloMasculino", item.TituloMasculino)
+                                indice++;
+                                <div class="form-group col-md-4">
+                                    <div class="panel panel-primary">
+                                        <div class="panel-heading">
+                                            <h3 class="panel-title">Título: @descricaoTitulo</h3>
+                                        </div>
+                                        <div class="panel-body">
+                                            <ul>
+                                                @foreach (var area in Model.InstanciasViewModel.AreaModalidades.Where(x => x.Modalidades.Any(m => m == item.ModalidadeCursoValorID)))
+                                                {
+                                                    <li>@string.Format("{0}", ((EAreaInstancia)area.AreaID).Descricao())</li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Instâncias</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-8 form-group">
+                            @Html.DropDownListFor(model => model.InstanciasViewModel.AreaID, new SelectList(Model.InstanciasViewModel.Instancias, "AreaID", "DescricaoComSigla"), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        </div>
+                        <div class="row-fluid col-md-4">
+                            <input id="btnAdicionarInstancia" type="button" class="btn btn-info" value="Adicionar" title="Adicionar Instância" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <div id="divInstanciasGrid">
+                                @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_InstanciasGrid.cshtml", Model)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <input type="submit" value="Salvar" class="btn btn-primary" />
+                            <input type="button" value="Desfazer Alterações" class="btn btn-default btnDesfazerAlteracoes" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

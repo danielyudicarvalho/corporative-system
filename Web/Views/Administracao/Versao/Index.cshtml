@@ -1,0 +1,94 @@
+﻿@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers
+@model  Application.ViewModel.Administracao.Versao.PesquisaVersaoViewModel
+<div class="page-header">
+    <h3>Manutenção de Versão</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("PesquisarVersao", "Versao", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.DataInicial, model => model.DataInicial, new { @for = "DataInicial" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.DataInicial, new { @class = "form-control", maxlength = 10 })
+                            @Html.ValidationMessageFor(model => model.DataInicial, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.DataFinal, model => model.DataFinal, new { @for = "DataAtulizacao" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control", maxlength = 10 })
+                            @Html.ValidationMessageFor(model => model.DataFinal, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.NomeVersao, model => model.NomeVersao, new { @for = "Versao" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.NomeVersao, new { @class = "form-control", maxlength = 50 })
+                            @Html.ValidationMessageFor(model => model.NomeVersao, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.SituacaoValorID,model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, "SELECIONE", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.SituacaoValorID, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.TipoVersaoValorID, model => model.TipoVersaoValorID, new { @for = "TipoVersaoValorID" })
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(model => model.TipoVersaoValorID, model => model.TipoVersaoValorID, "SELECIONE", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.TipoVersaoValorID, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+
+    }
+}
+<div class="form-group">
+    <div class="btn-toolbar">
+        @Html.PermissaoActionLink("Nova", Model.PermissoesPagina, EOperacao.INCLUIR, null, new { @class = "btn btn-info" })
+    </div>
+</div>
+
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    
+    @Content.Calendario("DataInicial", Url)
+    @Content.Calendario("DataFinal", Url)
+}

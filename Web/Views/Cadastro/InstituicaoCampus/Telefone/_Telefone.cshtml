@@ -1,0 +1,67 @@
+﻿@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Cadastro.Componentes.Telefone.TelefoneViewModel
+
+@using (Ajax.BeginForm("AdicionarTelefone", "InstituicaoCampus", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    UpdateTargetId = "divtelefonesadicionados",
+    OnFailure = "error",
+    OnSuccess = "$('#modalNovoTelefone').modal('hide')"
+}, new { id = "formAdicionarTelefone" }))
+{
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.TipoTelefoneValorID, model => model.TipoTelefoneValorID)
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.TipoTelefoneValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.TipoTelefoneValorID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.OperadoraValorID, model => model.OperadoraValorID)
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.OperadoraValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(x => x.DDD, x => x.DDD)
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.DDD, model => model.DDD, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.DDD, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.LabelFor(x => x.Numero, x => x.Numero)
+                <div class="controls">
+                    @Html.TextBoxFor(x => x.Numero, new { @class = "inteiroTelefone form-control", maxlength = 9 })
+                    @Html.ValidationMessageFor(model => model.Numero, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.LabelFor(x => x.Contato, x => x.Contato)
+                <div class="controls">
+                    @Html.TextBoxFor(x => x.Contato, new { @class = "letraMaiusculaTelefone form-control", maxlength = 50 })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+    var $form = $("#formAdicionarTelefone");
+    $form.unbind();
+    $form.data("validator", null);
+    $.validator.unobtrusive.parse(document);
+    $form.validate($form.data("unobtrusiveValidation").options);
+
+    $('#modalNovoTelefone').find("select").select2();
+    $("#modalNovoTelefone").modal("show");
+</script>
+

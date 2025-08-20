@@ -1,0 +1,56 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Diaria.Solicitacao.Passo.PassoSolicitacaoDiariaViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Dados Diária", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.Label("Beneficiário:")
+                    <div class="controls">
+                        @Model.PessoaFisica
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoBeneficiarioValorID)
+                    <div class="controls">
+                        @Model.TipoBeneficiarioValorID.Descricao()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoParticipacaoValorID)
+                    <div class="controls">
+                        @Model.TipoParticipacaoValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                @if (Model.DataInicioEventoReuniao.HasValue)
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DataInicioEventoReuniao)
+                        <div class="controls">
+                            @Model.DataInicioEventoReuniao.DateTimeToStr()
+                        </div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.NumeroProtocoloFormatadoPai))
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.NumeroProtocoloFormatadoPai)
+                        <div class="controls">
+                            @Model.NumeroProtocoloFormatadoPai
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@Html.HiddenFor(model => model.PessoaFisica)
+@Html.HiddenFor(model => model.TipoBeneficiarioValorID)
+@Html.HiddenFor(model => model.TipoParticipacaoValorID)
+@Html.HiddenFor(model => model.DataInicioEventoReuniao)

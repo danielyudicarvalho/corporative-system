@@ -1,0 +1,100 @@
+﻿@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Fiscalizacao.Denuncia.AnalisarViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Analisar Denúncia Protocolo @Model.DenunciaFiscalizacao.Protocolo.ProtocoloFormatado</h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("AnalisarDenuncia", "DenunciaFiscalizacao", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.DenunciaFiscalizacaoID)
+    
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.Decisao, model => model.Decisao, new { @for = "Decisao" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.Decisao, model => model.Decisao, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Decisao, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row" id="divIndeferimentoMotivo" style="@(Model.Decisao == ESituacaoAnaliseDenuncia.INDEFERIR? string.Empty : "display:none;" )">
+            <div class="form-group col-md-8">
+                @Html.LabelFor(model => model.MotivoFiscalizacaoIndeferimentoID, model => model.MotivoFiscalizacaoIndeferimentoID, new { @for = "MotivoFiscalizacaoIndeferimentoID" })
+                <div class="controls">
+                    @Html.DropDownListFor(x => x.MotivoFiscalizacaoIndeferimentoID, Model.Motivos, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.MotivoFiscalizacaoIndeferimentoID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row-fluid">
+        <div class="row" id="divIndeferimentoJustificativa" style="@(Model.Decisao == ESituacaoAnaliseDenuncia.INDEFERIR ? string.Empty : "display:none;" )">
+            <div class="form-group col-md-12">
+                @Html.LabelFor(model => model.JustificativaIndeferimento, model => model.JustificativaIndeferimento, new { @for = "JustificativaIndeferimento" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.JustificativaIndeferimento, new { @class = "form-control", rows = 8 })
+                    @Html.ValidationMessageFor(model => model.JustificativaIndeferimento, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <br />
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                @Html.ActionLink("Cancelar", "Visualizar", "DenunciaFiscalizacao", new { id = Model.DenunciaFiscalizacaoID}, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $("#Prazo").keypress(somenteNumeros);
+        $("#JustificativaIndeferimento").ckeditor();
+
+        $(document).on("change", "#Decisao", function () {
+
+            var selected = $(this).val();
+
+            switch (selected) {
+                case '@((int)ESituacaoAnaliseDenuncia.INDEFERIR)':                    
+                    $('#divIndeferimentoMotivo').show();
+                    $('#divIndeferimentoJustificativa').show();
+                    break;               
+                case '@((int)ESituacaoAnaliseDenuncia.DEFERIR)':
+                default:
+                    $('#MotivoFiscalizacaoIndeferimentoID').select2('val', '');                    
+                    $('#JustificativaIndeferimento').val('');
+
+                    $('#divIndeferimentoMotivo').hide();
+                    $('#divIndeferimentoJustificativa').hide();
+                    break;
+            }
+        });
+
+        $("input[type=submit]").bind("click", function () {
+            $("#JustificativaIndeferimento").ckeditorGet().updateElement();
+        });
+
+    </script>
+}

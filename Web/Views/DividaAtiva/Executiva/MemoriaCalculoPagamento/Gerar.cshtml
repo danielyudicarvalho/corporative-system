@@ -1,0 +1,126 @@
+﻿@using Application.ViewModel.DividaAtiva.Executiva.MemoriaCalculoPagamento;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model GerarMemoriaCalculoPagamentoDividaAtivaExecutivaViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 1%;
+    }
+</style>
+<div class="page-header">
+    <h3>Geração de Cálculo do Valor Devido</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("GerarMemoriaCalculoPagamento", "DividaAtivaExecutiva", FormMethod.Post, new { id = "frmGerarMemoriaCalculoPagamento" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.DividaAtivaCobrancaExecucaoFiscalID)
+    @Html.HiddenFor(model => model.MemoriaCalculoValorOriginalFinal)
+    @Html.HiddenFor(model => model.MemoriaCalculoValorAtualizadoFinal)
+    @Html.HiddenFor(model => model.MemoriaCalculoValorAtualizadoAcao)
+    @Html.HiddenFor(model => model.MemoriaCalculoDataFinal)
+    @Html.HiddenFor(model => model.MemoriaCalculoCalculoFinal)
+    @Html.HiddenFor(model => model.DeveInformarHonorario)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                @using (Html.BeginFiltro("Memória de Cálculo", "primary", false, true))
+                {
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Data:")
+                            <div class="controls">
+                                @Model.MemoriaCalculoDataFinal.DateTimeToStr()
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Valor Original:")
+                            <div class="controls">
+                                @Model.MemoriaCalculoValorOriginalFinal.ToString("C")
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Valor Atualizado:")
+                            <div class="controls">
+                                @Model.MemoriaCalculoValorAtualizadoFinal.ToString("C")
+                                @Html.HiddenFor(x => x.MemoriaCalculoValorAtualizadoFinal)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @using (Html.BeginFiltro("Cálculo", "primary", false, true))
+                            {
+                                <div id="calculoMemoriaCalculoVisualizar">
+                                    @Html.Raw(Model.MemoriaCalculoCalculoFinal)
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="row">
+
+            @if (Model.DeveInformarHonorario)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.PercentualHonorarioSucumbencia, model => model.PercentualHonorarioSucumbencia, new { @for = "PercentualHonorarioSucumbencia" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.PercentualHonorarioSucumbencia, Model.Percentuais, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.PercentualHonorarioSucumbencia, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            }
+            <div class="col-md-12 form-group">
+                <button type="button" class="btn btn-info btnTooltip" title="Adicionar Desconto" data-toggle="modal" data-placement="top" data-target="#modalAdicionarDesconto">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                </button>
+            </div>
+            <div class="col-md-12 form-group" id="divListaDescontos">
+                @Html.Partial("~/Views/DividaAtiva/Executiva/MemoriaCalculoPagamento/_Descontos.cshtml", Model)
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <button type="button" id="btnAtualizarValorTotal" class="btn btn-info btnTooltip" title="Atualizar valor total">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone())</button>
+            </div>
+            <div class="col-md-6 form-group">
+                <label>Valor Honorário de Sucumbência:</label>
+                <div class="controls">
+                    <span id="spValorHonorario"></span>
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                <label>Valor Total:</label>
+                <div class="controls">
+                    <span id="spValorTotal"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    @Html.ActionLink("Cancelar", "Visualizar", "DividaAtivaExecutiva", new { id = Model.DividaAtivaCobrancaExecucaoFiscalID }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Partial("~/Views/DividaAtiva/Executiva/_ModalVisualizarMemoriaCalculo.cshtml")
+@Html.Partial("~/Views/DividaAtiva/Executiva/MemoriaCalculoPagamento/_ModalAdicionarDesconto.cshtml", new DescontoGerarMemoriaCalculoPagamentoDividaAtivaExecutivaViewModel())
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/DividaAtiva/Executiva/GerarMemoriaCalculoPagamento.js"))
+}

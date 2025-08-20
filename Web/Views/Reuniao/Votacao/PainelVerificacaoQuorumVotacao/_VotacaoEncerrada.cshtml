@@ -1,0 +1,145 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Reuniao;
+@model  Application.ViewModel.Reuniao.Votacao.PainelVerificacaoQuorumVotacaoViewModel
+
+<div class="row">
+    <div class="form-group col-md-12 text-center">
+        <h5 class="display-3"><strong>Resultado</strong></h5>
+
+        @if (Model.Votacao.EhVotacaoPorOpcao)
+        {
+            if (Model.Votacao.ResultadoVotacaoValorID == EResultadoVotacao.Aprovado)
+            {
+                <p><span class="display-3">@Model.Votacao.OpcaoMaisVotada.Descricao</span></p>
+            }
+            else
+            {
+                <p><span class="label label-warning display-3">@Model.Votacao.ResultadoVotacaoValorID.Descricao()</span></p>
+            }
+        }
+        else
+        {
+            <p><span class="label label-@string.Format("{0}", Model.Votacao.ResultadoVotacaoValorID == EResultadoVotacao.Aprovado ? "success": Model.Votacao.ResultadoVotacaoValorID == EResultadoVotacao.Rejeitado ? "danger": "warning") display-3">@Model.Votacao.ResultadoVotacaoValorID.Descricao()</span></p>
+        }
+    </div>
+    <div class="form-group col-md-12 text-center" style="margin-bottom: 5%;">
+        <div class="panel panel-info" style="margin-left: 40%; margin-right: 40%;">
+            <div id="heading" role="tab" class="panel-heading" style="background-color: #5bc0de; color: #fff; font-weight: bold; ">
+                <h4 class="panel-title display-3">Presidindo</h4>
+            </div>
+            <div class="panel-body">
+                <img src="@string.Format("{0}", Model.Presidente.AvatarArquivoID.HasValue ? Url.Action("Imagem", "Anexo", new { id = Model.Presidente.AvatarArquivoID }) : Url.Content("~/Content/images/default_profile.png"))" alt="foto" width="60" class="img-circle" />
+                <h5 style="font-size: 2rem;"><strong>@Model.Presidente.Participante.Usuario</strong></h5>
+                <p class="text-muted">@Model.Presidente.Participante.Cargo</p>
+
+                @if (Model.Votacao.EhVotacaoPorOpcao && Model.Votacao.ResultadoVotacaoValorID == EResultadoVotacao.Empate)
+                {
+                    <p><span data-labelvotacaoparticipantepresidente="@Model.Presidente.Participante.Codigo.ToString()" class="display-4 label label-@string.Format("{0}", Model.Presidente.DataVoto.HasValue ? "success" : "warning")">@string.Format("{0}", Model.Presidente.DataVoto.HasValue ? Model.Presidente.OpcaoVoto : "Aguardando Desempate")</span></p>
+                }
+                else if (Model.Votacao.ResultadoVotacaoValorID == EResultadoVotacao.Empate)
+                {
+                    <p><span data-labelvotacaoparticipantepresidente="@Model.Presidente.Participante.Codigo.ToString()" class="display-4 label label-@string.Format("{0}", Model.Presidente.VotoValorID.HasValue ? Model.Presidente.VotoValorID == ETipoOpcaoVotoReuniao.Favorável ? "success" : "danger" : "warning")">@string.Format("{0}", Model.Presidente.VotoValorID.HasValue ? Model.Presidente.VotoValorID.Descricao() : "Aguardando Desempate")</span></p>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Votacao.EhVotacaoPorOpcao)
+    {
+        foreach (var opcao in Model.Votacao.OpcoesAtivas)
+        {
+            <div class="form-group col-md-3">
+                <span class="label label-default display-3">@opcao.Descricao:</span> <span class="label label-default display-3">@opcao.QtdVoto</span>
+
+                @if (Model.Votacao.TipoVotacaoValorID == ETipoVotacaoReuniao.Por_Opção)
+                {
+                    <div class="row" style="margin-top: 5%;">
+                        @foreach (var participante in Model.ParticipantesVotacao.Where(p => p.ReuniaoVotacaoOpcaoID == opcao.ReuniaoVotacaoOpcaoID))
+                        {
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="col-md-2">
+                                        <img src="@string.Format("{0}", participante.AvatarArquivoID.HasValue ? Url.Action("Imagem", "Anexo", new { id = participante.AvatarArquivoID }) : Url.Content("~/Content/images/default_profile.png"))" alt="foto" width="40" class="img-circle" />
+                                    </div>
+                                    <div class="col-md-10">
+                                        <h5 style="margin-top: 1%; margin-bottom: 1%; font-size: 2rem; "><strong>@participante.Participante.Usuario</strong></h5>
+                                        <p class="text-muted">@participante.Participante.Cargo</p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        @montarDivQuantidadePorVoto(ETipoOpcaoVotoReuniao.Favorável)
+        @montarDivQuantidadePorVoto(ETipoOpcaoVotoReuniao.Contrário)
+        @montarDivQuantidadePorVoto(ETipoOpcaoVotoReuniao.Abster___se)
+    }
+
+    <div class="form-group col-md-3">
+        <span class="label label-warning display-3">Não Participou:</span> <span class="label label-warning display-3">@Model.Votacao.QtdNaoParticipou</span>
+
+        @if (!new[] { ETipoVotacaoReuniao.Secreta, ETipoVotacaoReuniao.Por_Opção________Secreta }.Contains(Model.Votacao.TipoVotacaoValorID))
+        {
+            <div class="row" style="margin-top: 5%;">
+                @foreach (var participante in Model.ParticipantesVotacao.Where(p => p.SituacaoValorID == ESituacaoReuniaoVotacaoParticipante.NÃO_PARTICIPOU))
+                {
+                    <div class="col-md-12">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <img src="@string.Format("{0}", participante.AvatarArquivoID.HasValue ? Url.Action("Imagem", "Anexo", new { id = participante.AvatarArquivoID }) : Url.Content("~/Content/images/default_profile.png"))" alt="foto" width="30" class="img-circle" />
+                            </div>
+                            <div class="col-md-10">
+                                <h5 style="margin-top: 1%; margin-bottom: 1%; font-size: 2rem;"><strong>@participante.Participante.Usuario</strong></h5>
+                                <p class="text-muted">@participante.Participante.Cargo</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@helper montarDivQuantidadePorVoto(ETipoOpcaoVotoReuniao tipoVotoValorID)
+{
+    <div class="form-group col-md-3">
+        @switch (tipoVotoValorID)
+        {
+            case ETipoOpcaoVotoReuniao.Favorável:
+                <span class="label label-success display-3">Favorável:</span> <span class="label label-success display-3">@Model.Votacao.QtdFavoravel</span>
+                break;
+            case ETipoOpcaoVotoReuniao.Contrário:
+                <span class="label label-danger display-3">Contrário:</span> <span class="label label-danger display-3">@Model.Votacao.QtdContrario</span>
+                break;
+            case ETipoOpcaoVotoReuniao.Abster___se:
+                <span class="label label-default display-3">Abstenções:</span> <span class="label label-default display-3">@Model.Votacao.QtdAbstencao</span>
+                break;
+        }
+
+        @if (Model.Votacao.TipoVotacaoValorID != ETipoVotacaoReuniao.Secreta)
+        {
+            <div class="row" style="margin-top: 5%;">
+                @foreach (var participante in Model.ParticipantesVotacao.Where(p => p.VotoValorID == tipoVotoValorID))
+                {
+                    <div class="col-md-12">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <img src="@string.Format("{0}", participante.AvatarArquivoID.HasValue ? Url.Action("Imagem", "Anexo", new { id = participante.AvatarArquivoID }) : Url.Content("~/Content/images/default_profile.png"))" alt="foto" width="40" class="img-circle" />
+                            </div>
+                            <div class="col-md-10">
+                                <h5 style="margin-top: 1%; margin-bottom: 1%; font-size: 2rem; "><strong>@participante.Participante.Usuario</strong></h5>
+                                <p class="text-muted">@participante.Participante.Cargo</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}

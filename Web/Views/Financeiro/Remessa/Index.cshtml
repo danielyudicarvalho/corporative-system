@@ -1,0 +1,75 @@
+﻿@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Financeiro.Remessa.ConsultaRemessaViewModel
+<div class="page-header">
+    <h3>Manutenção de Remessa</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("PesquisaRemessa", "Remessa", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.NumeroRemessa, model => model.NumeroRemessa, new { @for = "NumeroRemessa" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroRemessa, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroRemessa, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataCadastro, model => model.DataCadastro, new { @for = "DataCadastro" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataCadastro, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataCadastro, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFim, model => model.DataFim, new { @for = "DataFim" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFim, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFim, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.BoletosParaImpressaoCaixa, model => model.BoletosParaImpressaoCaixa, new { @for = "BoletosParaImpressaoCaixa" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.BoletosParaImpressaoCaixa, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.BoletosParaImpressaoCaixa, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar">Pesquisar</button>
+        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+    }
+}
+<div class="form-group">
+    @Html.PermissaoActionLink("Novo", Model.PermissoesPagina, EOperacao.INCLUIR, null, new { @class = "btn btn-info" })
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataCadastro", Url)
+    @Content.Calendario("DataFim", Url)
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#NumeroRemessa").mask("a9999999");
+            $("#BoletosParaImpressaoCaixa").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+        });
+    </script>
+}

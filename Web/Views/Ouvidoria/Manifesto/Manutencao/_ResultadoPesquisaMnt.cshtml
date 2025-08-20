@@ -1,0 +1,121 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Ouvidoria.Manifesto.Manutencao.ConsultaManifestoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Manifestos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Manifestante</th>
+                <th>Anônima</th>
+                <th>Sigilosa</th>
+                <th>Origem</th>
+                <th>Assunto</th>
+                <th>Tipo</th>
+                <th>Tarefas Vinculadas</th>
+                <th>Data Manifesto</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var manifesto in Model.Manifestos)
+            {
+                var trListaTarefasVinculadas = string.Format("trListaTarefasVinculadas{0}", manifesto.ManifestoID);
+
+                <tr>
+                    <td class="text-center" width="10%">@manifesto.NumeroProtocoloFormatado</td>
+                    <td>@manifesto.Manifestante</td>
+                    <td class="text-center">@manifesto.Anonimo.SimNao()</td>
+                    <td class="text-center">@manifesto.Sigiloso.SimNao()</td>
+                    <td>@manifesto.OrigemManifestoValorID.Descricao()</td>
+                    <td>@manifesto.ServicoAssunto</td>
+                    <td>@manifesto.ManifestoTipo</td>
+                    <td>
+                        @if (manifesto.TarefasAtivas.Any())
+                        {
+                            <ul>
+                                @foreach (var tarefaID in manifesto.TarefasAtivas.OrderBy(x => x))
+                                {
+                                    <li>@tarefaID</li>
+                                }
+                            </ul>
+                        }
+                    </td>
+                    <td class="text-center">@manifesto.DataCadastro.ToShortDateString()</td>
+                    <td>@manifesto.SituacaoValorID.ToString().FormatarNomeEnum()</td>
+                    <td class="text-center" width="10%">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = manifesto.ManifestoID })
+
+                        @if (manifesto.PodeEditar)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT, Model.PermissoesPagina, "OuvidoriaEditar", new { id = manifesto.ManifestoID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default btnTooltip", title = "Editar" })
+                        }
+
+                        @if (manifesto.PodeVincularTarefa)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone(), Model.PermissoesPagina, "VincularTarefa", new { id = manifesto.ManifestoID, numeroProtocoloVincularTarefa = manifesto.NumeroProtocoloFormatado, Model.NumeroProtocolo, Model.CpfCnpj, Model.Nome, Model.DataInicial, Model.DataFinal, Model.Anonima, Model.Sigilosa, Model.OrigemManifestoValorID, Model.AssuntoID, Model.SituacaoValorID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "modal", OnSuccess = "abrirModal('modalVincularTarefa', 'formVincularTarefaManifesto')" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Vincular Tarefa" })
+                        }
+
+                        @if (manifesto.PodeDesVincularTarefa)
+                        {
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#{0}", trListaTarefasVinculadas)" title="Desvincular Tarefa" aria-expanded="false" aria-controls="@trListaTarefasVinculadas">
+                                <i class="glyphicon glyphicon-hand-down"></i>
+                            </button>
+                        }
+
+                        @if (manifesto.PodeFinalizar)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_SAVED.MontarIcone(), Model.PermissoesPagina, "Finalizar", new { id = manifesto.ManifestoID, Model.NumeroProtocolo, Model.CpfCnpj, Model.Nome, Model.DataInicial, Model.DataFinal, Model.Anonima, Model.Sigilosa, Model.OrigemManifestoValorID, Model.AssuntoID, Model.SituacaoValorID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnFailure = "error", UpdateTargetId = "modal", OnSuccess = "abrirModal('modalFinalizar', 'formFinalizarManifesto')" })
+                        }
+
+                        @if (manifesto.TemManifestoTipoAtivoParaSetar)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TAG.MontarIcone(), Model.PermissoesPagina, "TipificarManifesto", new { id = manifesto.ManifestoID, Model.NumeroProtocolo, Model.CpfCnpj, Model.Nome, Model.DataInicial, Model.DataFinal, Model.Anonima, Model.Sigilosa, Model.OrigemManifestoValorID, Model.AssuntoID, Model.SituacaoValorID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnFailure = "error", OnSuccess = "abrirModal('modalTipificar', 'formTipificarManifesto')", UpdateTargetId = "modal" })
+                        }
+                    </td>
+                </tr>
+                <tr class="collapse" id="@trListaTarefasVinculadas">
+                    <td colspan="11">
+                        <div class="col-md-2">
+                            @using (Html.BeginFiltro("Tarefas", "default", false, true))
+                            {
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <tbody>
+                                        @foreach (var tarefaID in manifesto.TarefasAtivas)
+                                        {
+                                            <tr>
+                                                <td class="text-center">@tarefaID</td>
+                                                <td class="text-center">
+                                                    @if (manifesto.PodeDesVincularTarefa)
+                                                    {
+                                                        @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_DOWN.MontarIcone(), Model.PermissoesPagina, "DesvincularTarefa", new { id = manifesto.ManifestoID, tarefaID, Model.NumeroProtocolo, Model.CpfCnpj, Model.Nome, Model.DataInicial, Model.DataFinal, Model.Anonima, Model.Sigilosa, Model.OrigemManifestoValorID, Model.AssuntoID, Model.SituacaoValorID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnFailure = "error", LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "inicializarComponentes", Confirm = string.Format("Deseja realmente remover o vinculo da tarefa nº {0} do manifesto protocolo {1}?", tarefaID, manifesto.NumeroProtocoloFormatado) }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Desvincular Tarefa" })
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaManifestoPaginacao", "Manifesto", new { Model.NumeroProtocolo, Model.CpfCnpj, Model.Nome, Model.DataInicial, Model.DataFinal, Model.Anonima, Model.Sigilosa, Model.OrigemManifestoValorID, Model.AssuntoID, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

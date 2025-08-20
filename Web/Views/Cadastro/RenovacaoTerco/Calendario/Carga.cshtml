@@ -1,0 +1,42 @@
+﻿@model  Application.ViewModel.Cadastro.RenovacaoTerco.CargaProfissionalTituloRenovacaoTercoViewModel
+
+<div class="page-header">
+    <h3> Carga de Profissionais para renovação do Terço </h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.Exercicio, model => model.Exercicio, new { @for = "Exercicio" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Exercicio, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Exercicio, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataLimitePagamento, model => model.DataLimitePagamento, new { @for = "DataLimitePagamento" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataLimitePagamento, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataLimitePagamento, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "CalendarioRenovacaoTerco", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataLimitePagamento", Url)
+}

@@ -1,0 +1,65 @@
+﻿@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers
+@model  Application.ViewModel.Administracao.Notificacao.ConsultaNotificacaoViewModel
+<div class="page-header">
+    <h3>Manutenção de Notificações</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaNotificacaoPaginacao", "Notificacao", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "GET",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Titulo, model => model.Titulo, new { @class = "label-form"})
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.Titulo, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.Titulo, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Mensagem, model => model.Mensagem)
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.Mensagem, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.Mensagem, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+    }
+}
+
+<div class="form-group">
+    <div class="btn-toolbar">
+        @Html.PermissaoActionLink("Nova", Model.PermissoesPagina, EOperacao.INCLUIR, null, new {@class = "btn btn-info"})
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+  
+    <script type="text/javascript">
+    </script>
+
+}
+

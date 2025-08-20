@@ -1,0 +1,78 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.Curriculo.Inserir.CurriculoViewModel
+
+<fieldset>
+    <legend>Idiomas:</legend>
+    @Ajax.ActionLink("Adicionar Idioma", "CarregarModalIdioma", new { },
+                     new AjaxOptions
+                     {
+                        HttpMethod = "GET",
+                        InsertionMode = InsertionMode.Replace,
+                        OnSuccess = "carregaModal",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        UpdateTargetId = "divModal"
+                     },
+                     new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-info", title = "Clique aqui para adicionar Idioma" })
+    <br />
+
+    <div class="row">
+        <div class="col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped" style="margin-top:20px">
+                <thead>
+                    <tr>
+                        <th>Idioma</th>
+                        <th>Nível de Conhecimento</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{int indice = 0;}
+                    @if (Model.IdiomasCurriculo.Any())
+                    {
+                        foreach (var item in Model.IdiomasCurriculo.OrderBy(x => x.Idioma.Nome))
+                        {
+                            <tr>
+                                <td>@item.Idioma.Nome</td>
+                                <td>@item.NivelValorID.Descricao()</td>
+                                <td>
+                                    @*botao excluir*@
+                                    <button class="btn btn-default btnRemoverIdioma" id="btnRemoverIdioma@(indice)"
+                                            type="button" title="Excluir Idioma" data-toggle="tooltip">
+                                        <i class="glyphicon glyphicon-trash"></i>
+                                    </button>
+
+                                    @*para submit*@
+                                    <input id="IdiomasCurriculo_@(indice)__IdiomaCurriculoID" name="IdiomasCurriculo[@(indice)].IdiomaCurriculoID" type="hidden" value="@Model.IdiomasCurriculo[indice].IdiomaCurriculoID">
+                                    <input id="IdiomasCurriculo_@(indice)__IdiomaID" name="IdiomasCurriculo[@(indice)].IdiomaID" type="hidden" value="@Model.IdiomasCurriculo[indice].IdiomaID">
+                                    <input id="IdiomasCurriculo_@(indice)__Idioma_Nome" name="IdiomasCurriculo[@(indice)].Idioma.Nome" type="hidden" value="@Model.IdiomasCurriculo[indice].Idioma.Nome">
+                                    <input id="IdiomasCurriculo_@(indice)__NivelValorID" name="IdiomasCurriculo[@(indice)].NivelValorID" type="hidden" value="@Model.IdiomasCurriculo[indice].NivelValorID">
+
+                                    @*usado no adicionar/excluir (getIdiomas())*@
+                                    @Html.Hidden("IdiomaCurriculoGrid", string.Empty, new
+                               {
+                                   IdiomaCurriculoID = Model.IdiomasCurriculo[indice].IdiomaCurriculoID,
+                                   IdiomaID = Model.IdiomasCurriculo[indice].IdiomaID,
+                                   Idioma_Nome = Model.IdiomasCurriculo[indice].Idioma.Nome,
+                                   NivelValorID = Model.IdiomasCurriculo[indice].NivelValorID
+                               })
+                                    @{indice++;}
+                                </td>
+                            </tr>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <tr>
+                                                <td colspan="4">
+                                                    Nenhum registro cadastrado!
+                                                </td>
+                                            </tr>
+                                        }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</fieldset>

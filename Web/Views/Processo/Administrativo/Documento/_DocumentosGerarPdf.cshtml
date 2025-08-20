@@ -1,0 +1,30 @@
+﻿@using Application.ViewModel.Processo.Administrativo.Documento;
+@model ProcessoAdmLogGeracaoPdfViewModel
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.DocumentosValidosParaGeracao.Any())
+{
+    foreach (var documento in Model.DocumentosValidosParaGeracao.OrderBy(x=>x.ProcessoAdmDocumentoID))
+    {
+        var checado = string.Empty;
+        var active = string.Empty;
+        if (documento.Selecionado)
+        {
+            checado = "checked";
+            active = "active";
+        }
+
+        <li>
+            <div class="btn-group" data-toggle="buttons">
+                        <label class="btn btn-default btn-xs @active">
+                            <input type="checkbox" name="DocumentosSelecionados" value="@documento.ProcessoAdmDocumentoID" @checado class="btncheckboxdocumentovalidoparageracao">
+                            <span class="glyphicon glyphicon-ok"></span>
+                        </label>
+                    </div>
+               
+               
+                @Html.Raw(documento.NomeArquivo)
+            
+        </li>
+    }
+}

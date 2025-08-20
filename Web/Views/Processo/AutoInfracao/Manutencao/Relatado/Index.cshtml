@@ -1,0 +1,104 @@
+﻿@using System.Web.Mvc.Html;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Processo.AutoInfracao.Manutencao.ConsultaProcessoAutoInfracaoViewModel
+
+<div class="page-header">
+    <h3>Processos de AI Relatados</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaProcessoRelatadoPaginacao", "ProcessoAutoInfracao", new { PaginaAtual = 1 }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "finalizarRequisicaoAjax" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.TipoProcessoValorID, new { @for = "TipoProcessoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoProcessoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.IrregularidadeFiscalizadaID, new { @for = "IrregularidadeFiscalizadaID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.IrregularidadeFiscalizadaID, Model.Irregularidades, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.IrregularidadeFiscalizadaID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NivelInstancia, new { @for = "NivelInstancia" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.NivelInstancia, model => model.NivelInstancia, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NivelInstancia, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ProcessoInstanciaID, new { @for = "ProcessoInstanciaID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ProcessoInstanciaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                        @Html.ValidationMessageFor(model => model.ProcessoInstanciaID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpjAutuado, new { @for = "CpfCnpjAutuado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpjAutuado, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpjAutuado, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeAutuado, new { @for = "NomeAutuado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeAutuado, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NomeAutuado, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+        @Html.PermissaoActionLink("Relatório processos distribuídos para relato/relatado", Model.PermissoesPagina, "RelatorioProcessoPrazoRelatoRelator", null, new { @class = "btn btn-info" })
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+        @Html.Partial("~/Views/Processo/AutoInfracao/Manutencao/Relatado/_ResultadoPaginacao.cshtml", Model)
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $("#NivelInstancia").on("change", function () {
+                var select = $('#ProcessoInstanciaID');
+                select.empty();
+                select.select2("val", "");
+
+                if (verificaValor(this.value)) {
+                    $.get(window.contentRoot + "ProcessoAutoInfracao/ObterTodasInstanciasAtivasPorNivelSelect2", { nivelInstancia: this.value }).success(function (data) {
+                        select.select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                        select.prop("disabled", false);
+                    });
+                }
+                else
+                    select.prop("disabled", true);
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

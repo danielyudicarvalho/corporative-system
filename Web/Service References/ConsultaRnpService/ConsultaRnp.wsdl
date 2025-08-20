@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:tns="http://tempuri.org/" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:wsx="http://schemas.xmlsoap.org/ws/2004/09/mex" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" name="ConsultaRnp" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://tempuri.org/Imports">
+      <xsd:import schemaLocation="https://devwcf.creams.org.br/Confea/ConsultaRnp.svc?xsd=xsd0" namespace="http://tempuri.org/" />
+      <xsd:import schemaLocation="https://devwcf.creams.org.br/Confea/ConsultaRnp.svc?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import schemaLocation="https://devwcf.creams.org.br/Confea/ConsultaRnp.svc?xsd=xsd2" namespace="http://schemas.datacontract.org/2004/07/Wcf.DataContract.ConfeaService" />
+      <xsd:import schemaLocation="https://devwcf.creams.org.br/Confea/ConsultaRnp.svc?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/Wcf.DataContract.Architecture" />
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="IConsultaRnp_ConsultaRNP_InputMessage">
+    <wsdl:part name="parameters" element="tns:ConsultaRNP" />
+  </wsdl:message>
+  <wsdl:message name="IConsultaRnp_ConsultaRNP_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ConsultaRNPResponse" />
+  </wsdl:message>
+  <wsdl:portType name="IConsultaRnp">
+    <wsdl:operation name="ConsultaRNP">
+      <wsdl:input wsaw:Action="http://tempuri.org/IConsultaRnp/ConsultaRNP" message="tns:IConsultaRnp_ConsultaRNP_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IConsultaRnp/ConsultaRNPResponse" message="tns:IConsultaRnp_ConsultaRNP_OutputMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="BasicHttpBinding_IConsultaRnp" type="tns:IConsultaRnp">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="ConsultaRNP">
+      <soap:operation soapAction="http://tempuri.org/IConsultaRnp/ConsultaRNP" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="ConsultaRnp">
+    <wsdl:port name="BasicHttpBinding_IConsultaRnp" binding="tns:BasicHttpBinding_IConsultaRnp">
+      <soap:address location="http://devwcf.creams.org.br/Confea/ConsultaRnp.svc" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

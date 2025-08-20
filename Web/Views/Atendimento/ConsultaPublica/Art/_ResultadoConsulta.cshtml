@@ -1,0 +1,128 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Art;
+@using MVC.Helpers;
+@model Application.ViewModel.Art.ConsultaPublicaArtViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Arts.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Contratante</th>
+                <th>Tipo de ART</th>
+                <th>Título Profissional</th>
+                <th>Situação</th>
+                <th>Data Cadastro</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (var item in Model.Arts)
+            {
+                var idLinha = string.Format("tr_{0}", item.ArtID);
+                var localDaObra = "Diversos";
+                var proprietario = "Diversos";
+                if (item.TipoArtValorID == ETipoArt.OBRA_SERVIÇO)
+                {
+                    var contratante = item.Contratantes.First();
+                    proprietario = contratante.ObraServicoArt.NomeProprietario;
+                    localDaObra = string.Format("<ul>{0}</ul>", string.Join(string.Empty, contratante.ObraServicoArt.Enderecos.Select(endereco => string.Format("<li>{0}</li>", endereco))));
+                }
+
+                <tr>
+                    <td class="text-center">@item.Numero</td>
+                    <td>@item.NomeContratante</td>
+                    <td>@string.Format("{0}{1}", item.TipoArtValorID.Descricao(), item.ArtComplementarID.HasValue ? " / Complementar à Nº " + item.ArtComplementar.Numero : item.ArtSubstituidaID.HasValue ? " / Substituição a Nº " + item.ArtSubstituida.Numero : string.Empty)</td>
+                    <td>
+                        <ul>
+                            @foreach (var t in item.Titulos)
+                            {
+                                <li>@t.DescricaoTitulo</li>
+                            }
+                        </ul>
+                    </td>
+                    <td>
+                        @item.SituacaoValorID.Descricao()
+                        @Html.Raw(string.Format("{0}", !string.IsNullOrEmpty(item.NumeroArtSubstituta) ? " por Nº " + item.NumeroArtSubstituta : string.Empty))
+                    </td>
+                    <td class="text-center">@item.DataCadastro.ToShortDateString()</td>
+                    <td class="text-center"><a class="btn btn-primary" role="button" data-toggle="collapse" href="#@idLinha" aria-expanded="false" aria-controls="collapseExample">Detalhes</a></td>
+                </tr>
+                <tr class="collapse" id="@idLinha">
+                    <td colspan="7">
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                <label>Valor da Taxa:</label>
+                                <div class="controls">
+                                    @Html.Raw(item.TituloFinanceiroID.HasValue ? item.TituloFinanceiro.Valor.ToString("C") : string.Empty)
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Valor Pago:</label>
+                                <div class="controls">
+                                    @if (item.TituloFinanceiroID == null)
+                                    {
+                                        @Html.Raw("Isento conforme Resolução 1.067/2015")
+                                    }
+                                    else
+                                    {
+                                        string msgValorPago;
+                                        if (!string.IsNullOrEmpty(item.NumeroRestricao))
+                                        {
+                                            msgValorPago = "Isento conforme Restrição Nº Doc. " + item.NumeroRestricao;
+                                        }
+                                        else
+                                        {
+                                            msgValorPago = item.TituloFinanceiro.Guias.Any() ? (item.TituloFinanceiro.Valor - item.TituloFinanceiro.Saldo).ToString("C") : string.Empty;
+                                        }
+
+                                        @Html.Raw(msgValorPago)
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Nome do Profissional:</label>
+                                <div class="controls">
+                                    @item.NomeProfissional
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                <label>Número Registro/Visto:</label>
+                                <div class="controls">
+                                    @item.NumeroRegistroProfissional
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Proprietário:</label>
+                                <div class="controls">
+                                    @proprietario
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Local da Obra/Serviço:</label>
+                                <div class="controls">
+                                    @Html.Raw(localDaObra)
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarArt", "ConsultaPublica", new { Model.Numero, Model.CpfCnpjContratante, Model.ValorCaptcha, paginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <div class="alert alert-info">Nenhuma ART encontrada!</div>
+}

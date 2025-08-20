@@ -1,0 +1,190 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.DividaAtiva.Executiva.Envio.EnviarProcessoExecucaoFiscalViewModel
+
+<div class="page-header">
+    <h3>Enviar Processo Para Execução Fiscal</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("EnviarProcessoParaExecucaoFiscal", "DividaAtivaExecutiva", FormMethod.Post, new { id = "frmDividaAtivaExecutiva" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Executado</h3>
+                    </div>
+                    <div class="panel-body">
+                        @if (Model.Executado != null)
+                        {
+                            @Html.HiddenFor(model => model.Executado.PessoaID)
+
+                            <div class="row-fluid">
+                                <div class="row">
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("CPF/CNPJ:", new { @class = "label-form" })
+                                        <div class="controls">
+                                            @Model.Executado.CpfCnpj.FormatarIeCpfCnpj()
+                                            @Html.HiddenFor(model => model.Executado.CpfCnpj)
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 form-group">
+                                        @Html.Label("Nome:", new { @class = "label-form" })
+                                        <div class="controls">
+                                            @Model.Executado.Nome
+                                            @Html.HiddenFor(model => model.Executado.Nome)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info">
+                                Obrigatório informar o executado!
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Executado != null)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    @if (Model.Processos.Any())
+                    {
+
+                        var checadoTodos = string.Empty;
+                        var activeTodos = string.Empty;
+                        if (Model.Processos.All(x=>x.Selecionado))
+                        {
+                            checadoTodos = "checked";
+                            activeTodos = "active";
+                        }
+
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">
+                                        Marcar todos?
+                                        <div class="btn-group" data-toggle="buttons">
+                                            <label class="btn btn-default btn-xs @activeTodos">
+                                                <input type="checkbox" name="TodosProcessos" @checadoTodos>
+                                                <span class="glyphicon glyphicon-ok"></span>
+                                            </label>
+                                        </div>
+                                    </th>
+                                    <th>Protocolo</th>
+                                    <th>Tipo do Processo</th>
+                                    <th>Executado</th>
+                                    <th>Situação</th>
+                                    <th>Situação do Pagamento</th>
+                                    <th>Dt Vencimento Boleto</th>
+                                    <th>Data da Emissão</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var dividaAtiva in Model.Processos)
+                                {
+                                    var indice = Model.Processos.FindIndex(d => d.DividaAtivaID == dividaAtiva.DividaAtivaID);
+                                    var active = string.Format("{0}", dividaAtiva.Selecionado ? "active" : string.Empty);
+
+                                    <tr>
+                                        <td width="2%">
+                                            <div class="btn-group" data-toggle="buttons">
+                                                <label class="btn btn-default btn-xs @active">
+                                                    @if (dividaAtiva.Selecionado)
+                                                    {
+                                                        @Html.CheckBoxFor(x => x.Processos[indice].Selecionado, new {  @class = "ckb", @checked = true })
+                                                    }
+                                                    else
+                                                    {
+                                                        @Html.CheckBoxFor(x => x.Processos[indice].Selecionado, new { @class = "ckb" })
+                                                    }
+                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @dividaAtiva.NumeroProtocolo
+                                            @Html.HiddenFor(x => x.Processos[indice].NumeroProtocolo)
+                                            @Html.HiddenFor(x => x.Processos[indice].DividaAtivaID)
+                                        </td>
+                                        <td>
+                                            @dividaAtiva.TipoProcessoValorID.Descricao()
+                                            @Html.HiddenFor(x => x.Processos[indice].TipoProcessoValorID)
+                                        </td>
+                                        <td>
+                                            @string.Format("{0} - {1}", dividaAtiva.CpfCnpjInteressado.FormatarIeCpfCnpj(), dividaAtiva.NomeInteressado)
+                                            @Html.HiddenFor(x => x.Processos[indice].CpfCnpjInteressado)
+                                            @Html.HiddenFor(x => x.Processos[indice].NomeInteressado)
+                                        </td>
+                                        <td>
+                                            @dividaAtiva.SituacaoValorID.Descricao()
+                                            @Html.HiddenFor(x => x.Processos[indice].SituacaoValorID)
+                                        </td>
+                                        <td>
+                                            @dividaAtiva.SituacaoPagamentoValorID.Descricao()
+                                            @Html.HiddenFor(x => x.Processos[indice].SituacaoPagamentoValorID)
+                                        </td>
+                                        <td>
+                                            @dividaAtiva.DataVencimentoBoleto.DateToStr()
+                                            @Html.HiddenFor(x => x.Processos[indice].DataVencimentoBoleto)
+                                        </td>
+                                        <td>
+                                            @dividaAtiva.DataEmissao.ToShortDateString()
+                                            @Html.HiddenFor(x => x.Processos[indice].DataEmissao)
+                                        </td>
+                                        <td>
+                                            @dividaAtiva.Valor.ToString("C")
+                                            @Html.HiddenFor(x => x.Processos[indice].Valor)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            Não existe processo na Dívida Ativa com CDA gerada para este executado!
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Index", "DividaAtivaExecutiva", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+
+        $(document).on("change", "input[name='TodosProcessos']", function () {
+            if ($("input[name='TodosProcessos']:checked").length > 0) {
+                $("input[class='ckb']").prop("checked", true);
+                $("input[class='ckb']").parent().addClass("active");
+            } else {
+                $("input[class='ckb']").prop("checked", false);
+                $("input[class='ckb']").parent().removeClass("active");
+            }
+        });
+
+    </script>
+}

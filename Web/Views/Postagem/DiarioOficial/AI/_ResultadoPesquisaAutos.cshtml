@@ -1,0 +1,117 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Postagem.DiarioOficial.VincularAIPublicacaoDiarioOficialViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Autos != null && Model.Autos.Any())
+{
+
+
+    var checadoTodos = string.Empty;
+    var activeTodos = string.Empty;
+    if (Model.Autos.All(x => Model.AutosSelecionados.Any(i => i == x.AutoInfracaoID)))
+    {
+        checadoTodos = "checked";
+        activeTodos = "active";
+    }
+
+
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th class="text-center">
+                    Marcar todos?
+                    <div class="btn-group" data-toggle="buttons">
+                        <label class="btn btn-default btn-xs @activeTodos">
+                            <input type="checkbox" name="TodosAutos" @checadoTodos>
+                            <span class="glyphicon glyphicon-ok"></span>
+                        </label>
+                    </div>
+                </th>
+
+                <th>Nº AI</th>
+                <th>Nº Ficha</th>
+                <th>Data Emissão</th>
+                <th>Autuado</th>
+                <th>Situação</th>
+                <th>Situação da Postagem</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Autos)
+            {
+
+                var checado = Model.AutosSelecionados.All(id => id != item.AutoInfracaoID) ? string.Empty : "checked";
+                var active = Model.AutosSelecionados.All(id => id != item.AutoInfracaoID) ? string.Empty : "active";
+
+                <tr>
+
+                    <td width="2%;" class="text-center">
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-default btn-xs @active">
+                                <input type="checkbox" name="AutosSelecionados" value="@item.AutoInfracaoID" @checado>
+                                <span class="glyphicon glyphicon-ok"></span>
+                            </label>
+                        </div>
+                    </td>
+
+                    <td class="text-center">@item.NumeroProtocolo</td>
+                    <td class="text-center">@item.FichaVisitaID</td>
+                    <td class="text-center">@item.DataCadastro.DateToStr()</td>
+                    <td>@string.Format("{0} - {1}", item.CpfCnpj.FormatarIeCpfCnpj(), item.NomeAutuado)</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>@item.SituacaoPostagemValorID.Descricao()</td>
+
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar","AutoInfracao", new { id = item.Numero }, new { @class = "btn btn-default", title = "Visualizar", data_toggle = "tooltip", data_placement = "top" })
+
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trDetalharAutoInfracao{0}", item.AutoInfracaoID)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trDetalharAutoInfracao{0}", item.AutoInfracaoID)">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trDetalharAutoInfracao{0}", item.AutoInfracaoID)">
+                    <td colspan="8">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Infração/Penalidade</th>
+                                    <th>Tipo Obra</th>
+                                    <th>Modalidade</th>
+                                    <th>Fiscal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>@item.NomeIrregularidadeFiscalizada</td>
+                                    <td>@item.LocalObraServicoMotivoFiscalizacao</td>
+                                    <td>@item.ModalidadeValorID.Descricao()</td>
+                                    <td>@item.NomeFiscal</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @Html.HiddenFor(x=>x.QuantidadePorPagina)
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaAutoInfracao", "PublicacaoDiarioOficial", new { Model.NumeroProtocoloAI,Model.QuantidadePorPagina, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

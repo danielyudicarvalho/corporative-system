@@ -1,0 +1,28 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Cadastro.Pessoa.Simplificada.PessoaSimplificadaViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Endereços</h3>
+            </div>
+            <div class="panel-body" id="panelbodyendereco">
+                <div class="row">
+                    @if (Model.TemPermissao("InserirEndereco"))
+                    {
+                        <div class="col-md-12 form-group">
+                            <button data-toggle="modal" data-target="#endereco-dialog-modal" class="btn btn-info btnTooltip" type="button" title="Novo Endereço" data-placement="top">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone()) Novo Endereço
+                            </button>
+                        </div>
+                    }
+                    <div class="col-md-12 form-group" id="divlistaenderecos">
+                        @Html.Partial("~/Views/Cadastro/Pessoa/Simplificada/Endereco/_Enderecos.cshtml", Model)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

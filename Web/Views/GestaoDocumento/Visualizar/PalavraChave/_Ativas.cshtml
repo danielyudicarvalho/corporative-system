@@ -1,0 +1,39 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.GestaoDocumento.Visualizar.VisualizarGeDocViewModel
+
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.Palavras.Any(p => p.SituacaoValorID == ESituacaoGeDocPalavra.ATIVA))
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Palavra</th>
+                        <th>Usuário Cadastro</th>
+                        <th>Data Cadastro</th>
+                        <th>Usuário Atualização</th>
+                        <th>Data Atualização</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var palavra in Model.Palavras.Where(p => p.SituacaoValorID == ESituacaoGeDocPalavra.ATIVA).OrderByDescending(l => l.DataCadastro))
+                    {
+                        <tr>
+                            <td>@palavra.PalavraChave</td>
+                            <td>@palavra.UsuarioCadastro</td>
+                            <td class="text-center">@palavra.DataCadastro</td>
+                            <td>@palavra.UsuarioAtualizacao</td>
+                            <td class="text-center">@palavra.DataAtualizacao</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <span>Nenhuma palavra chave ativa!</span>
+        }
+    </div>
+</div>

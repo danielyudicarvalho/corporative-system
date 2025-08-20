@@ -1,0 +1,77 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  List<Application.ViewModel.GestaoPessoal.Colaborador.InserirColaboradorAreaLotacaoViewModel>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-12 form-group">
+        <button id="btnInserirLotacao" type="button" class="btn btn-info">Inserir Lotação</button>
+    </div>
+    @if (Model != null && Model.Any())
+    {
+        <div class="col-md-12 form-group">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Lotação</th>
+                        <th>Cargo</th>
+                        <th>Data de Início</th>
+                        <th>Data de Previsão de Término</th>
+                        <th>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lotacao in Model.OrderBy(l => l.DescricaoArea))
+                    {
+                    <tr>
+                        <td>@lotacao.DescricaoArea</td>
+                        <td>@lotacao.CargoLotacao</td>
+                        <td>@lotacao.DataInicioLotacao.DateToStr()</td>
+                        <td>@lotacao.DataPrevisaoTermino.DateToStr()</td>
+                        <td class="text-center">
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), lotacao.EhEdicao ? "RemoverLotacaoEditar" : "RemoverLotacaoInserir", "Colaborador", new { id = lotacao.ID }, new AjaxOptions { Confirm = "Deseja remover a lotação " + lotacao.DescricaoArea + "?", UpdateTargetId = "divLotacoes", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Remover", data_toggle = "tooltip", data_placement = "top" })
+                            <button type="button" class="btn btn-default btn-small btnInserirRamalLotacao" data-areaid="@lotacao.ID" data-descricaolotacao="@lotacao.DescricaoArea" title="Inserir Ramal" data-toggle="tooltip" data-placement="top">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_PHONE_ALT.MontarIcone())</button>
+
+                            @if (lotacao.Ramais.Any())
+                            {
+                                <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trRamais{0}", lotacao.ID)" title="Exibir Ramais" aria-expanded="false" aria-controls="@string.Format("trRamais{0}", lotacao.ID)">
+                                    <i class="glyphicon glyphicon-th-list"></i>
+                                </button>
+                            }
+                        </td>
+                    </tr>
+
+                        if (lotacao.Ramais.Any())
+                        {
+                            <tr class="collapse" id="@string.Format("trRamais{0}", lotacao.ID)">
+                                <td colspan="3">
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Ramal</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var ramal in lotacao.Ramais.OrderBy(r => r))
+                                            {
+                                                <tr>
+                                                    <td>@ramal</td>
+                                                    <td class="text-center">
+                                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), lotacao.EhEdicao ? "RemoverRamalLotacaoEditar" : "RemoverRamalLotacaoInserir", "Colaborador", new { id = lotacao.ID, ramal }, new AjaxOptions { Confirm = "Deseja remover o ramal " + ramal + " da lotação " + lotacao.DescricaoArea + "?", UpdateTargetId = "divLotacoes", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Remover", data_toggle = "tooltip", data_placement = "top" })
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

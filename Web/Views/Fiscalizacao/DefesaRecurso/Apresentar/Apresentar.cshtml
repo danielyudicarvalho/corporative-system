@@ -1,0 +1,70 @@
+﻿@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.DefesaRecurso.ApresentarDefesaRecursoViewModel
+@{
+    if (Model.EhDefesaExterna)
+    {
+        Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+    }
+}
+
+<link href="@Url.Content("~/Content/bootstrap-fileinput/css/fileinput.css")" rel="stylesheet" />
+@Html.Partial("~/Views/Fiscalizacao/DefesaRecurso/Apresentar/_PageHeader.cshtml", Model)
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Apresentar", "DefesaRecurso", FormMethod.Post, new { id = "formApresentarDefesaRecurso" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.NumeroProtocolo)
+    @Html.HiddenFor(model => model.Numero)
+    @Html.HiddenFor(model => model.CpfCnpjNotificadoAutuado)
+
+    @Html.Partial("~/Views/Fiscalizacao/DefesaRecurso/Apresentar/_Apresentar.cshtml", Model)
+}
+
+@using (Html.BeginForm("UploadAnexo", "DefesaRecurso", FormMethod.Post, new { id = "frmAnexoApresentarDefesaRecurso", enctype = "multipart/form-data" }))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group" id="divAnexosApresentarDefesaRecurso">
+                @Html.Partial("~/Views/Fiscalizacao/DefesaRecurso/Apresentar/_Anexos.cshtml", Model.Anexos)
+            </div>
+        </div>
+        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_MensagemAnexoPermitidos.cshtml", "info")
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <label class="control-label">Selecione o(s) Arquivo(s)</label>
+                <div class="controls">
+                    <input id="inputAnexos" multiple name="inputAnexos" type="file" class="file-loading fileinputuploadautomatico" accept="image/*, application/pdf">
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <button type="button" class="btn btn-primary" onclick="$('#formApresentarDefesaRecurso').submit();"> Salvar</button>
+            @Html.Partial("~/Views/Fiscalizacao/DefesaRecurso/Apresentar/_BotaoCancelar.cshtml", Model)
+        </div>
+    </div>
+</div>
+<div id="modal"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Fiscalizacao/DefesaRecurso/Apresentar.js"))
+
+    <script type="text/javascript">
+        $("#CpfCnpj").val('@Model.CpfCnpj');
+        $("#btnNovaCaptcha").on("click", function () {
+            var src = '@Url.Action("ObterCaptcha", "Shared")';
+            $('#imgCaptcha').attr('src', src + "?" + new Date().getTime());
+        });
+    </script>
+}

@@ -1,0 +1,43 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Atendimento.Solicitacao.PF.SolicitacaoPFViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Itens.Any())
+{
+    <span>Total de ARTs adicionadas: @Model.Itens.Count</span>
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Tipo</th>
+                <th>Contratante</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Itens)
+            {
+                var numeroArtFormatado = item.Art != null ? item.Art.NumeroArtFormatado : item.NumeroArt;
+
+                <tr>
+                    <td width="10%" class="text-center">@numeroArtFormatado</td>
+                    <td width="10%">@item.TipoArt</td>
+                    <td width="70%">@item.Contratante</td>
+                    <td class="text-center" width="10%">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirArt", "SolicitacaoPF", new { id = Model.Solicitacao.SolicitacaoID, numero = item.NumeroArt }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvResultado", Confirm = string.Format("Deseja remover a art n° {0}?", numeroArtFormatado) }, new { @class = "btn btn-default", title = "Excluir" })
+
+                        @if (item.ArtID.HasValue)
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = item.ArtID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvImpArt" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

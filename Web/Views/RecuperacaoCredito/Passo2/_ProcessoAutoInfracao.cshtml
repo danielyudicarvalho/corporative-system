@@ -1,0 +1,57 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.RecuperacaoCredito.Passo2.RecuperacaoCreditoPasso2ViewModel
+
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.ProcessoAINumero, model => model.ProcessoAINumero, new { @class = "control-label", @for = "ProcessoAINumero" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.ProcessoAINumero, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.ProcessoAINumero, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.ProcessoAIDataUltimoJulgamento, model => model.ProcessoAIDataUltimoJulgamento, new { @class = "control-label", @for = "ProcessoAIDataUltimoJulgamento" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.ProcessoAIDataUltimoJulgamento, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.ProcessoAIDataUltimoJulgamento, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.ValorDevido, model => model.ValorDevido, new { @class = "control-label", @for = "ValorDevido" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.ValorDevido, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.ValorDevido, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.ProcessoAIPenalidadeID, model => model.ProcessoAIPenalidadeID, new { @class = "control-label", @for = "ProcessoAIPenalidadeID" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.ProcessoAIPenalidadeID, new SelectList(Model.Penalidades, "PenalidadeID", "Nome", Model.ProcessoAIPenalidadeID), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.ProcessoAIPenalidadeID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.ProcessoAISituacaoPenalidadeValorID, model => model.ProcessoAISituacaoPenalidadeValorID, new { @class = "control-label", @for = "ProcessoAISituacaoPenalidadeValorID" })
+        <div class="controls">
+            @Html.EnumDropDownListFor(model => model.ProcessoAISituacaoPenalidadeValorID, model => Model.ProcessoAISituacaoPenalidadeValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.ProcessoAISituacaoPenalidadeValorID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.ProcessoAIAno, model => model.ProcessoAIAno, new { @class = "control-label", @for = "ProcessoAIAno" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.ProcessoAIAno, new { @class = "form-control inteiro" })
+            @Html.ValidationMessageFor(model => model.ProcessoAIAno, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div id="divTermoConfissaoProcessoAI">
+    @if (Model.ProcessoAIPenalidadeID.HasValue && Model.ProcessoAISituacaoPenalidadeValorID.HasValue)
+    {
+        @Html.Partial("~/Views/RecuperacaoCredito/Passo2/TermoConfissao/_ComTermoConfissao.cshtml", Model)
+    }
+</div>

@@ -1,0 +1,259 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Atendimento.Solicitacao.PF.RegistroSolicitacaoViewModel
+
+@Html.AntiForgeryToken()
+
+<div class="page-header">
+    <h3>Registro de Títulos</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Ajax.BeginForm("InserirTitulo", "SolicitacaoPF", new { paginaAtual = 1 }, new AjaxOptions
+{
+    HttpMethod = "POST",
+    InsertionMode = InsertionMode.Replace,
+    LoadingElementId = "progress",
+    UpdateTargetId = "resultadoPesquisa",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnSuccess = "limpar",
+    OnFailure = "error"
+}))
+{
+    @Html.HiddenFor(x => x.Solicitacao.SolicitacaoID)
+
+    <div class="row-fluid">
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PF/_Solicitante.cshtml", Model)
+        @Html.Action("ExibirGeDocAjudaPorServico", "ProcedimentoOuManual", new { id = Model.Solicitacao.ServicoID })
+
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.InstituicaoCampusID, model => model.InstituicaoCampusID)
+                <div class="controls" id="divInstituicao">
+                    <div class="col-md-12" style="padding-left:0%;">
+                        @Html.DropDownListFor(model => model.InstituicaoCampusID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.InstituicaoCampusID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-2" style="display:none;">
+                        <button type="button" class="btn btn-primary" id="btnInformarOutraInstituicao">Informar outra Instituição</button>
+                    </div>
+                    <div class="col-md-2" style="display:none;">
+                        <button type="button" class="btn btn-primary" id="btnCancelarInformarOutraInstituicao">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.CursoID, model => model.CursoID)
+                <div class="controls">
+                    <div class="controls" id="divCurso">
+                        <div class="col-md-12" style="padding-left:0%;">
+                            @Html.DropDownListFor(model => model.CursoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.CursoID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-2" style="display:none;">
+                            <button type="button" class="btn btn-primary" id="btnInformarOutroCurso">Informar outro Curso</button>
+                        </div>
+                        <div class="col-md-2" style="display:none;">
+                            <button type="button" class="btn btn-primary" id="btnCancelarInformarOutroCurso">Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.TituloProfissionalID, model => model.TituloProfissionalID)
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.TituloProfissionalID, Model.Titulos == null ? Enumerable.Empty<SelectListItem>() : new SelectList(Model.Titulos, "TituloProfissionalID", "TituloMasculino"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TituloProfissionalID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.DataColacaoConclusao, model => model.DataColacaoConclusao)
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataColacaoConclusao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataColacaoConclusao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <button class="btn btn-info" type="submit" name="Adicionar">Adicionar</button>
+                <input class="btn" type="button" id="Limpar" value="Limpar" />
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PF/_ResultadoTitulo.cshtml", Model.Solicitacao)
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.CalendarioComLimiteDataFinal("DataColacaoConclusao", DateTime.Today, Url)
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            aplicarCSSModal();
+            ConfigurarCampoInstituicao();
+            ConfigurarCampoCurso();
+
+            $(document).on("click", "#btnInformarOutroCurso", function () {
+                var divInput = $("#divCurso > div:first");
+                divInput.load(window.contentRoot + "SolicitacaoPF/RetornaViewCurso", { ehTextBox: true }, function () {
+                    var divBtnInformar = $("#btnInformarOutroCurso").parent();
+                    var divBtnCancelarInformar = $("#btnCancelarInformarOutroCurso").parent();
+
+                    divBtnInformar.removeClass("col-md-4");
+                    divBtnInformar.hide("slow");
+                    divInput.removeClass("col-md-8");
+                    divInput.addClass("col-md-10");
+                    divBtnCancelarInformar.addClass("col-md-2");
+                    divBtnCancelarInformar.show("slow");
+                });
+            });
+            $(document).on("click", "#btnCancelarInformarOutroCurso", function () {
+                var divInput = $("#divCurso > div:first");
+                divInput.load(window.contentRoot + "SolicitacaoPF/RetornaViewCurso", { ehTextBox: false }, function () {
+                    var divBtnInformar = $("#btnInformarOutroCurso").parent();
+                    var divBtnCancelarInformar = $("#btnCancelarInformarOutroCurso").parent();
+
+                    divBtnInformar.removeClass("col-md-4");
+                    divBtnCancelarInformar.removeClass("col-md-4");
+                    divBtnInformar.hide("slow");
+                    divBtnCancelarInformar.hide("slow");
+                    divInput.removeClass("col-md-10 col-md-8");
+                    divInput.addClass("col-md-12");
+                    ConfigurarCampoCurso();
+                });
+            });
+            $(document).on("click", "#btnInformarOutraInstituicao", function () {
+                var divInput = $("#divInstituicao > div:first");
+                divInput.load(window.contentRoot + "SolicitacaoPF/RetornaViewInstituicao", { ehTextBox: true }, function () {
+                    var divBtnInformar = $("#btnInformarOutraInstituicao").parent();
+                    var divBtnCancelarInformar = $("#btnCancelarInformarOutraInstituicao").parent();
+
+                    divBtnInformar.removeClass("col-md-4");
+                    divBtnInformar.hide("slow");
+                    divInput.removeClass("col-md-8");
+                    divInput.addClass("col-md-10");
+                    divBtnCancelarInformar.addClass("col-md-2");
+                    divBtnCancelarInformar.show("slow");
+                });
+            });
+            $(document).on("click", "#btnCancelarInformarOutraInstituicao", function () {
+                var divInput = $("#divInstituicao > div:first");
+                divInput.load(window.contentRoot + "SolicitacaoPF/RetornaViewInstituicao", { ehTextBox: false }, function () {
+                    var divBtnInformar = $("#btnInformarOutraInstituicao").parent();
+                    var divBtnCancelarInformar = $("#btnCancelarInformarOutraInstituicao").parent();
+
+                    divBtnInformar.removeClass("col-md-4");
+                    divBtnCancelarInformar.removeClass("col-md-4");
+                    divBtnInformar.hide("slow");
+                    divBtnCancelarInformar.hide("slow");
+                    divInput.removeClass("col-md-10 col-md-8");
+                    divInput.addClass("col-md-12");
+                    ConfigurarCampoInstituicao();
+                });
+            });
+            $(document).on("click", "#Limpar", function () {
+                limpar();
+            });
+        });
+
+        function ConfigurarCampoInstituicao() {
+            $("#InstituicaoCampusID").select2({
+                language: "pt-BR",
+                placeholder: "Selecione a Instituição de Ensino informando o Nome ou CNPJ!",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: contentRoot + "InstituicaoCampus/Select2QueryInstituicaoCampus",
+                    dataType: 'json',
+                    delay: 500,
+                    data: function (params) {
+                        return {
+                            q: params.term,
+                            page: params.page
+                        };
+                    },
+                    processResults: function (data, page) {
+                        var divInput = $("#divInstituicao > div:first");
+                        var divBtn = $("#btnInformarOutraInstituicao").parent();
+
+                        if (data.length == 0) {
+                            divInput.removeClass("col-md-12");
+                            divInput.addClass("col-md-8");
+                            divBtn.addClass("col-md-4");
+                            divBtn.show("slow");
+                        }
+                        else {
+                            divInput.removeClass("col-md-8");
+                            divInput.addClass("col-md-12");
+                            divBtn.removeClass("col-md-6");
+                            divBtn.hide("slow");
+                        }
+
+                        return {
+                            results: data
+                        };
+                    },
+                    cache: true
+                }
+            });
+        }
+        function ConfigurarCampoCurso() {
+            $("#CursoID").select2({
+                language: "pt-BR",
+                placeholder: "Selecione o Curso informando o Nome!",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: contentRoot + "Curso/Select2QueryCurso",
+                    dataType: 'json',
+                    delay: 500,
+                    data: function (params) {
+                        return {
+                            q: params.term,
+                            campoFiltro: $("#InstituicaoCampusID").val(),
+                            page: params.page
+                        };
+                    },
+                    processResults: function (data, page) {
+                        var divInput = $("#divCurso > div:first");
+                        var divBtn = $("#btnInformarOutroCurso").parent();
+
+                        if (data.length == 0) {
+                            divInput.removeClass("col-md-12");
+                            divInput.addClass("col-md-8");
+                            divBtn.addClass("col-md-4");
+                            divBtn.show("slow");
+                        }
+                        else {
+                            divInput.removeClass("col-md-8");
+                            divInput.addClass("col-md-12");
+                            divBtn.removeClass("col-md-6");
+                            divBtn.hide("slow");
+                        }
+
+                        return {
+                            results: data
+                        };
+                    },
+                    cache: true
+                }
+            });
+        }
+        function limpar() {
+            $("#DescricaoInstituicao, #DescricaoCurso, #DataColacaoConclusao").val("");
+            $("#InstituicaoCampusID").select2("val", "");
+            $("#CursoID").select2("val", "");
+            $("#TituloProfissionalID").select2("val", "");
+        }
+    </script>
+}

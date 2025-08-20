@@ -1,0 +1,72 @@
+﻿@using MVC.Helpers
+@model  Application.ViewModel.Art.Atividade.PesquisaAtividadeArtViewModel
+<div class="page-header">
+    <h3>Manutenção de Atividade ART </h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("Filtrar", "AtividadeArt", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "Get",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-3">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group col-md-3">
+                    @Html.LabelFor(model => model.GrupoAtividadeArtID, model => model.GrupoAtividadeArtID, new { @class = "control-label", @for = "GrupoAtividadeArtID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.GrupoAtividadeArtID, model => model.GrupoAtividadeArtID, "SELECIONE", new { @class = "form-control select2" })
+                        @Html.ValidationMessageFor(model => model.GrupoAtividadeArtID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-3">
+                    @Html.LabelFor(model => model.TipoArt, model => model.TipoArt, new { @class = "control-label", @for = "TipoArt" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoArt, model => model.TipoArt, "SELECIONE", new { @class = "form-control select2" })
+                        @Html.ValidationMessageFor(model => model.TipoArt, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-3 form-group">
+                    @Html.LabelFor(model => model.GaleraCodigo, model => model.GaleraCodigo, new { @for = "GaleraCodigo" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.GaleraCodigo, new { @class = "form-control", maxlength = 14 })
+                        @Html.ValidationMessageFor(model => model.GaleraCodigo, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+       
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+        
+    </div>
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+
+}

@@ -1,0 +1,70 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model VisualizarProcessoAutoInfracaoViewModel
+
+
+@if (Model.AbaAtual == EAbaVisualizarProcessoAutoInfracao.Recurso)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.TemPermissao("ApresentarRecurso"))
+        {
+            var icone = EIcone.GLYPHICON__GLYPHICON_COPY.MontarIcone();
+
+            if (Model.PodeApresentarRecurso)
+            {
+                @Html.PermissaoActionLink(icone, Model.PermissoesPagina, "ApresentarRecurso", new { id = Model.ProcessoAutoInfracaoID, Model.ProcessoAdministrativo.NumeroProtocolo, CpfCnpj = Model.CpfCnpjAutuado }, new { @class = "btn btn-info", title = "Apresentar Recurso", data_toggle = "tooltip", data_placement = "top" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Apresentar Recurso" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(icone)
+                </button>
+            }
+        }
+    </div>
+</div>
+@if (Model.Recursos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Data Defesa</th>
+                <th>Autuado</th>
+                <th>Responsável por Apresentar Defesa</th>
+                <th>Instância</th>
+                <th>Situação</th>
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var recurso in Model.Recursos.OrderByDescending(r => r.DataDefesa))
+            {
+                <tr>
+                    <td class="text-center">@recurso.DataDefesa</td>
+                    <td>@string.Format("{0} - {1}", recurso.CpfCnpjAutuadoNotificado.FormatarCPF(), recurso.NomeAutuadoNotificado)</td>
+                    <td>@string.Format("{0} - {1}", recurso.CpfCnpjApresentouDefesa.FormatarCPF(), recurso.NomeApresentouDefesa)</td>
+                    <td>@recurso.DescricaoInstancia</td>
+                    <td>@recurso.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "DefesaRecurso", new { id = recurso.DefesaRecursoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvResultado", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Recurso" })
+                    </td>
+                    <td>
+                        @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/AbaRecurso/_DetalharRecurso.cshtml", recurso)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhum recurso cadastrado!</strong></p>
+}

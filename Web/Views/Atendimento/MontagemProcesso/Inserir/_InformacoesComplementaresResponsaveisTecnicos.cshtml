@@ -1,0 +1,441 @@
+﻿@model Application.ViewModel.Atendimento.MontagemProcesso.MontagemProcessoViewModel
+@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Atendimento
+@using Domain.Logic.ConstantTypes.Cadastro
+@using MVC.Helpers;
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.MontagemPessoaJuridicaViewModel != null && Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.Any())
+{
+    var servicoPodeRequererExcepcionalidade = !new[] { EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial, EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial }.Contains((EServicoPessoaJuridica)Model.Solicitacao.ServicoID);
+
+    <div class="table-responsive">
+        @if (EServicoPessoaJuridica.Regularização == (EServicoPessoaJuridica)Model.Solicitacao.ServicoID)
+        {
+            var temRegistroNovo = Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.Any(x => !x.SolicitacaoPessoaJuridicaItemID.HasValue);
+            var temRegistroSemTituloProfissional = Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.Any(x => !x.SolicitacaoPessoaJuridicaItemID.HasValue || !x.SolicitacaoPessoaJuridicaItem.TituloProfissionalID.HasValue) || Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.Any(x => !x.TituloProfissionalID.HasValue);
+            var excluirResp = Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.Any(x => x.ProfissionalParaExclusao) ? "" : "hide";
+
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>CPF</th>
+                        <th>Nome</th>
+                        <th>Título</th>
+                        <th>ART de Cargo/Função</th>
+                        <th class="@excluirResp">Data fim</th>
+
+                        @if (servicoPodeRequererExcepcionalidade)
+                        {
+                            <th>Requer Excepcionalidade</th>
+                        }
+
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica)
+                    {
+                        var indice = Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.FindIndex(x => x.ResponsavelTecnicoProcessoPessoaJuridicaID == item.ResponsavelTecnicoProcessoPessoaJuridicaID);
+                        var btnExcluirResponsavelTecnicoProcessoPessoaJuridica = string.Format("btnExcluirResponsavelTecnicoProcessoPessoaJuridica{0}", indice);
+                        var btnAlterarResponsavelTecnicoProcessoPessoaJuridica = string.Format("btnAlterarResponsavelTecnicoProcessoPessoaJuridica{0}", indice);
+                        var tr_id = string.Format("trAnexosResponsavel{0}", item.SolicitacaoPessoaJuridicaItemID);
+                        var stringArt = item.NumeroArt;
+
+                        if (!string.IsNullOrWhiteSpace(item.NumeroArt))
+                        {
+                            if (item.ArtID == null)
+                            {
+                                stringArt += " (ART do sistema legado)";
+                            }
+                            else
+                            {
+                                stringArt += string.Format("{0}", item.Art != null && item.Art.SituacaoValorID != ESituacaoART.ATIVA ? " (" + item.Art.SituacaoValorID.Descricao() + ")" : string.Empty);
+                            }
+                        }
+
+                        <tr>
+                            <td>@item.ResponsavelTecnico.CpfCnpj.FormatarCPF()</td>
+                            <td>@item.ResponsavelTecnico.Nome</td>
+                            <td>
+                                @if (!item.ProfissionalParaExclusao)
+                                {
+                                    <text>@string.Format("{0}", item.TituloProfissional != null ? item.ResponsavelTecnico.TipoSexoID == ETipoSexo.MASCULINO ? item.TituloProfissional.TituloMasculino : item.ResponsavelTecnico.TipoSexoID == ETipoSexo.FEMININO ? item.TituloProfissional.TituloFeminino : item.TituloProfissional.Abreviacao : string.Empty)</text>
+                                }
+                                else
+                                {
+                                    if (temRegistroSemTituloProfissional)
+                                    {
+                                        <select class="form-control select2" data-val="true" data-val-required="Informe o Título!" id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__TituloProfissionalID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].TituloProfissionalID">
+                                            <option value="">SELECIONE</option>
+                                            @if (item.ResponsavelTecnico.ObterTitulosParaMontagemDeProcesso().Any())
+                                            {
+                                                foreach (var t in item.ResponsavelTecnico.ObterTitulosParaMontagemDeProcesso())
+                                                {
+                                                    <option @(item.TituloProfissionalID == t.TituloProfissionalID ? " selected='selected' " : "") value="@(t.TituloProfissionalID)">@t.DescricaoTitulo</option>
+                                                }
+                                            }
+                                        </select>
+                                    }
+                                    else
+                                    {
+                                        <text>@string.Format("{0}", item.ResponsavelTecnico.TipoSexoID == ETipoSexo.MASCULINO ? item.TituloProfissional.TituloMasculino : item.ResponsavelTecnico.TipoSexoID == ETipoSexo.FEMININO ? item.TituloProfissional.TituloFeminino : item.TituloProfissional.Abreviacao)</text>
+                                        <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__TituloProfissionalID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].TituloProfissionalID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].TituloProfissionalID">
+                                    }
+                                }
+                            </td>
+                            <td>
+                                @if (!item.ProfissionalParaExclusao)
+                                {
+                                    @stringArt
+                                    if (item.ArtID != null)
+                                    {
+                                        @item.NumeroArt
+                                        <text>&nbsp;</text>
+                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = item.ArtID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "modal" }, new { @class = "btn btn-warning btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                                    }
+                                }
+                            </td>
+                            <td class="@excluirResp">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__DataFinal" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].DataFinal" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].DataFinal" class="form-control excluirResp" type="text">
+                            </td>
+                            <td class="text-center">
+                                @if (servicoPodeRequererExcepcionalidade && !item.ProfissionalParaExclusao)
+                                {
+                                    @item.RequerExcepcionalidade.SimNao()
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (temRegistroNovo && item.SolicitacaoPessoaJuridicaItemID == null || item.SolicitacaoPessoaJuridicaItemID == 0)
+                                {
+                                    <button type="button" class="btn btn-default btnExcluirResponsavelTecnicoProcessoPessoaJuridica" id="@btnExcluirResponsavelTecnicoProcessoPessoaJuridica" title="Excluir">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone())</button>
+                                }
+
+                                @if (!item.ProfissionalParaExclusao)
+                                {
+                                    <button class="btn btn-default" type="button" data-toggle="collapse" data-placement="top" data-target="#@tr_id" title="Mais informações do Responsável Técnico"
+                                            aria-expanded="false" aria-controls="@tr_id">
+                                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                                    </button>
+                                    <button type="button" class="btn btn-default btnAlterarResponsavelTecnicoProcessoPessoaJuridica" id="@btnAlterarResponsavelTecnicoProcessoPessoaJuridica" title="Alterar">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone())</button>
+                                }
+
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ResponsavelTecnicoProcessoPessoaJuridicaID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ResponsavelTecnicoProcessoPessoaJuridicaID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ResponsavelTecnicoProcessoPessoaJuridicaID">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__SolicitacaoPessoaJuridicaItemID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].SolicitacaoPessoaJuridicaItemID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].SolicitacaoPessoaJuridicaItemID">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ProfissionalSistemaID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ProfissionalSistemaID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ProfissionalSistemaID">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__TituloProfissionalID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].TituloProfissionalID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].TituloProfissionalID">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__CargaHorariaTrabalhoDiaria" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].CargaHorariaTrabalhoDiaria" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].CargaHorariaTrabalhoDiaria">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__FormaContratacaoValorID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].FormaContratacaoValorID" type="hidden" value="@((int?) Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].FormaContratacaoValorID)">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__DataInicio" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].DataInicio" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].DataInicio">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ProlaboreRemuneracao" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ProlaboreRemuneracao" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ProlaboreRemuneracao">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__CargoDesempenhoValorID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].CargoDesempenhoValorID" type="hidden" value="@((int?) Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].CargoDesempenhoValorID)">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__VinculoEmpregaticioValorID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].VinculoEmpregaticioValorID" type="hidden" value="@((int?) Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].VinculoEmpregaticioValorID)">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ArtID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ArtID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ArtID">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__NumeroArt" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].NumeroArt" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].NumeroArt">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ConstaComoResponsavelNaCertidao" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ConstaComoResponsavelNaCertidao" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ConstaComoResponsavelNaCertidao.ToString().ToLower()">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__RequerExcepcionalidade" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].RequerExcepcionalidade" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].RequerExcepcionalidade.ToString().ToLower()">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__SolicitacaoExcepcionalidadeID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].SolicitacaoExcepcionalidadeID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].SolicitacaoExcepcionalidadeID">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__VincularSolicitacaoExcepcionalidade" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].VincularSolicitacaoExcepcionalidade" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].VincularSolicitacaoExcepcionalidade.ToString().ToLower()">
+                            </td>
+                        </tr>
+
+                        if (!item.ProfissionalParaExclusao)
+                        {
+                            <tr class="collapse" id="@tr_id">
+                                <td colspan="@string.Format("{0}", servicoPodeRequererExcepcionalidade ? 6 : 5)">
+                                    <div class="form-group col-md-12">
+                                        @if (servicoPodeRequererExcepcionalidade && item.RequerExcepcionalidade && item.SolicitacaoExcepcionalidadeID.HasValue)
+                                        {
+                                            <div class="panel panel-default">
+                                                <div class="panel-heading">
+                                                    <h3 class="panel-title">Justificativa Excepcionalidade</h3>
+                                                </div>
+                                                <div class="panel-body">
+                                                    @item.SolicitacaoExcepcionalidade.JustificativaExcepcionalidade
+                                                </div>
+                                            </div>
+                                        }
+
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Prolabore/Remuneração</th>
+                                                    <th>Cargo que Desempenha</th>
+                                                    <th>Carga Horária de Trabalho Diária</th>
+                                                    <th>Forma de Contratação</th>
+                                                    <th>Dt Início</th>
+                                                    <th>Vínculo Empregatício</th>
+                                                    <th>Profissional consta como Responsável Técnico na certidão da empresa do CREA de origem</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="text-right">@string.Format("{0:C}", item.ProlaboreRemuneracao.StrToDecimalNull() ?? 0)</td>
+                                                    <td>@item.CargoDesempenhoValorID.Descricao()</td>
+                                                    <td class="text-center">@item.CargaHorariaTrabalhoDiaria</td>
+                                                    <td>@item.FormaContratacaoValorID.Descricao()</td>
+                                                    <td class="text-center">@item.DataInicio.DateToStr()</td>
+                                                    <td>@item.VinculoEmpregaticioValorID.Descricao()</td>
+                                                    <td class="text-center">@item.ConstaComoResponsavelNaCertidao.SimNao()</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                        @Html.Hidden("ResponsavelTecnicoProcessoPessoaJuridicaGrid", string.Empty, new
+                   {
+                       Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ResponsavelTecnicoProcessoPessoaJuridicaID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].SolicitacaoPessoaJuridicaItemID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ProfissionalSistemaID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].TituloProfissionalID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].CargaHorariaTrabalhoDiaria,
+                       FormaContratacaoValorID = (int?)Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].FormaContratacaoValorID,
+                       DataInicio = Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].DataInicio.HasValue ? Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].DataInicio.Value.ToString("dd/MM/yyyy") : null,
+                       DataFinal = Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].DataFinal.HasValue ? Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].DataFinal.Value.ToString("dd/MM/yyyy") : null, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ProlaboreRemuneracao,
+                       CargoDesempenhoValorID = (int?)Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].CargoDesempenhoValorID,
+                       VinculoEmpregaticioValorID = (int?)Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].VinculoEmpregaticioValorID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ArtID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].NumeroArt, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ConstaComoResponsavelNaCertidao, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].RequerExcepcionalidade, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].SolicitacaoExcepcionalidadeID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].VincularSolicitacaoExcepcionalidade
+                   })
+                    }
+                </tbody>
+            </table>
+        }
+        else if (EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico == (EServicoPessoaJuridica)Model.Solicitacao.ServicoID)
+        {
+            var podeRealizarAcoes = Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.Any(x => x.SituacaoValorID == ESituacaoResponsavelTecnicoProcessoPessoaJuridica.ATIVO && !x.SolicitacaoPessoaJuridicaItemID.HasValue);
+            var temRegistroSemTituloProfissional = Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.Any(x => !x.SolicitacaoPessoaJuridicaItemID.HasValue || !x.SolicitacaoPessoaJuridicaItem.TituloProfissionalID.HasValue) || Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.Any(x => !x.TituloProfissionalID.HasValue);
+
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>CPF</th>
+                        <th>Nome</th>
+                        <th>Título Profissional</th>
+                        <th>ART de Cargo/Função</th>
+
+                        @if (podeRealizarAcoes)
+                        {
+                            <th>Ações</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica)
+                    {
+                        var indice = Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.FindIndex(x => x.ResponsavelTecnicoProcessoPessoaJuridicaID == item.ResponsavelTecnicoProcessoPessoaJuridicaID);
+                        var btnExcluirResponsavelTecnicoProcessoPessoaJuridica = string.Format("btnExcluirResponsavelTecnicoProcessoPessoaJuridica{0}", indice);
+                        var stringArt = item.NumeroArt;
+
+                        if (!string.IsNullOrWhiteSpace(item.NumeroArt))
+                        {
+                            if (item.ArtID == null)
+                            {
+                                stringArt += " (ART do sistema legado)";
+                            }
+                            else
+                            {
+                                stringArt += string.Format("{0}", item.Art != null && item.Art.SituacaoValorID != ESituacaoART.ATIVA ? " (" + item.Art.SituacaoValorID.Descricao() + ")" : string.Empty);
+                            }
+                        }
+
+                        <tr>
+                            <td class="text-center">@item.ResponsavelTecnico.CpfCnpj.FormatarCPF()</td>
+                            <td>@item.ResponsavelTecnico.Nome</td>
+
+                            @if (temRegistroSemTituloProfissional)
+                            {
+                                <td>
+                                    <select class="form-control select2" data-val="true" data-val-required="Informe o Título!" id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__TituloProfissionalID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].TituloProfissionalID">
+                                        <option value="">SELECIONE</option>
+                                        @if (item.ResponsavelTecnico.ObterTitulosParaMontagemDeProcesso().Any())
+                                        {
+                                            foreach (var t in item.ResponsavelTecnico.ObterTitulosParaMontagemDeProcesso())
+                                            {
+                                                <option @(item.TituloProfissionalID == t.TituloProfissionalID ? " selected='selected' " : "") value="@(t.TituloProfissionalID)">@t.DescricaoTitulo</option>
+                                            }
+                                        }
+                                    </select>
+                                </td>
+                            }
+                            else
+                            {
+                                <td>@string.Format("{0}", item.TituloProfissional.ObterDescricaoTitulo(item.ResponsavelTecnico.TipoSexoID))</td>
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__TituloProfissionalID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].TituloProfissionalID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].TituloProfissionalID">
+                            }
+
+                            <td>@stringArt</td>
+
+                            @if (podeRealizarAcoes)
+                            {
+                                <td class="text-center">
+                                    @if (item.SolicitacaoPessoaJuridicaItemID == null || item.SolicitacaoPessoaJuridicaItemID == 0)
+                                    {
+                                        <button type="button" class="btn btn-default btnExcluirResponsavelTecnicoProcessoPessoaJuridica" id="@btnExcluirResponsavelTecnicoProcessoPessoaJuridica" title="Excluir">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone())</button>
+                                    }
+                                </td>
+                            }
+
+                            <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ResponsavelTecnicoProcessoPessoaJuridicaID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ResponsavelTecnicoProcessoPessoaJuridicaID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ResponsavelTecnicoProcessoPessoaJuridicaID">
+                            <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__SolicitacaoPessoaJuridicaItemID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].SolicitacaoPessoaJuridicaItemID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].SolicitacaoPessoaJuridicaItemID">
+                            <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ProfissionalSistemaID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ProfissionalSistemaID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ProfissionalSistemaID">
+                            <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__NumeroArt" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].NumeroArt" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].NumeroArt">
+                            <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ArtID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ArtID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ArtID">
+                        </tr>
+                        @Html.Hidden("ResponsavelTecnicoProcessoPessoaJuridicaGrid", string.Empty, new
+                        {
+                            Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ResponsavelTecnicoProcessoPessoaJuridicaID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].SolicitacaoPessoaJuridicaItemID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ProfissionalSistemaID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].TituloProfissionalID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].NumeroArt, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ArtID
+                        })
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>CPF</th>
+                        <th>Nome</th>
+                        <th>Título</th>
+                        <th>ART de Cargo/Função</th>
+
+                        @if (servicoPodeRequererExcepcionalidade)
+                        {
+                            <th>Requer Excepcionalidade</th>
+                        }
+
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica)
+                    {
+                        var indice = Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica.FindIndex(x => x.ResponsavelTecnicoProcessoPessoaJuridicaID == item.ResponsavelTecnicoProcessoPessoaJuridicaID);
+                        var btnExcluirResponsavelTecnicoProcessoPessoaJuridica = string.Format("btnExcluirResponsavelTecnicoProcessoPessoaJuridica{0}", indice);
+                        var btnAlterarResponsavelTecnicoProcessoPessoaJuridica = string.Format("btnAlterarResponsavelTecnicoProcessoPessoaJuridica{0}", indice);
+                        var tr_id = string.Format("trAnexosResponsavel{0}", item.SolicitacaoPessoaJuridicaItemID);
+                        var stringArt = item.NumeroArt;
+
+                        if (!string.IsNullOrWhiteSpace(item.NumeroArt))
+                        {
+                            if (item.ArtID == null)
+                            {
+                                stringArt += " (ART do sistema legado)";
+                            }
+                            else
+                            {
+                                stringArt += string.Format("{0}", item.Art != null && item.Art.SituacaoValorID != ESituacaoART.ATIVA ? " (" + item.Art.SituacaoValorID.Descricao() + ")" : string.Empty);
+                            }
+                        }
+
+                        <tr>
+                            <td class="text-center">@item.ResponsavelTecnico.CpfCnpj.FormatarCPF()</td>
+                            <td>@item.ResponsavelTecnico.Nome</td>
+                            <td>@string.Format("{0}", item.TituloProfissional != null ? item.TituloProfissional.ObterDescricaoTitulo(item.ResponsavelTecnico.TipoSexoID) : string.Empty)</td>
+                            <td>
+                                @stringArt
+                                @if (item.ArtID != null)
+                                {
+                                    <text>&nbsp;</text>
+                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = item.ArtID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "modal" }, new { @class = "btn btn-warning btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                                }
+                            </td>
+
+                            @if (servicoPodeRequererExcepcionalidade)
+                            {
+                                <td>@item.RequerExcepcionalidade.SimNao()</td>
+                            }
+
+                            <td class="text-center">
+                                <button class="btn btn-default" type="button" data-toggle="collapse" data-placement="top" data-target="#@tr_id" title="Mais informações do Responsável Técnico" aria-expanded="false" aria-controls="@tr_id">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                                </button>
+                                <button type="button" class="btn btn-default btnAlterarResponsavelTecnicoProcessoPessoaJuridica" id="@btnAlterarResponsavelTecnicoProcessoPessoaJuridica" title="Alterar">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone())</button>
+                                @if (item.SolicitacaoPessoaJuridicaItemID == null || item.SolicitacaoPessoaJuridicaItemID == 0)
+                                {
+                                    <button type="button" class="btn btn-default btnExcluirResponsavelTecnicoProcessoPessoaJuridica" id="@btnExcluirResponsavelTecnicoProcessoPessoaJuridica" title="Excluir">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone())</button>
+                                }
+
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ResponsavelTecnicoProcessoPessoaJuridicaID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ResponsavelTecnicoProcessoPessoaJuridicaID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ResponsavelTecnicoProcessoPessoaJuridicaID">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__SolicitacaoPessoaJuridicaItemID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].SolicitacaoPessoaJuridicaItemID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].SolicitacaoPessoaJuridicaItemID">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ProfissionalSistemaID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ProfissionalSistemaID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ProfissionalSistemaID">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__TituloProfissionalID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].TituloProfissionalID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].TituloProfissionalID">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__DataInicio" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].DataInicio" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].DataInicio">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__CargaHorariaTrabalhoDiaria" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].CargaHorariaTrabalhoDiaria" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].CargaHorariaTrabalhoDiaria">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__FormaContratacaoValorID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].FormaContratacaoValorID" type="hidden" value="@((int)Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].FormaContratacaoValorID)">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ProlaboreRemuneracao" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ProlaboreRemuneracao" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ProlaboreRemuneracao">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__CargoDesempenhoValorID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].CargoDesempenhoValorID" type="hidden" value="@((int)Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].CargoDesempenhoValorID)">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__VinculoEmpregaticioValorID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].VinculoEmpregaticioValorID" type="hidden" value="@((int)Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].VinculoEmpregaticioValorID)">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ArtID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ArtID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ArtID">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__NumeroArt" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].NumeroArt" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].NumeroArt">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__ConstaComoResponsavelNaCertidao" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].ConstaComoResponsavelNaCertidao" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ConstaComoResponsavelNaCertidao.ToString().ToLower()">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__RequerExcepcionalidade" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].RequerExcepcionalidade" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].RequerExcepcionalidade.ToString().ToLower()">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__SolicitacaoExcepcionalidadeID" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].SolicitacaoExcepcionalidadeID" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].SolicitacaoExcepcionalidadeID">
+                                <input id="MontagemPessoaJuridicaViewModel_ResponsaveisTecnicoProcessoPessoaJuridica_@(indice)__VincularSolicitacaoExcepcionalidade" name="MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[@(indice)].VincularSolicitacaoExcepcionalidade" type="hidden" value="@Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].VincularSolicitacaoExcepcionalidade.ToString().ToLower()">
+                            </td>
+                        </tr>
+                        <tr class="collapse" id="@tr_id">
+                            <td colspan="@string.Format("{0}", servicoPodeRequererExcepcionalidade ? 6 : 5)">
+                                <div class="form-group col-md-12">
+                                    @if (servicoPodeRequererExcepcionalidade && item.RequerExcepcionalidade && item.SolicitacaoExcepcionalidadeID.HasValue)
+                                    {
+                                        <div class="panel panel-default">
+                                            <div class="panel-heading">
+                                                <h3 class="panel-title">Justificativa Excepcionalidade</h3>
+                                            </div>
+                                            <div class="panel-body">
+                                                @item.SolicitacaoExcepcionalidade.JustificativaExcepcionalidade
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Prolabore/Remuneração</th>
+                                                <th>Cargo que Desempenha</th>
+                                                <th>Carga Horária de Trabalho Diária</th>
+                                                <th>Forma de Contratação</th>
+                                                <th>Dt Início</th>
+                                                <th>Vínculo Empregatício</th>
+                                                <th>Profissional consta como Responsável Técnico na certidão da empresa do CREA de origem</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="text-right">@string.Format("{0:C}", item.ProlaboreRemuneracao.StrToDecimalNull() ?? 0)</td>
+                                                <td>@item.CargoDesempenhoValorID.Descricao()</td>
+                                                <td class="text-center">@item.CargaHorariaTrabalhoDiaria</td>
+                                                <td>@item.FormaContratacaoValorID.Descricao()</td>
+                                                <td class="text-center">@item.DataInicio.DateToStr()</td>
+                                                <td>@item.VinculoEmpregaticioValorID.Descricao()</td>
+                                                <td class="text-center">@item.ConstaComoResponsavelNaCertidao.SimNao()</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </td>
+                        </tr>
+                        @Html.Hidden("ResponsavelTecnicoProcessoPessoaJuridicaGrid", string.Empty, new
+                   {
+                       Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ResponsavelTecnicoProcessoPessoaJuridicaID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].SolicitacaoPessoaJuridicaItemID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ProfissionalSistemaID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].TituloProfissionalID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].CargaHorariaTrabalhoDiaria,
+                       FormaContratacaoValorID = (int)Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].FormaContratacaoValorID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ProlaboreRemuneracao,
+                       CargoDesempenhoValorID = (int)Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].CargoDesempenhoValorID,
+                       VinculoEmpregaticioValorID = (int)Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].VinculoEmpregaticioValorID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ArtID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].NumeroArt, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].ConstaComoResponsavelNaCertidao, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].RequerExcepcionalidade, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].SolicitacaoExcepcionalidadeID, Model.MontagemPessoaJuridicaViewModel.ResponsaveisTecnicoProcessoPessoaJuridica[indice].VincularSolicitacaoExcepcionalidade
+                   })
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+}
+else
+{
+    <p><strong>Nenhum responsável técnico cadastrado!</strong> </p>
+}
+
+@section scripts
+{
+    <script type="text/javascript">
+        $(".btn").tooltip();
+    </script>
+}

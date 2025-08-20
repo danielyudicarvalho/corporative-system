@@ -1,0 +1,39 @@
+﻿@model Application.ViewModel.GestaoDocumento.Passo.NivelAcesso.AdicionarNivelAcessoGeDocViewModel
+
+<div class="form-group col-md-6">
+    @Html.LabelFor(model => model.TodosOsPerfis, model => model.TodosOsPerfis, new { @for = "TodosOsPerfis" })
+    <div class="controls">
+        @Html.CheckBoxFor(model => model.TodosOsPerfis, new { @class = "form-control" })
+        @Html.ValidationMessageFor(model => model.TodosOsPerfis, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>
+<div class="form-group col-md-12">
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            <h3 class="panel-title">Perfis</h3>
+        </div>
+        <div class="panel-body">
+            <div class="col-md-12">
+                @foreach (var perfil in Model.Perfis.OrderBy(u => u.Text))
+                {
+                    var checado = string.Empty;
+                    var active = string.Empty;
+                    if (Model.PerfisSelecionados.Any(perfilID => perfil.Value == perfilID.ToString()))
+                    {
+                        checado = "checked";
+                        active = "active";
+                    }
+
+                    <div class="form-group col-md-4">
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-default btn-xs btncheckboxperfil @active">
+                                <input type="checkbox" name="PerfisSelecionados" value="@perfil.Value" @checado>
+                                <span class="glyphicon glyphicon-ok"></span>
+                            </label>&nbsp;@perfil.Text
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

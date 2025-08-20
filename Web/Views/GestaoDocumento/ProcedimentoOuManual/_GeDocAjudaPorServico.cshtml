@@ -1,0 +1,43 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model List<Application.ViewModel.GestaoDocumento.ProcedimentoOuManualAcessoRapidoViewModel>
+
+@if (Model != null && Model.Any())
+{
+    using (Html.BeginFiltro("Procedimentos e Manuais", "primary", false, true))
+    {
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Procedimento/Manual</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var procedimentoOuManual in Model)
+                        {
+                            <tr>
+                                <td>@Html.Raw(procedimentoOuManual.Descricao)</td>
+                                <td class="text-center">
+                                    @if (!procedimentoOuManual.SumarioAnexoVisualizacaoEhPdf)
+                                    {
+                                        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_DOWNLOAD.MontarIcone(), "DownloadArquivo", "Anexo", new { arquivoID = procedimentoOuManual.SumarioAnexoVisualizacaoArquivoID }, new { data_toggle = "tooltip", data_placement = "left", title = "Download Documento", @class = "list-group-item", target = "_blank" })
+                                    }
+                                    else
+                                    {
+                                        @Ajax.RawAjaxActionLink(EIcone.fa__fa_file_pdf_o.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = procedimentoOuManual.SumarioAnexoVisualizacaoArquivoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divVisualizarGeDocAjuda" }, new { @class = "btn btn-info" })
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    <div id="divVisualizarGeDocAjuda"></div>
+}

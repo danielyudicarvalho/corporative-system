@@ -1,0 +1,83 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Receituario.Manutencao.PesquisaReceitaAgronomicaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº</th>
+                <th>Nº Externo</th>
+                <th>ART</th>
+
+                @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                {
+                    <th>Profissional</th>
+                }
+
+                <th>Cultura</th>
+                <th>Produtor</th>
+                <th>Data Emissão</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Receitas)
+            {
+                <tr>
+                    <td class="text-center">@item.NumeroReceita.FormatarRA()</td>
+                    <td class="text-center">@item.NumeroReceitaExterno</td>
+                    <td class="text-center">@item.NumeroArt</td>
+
+                    @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                    {
+                        <td>@item.ProfissionalSistema</td>
+                    }
+
+                    <td>@item.CulturaDescricao</td>
+                    <td>@item.Produtor</td>
+                    <td class="text-center">@item.DataEmissaoFormatada</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @if (item.PermiteEdicao)
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.ReceitaAgronomicaID })
+                        }
+
+                        @if (item.PermiteExclusao)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.EXCLUIR, new { id = item.ReceitaAgronomicaID, Model.NomeProfissional, Model.CpfProfissional, Model.SituacaoValorID, Model.NumeroReceita, Model.NumeroReceitaExterno, Model.CulturaDescricao, Model.Nome, Model.CpfCnpj, Model.DataEmissaoInicial, Model.DataEmissaoFinal, Model.PessoaCredenciadaID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", OnFailure = "error", Confirm = "Tem certeza que deseja excluir a Receita Agronômica do Produtor " + item.Produtor + "?" })
+                        }
+                        else if (item.SituacaoValorID == ESituacaoReceituario.ATIVO)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), Model.PermissoesPagina, "Imprimir", new { id = item.ReceitaAgronomicaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-default" })
+                        }
+
+                        @if (item.PermiteCancelamento && Model.UsuarioLogado.EhFuncionarioDoCrea)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new { id = item.ReceitaAgronomicaID, Model.NomeProfissional, Model.CpfProfissional, Model.SituacaoValorID, Model.NumeroReceita, Model.NumeroReceitaExterno, Model.CulturaDescricao, Model.Nome, Model.CpfCnpj, Model.DataEmissaoInicial, Model.DataEmissaoFinal, Model.PessoaCredenciadaID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnSuccess = "carregaModal", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", UpdateTargetId = "divModal" })
+                        }
+
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.ReceitaAgronomicaID })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisaReceita", "ReceitaAgronomica", new { Model.NomeProfissional, Model.CpfProfissional, Model.SituacaoValorID, Model.NumeroReceita,Model.NumeroArt, Model.NumeroReceitaExterno, Model.CulturaDescricao, Model.Nome, Model.CpfCnpj, Model.DataEmissaoInicial, Model.DataEmissaoFinal, Model.PessoaCredenciadaID,Model.MunicipioID,Model.Propriedade,Model.Localizacao,Model.InscricaoEstadual, paginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

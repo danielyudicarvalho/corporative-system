@@ -1,0 +1,130 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@model Application.ViewModel.Cadastro.Pessoa.Fisica.Visualizar.VisualizarPessoaFisicaViewModel
+@{
+    Layout = null;
+}
+
+<br />
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj)
+        <div class="controls">
+            @Model.CpfCnpj.FormatarCPF()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Nome, model => model.Nome)
+        <div class="controls">
+            @Model.Nome
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Email, model => model.Email)
+        <div class="controls">
+            @Model.Email
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.NomePai, model => model.NomePai)
+        <div class="controls">
+            @Model.NomePai
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.NomeMae, model => model.NomeMae)
+        <div class="controls">
+            @Model.NomeMae
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.RG, model => model.RG)
+        <div class="controls">
+            @Model.RG
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.DataEmissaoRG, model => model.DataEmissaoRG)
+        <div class="controls">
+            @Model.DataEmissaoRG.DateToStr()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.OrgaoEmissorID, model => model.OrgaoEmissorID)
+        <div class="controls">
+            @string.Format("{0}{1}", Model.NomeOrgaoEmissor, Model.EUFRG.HasValue ? string.Format("/{0}", Model.EUFRG.Descricao()) : string.Empty)
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.DataNascimento, x => x.DataNascimento)
+        <div class="controls">
+            @Model.DataNascimento.DateToStr()
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.PaisNacionalidadeID, model => model.PaisNacionalidadeID)
+        <div class="controls">
+            @Model.PaisNacionalidadeID.Descricao()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.PaisNaturalidadeID, model => model.PaisNaturalidadeID)
+        <div class="controls">
+            @Model.PaisNaturalidadeID.Descricao()
+        </div>
+    </div>
+    <div id="dvEstrangeiro" class="col-md-4 @string.Format("{0}", Model.PaisNaturalidadeID != null && Model.PaisNaturalidadeID != EPais.Brasil ? string.Empty : "hide" ) form-group">
+        @Html.LabelFor(x => x.Naturalidade, x => x.Naturalidade)
+        <div class="controls">
+            @Model.Naturalidade
+        </div>
+    </div>
+    <div id="dvMunicipioNaturalidade" class="@string.Format("{0}", Model.PaisNaturalidadeID != EPais.Brasil ? "hide" : string.Empty)">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(x => x.MunicipioNaturalidadeID, x => x.MunicipioNaturalidadeID)
+            <div class="controls">
+                @string.Format("{0}{1}", Model.NomeMunicipioNaturalidade, Model.UFNaturalidadeID.HasValue ? string.Format("/{0}", Model.UFNaturalidadeID.Descricao()) : string.Empty)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.TipoSexoID, x => x.TipoSexoID)
+        <div class="controls">
+            @Model.TipoSexoID.Descricao()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.TipoEstadoCivilID, x => x.TipoEstadoCivilID)
+        <div class="controls">
+            @Model.TipoEstadoCivilID.Descricao()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.TipoSanguineoValorID, x => x.TipoSanguineoValorID)
+        <div class="controls">
+            @Model.TipoSanguineoValorID.Descricao()
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.FatorRHValorID, x => x.FatorRHValorID)
+        <div class="controls">
+            @Model.FatorRHValorID.Descricao()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.TipoNecessidadeEspecialValorID, x => x.TipoNecessidadeEspecialValorID)
+        <div class="controls">
+            @Model.TipoNecessidadeEspecialValorID.Descricao()
+        </div>
+    </div>
+</div>

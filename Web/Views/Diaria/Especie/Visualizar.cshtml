@@ -1,0 +1,136 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@model Application.ViewModel.Diaria.Especie.VisualizarDiariaEspeciePagamentoViewModel
+@Html.AntiForgeryToken()
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualização Espécie de pagamento</h3>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.EspecieValorID)
+            <div class="controls">
+                @Model.EspecieValorID.Descricao()
+            </div>
+        </div>
+        @if (Model.TipoBeneficiarioValorID.HasValue)
+        {
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.TipoBeneficiarioValorID)
+                <div class="controls">
+                    @Model.TipoBeneficiarioValorID.Descricao()
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Valor)
+            <div class="controls">
+                @Model.Valor.ToString("C")
+            </div>
+        </div>
+
+        @if (Model.ValorLimite.HasValue)
+        {
+            <div class="form-group col-md-2">
+                @Html.LabelFor(x => x.ValorLimite)
+                <div class="controls">
+                    @Model.ValorLimite.Value.ToString("C")
+                </div>
+            </div>
+            <div class="form-group col-md-2">
+                @Html.LabelFor(x => x.DataValidade)
+                <div class="controls">
+                    @Model.DataValidade.Value.ToShortDateString()
+                </div>
+            </div>
+        }
+    </div>
+    @if (Model.UFs.Any())
+    {
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">UFs</h3>
+                    </div>
+                    <div class="panel-body">
+                        <ul class="nav nav-pills">
+                            @foreach (var uf in  Model.UFs)
+                            {
+                                <li role="presentation">
+                                    <span class="badge">@uf.UF</span>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.SituacaoValorID)
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-6">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-6">
+                        @Html.Label("Usuário:")
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.Label("Data:")
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        @if (Model.UsuarioAtualizacaoID.HasValue)
+        {
+            <div class="form-group col-md-6">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-group col-md-6">
+                            @Html.Label("Usuário:")
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.Label("Data:")
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        @Html.BotaoVoltar()
+    </div>
+</div>
+

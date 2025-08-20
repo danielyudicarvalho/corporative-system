@@ -1,0 +1,124 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.Calendario.VisualizarCalendarioViewModel
+<div class="row">
+    <div class="col-md-12 form-group">
+        
+        @if (Model.PodeEditar)
+        {
+            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = Model.CalendarioID })
+        }
+        
+        @if (Model.PodeCancelar)
+        {
+            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, EOperacao.CANCELAR, new
+            {
+                id = Model.CalendarioID,
+
+            }, new AjaxOptions {HttpMethod = "Post", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvVisualizarCalendario", Confirm = "Deseja cancelar o calendário " + Model.TipoCalendarioValorID.Descricao() + "?"}, new {@class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Cancelar"})
+        }
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Calendário", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoCalendarioValorID, model => model.TipoCalendarioValorID)
+                    <div class="controls">
+                        @Model.TipoCalendarioValorID.Descricao()
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicio, model => model.DataInicio)
+                    <div class="controls">
+                        @Model.DataInicio.ToShortDateString()
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicio, model => model.DataFim)
+                    <div class="controls">
+                        @Model.DataFim.ToShortDateString()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID)
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao)
+                    <div class="controls">
+                        @Model.Descricao
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@if (Model.TipoCalendarioValorID == ETipoCalendario.Atualização_Cadastral)
+{
+    <div class="row">
+        @Html.Partial("~/Views/Cadastro/Calendario/Visualizar/_Perfis.cshtml", Model)
+    </div>
+}
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastro)
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacao)
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

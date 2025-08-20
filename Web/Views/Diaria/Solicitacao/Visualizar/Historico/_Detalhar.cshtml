@@ -1,0 +1,148 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Diaria;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaSolicitacaoHistoricoViewModel
+
+@switch (Model.AcaoValorID)
+{
+    case EAcaoDiariaSolicitacao.Passo_1________Dados_Beneficiário:
+        <div class="row">
+            @if (!string.IsNullOrWhiteSpace(Model.PessoaFisica))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.PessoaFisica)
+                    <div class="controls">
+                        @Model.PessoaFisica
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Nome)
+                    <div class="controls">
+                        @Model.Nome
+                    </div>
+                </div>
+            }
+
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoBeneficiarioValorID)
+                <div class="controls">
+                    @Model.TipoBeneficiarioValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoParticipacaoValorID)
+                <div class="controls">
+                    @Model.TipoParticipacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDiariaSolicitacao.Passo_2________Tipo_da_Participação:
+        if (Model.TipoParticipacaoValorID != ETipoParticipacao.Serviços_de_interesse_do_Sistema_CONFEA__CREA)
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataInicioEvento)
+                    <div class="controls">
+                        @Model.DataInicioEvento
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataFimEvento)
+                    <div class="controls">
+                        @Model.DataFimEvento
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ValorEventoPagoCrea)
+                    <div class="controls">
+                        @Model.ValorEventoPagoCrea.SimNao()
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ValorEvento)
+                    <div class="controls">
+                        @string.Format("{0}", Model.ValorEvento.HasValue ? Model.ValorEvento.Value.ToString("C") : string.Empty)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AgendaReuniao)
+                    <div class="controls">
+                        @Model.AgendaReuniao
+                    </div>
+                </div>
+            </div>
+        }
+        break;
+    case EAcaoDiariaSolicitacao.Passo_4________Complemento:
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.Objetivo)
+                <div class="controls">
+                    @Html.Raw(Model.Objetivo)
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.Justificativa)
+                <div class="controls">
+                    @Html.Raw(Model.Justificativa)
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDiariaSolicitacao.Passo_5________Alçada_de_Aprovação:
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.AlcadaAprovacao)
+                <div class="controls">
+                    @Model.AlcadaAprovacao
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDiariaSolicitacao.Passo_6________Demonstrativo_da_Despesa:
+    case EAcaoDiariaSolicitacao.Atualizar_Situação:
+        <div class="row">
+            <div class="col-md-@string.Format("{0}", Model.AcaoValorID == EAcaoDiariaSolicitacao.Passo_6________Demonstrativo_da_Despesa || !string.IsNullOrEmpty(Model.Motivo) || !string.IsNullOrEmpty(Model.JustificativaRejeicaoCorrecao) || !string.IsNullOrEmpty(Model.Justificativa) ? "6": "12") form-group">
+                @Html.LabelFor(model => model.SituacaoValorID)
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Motivo))
+            {
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(model => model.Motivo)
+                    <div class="controls">
+                        @Model.Motivo
+                    </div>
+                </div>
+            }
+            
+            @if (!string.IsNullOrEmpty(Model.Justificativa))
+            {
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(model => model.Justificativa)
+                    <div class="controls">
+                        @Model.Justificativa
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.JustificativaRejeicaoCorrecao))
+            {
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(model => model.JustificativaRejeicaoCorrecao)
+                    <div class="controls">
+                        @Html.Raw(Model.JustificativaRejeicaoCorrecao)
+                    </div>
+                </div>
+            }
+        </div>
+        break;
+}

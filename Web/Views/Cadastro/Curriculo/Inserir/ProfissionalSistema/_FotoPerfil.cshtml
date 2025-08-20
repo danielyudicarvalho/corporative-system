@@ -1,0 +1,21 @@
+﻿@using MVC.Architecture
+@model Application.ViewModel.Cadastro.Curriculo.Inserir.CurriculoViewModel
+@{
+    var sessao = Context.Session[Context.Session.SessionID] as SessaoWeb;
+}
+
+<div class="row">
+    <div class="col-md-2">
+        <div class="form-group">
+            @Html.Label("Foto do Perfil:")
+            <div class="controls">
+                <div align="center">
+                    <img src="@(sessao.Usuario.Img != null ? Url.Content(Configuracao.PathImagensUsuario + sessao.Usuario.Img) :
+                                                             Url.Content("~/Content/images/default_avatar_male.jpg"))" 
+                         alt="Seu Avatar" style="width:160px; padding-bottom:3px">                                        
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<br />

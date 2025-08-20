@@ -1,0 +1,179 @@
+﻿@using MVC.Helpers
+@model Application.ViewModel.Administracao.AuditoriaViewModel
+
+@Html.AntiForgeryToken()
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar Auditoria</h3>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+
+        <div class="col-md-4">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Entidade</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.Auditoria.Tabela
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Data</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.Auditoria.Data
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Operação</h3>
+                </div>
+                <div class="panel-body">
+                   @Model.Auditoria.Operacao
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+
+        @*<div class="span4">
+            @Html.Label("Entidade:")
+            @Model.Auditoria.Tabela
+        </div>
+        <div class="span4">
+            @Html.Label("Data:")
+            @Model.Auditoria.Data
+        </div>
+        <div class="span4">
+            @Html.Label("Operação:")
+            @Model.Auditoria.Operacao
+        </div>*@
+
+    </div>
+    <hr />
+    <div class="row">
+
+        <div class="col-md-6">
+            <div class="panel panel-danger">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Valor anterior</h3>
+                </div>
+                <div class="panel-body">
+                    @foreach (var valor in Model.Auditoria.ValorOriginal.Split('|'))
+                    {
+                        @valor
+                        <br />
+                    }
+                </div>
+            </div>
+        </div>
+@if (Model.Auditoria.NovoValor != null)
+{
+        <div class="col-md-6">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Valor atual</h3>
+                </div>
+                <div class="panel-body">
+                   
+                        @foreach (var valor in Model.Auditoria.NovoValor.Split('|'))
+                        {
+                            @valor
+                            <br/>
+                        }
+                   
+                </div>
+            </div>
+        </div>
+}
+
+        @*<div class="col-md-6">
+            @Html.Label("Valor anterior:")
+            @foreach (var valor in Model.Auditoria.ValorOriginal.Split('|'))
+            {
+                @valor
+                <br />
+            }
+        </div>
+
+        @if (Model.Auditoria.NovoValor != null)
+        {
+            <div class="col-md-6">
+                @Html.Label("Valor atual:")
+                @foreach (var valor in Model.Auditoria.NovoValor.Split('|'))
+                {
+                    @valor
+                    <br />
+                }
+            </div>
+        }*@
+    </div>
+    <hr/>
+    <div class="row">
+
+        <div class="col-md-4">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Usuário</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.Auditoria.Usuario.PessoaFisica.Nome
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Perfil</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.Auditoria.GrupoAcessoPerfil.Perfil.Nome
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">IP</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.Auditoria.Ip
+                </div>
+            </div>
+        </div>
+
+
+        @*<div class="span3">
+            @Html.Label("Usuário:")
+            @Model.Auditoria.Usuario.PessoaFisica.Nome
+        </div>
+      
+        <div class="span3">
+            @Html.Label("Perfil:")
+            @Model.Auditoria.GrupoAcessoPerfil.Perfil.Nome
+        </div>
+        <div class="span3">
+            @Html.Label("IP:")
+            @Model.Auditoria.Ip
+        </div>*@
+    </div>
+    <hr />
+    <div>
+        @Html.BotaoVoltar()
+    </div>
+    
+</div>

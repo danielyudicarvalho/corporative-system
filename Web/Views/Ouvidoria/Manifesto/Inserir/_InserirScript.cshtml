@@ -1,0 +1,98 @@
+﻿@Html.Partial("~/Views/Cadastro/Componentes/Telefone/_TelefoneScript.cshtml")
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        CarregaDataPrevisao();
+    });
+        
+    $('#legendaTelefone').html('Telefone(s) do Manifestante')
+    
+    $(document).on("focus", ".inteiro", function () {
+        $(this).keypress(somenteNumeros);
+    });
+
+    $(document).on("blur", "#CpfCnpj", function () {
+
+        var CpfCnpj = $('#CpfCnpj').val();
+        if (CpfCnpj == null || CpfCnpj == '')
+            return;
+
+        $('#CpfCnpj').val(FormatarCpfCnpj(CpfCnpj))
+    });
+
+    function LimparDadosManifestante() {
+        $('#CpfCnpj').val('');
+        $('#NomeManifestante').val('');
+        $('#Email').val('');
+
+        RemoverTodosTelefones();
+    }
+
+    $(document).on("change", "#Anonimo", function () {
+
+        // div sigiloso
+        if ($(this).is(':checked')) {
+            $('#divSigiloso').hide();
+            $('#Sigiloso').prop('checked', false);
+        }
+        else {
+            $('#divSigiloso').show();
+        }
+
+        /////////////////////////////////////////////////////////////////
+
+        // informações da pessoa
+        if ($(this).is(':checked')) {
+            LimparDadosManifestante();
+            $('#divManifestante').hide();
+        } else
+            $('#divManifestante').show();
+
+        /////////////////////////////////////////////////////////////////
+
+        // Apresentacao de mensagem
+        if ($(this).is(':checked')) {
+            $('#divMensagemAnonimo').show();
+            $('#divMensagemSigiloso').hide();
+        } else
+            $('#divMensagemAnonimo').hide();
+
+    });
+
+    $(document).on("change", "#Sigiloso", function () {
+        
+        // Apresentacao de mensagem
+        if ($(this).is(':checked'))
+            $('#divMensagemSigiloso').show();
+        else
+            $('#divMensagemSigiloso').hide();
+
+    });
+
+    $(document).on("change", "#ServicoIDAssunto", function () {
+        CarregaDataPrevisao();
+    });
+
+    function CarregaDataPrevisao()
+    {
+        var servicoID = $('#ServicoIDAssunto').select2("val");
+        $('#divDataPrevisaoResposta').empty();
+        if (servicoID == null || servicoID == '')
+            return;
+
+        $.ajax({
+            type: 'Get',
+            contentType: 'application/json; charset=utf-8',
+            data: {
+                "servicoID": servicoID
+            },
+            dataType: 'html',
+            url: '@Url.Action("ObterDataPrevisaoResposta", "Manifesto")',
+            success: function (resultado) {
+                $('#divDataPrevisaoResposta').html(resultado);
+            }            
+        });
+    }
+
+</script>

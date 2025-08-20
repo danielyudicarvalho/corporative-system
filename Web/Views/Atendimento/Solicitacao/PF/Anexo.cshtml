@@ -1,0 +1,221 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.Entities.Cadastro.PF;
+@model Application.ViewModel.Atendimento.Solicitacao.PF.AnexoSolicitacaoViewModel
+@{
+    var tipoSexo = ((PessoaFisica)Model.Solicitacao.Pessoa).TipoSexoID;
+    var index = 0;
+}
+
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+<div class="page-header">
+    <h3>Solicitação de Serviço Pessoa Física > Anexo(s)</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Anexo", "SolicitacaoPF", FormMethod.Post, new { id = "frmAnexo" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.Solicitacao.SolicitacaoID)
+    var registros = Model.Solicitacao.Registros.Where(u => u.SituacaoValorID == ESituacao.ATIVO);
+
+    <div class="row-fluid">
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PF/_Solicitante.cshtml", Model)
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.Label("Serviço:")
+                    <div class="controls">
+                        @Model.Solicitacao.Servico.Descricao
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @Html.Action("ExibirGeDocAjudaPorServico", "ProcedimentoOuManual", new { id = Model.Solicitacao.ServicoID })
+        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_MensagemAnexoPermitidos.cshtml", string.Empty)
+
+        <div class="row">
+            @foreach (var solicitacaoItem in registros)
+            {
+                foreach (var item in Model.Solicitacao.Servico.AnexosAtivos.Where(x => x.TemData && (x.TipoSexoValorID == null || x.TipoSexoValorID == tipoSexo)).OrderBy(sa => !sa.Opcional))
+                {
+                    var idImg = string.Empty;
+                    var ehPdf = string.Empty;
+                    var nomesAnexo = string.Empty;
+                    var multiple = item.EhMultiplo ? "multiple" : string.Empty;
+                    var arquivoIDs = string.Empty;
+
+                    <div class="col-md-12">
+                        <div class="panel panel-info">
+                            <div class="panel-heading">
+                                <strong>@string.Format("{0} - {1}{2}", item.TipoAnexoValorID.Descricao(), solicitacaoItem.TituloProfissional.ObterDescricaoTitulo(tipoSexo), item.Opcional && !(Model.Solicitacao.ComRegistroAtestado ?? false) ? " (opcional)" : string.Empty)</strong>
+
+                                @if (item.EhMultiplo)
+                                {
+                                    <strong>@Html.Raw("(multiplos arquivos)")</strong>
+                                }
+                            </div>
+                            <div class="panel-body">
+                                @if (Model.Solicitacao.Itens.Any(x => x.TipoAnexoValorID == item.TipoAnexoValorID && x.SituacaoValorID == ESituacao.ATIVO && x.SolicitacaoItemRegistroID == solicitacaoItem.SolicitacaoItemRegistroID))
+                                {
+                                    idImg = string.Join(",", Model.Solicitacao.Itens.Where(x => x.TipoAnexoValorID == item.TipoAnexoValorID && x.SituacaoValorID == ESituacao.ATIVO && x.SolicitacaoItemRegistroID == solicitacaoItem.SolicitacaoItemRegistroID).Select(y => y.SolicitacaoItemID.ToString()));
+                                    ehPdf = string.Join(",", Model.Solicitacao.Itens.Where(x => x.TipoAnexoValorID == item.TipoAnexoValorID && x.SituacaoValorID == ESituacao.ATIVO && x.SolicitacaoItemRegistroID == solicitacaoItem.SolicitacaoItemRegistroID && x.SumarioAnexo != null).Select(y => y.SumarioAnexo.EhPdf.ToString().ToLower()));
+                                    nomesAnexo = string.Join(",", Model.Solicitacao.Itens.Where(x => x.TipoAnexoValorID == item.TipoAnexoValorID && x.SituacaoValorID == ESituacao.ATIVO && x.SolicitacaoItemRegistroID == solicitacaoItem.SolicitacaoItemRegistroID && x.SumarioAnexo != null).Select(y => y.SumarioAnexo.NomeArquivo));
+                                    arquivoIDs = string.Join(",", Model.Solicitacao.Itens.Where(x => x.TipoAnexoValorID == item.TipoAnexoValorID && x.SituacaoValorID == ESituacao.ATIVO && x.SolicitacaoItemRegistroID == solicitacaoItem.SolicitacaoItemRegistroID && x.SumarioAnexo != null).Select(y => y.SumarioAnexo.ArquivoID));
+                                }
+
+                                <label class="control-label">Selecione a imagem ou pdf</label>
+                                <input id="@(index.ToString() + '-' + item.TipoAnexoValorID + '-' + solicitacaoItem.SolicitacaoItemRegistroID)" @multiple type="file" class="@(item.EhMultiplo ? "multiplo" : string.Empty) fileinputuploadautomatico" data-arquivoIdThumbs="@arquivoIDs" data-idThumbs="@idImg" data-ehPdf="@ehPdf" data-nomesanexo="@nomesAnexo" accept="image/*, application/pdf">
+                            </div>
+                        </div>
+                    </div>
+
+                    index++;
+                }
+            }
+
+            @foreach (var item in Model.Solicitacao.Servico.AnexosAtivos.Where(x => !x.TemData && (x.TipoSexoValorID == null || x.TipoSexoValorID == tipoSexo)).OrderBy(sa => sa.Opcional).ThenBy(x => x.TipoAnexoValorID.ToString()))
+            {
+                var idImg = string.Empty;
+                var ehPdf = string.Empty;
+                var nomesAnexo = string.Empty;
+                var arquivoIDs = string.Empty;
+                var multiple = item.EhMultiplo ? "multiple" : string.Empty;
+
+                <div class="col-md-12">
+                    <div class="panel panel-info">
+                        <div class="panel-heading">
+                            <strong>@string.Format("{0}{1}", item.TipoAnexoValorID.Descricao(), item.Opcional && !(Model.Solicitacao.ComRegistroAtestado ?? false) ? " (opcional)" : string.Empty)</strong>
+
+                            @if (item.EhMultiplo)
+                            {
+                                <strong>@Html.Raw("(multiplos arquivos)")</strong>
+                            }
+                        </div>
+                        <div class="panel-body">
+                            @if (Model.Solicitacao.Itens.Any(x => x.TipoAnexoValorID == item.TipoAnexoValorID && x.SituacaoValorID == ESituacao.ATIVO))
+                            {
+                                idImg = string.Join(",", Model.Solicitacao.Itens.Where(x => x.TipoAnexoValorID == item.TipoAnexoValorID && x.SituacaoValorID == ESituacao.ATIVO).Select(u => u.SolicitacaoItemID.ToString()));
+                                ehPdf = string.Join(",", Model.Solicitacao.Itens.Where(x => x.TipoAnexoValorID == item.TipoAnexoValorID && x.SituacaoValorID == ESituacao.ATIVO && x.SumarioAnexo != null).Select(y => y.SumarioAnexo.EhPdf.ToString().ToLower()));
+                                nomesAnexo = string.Join(",", Model.Solicitacao.Itens.Where(x => x.TipoAnexoValorID == item.TipoAnexoValorID && x.SituacaoValorID == ESituacao.ATIVO && x.SumarioAnexo != null).Select(y => y.SumarioAnexo.NomeArquivo));
+                                arquivoIDs = string.Join(",", Model.Solicitacao.Itens.Where(x => x.TipoAnexoValorID == item.TipoAnexoValorID && x.SituacaoValorID == ESituacao.ATIVO && x.SumarioAnexo != null).Select(y => y.SumarioAnexo.ArquivoID));
+                            }
+
+                            <label class="control-label">Selecione a imagem ou pdf</label>
+                            <input id="@string.Format("{0}-{1}", index, item.TipoAnexoValorID)" @multiple type="file" class="@(item.EhMultiplo ? "multiplo" : string.Empty) fileinputuploadautomatico" data-arquivoIdThumbs="@arquivoIDs" data-idThumbs="@idImg" data-ehpdf="@ehPdf" data-nomesanexo="@nomesAnexo" accept="image/*, application/pdf">
+                        </div>
+                    </div>
+                </div>
+
+                index++;
+            }
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" id="btnSalvar" value="Salvar e Avançar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "SolicitacaoPF", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function() {
+            montarimput();
+        });
+
+        function montarimput() {
+            $("input:file").each(function() {
+                var idImg = $(this).attr("data-idThumbs");
+                var arquivoIDs = $(this).attr("data-arquivoIdThumbs");
+                var ehPdf = $(this).attr("data-ehPdf");
+                var nomeAnexo = $(this).attr("data-nomesanexo");
+                var tipo  = $(this).attr('id');
+
+                var arr = idImg.split(',');
+                var uids = arquivoIDs.split(',');
+                var tiposAnexos = ehPdf.split(',');
+                var nomes = nomeAnexo.split(',');
+                var previw = [];
+                var previewConfig = [];
+
+
+                $.each(arr, function(index, value) {
+                    var urlDelete = '@Url.Action("RemoverAnexo", "SolicitacaoPF", new { id ="_rg_", tipoAnexo = "_id_" })';
+                    urlDelete = urlDelete.replace('_id_', tipo);
+
+                    var pdf = tiposAnexos[index];
+
+                    if(pdf === "true")
+                        previw.push('<embed src="/Anexo/PdfPorArquivoID?arquivoID=' + uids[index] + '" style="width: 100%;" height="240" type="application/pdf" />');
+                    else
+                        previw.push('<img class="img-responsive" src="/Anexo/DownloadArquivo?arquivoID=' + uids[index] + '" alt="' + this.id + '" width="240" height="240">');
+
+                    urlDelete = urlDelete.replace('_rg_', value);
+                    previewConfig.push(new Object({ caption: nomes[index], width: "160px", url:urlDelete, key: value }));
+                });
+
+                @*$.each(arr, function(index, value) {
+                    var urlDelete = '@Url.Action("RemoverAnexo", "SolicitacaoPF", new { id ="_rg_", tipoAnexo = "_id_" })';
+                    urlDelete = urlDelete.replace('_id_', tipo);
+
+                    var pdf = tiposAnexos[index];
+
+                    if(pdf === "true")
+                        previw.push('<embed src="/SolicitacaoPF/ImagemOuPdf/' + value + '" style="width: 100%;" height="240" type="application/pdf" />');
+                    else
+                        previw.push('<img class="img-responsive" src="/SolicitacaoPF/ImagemOuPdf/' + value + '" alt="' + this.id + '" width="240" height="240">');
+
+                    urlDelete = urlDelete.replace('_rg_', value);
+                    previewConfig.push(new Object({ caption: nomes[index], width: "160px", url:urlDelete, key: value }));
+                });*@
+
+                $(this).fileinput(
+                {
+                    language: "pt-BR",
+                    uploadUrl: '@Url.Action("Upload", "SolicitacaoPF")',
+                    showCaption: false,
+                    showClose: false,
+                    uploadAsync: true,
+                    overwriteInitial: false,
+                    validateInitialCount: true,
+                    maxFileCount: $(this).attr('class') !== "" ? 100 : 1,
+                    maxFileSize:5120, 
+                    allowedFileExtensions: obterExtensoesAnexo(),
+                    initialPreview: verificaValor(idImg) ? previw : "",
+                    initialPreviewConfig: verificaValor(idImg) ? previewConfig : [{ caption: " ", width: "160px", key: ''}],
+                    showRemove:false,
+                    uploadExtraData: function() {
+                        var tipo = this.$element.attr("id");
+                        return { id: @Model.Solicitacao.SolicitacaoID, tipoAnexo: tipo }
+                    }
+                    }).on('filesuccessremove', function (event, id) {
+                        var idc = document.getElementById(id).querySelector('.kv-file-remove').getAttribute("data-id");
+                    //$("#" + id).find('.kv-file-remove').attr('data-id');
+                    var tipoAnexo = $(this).attr('id');
+                    remover(tipoAnexo,idc);
+                }).on('fileuploaded', function(event, data, previewId, index) {
+                    // $("#" + previewId).find('.kv-file-remove').attr("data-id", data.response.id);
+                    document.getElementById(previewId).querySelector('.kv-file-remove').setAttribute("data-id", data.response.id);
+
+                    //$("#" + previewId).find('.kv-file-remove').data.id = data.response.id;
+
+                });
+            });
+        }
+
+        function remover(tipoAnexo, id) {
+            $.getJSON('@Url.Action("RemoverAnexo", "SolicitacaoPF")', { id: id, tipoAnexo: tipoAnexo }, function(data) {
+                if (data.status === "OK") return;
+            });
+        }
+    </script>
+}

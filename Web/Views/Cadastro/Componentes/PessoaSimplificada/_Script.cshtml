@@ -1,0 +1,87 @@
+﻿<script type="text/javascript">
+
+    $(document).ready(function () {
+
+        $(document).on("focusout", "#CpfCnpjPesquisa", function () {
+
+            $("#divInformacoesPessoaSimplificada").load('@Url.Action("CarregarPessoa", "PessoaSimplificada")', { cpfCnpj: $(this).val() },
+            function () {
+                $("#EnderecoViewModel_Cep").mask("99999-999");
+                reBind();
+            });
+        });
+                
+    });
+
+    $(document).on("click", ".btnPesquisarCep", function () {
+
+        var str = $('#EnderecoViewModel_Cep').val();
+        
+        if (str == null || str == '') {
+            bootbox.alert("Informe o CEP!");
+            return;
+        }
+
+        $('#btnLiberarCep').removeClass('hide');
+        $('#EnderecoViewModel_Cep').prop('readonly', true);
+        $("#btnPesquisarCep").prop("disabled", true);
+
+
+        $.ajax({
+            type: 'Get',
+            contentType: 'application/json; charset=utf-8',
+            data: { "cep": str },
+            dataType: 'html',
+            url: '@Url.Action("ObterEnderecoPessoaSimplificada", "Endereco")',
+            success: function (resultado) {
+                $('#resultadoEndereco').empty();
+                $('#resultadoEndereco').html(resultado);
+                reBind();
+            },
+            error: function (data) {
+                error(data);
+            }
+        });
+    });
+
+
+    $(document).on("click", ".btnLiberarCep", function () {
+        
+        $("#EnderecoViewModel_Cep").val("");
+        $("#resultadoEndereco").empty();
+        $('#btnLiberarCep').addClass('hide');
+        $('#EnderecoViewModel_Cep').prop('readonly', false);
+        $("#btnPesquisarCep").prop("disabled", false);
+        $("#EnderecoViewModel_Cep").mask("99999-999");
+
+    });
+
+
+    $(document).on("click", "#btnCadastrarEditarPessoaSimplificada", function () {
+
+        $('#modalSalvarPessoaSimplificada').modal('show');
+        limparCamposPessoaSimplificada();
+    });
+
+    function finalizarCadastroPS() {
+        $('#modalSalvarPessoaSimplificada').modal('hide');
+    }
+
+
+    function limparCamposPessoaSimplificada() {
+        $('#CpfCnpjPesquisa').val('');
+        $('#divInformacoesPessoaSimplificada').empty();
+    }
+
+
+    function reBind() {
+        if ($("#formSalvarPessoaSimplificada").length) {
+            var $form = $("#formSalvarPessoaSimplificada");
+            $form.unbind();
+            $form.data("validator", null);
+            $.validator.unobtrusive.parse(document);
+            $form.validate($form.data("unobtrusiveValidation").options);
+        }
+    }
+
+</script>

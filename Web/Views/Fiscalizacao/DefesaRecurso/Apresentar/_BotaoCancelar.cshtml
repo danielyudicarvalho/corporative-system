@@ -1,0 +1,31 @@
+﻿@model Application.ViewModel.Fiscalizacao.DefesaRecurso.ApresentarDefesaRecursoViewModel
+@{
+    Layout = null;
+
+    if (Model.Protocolo.Comunicados.Any())
+    {
+        var comunicado = Model.Protocolo.Comunicados.Last();
+
+        if (Model.EhDefesaExterna)
+        {
+            @Html.ActionLink("Cancelar", "VisualizarPorLink", "ComunicadoFiscalizacao", new { id = comunicado.Numero }, new { @class = "btn btn-default" })
+        }
+        else
+        {
+            @Html.ActionLink("Cancelar", "Visualizar", "ComunicadoFiscalizacao", new { id = comunicado.Numero }, new { @class = "btn btn-default" })
+        }
+    }
+    else if (Model.Protocolo.AutosDeInfracao.Any())
+    {
+        var autoInfracao = Model.Protocolo.AutosDeInfracao.Last();
+
+        if (Model.EhDefesaExterna)
+        {
+            @Html.ActionLink("Cancelar", "InformarNumero", "DefesaRecurso", null, new { @class = "btn btn-default" })
+        }
+        else
+        {
+            @Html.ActionLink("Cancelar", "Visualizar", "AutoInfracao", new { id = autoInfracao.Numero }, new { @class = "btn btn-default" })
+        }
+    }
+}

@@ -1,0 +1,17 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Atendimento.Solicitacao.PF.RegistroSolicitacaoViewModel
+
+@{
+    Layout = null;
+}
+@if (Model.EhTextBox)
+{
+    @Html.TextBoxFor(model => model.DescricaoInstituicao, new { @class = "form-control", maxlength = 256 })
+    @Html.ValidationMessageFor(model => model.DescricaoInstituicao, "", new { @class = "text-danger" })
+}
+else
+{
+    @Html.DropDownListFor(model => model.InstituicaoCampusID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+    @Html.ValidationMessageFor(model => model.InstituicaoCampusID, "", new { @class = "text-danger" })
+}
+

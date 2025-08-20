@@ -1,0 +1,171 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Anexo;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Fiscalizacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.DefesaRecurso.DetalharDefesaViewModel
+@{
+    Layout = null;
+}
+
+@if (Model.DefesaAutoInfracao != null)
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "DefesaRecurso", new { id = Model.DefesaAutoInfracao.DefesaRecursoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Defesa" })
+        </div>
+    </div>
+
+    if (!string.IsNullOrEmpty(Model.DefesaAutoInfracao.DefesaRecurso.CpfCnpj))
+    {
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Responsável Por Apresentar a Defesa</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                @Html.Label("CPF do Responsável por Apresentar a Defesa:")
+                                <div class="controls">
+                                    @Model.DefesaAutoInfracao.DefesaRecurso.CpfCnpj.FormatarCPF()
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                @Html.Label("Nomde do Responsável por Apresentar a Defesa:")
+                                <div class="controls">
+                                    @Model.DefesaAutoInfracao.DefesaRecurso.Nome
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("E-mail para acompanhamento da defesa:")
+            <div class="controls">
+                @Model.DefesaAutoInfracao.DefesaRecurso.Email
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            @Html.Label("Justificativa:")
+            <div class="controls">
+                @Html.TextArea("Justificativa", Model.DefesaAutoInfracao.DefesaRecurso.Justificativa, new { @class = "form-control JustificativaTextArea", @readonly = "readonly", rows = 6, cols = 4 })
+            </div>
+        </div>
+    </div>
+
+    if (Model.DefesaAutoInfracao.DefesaRecurso.TipoRegistroValorID.HasValue)
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Tipo do Registro:")
+                <div class="controls">
+                    @Model.DefesaAutoInfracao.DefesaRecurso.TipoRegistroValorID.Descricao()
+                </div>
+            </div>
+
+            @if (Model.DefesaAutoInfracao.DefesaRecurso.ProfissionalPessoaID.HasValue)
+            {
+                <div class="col-md-8 form-group">
+                    @Html.Label("Profissional do Sistema:")
+                    <div class="controls">
+                        @string.Format("{0} - {1}", Model.DefesaAutoInfracao.DefesaRecurso.Profissional.CpfCnpj.FormatarCPF(), Model.DefesaAutoInfracao.DefesaRecurso.Profissional.Nome)
+                    </div>
+                </div>
+            }
+            else if (Model.DefesaAutoInfracao.DefesaRecurso.EmpresaPessoaID.HasValue)
+            {
+                <div class="col-md-8 form-group">
+                    @Html.Label("Empresa do Sistema:")
+                    <div class="controls">
+                        @string.Format("{0} - {1}", Model.DefesaAutoInfracao.DefesaRecurso.Empresa.CpfCnpj.FormatarCNPJ(), Model.DefesaAutoInfracao.DefesaRecurso.Empresa.Nome)
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="col-md-4 form-group">
+                    @Html.Label("Número do Registro:")
+                    <div class="controls">
+                        @Model.DefesaAutoInfracao.DefesaRecurso.NumeroRegistro
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.Label("UF do Registro:")
+                    <div class="controls">
+                        @Model.DefesaAutoInfracao.DefesaRecurso.UFRegistroID.Descricao()
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    if (Model.DefesaAutoInfracao.DefesaRecurso.ArtsRrts.Any())
+    {
+        var labelArtRrt = Model.DefesaAutoInfracao.DefesaRecurso.TipoRegistroValorID == ETipoResponsavelDefesaFiscalizacao.CAU ? "RRTs" : "ARTs";
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">@labelArtRrt</h3>
+                    </div>
+                    <div class="panel-body">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    @if (Model.DefesaAutoInfracao.DefesaRecurso.ArtsRrts.Any(x => x.TipoArtValorID.HasValue))
+                                    {
+                                        <th>Tipo</th>
+                                    }
+
+                                    <th>Número</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.DefesaAutoInfracao.DefesaRecurso.ArtsRrts)
+                                {
+                                    <tr>
+                                        @if (item.TipoArtValorID.HasValue)
+                                        {
+                                            <td>@item.TipoArtValorID.Descricao()</td>
+                                        }
+
+                                        <td class="text-center">
+                                            @if (item.ArtID == null && item.TipoArtValorID.HasValue)
+                                            {
+                                                @(item.Numero + " (ART do sistema legado)")
+                                            }
+                                            else
+                                            {
+                                                @item.Numero
+
+                                                if (item.ArtID.HasValue && item.Art.PodeSerImpressa)
+                                                {
+                                                    <text>&nbsp;</text>
+                                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = item.ArtID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-warning btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                                                }
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    if (Model.DefesaAutoInfracao.DefesaRecurso.Anexos.Any())
+    {
+        var anexoViewModel = new AnexoViewModel { Anexos = Model.DefesaAutoInfracao.DefesaRecurso.Anexos };
+        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+    }
+}

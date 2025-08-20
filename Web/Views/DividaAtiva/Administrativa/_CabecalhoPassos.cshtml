@@ -1,0 +1,44 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.DividaAtiva.Administrativa.DividaAtivaAdmFisicaPassoViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Dados Processo", "primary", false, true))
+            {
+                <div class="row">
+                    <div class="col-md-2 form-group">
+                        @Html.Label("Número Processo:")
+                        <div class="controls">
+                            @Model.NumeroProtocoloFormatado
+                        </div>
+                    </div>
+                    <div class="col-md-2 form-group">
+                        @Html.Label("Tipo Processo:")
+                        <div class="controls">
+                            @Model.TipoProcessoValorID.Descricao()
+                        </div>
+                    </div>
+                    <div class="col-md-3 form-group">
+                        @Html.Label("Data do Cadastro/Recebimento:")
+                        <div class="controls">
+                            @Model.DataRecebimento.DateToStr()
+                        </div>
+                    </div>
+                    <div class="col-md-5 form-group">
+                        @Html.Label("Interessado/Autuado:")
+                        <div class="controls">
+                            @string.Format("{0} - {1}", Model.CpfCnpj.FormatarIeCpfCnpj(), Model.Nome)
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@Html.HiddenFor(model => model.NumeroProtocoloFormatado)
+@Html.HiddenFor(model => model.CpfCnpj)
+@Html.HiddenFor(model => model.Nome)
+@Html.HiddenFor(model => model.DataRecebimento)
+@Html.HiddenFor(model => model.TipoProcessoValorID)
+@Html.HiddenFor(model => model.TipoPessoaValorID)

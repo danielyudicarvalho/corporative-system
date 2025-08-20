@@ -1,0 +1,22 @@
+﻿@model Application.ViewModel.Reuniao.Votacao.ItemReuniaoViewModel
+
+@using (Ajax.BeginForm("InserirItemSubitem", "Reuniao", null, new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", OnSuccess = "finalizarInserirItemSubitem", OnFailure = "error", UpdateTargetId = "itens" }, new { id = "frmInserirItemSubitem" }))
+{
+    @Html.HiddenFor(x => x.Codigo)
+
+    <div id="inserirItemSubitemModal" class="modal fade">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Inserir Item/Subitem</h4>
+                </div>
+                <div class="modal-body" id="modalBodyInserirItemSubitem"></div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

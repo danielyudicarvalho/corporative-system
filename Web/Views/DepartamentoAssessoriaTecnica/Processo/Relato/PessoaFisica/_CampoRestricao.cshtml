@@ -1,0 +1,26 @@
+﻿@using Domain.Logic.ConstantTypes.Atendimento;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.RelatoViewModel
+@{
+    Layout = null;
+}
+
+@if (new[]
+{
+    EServicoPF.Registro,
+    EServicoPF.Inclusão_de_Novo_Título,
+    EServicoPF.Conversão_de_Registro_Provisório_para_Registro_Definitivo,
+    EServicoPF.Revisão_de_Atribuição
+}.Contains((EServicoPF)Model.ServicoID))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.LabelFor(model => model.RelatoPessoaFisica.Restricao, model => model.RelatoPessoaFisica.Restricao, new { @class = "control-label", @for = "RelatoPessoaFisica_Restricao" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.RelatoPessoaFisica.Restricao, new { @class = "form-control", rows = 6, cols = 4 })
+                    @Html.ValidationMessageFor(model => model.RelatoPessoaFisica.Restricao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+}

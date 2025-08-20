@@ -1,0 +1,122 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@model Application.ViewModel.DividaAtiva.Administrativa.Cobranca.TermoInscricao.GerarTermoInscricaoDividaAtivaViewModel
+
+<div class="page-header">
+    <h3>Gera Termo para Inscrição em Dívida Ativa</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("GerarTermoInscricao", "DividaAtivaAdministrativa", FormMethod.Post, new { role = "form", id = "formNotificacao" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.DividaAtivaID)
+
+<div class="row-fluid">
+    @if (Model.MemoriaCalculo != null)
+    {
+        int index = 0;
+
+        foreach (var calculo in Model.MemoriaCalculo.Memorias)
+        {
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(model => model.MemoriaCalculo.Memorias[0].ValorOriginal)
+                    <div class="controls">
+                        @calculo.ValorOriginal.ToString("C")
+                        @Html.HiddenFor(model => model.MemoriaCalculo.Memorias[index].ValorOriginal)
+                    </div>
+                </div>
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(model => model.MemoriaCalculo.Memorias[0].ValorAtualizado)
+                    <div class="controls">
+                        @calculo.ValorAtualizado.ToString("C")
+                        @Html.HiddenFor(model => model.MemoriaCalculo.Memorias[index].ValorAtualizado)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(model => model.MemoriaCalculo.Memorias[0].Calculo)
+                    <div class="controls">
+                        @Html.Raw(calculo.Calculo)
+                        @Html.HiddenFor(model => model.MemoriaCalculo.Memorias[index].Calculo)
+                    </div>
+                </div>
+            </div>
+
+            index++;
+        }
+
+        if (Model.MemoriaCalculo.Memorias.Count > 1)
+        {
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    @Html.Label("Valor Total Atualizado")
+                    <div class="controls">
+                        @Model.MemoriaCalculo.Memorias.Sum(x => x.ValorAtualizado).ToString("C")
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.InformarNovoEnderco, model => model.InformarNovoEnderco)
+            <div class="controls">
+                @Html.CheckBoxFor(model => model.InformarNovoEnderco, new { @class = "form-control" })
+            </div>
+        </div>
+    </div>
+    <div class="row @(Model.InformarNovoEnderco ? "hide" :"")" id="dvEnderecoEcrea">
+        <div class="col-md-12 form-group">
+            @Html.Partial("~/Views/DividaAtiva/Administrativa/Cobranca/Termo/_Enderecos.cshtml", Model)
+        </div>
+    </div>
+    <div class="row">
+        <div id="dvCep" class="col-md-12 @(!Model.InformarNovoEnderco ? "hide" :"")">
+            <div class="form-group">
+                @Html.LabelFor(model => model.Endereco.Cep, model => model.Endereco.Cep, new { @for = "Endereco.Cep" })
+                <div class="controls form-inline">
+                    <div class="col-md-2" style="padding-left: 0%;">
+                        @Html.EditorFor(model => model.Endereco.Cep, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Endereco.Cep, string.Empty, new { @class = "text-danger" })
+                    </div>
+                    <input id="btnPesquisarCep" type="button" name="btnPesquisarCep" value="Pesquisar" class="btn btn-info" />
+                    <button id="btnLiberarCep" type="button" name="btnLiberarCep" class="btn hide">Liberar pesquisa</button>
+                    <a href="http://www.buscacep.correios.com.br/sistemas/buscacep/" target="_blank">Não sei meu CEP</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="dvEndereco">
+
+        @if (!Model.Endereco.Cep.IsEmpty() && Model.Endereco.MunicipioEnderecoID.HasValue)
+        {
+            Html.RenderPartial("~/Views/DividaAtiva/Administrativa/Cobranca/Termo/_Endereco.cshtml", Model);
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.UsuarioAssinadorID, model => model.UsuarioAssinadorID, new { @for = "UsuarioAssinadorID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.UsuarioAssinadorID, Model.UsuariosAssinatura, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.UsuarioAssinadorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <input type="submit" value="Salvar" class="btn btn-primary" />
+            @Html.ActionLink("Cancelar", "Visualizar", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")"type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/DividaAtiva/Administrativa/Termo/Gerar.js")" type="text/javascript"></script>
+}

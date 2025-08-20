@@ -1,0 +1,46 @@
+﻿@model Application.ViewModel.Processo.AutoInfracao.Confissao.ConfissaoDividaProcessoAIViewModel
+@if (Model.Parcelas.Any())
+{
+    var parcelasOrdenadas = Model.Parcelas.OrderBy(u => u.Numero).ToList();
+
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Nosso Número</th>
+                <th>Valor</th>
+                <th>Data do Vencimento</th>
+                <th>A parcela foi paga?</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in parcelasOrdenadas)
+            {
+                var index = parcelasOrdenadas.FindIndex(x => x.Numero == item.Numero);
+
+                <tr>
+                    <td width="5%" class="text-center">
+                        @item.Numero
+                        @Html.HiddenFor(x => x.Parcelas[index].Numero)
+                    </td>
+                    <td>
+                        @Html.TextBoxFor(x => x.Parcelas[index].NossoNumero, new { @class = "form-control NossoNumeroParcelaConfissaoDivida inteiro", data_indice = index })
+                        @Html.ValidationMessageFor(x => x.Parcelas[index].NossoNumero, "", new { @class = "text-danger" })
+                    </td>
+                    <td>
+                        @Html.TextBoxFor(x => x.Parcelas[index].Valor, new { @class = "form-control ValorParcelaConfissaoDivida", disabled = "true" })
+                        @Html.ValidationMessageFor(x => x.Parcelas[index].Valor, "", new { @class = "text-danger" })
+                    </td>
+                    <td>
+                        @Html.TextBoxFor(x => x.Parcelas[index].DataVencimento, new { @class = "form-control DataVencimentoParcelaConfissaoDivida", disabled = "true" })
+                        @Html.ValidationMessageFor(x => x.Parcelas[index].DataVencimento, "", new { @class = "text-danger" })
+                    </td>
+                    <td>
+                        @Html.CheckBoxFor(x => x.Parcelas[index].EstaPaga, new { @class = "checkboxEstaPaga", data_indice = index })
+                        @Html.ValidationMessageFor(x => x.Parcelas[index].EstaPaga, "", new { @class = "text-danger" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

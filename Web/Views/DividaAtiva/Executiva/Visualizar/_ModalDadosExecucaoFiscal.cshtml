@@ -1,0 +1,66 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.DividaAtiva.Executiva.InformarDadosExecucaoFiscalViewModel
+
+<div class="modal fade" id="modal-dados-execucao-fiscal" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Informar Dados</h4>
+            </div>
+        @using (Ajax.BeginForm("InformarDadosExecucaoFiscal", "DividaAtivaExecutiva", null, new AjaxOptions
+        {
+            InsertionMode = InsertionMode.Replace,
+            HttpMethod = "POST",
+            OnComplete = "finalizarRequisicaoAjax",
+            OnFailure = "error",
+            OnSuccess = "finalizarInformarDados",
+            UpdateTargetId = "dvDadosCobrancaExecutiva"
+        }, new {id = "formInformarDados"}))
+        {
+            <div class="modal-body">
+                @Html.HiddenFor(model => model.DividaAtivaCobrancaExecucaoFiscalID)
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(x => x.NumeroProcessoJudicial, x => x.NumeroProcessoJudicial, new {@class = "control-label", @for = "NumeroProcessoJudicial"})
+                            <div class="controls">
+                                @Html.TextBoxFor(x => x.NumeroProcessoJudicial, new {@class = "form-control"})
+                                @Html.ValidationMessageFor(x => x.NumeroProcessoJudicial, "", new {@class = "text-danger"})
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(x => x.DataDistribuicao, x => x.DataDistribuicao, new {@class = "control-label", @for = "DataDistribuicao"})
+                            <div class="controls">
+                                @Html.TextBoxFor(x => x.DataDistribuicao, new {@class = "form-control"})
+                                @Html.ValidationMessageFor(x => x.DataDistribuicao, "", new {@class = "text-danger"})
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(x => x.DataPeticao, x => x.DataPeticao, new { @class = "control-label", @for = "DataPeticao" })
+                            <div class="controls">
+                                @Html.TextBoxFor(x => x.DataPeticao, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(x => x.DataPeticao, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8 form-group">
+                            @Html.LabelFor(x => x.OrgaoJulgadorID, x => x.OrgaoJulgadorID, new {@class = "control-label", @for = "OrgaoJulgadorID"})
+                            <div class="controls">
+                                @Html.DropDownListFor(x => x.OrgaoJulgadorID, Model.Orgaos ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new {@class = "form-control"})
+                                @Html.ValidationMessageFor(x => x.OrgaoJulgadorID, "", new {@class = "text-danger"})
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        }
+        </div>
+    </div>
+</div>

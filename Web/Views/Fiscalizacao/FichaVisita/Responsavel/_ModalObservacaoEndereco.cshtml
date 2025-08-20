@@ -1,0 +1,46 @@
+﻿@using Commons.Util
+@model Application.ViewModel.Fiscalizacao.FichaVisita.ResponsavelFichaVisitaViewModel
+@{
+    Layout = null;
+}
+
+@using (Ajax.BeginForm("SalvarObservacaoEndereco", "FichaVisita", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "fecharModal",
+    UpdateTargetId = "dvinformacaoresponsavel" + Model.Responsavel.ResponsavelFichaVisitaID
+}, new { id = "formModal" }))
+{
+    <div class="modal fade" id="modal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Observação Endereço - Responsável @string.Format("{0} - {1}", Model.Responsavel.CpfCnpj.FormatarIeCpfCnpj(), Model.Responsavel.Nome)</h4>
+                </div>
+                <div class="modal-body">
+                    @Html.Hidden("ResponsavelFichaVisitaID", Model.Responsavel.ResponsavelFichaVisitaID)
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @Html.LabelFor(model => model.ObservacaoEndereco, model => model.ObservacaoEndereco, new { calss = "control-label", @for = "ObservacaoEndereco" }) <span style="display: inline-block; font-size: 0.8em" id="ObservacaoEnderecoCounter">(<i>@string.Format("{0}", 200 - (Model.ObservacaoEndereco ?? string.Empty).Length)</i> caracteres restantes)</span>
+                                <div class="controls">
+                                    @Html.TextAreaFor(model => model.ObservacaoEndereco, new { @class = "form-control", maxlength = 200, rows = 4, cols = 4, onkeypress = "window.Contador(this)", onkeyup = "window.Contador(this)" })
+                                    @Html.ValidationMessageFor(model => model.ObservacaoEndereco, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

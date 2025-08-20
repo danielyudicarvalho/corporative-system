@@ -1,0 +1,72 @@
+﻿@using Application.ViewModel.Diaria.Cotacao.Situacao;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Cotacao.Situacao.AlterarSituacaoCotacaoDiariaViewModel
+
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+<div class="page-header">
+    <h3>Alterar Situação da Cotação de Passagens para Solicitação <strong>Nº @Model.ProtocoloFormatado</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("AlterarSituacaoCotacaoPassagem", "DiariaSolicitacao", FormMethod.Post, new { id = "formSituacao", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Id)
+    @Html.HiddenFor(model => model.PessoaFisica)
+    @Html.HiddenFor(model => model.ProtocoloFormatado)
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.PessoaFisica)
+            <div class="controls">
+                @Model.PessoaFisica
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row @string.Format("{0}", Model.SituacaoValorID == AlterarSituacaoCotacaoDiariaViewModel.EAlterarSituacaoCotacao.PASSAGEM_EMITIDA ? string.Empty : "hide")" id="dvPassagem">
+        @Html.Partial("~/Views/Diaria/Cotacao/Situacao/_Passagens.cshtml", Model)
+    </div>
+    <div class="row @string.Format("{0}", Model.ExibirMotivo() ? string.Empty : "hide")" id="dvMotivo">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.DiariaMotivoID, model => model.DiariaMotivoID, new { @for = "DiariaMotivoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.DiariaMotivoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.DiariaMotivoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Justificativa" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = 10 })
+                @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.RawActionLink("Cancelar", "VisualizarCotacao", "DiariaSolicitacao", new { id = Model.Id }, new { @class = "btn btn-default" })
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Diaria/Cotacao/AlterarSituacao.js"))
+}

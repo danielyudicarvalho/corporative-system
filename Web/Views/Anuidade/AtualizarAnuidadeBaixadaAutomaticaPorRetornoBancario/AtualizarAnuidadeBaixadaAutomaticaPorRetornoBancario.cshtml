@@ -1,0 +1,126 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Anuidade.AtualizarAnuidadeBaixadaAutomaticaPorRetornoBancarioViewModel
+
+<style>
+    .fa-check-circle {
+        color: green
+    }
+    .fa-close {
+        color: red
+    }
+</style>
+<div class="page-header">
+    <h3>Atualizar Anuidades Recebidas por Retorno Bancário</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (Model.AnuidadeProfissionalParcelas.Any() || Model.AnuidadeEmpresaParcelas.Any())
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), "ProcessarAtualizarAnuidadeBaixadaAutomaticaPorRetornoBancario", "Anuidade", null, new AjaxOptions
+                {
+                    HttpMethod = "POST",
+                    InsertionMode = InsertionMode.Replace,
+                    LoadingElementId = "progress",
+                    OnBegin = "verificarProcessamentoAnuidades"
+                }, new { id = "btnProcessarAnuidade", @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Atualizar Anuidades Baixadas por Retorno Bancário" })
+            </div>
+            <div class="form-group col-md-12">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Ano</th>
+                            <th>Parcela</th>
+                            <th>Nosso Número</th>
+                            <th>Status Processamento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @Html.Partial("~/Views/Anuidade/AtualizarAnuidadeBaixadaAutomaticaPorRetornoBancario/_ParcelasAnuidadeProfissional.cshtml", Model.AnuidadeProfissionalParcelas)
+                        @Html.Partial("~/Views/Anuidade/AtualizarAnuidadeBaixadaAutomaticaPorRetornoBancario/_ParcelasAnuidadeEmpresa.cshtml", Model.AnuidadeEmpresaParcelas)
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p>
+        <strong>Não existe anuidade a ser atualizada!</strong>
+    </p>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+        function verificarProcessamentoAnuidades() {
+            $("#btnProcessarAnuidade").hide("slow");
+            $(".statusprocessmanetoparcela").removeClass("hide");
+            $.unblockUI();
+            window.naoBloquear = true;
+            var atualizarAnuidadeBaixadaAutomaticaPorRetornoBancarioHub = $.connection.atualizarAnuidadeBaixadaAutomaticaPorRetornoBancarioHub;
+
+            atualizarAnuidadeBaixadaAutomaticaPorRetornoBancarioHub.client.processamentoAnuidadeParcelaProfissional = function (anuidadeProfissionalParcelaID, atualizou, mensagens) {
+                var i = $(".statusprocessmanetoparcelaprofissional" + anuidadeProfissionalParcelaID);
+
+                if (atualizou) {
+                    i.removeClass("fa-spinner fa-pulse");
+                    i.addClass("fa-check-circle");
+                } else {
+                    i.removeClass("fa-spinner fa-pulse");
+                    i.addClass("fa-close");
+                    i.popover({
+                        html: true,
+                        title: "Erro ao atualizar a parcela",
+                        placement: "left",
+                        container: "body",
+                        content: mensagens
+                    });
+                }
+            };
+            atualizarAnuidadeBaixadaAutomaticaPorRetornoBancarioHub.client.processamentoAnuidadeParcelaEmpresa = function (anuidadeEmpresaParcelaID, atualizou, mensagens) {
+                var i = $(".statusprocessmanetoparcelaempresa" + anuidadeEmpresaParcelaID);
+
+                if (atualizou) {
+                    i.removeClass("fa-spinner fa-pulse");
+                    i.addClass("fa-check-circle");
+                } else {
+                    i.removeClass("fa-spinner fa-pulse");
+                    i.addClass("fa-close");
+                    i.popover({
+                        html: true,
+                        title: "Erro ao atualizar a parcela",
+                        placement: "left",
+                        container: "body",
+                        content: mensagens
+                    });
+                }
+            };
+            atualizarAnuidadeBaixadaAutomaticaPorRetornoBancarioHub.client.iniciandoProcessamento = function () {
+                $("#btnProcessarAnuidade").hide("slow");
+                $(".statusprocessmanetoparcela").removeClass("hide");
+            };
+            atualizarAnuidadeBaixadaAutomaticaPorRetornoBancarioHub.client.fimProcessamento = function () {
+                window.naoBloquear = false;
+                //window.location.reload();
+                //$.blockUI();
+            };
+
+            $.connection.hub.start();
+            $.connection.hub.disconnected(function () { setTimeout(function () { $.connection.hub.start(); }, 1000); });
+        }
+        function escreverErros(erros) {
+            var divErros = $("#errosprocessamento");
+            divErros.prepend(erros);
+            divErros.scrollTop = 0;
+        }
+    </script>
+}

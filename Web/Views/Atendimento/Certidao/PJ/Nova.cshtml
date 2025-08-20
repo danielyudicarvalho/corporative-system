@@ -1,0 +1,70 @@
+﻿@model  Application.ViewModel.Atendimento.Certidao.PJ.NovaCertidaoPJViewModel
+<div class="page-header">
+    <h3>Nova Certidão Pessoa Jurídica > Solicitante</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@if (!Model.EhEmpresa)
+{
+    using (Html.BeginFiltro())
+    {
+        using (Ajax.BeginForm("PesquisarSolicitante", "CertidaoPJ", new AjaxOptions
+        {
+            HttpMethod = "Get",
+            InsertionMode = InsertionMode.Replace,
+            LoadingElementId = "progress",
+            UpdateTargetId = "resultadoPesquisa",
+            OnSuccess = "configurar",
+            OnComplete = "finalizarRequisicaoAjax"
+        }))
+        {
+            <div class="row-fluid">
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        @Html.LabelFor(model => model.Cnpj, model => model.Cnpj, new { @for = "CpfCnpj" })
+                        <div class="controls">
+                            <div class="form-group col-md-5" style="padding-left: 0px;">
+                                @Html.TextBoxFor(model => model.Cnpj, new { @class = "form-control" })
+                            </div>
+                            @Html.ValidationMessageFor(model => model.Cnpj, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+            <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+            @Html.ActionLink("Cancelar", "Index", "CertidaoPJ", null, new { @class = "btn btn-default" })
+        }
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+        @if (Model.PessoaID > 0)
+        {
+            Html.RenderPartial("~/Views/Atendimento/Certidao/PJ/_ResultadoSolicitante.cshtml", Model);
+        }
+    </div>
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('#Cnpj').mask("99.999.999/9999-99");
+        });
+        function configurar() {
+
+            if ($("#TipoCertidaoPJValorID").length) {
+                $("#TipoCertidaoPJValorID").select2();
+
+                var $form = $("#frmCadSolicitante");
+                $form.unbind();
+                $form.data("validator", null);
+                $.validator.unobtrusive.parse(document);
+                $form.validate($form.data("unobtrusiveValidation").options);
+            }
+        }
+    </script>
+}

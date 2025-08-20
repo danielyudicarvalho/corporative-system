@@ -1,0 +1,170 @@
+﻿@using Application.ViewModel.Anuidade.Imprimir
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Financeiro;
+@using MVC.Helpers;
+@model Application.ViewModel.Anuidade.Imprimir.ImpressaoAnuidadeViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.EhValido)
+{
+    var mensagem2ªVia = "Caso já tenha efetuado o pagamento deste boleto não prossiga, aguarde a compensação bancaria em até 3 (três) dias úteis. Deseja realmente emitir a 2ª via do boleto com reajuste de INPC?";
+    var numeroParcela = string.Empty;
+
+    if (Model.TemPermissao("GerarBoletoResidual", "Anuidade") && Model.PodeGerarBoletoResidualDeAnuidadeParcelada)
+    {
+        <div class="col-md-2 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    Boleto Residual
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-12">
+
+                            @{
+                                var iconeGerarBoleto = EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone("big") + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone("big");
+                            }
+                            @Ajax.RawAjaxActionLink(iconeGerarBoleto, "GerarBoletoResidual", "Anuidade", new { id = Model.TituloID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divparcelasanuidade", OnFailure = "error" }, new { @class = "btn btn-danger btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Gerar Boleto Residual" })
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+    if (Model.TemPermissao("BoletosEmAberto", "Boleto") && Model.Boletos.Any(b=>b.PermiteImpressao))
+    {
+        <div class="col-md-2 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    Cartão de crédito
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-12">
+
+                            @Html.RawActionLink(numeroParcela + EIcone.GLYPHICON__GLYPHICON_CREDIT_CARD.MontarIcone("big"), "BoletosEmAberto", "Boleto", new { id = Model.PessoaID }, new { @class = "btn btn-info btn-lg btn-block btnTooltip", title = "Pagar com Cartão de Crédito" })
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+    foreach (var parcela in Model.Parcelas.GroupBy(x => x.NumeroParcela).Select(x => x.First()).ToList().OrderBy(o => o.NumeroParcela))
+    {
+        numeroParcela = string.Format("{0}/{1} ", parcela.NumeroParcela, Model.TotalParcelas);
+
+        <div class="col-md-2 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    @string.Format("{0}ª", parcela.NumeroParcela)
+                    @Html.Raw(parcela.EstaPago ? "PAGA" : "EM ABERTO")
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-12">
+
+                            @if (parcela.EstaPago && Model.Boletos.Any(x => x.NumeroParcela == parcela.NumeroParcela) && Model.Boletos.Where(t => t.NumeroParcela == parcela.NumeroParcela).All(x => !x.PermiteImpressao))
+                            {
+                                <button type="button" class="btn btn-default btn-lg btn-block btnTooltip" disabled="disabled" data-toggle="tooltip" data-placement="top" title="@string.Format(" Parcela {0} está paga", numeroParcela)">
+                                    @Html.Raw(numeroParcela + EIcone.GLYPHICON__GLYPHICON_OK.MontarIcone("big"))
+                                </button>
+                            }
+                            else
+                            {
+
+                                if (Model.PermiteGerarBoletoPorGuias && Model.NumeroParcelaParaGeracao == parcela.NumeroParcela)
+                                {
+                                    numeroParcela = string.Format("{0}/{1} ", Model.NumeroParcelaParaGeracao, Model.TotalParcelas);
+                                    var iconeGerarBoleto = numeroParcela + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone("big") + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone("big");
+                                    @Ajax.RawAjaxActionLink(iconeGerarBoleto, "GerarBoletoPorParcela", "Anuidade", new { id = Model.TituloID, numeroParcela = Model.NumeroParcelaParaGeracao }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divparcelasanuidade", OnFailure = "error" }, new { @class = "btn btn-success btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Gerar Boleto" })
+
+                                }
+                                else if (Model.PodeEmitirSegundaViaParcelamento && parcela.NumeroParcela == Model.MenorParcelaSemPagamento)
+                                {
+                                    numeroParcela = string.Format("{0}/{1} ", Model.MenorParcelaSemPagamento, Model.TotalParcelas);
+                                    <button type="button" id="btnEmitirSegundaViaParcelaBoletoAnuidade" class="btn btn-warning btn-lg btn-block btnTooltip" data-toggle="tooltip" data-placement="top" title="@string.Format(" Emitir 2ª Via {0}", numeroParcela)" data-mensagemconfirmacao="@mensagem2ªVia" data-idbtnsubmit="btnSubmitEmitirSegundaViaParcelaBoletoAnuidade">
+                                        @Html.Raw(numeroParcela + EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone("big"))
+                                    </button>
+                                    @Ajax.RawAjaxActionLink(string.Empty, "EmitirSegundaViaParcelaBoletoAnuidade", "Anuidade", new { id = Model.TituloID, numeroParcela = Model.MenorParcelaSemPagamento }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", LoadingElementId = "progress", UpdateTargetId = "divparcelasanuidade", OnSuccess = "aplicarConfiguracaoCss", OnFailure = "error" }, new { @class = "hide", id = "btnSubmitEmitirSegundaViaParcelaBoletoAnuidade" })
+
+                                }
+                                else if (Model.PodeGerar2ViaAnuidadeProporcional)
+                                {
+                                    <button type="button" id="btnEmitirSegundaViaBoletoAnuidade" class="btn btn-warning btn-lg btn-block btnTooltip" data-toggle="tooltip" data-placement="top" title="@string.Format(" Emitir 2ª Via {0}" , numeroParcela)" data-mensagemconfirmacao="Caso já tenha efetuado o pagamento deste boleto não prossiga, aguarde a compensação bancaria em até 3 (três) dias úteis. Deseja realmente emitir a 2ª via do boleto?" data-idbtnsubmit="btnSubmitEmitirSegundaViaBoletoAnuidade">
+                                        @Html.Raw(numeroParcela + EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone("big"))
+                                    </button>
+                                    @Ajax.RawAjaxActionLink(string.Empty, "EmitirSegundaViaBoletoAnuidade", "Anuidade", new { id = Model.TituloID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", LoadingElementId = "progress", UpdateTargetId = "divparcelasanuidade", OnSuccess = "aplicarConfiguracaoCss", OnFailure = "error" }, new { @class = "hide", id = "btnSubmitEmitirSegundaViaBoletoAnuidade" })
+                                }
+                                else if (Model.PermiteAtualizarAnuidade)
+                                {
+                                    <button type="button" id="btnAtualizarAnuidade" class="btn btn-warning btn-lg btn-block btnTooltip" data-toggle="tooltip" data-placement="top" title="@string.Format(" Emitir 2ª Via {0}" , numeroParcela)" data-mensagemconfirmacao="Caso já tenha efetuado o pagamento deste boleto não prossiga, aguarde a compensação bancaria em até 3 (três) dias úteis. Deseja realmente emitir a 2ª via do boleto?" data-idbtnsubmit="btnSubmitAtualizarAnuidade">
+                                        @Html.Raw(numeroParcela + EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone("big"))
+                                    </button>
+                                    @Ajax.RawAjaxActionLink(string.Empty, "AtualizarAnuidade", "Anuidade", new { id = Model.TituloID, pessoaID = Model.PessoaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", LoadingElementId = "progress", UpdateTargetId = "divparcelasanuidade", OnSuccess = "aplicarConfiguracaoCss", OnFailure = "error" }, new { @class = "hide", id = "btnSubmitAtualizarAnuidade" })
+                                }
+                                else if (Model.Boletos.Any(x => x.NumeroParcela == parcela.NumeroParcela))
+                                {
+                                    @montarBoleto(Model.Boletos.Last(x => x.NumeroParcela == parcela.NumeroParcela), numeroParcela, mensagem2ªVia)
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-warning btn-lg btn-block btnTooltip" disabled="disabled" data-toggle="tooltip" data-placement="top" title="@string.Format(" Parcela {0} não gerada", numeroParcela)">
+                                        @Html.Raw(numeroParcela + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone("big"))
+                                    </button>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+}
+
+
+@helper montarBoleto(BoletoImpressaoAnuidadeViewModel boleto, string numeroParcela, string mensagem2ªVia)
+{
+
+
+
+    if (boleto.PodeGerarBoletoResidual)
+    {
+        <button type="button" id="btnEmitirBoletoResidual" class="btn btn-warning btn-lg btn-block btnTooltip" data-toggle="tooltip" data-placement="top" title="@string.Format(" Emitir Boleto Residual {0}" , numeroParcela)" data-mensagemconfirmacao="Deseja emitir o boleto residual?" data-idbtnsubmit="btnSubmitEmitirBoletoResidual">
+            @Html.Raw(numeroParcela + EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone("big"))
+        </button>
+        @Ajax.RawAjaxActionLink(string.Empty, "EmitirBoletoResidual", "Anuidade", new { id = Model.TituloID, boletoID = boleto.BoletoID, pessoaID = boleto.PagadorPessoaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", LoadingElementId = "progress", UpdateTargetId = "divparcelasanuidade", OnSuccess = "aplicarConfiguracaoCss", OnFailure = "error" }, new { @class = "hide", id = "btnSubmitEmitirBoletoResidual" })
+
+    }
+    else if (boleto.PodeCancelarBoletoResidual)
+    {
+        @Ajax.RawAjaxActionLink(numeroParcela + EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone("big"), "EmitirSegundaViaBoletoResidual", "Anuidade", new { id = Model.TituloID, boletoID = boleto.BoletoID, pessoaID = boleto.PagadorPessoaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divparcelasanuidade", OnFailure = "error" }, new { @class = "btn btn-warning btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Emitir 2ª Via Boleto Residual " + numeroParcela })
+    }
+    else if (boleto.PermiteImpressao)
+    {
+        @Ajax.RawAjaxActionLink(numeroParcela + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone("big"), "ImprimirBoleto", "Boleto", new { id = boleto.BoletoID, pessoaID = boleto.PagadorPessoaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-success btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })       
+    }
+    else if (boleto.PodeEmitirSegundaVia && boleto.NumeroParcela == 1 && Model.Boletos.Count == 1)
+    {
+
+        <button type="button" id="btnEmitirSegundaViaBoletoAnuidade" class="btn btn-warning btn-lg btn-block btnTooltip" data-toggle="tooltip" data-placement="top" title="@string.Format(" Emitir 2ª Via {0}" , numeroParcela)" data-mensagemconfirmacao="@mensagem2ªVia" data-idbtnsubmit="btnSubmitEmitirSegundaViaBoletoAnuidade">
+            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone("big"))
+        </button>
+        @Ajax.RawAjaxActionLink(string.Empty, "EmitirSegundaViaBoletoAnuidade", "Anuidade", new { id = Model.TituloID, boletoID = boleto.BoletoID, pessoaID = boleto.PagadorPessoaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", LoadingElementId = "progress", UpdateTargetId = "divparcelasanuidade", OnSuccess = "aplicarConfiguracaoCss", OnFailure = "error" }, new { @class = "hide", id = "btnSubmitEmitirSegundaViaBoletoAnuidade" })
+
+    }
+    else
+    {
+        <button type="button" class="btn btn-warning btn-lg btn-block btnTooltip" disabled="disabled" data-toggle="tooltip" data-placement="top" title="@string.Format(" Parcela {0} não gerada", numeroParcela)">
+            @Html.Raw(numeroParcela + EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone("big"))
+        </button>
+    }
+
+}

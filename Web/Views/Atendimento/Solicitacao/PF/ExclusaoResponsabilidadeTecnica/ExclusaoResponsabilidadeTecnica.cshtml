@@ -1,0 +1,167 @@
+﻿@using Application.ViewModel.Atendimento.Solicitacao.PF;
+@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model Application.ViewModel.Atendimento.Solicitacao.PF.ExclusaoResponsabilidadeTecnicaPFViewModel
+
+<div class="page-header">
+    <h3>Exclusão de Responsabilidade Técnica</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("ExclusaoResponsabilidadeTecnica", "SolicitacaoPF", FormMethod.Post, new { role = "form" }))
+{
+    @Html.HiddenFor(model => model.SolicitacaoID)
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PF/_Solicitante.cshtml", Model)
+        @Html.Action("ExibirGeDocAjudaPorServico", "ProcedimentoOuManual", new { id = Model.ServicoID })
+
+        <div class="row">
+            <div class="form-group col-md-12" style="margin-bottom: 0.5%;">
+                <label class="control-label">Todas</label>
+                <div class="controls">
+                    <input type="checkbox" id="checkboxtodas" />
+                </div>
+            </div>
+            <div class="form-group col-md-12">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Excluir?</th>
+                            <th>ART</th>
+                            <th>Empresa Sistema</th>
+                            <th>Título</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.ResponsabilidadeTecnicas)
+                        {
+                            var indice = Model.ResponsabilidadeTecnicas.FindIndex(i => i.EmpresaPessoaID == item.EmpresaPessoaID);
+                            var _checked = Model.ResponsabilidadeTecnicasExclusao.Any(i => i.EmpresaPessoaID == item.EmpresaPessoaID) ? "checked=checked" : string.Empty;
+                            var idCampoEmpresa = string.Format("ResponsabilidadeTecnicasExclusao[{0}].EmpresaPessoaID", indice);
+                            var idCampoArt = string.Format("ResponsabilidadeTecnicasExclusao[{0}].NumeroArt", indice);
+                            var idDivCampoNumeroArt = string.Format("DivNumeroArt{0}", indice);
+                            var idCampoTituloProfissionalID = string.Format("ResponsabilidadeTecnicasExclusao[{0}].TituloProfissionalID", indice);
+                            var idDivCampoTituloProfissionalID = string.Format("DivTituloProfissionalID{0}", indice);
+                            var style = string.IsNullOrWhiteSpace(_checked) ? "display:none;" : string.Empty;
+                            var numeroArt = string.IsNullOrWhiteSpace(item.NumeroART) ? Model.ResponsabilidadeTecnicasExclusao.Where(e => e.EmpresaPessoaID == item.EmpresaPessoaID).Select(e => e.NumeroART).FirstOrDefault() : item.NumeroART;
+
+                            <tr>
+                                <td width="5%" align="center"><input type="checkbox" data-indice="@indice" name="@idCampoEmpresa" value="@item.EmpresaPessoaID" @_checked class="checkboxempresa" /></td>
+                                <td>
+                                    @if (string.IsNullOrWhiteSpace(item.NumeroART) && !item.ArtID.HasValue)
+                                    {
+                                        var idCampoSpanArt = string.Format("SpanNumeroArt{0}", indice);
+
+                                        <div style="@style" id="@idDivCampoNumeroArt">
+                                            <span id="@idCampoSpanArt">@numeroArt</span>
+                                            <span>&nbsp;</span>
+                                            <button type="button" data-indice="@indice" class="btn btn-info btn-xs btnVincularArt">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone())</button>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        @item.NumeroART
+                                    }
+                                </td>
+                                <td>@string.Format("{0} - {1}", item.EmpresaSistema.CpfCnpj.FormatarCNPJ(), item.EmpresaSistema.Nome)</td>
+                                <td>
+                                    @if (item.ResponsavelTecnicoProcessoPessoaJuridicaID.HasValue && item.ResponsavelTecnicoProcessoPessoaJuridica.TituloProfissionalID.HasValue)
+                                    {
+                                        @item.DescricaoTitulo
+                                        @Html.Hidden(idCampoTituloProfissionalID, item.ResponsavelTecnicoProcessoPessoaJuridica.TituloProfissionalID)
+                                    }
+                                    else
+                                    {
+                                        var valorSelecionado = Model.ResponsabilidadeTecnicasExclusao.Where(e => e.EmpresaPessoaID == item.EmpresaPessoaID).Select(e => e.TituloProfissionalID).FirstOrDefault();
+                                        <div style="@style" id="@idDivCampoTituloProfissionalID">
+                                            @Html.DropDownList(idCampoTituloProfissionalID, new SelectList(item.ProfissionalSistema.TitulosValidos, "TituloProfissionalID", "DescricaoTitulo", valorSelecionado), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                        </div>
+                                    }
+                                </td>
+                                @Html.Hidden(idCampoArt, numeroArt)
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <button type="submit" class="btn btn-primary"> Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Model.ResponsabilidadeTecnicas.Any(r => !r.ArtID.HasValue && string.IsNullOrWhiteSpace(r.NumeroART)))
+{
+    @Html.Partial("~/Views/Atendimento/Solicitacao/PF/ExclusaoResponsabilidadeTecnica/_ModalPesquisaArt.cshtml", new SolicitacaoPFViewModel { SolicitacaoID = Model.SolicitacaoID })
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        let indice;
+
+        (function ($, window, document) {
+            // The DOM is ready!
+            $(function () {
+                $(".checkboxempresa, #checkboxtodas").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+            });
+
+            $(document).on("switchChange.bootstrapSwitch", ".checkboxempresa", function (event, state) {
+                indice = $(this).data("indice");
+                var spanNumeroArt = $("#SpanNumeroArt" + indice);
+                var divCampoNumeroArt = $("#DivNumeroArt" + indice);
+                var campoArt = $("#ResponsabilidadeTecnicasExclusao_" + indice + "__NumeroArt");
+                var divCampoTituloProfissional = $("#DivTituloProfissionalID" + indice);
+                var campoTituloProfissionalID = $("#ResponsabilidadeTecnicasExclusao_" + indice + "__TituloProfissionalID");
+
+                $("#checkboxtodas").bootstrapSwitch("state", $(".checkboxempresa").bootstrapSwitch("state"), true);
+                if (divCampoNumeroArt.length > 0) {
+                    if (state)
+                        divCampoNumeroArt.show("slow");
+                    else {
+                        divCampoNumeroArt.hide("slow");
+                        campoArt.val("");
+                        spanNumeroArt.text("");
+                    }
+                }
+                if (divCampoTituloProfissional.length > 0) {
+                    if (state)
+                        divCampoTituloProfissional.show("slow");
+                    else {
+                        divCampoTituloProfissional.hide("slow");
+                        campoTituloProfissionalID.select2("val", "");
+                    }
+                }
+            });
+            $(document).on("switchChange.bootstrapSwitch", "#checkboxtodas", function (event, state) {
+                $(".checkboxempresa").bootstrapSwitch("state", state, true);
+            });
+            $(document).on("click", ".btnSelecionarArt", function () {
+                var numeroArt = $(this).data("numeroart");
+                var campoArt = $("#ResponsabilidadeTecnicasExclusao_" + indice + "__NumeroArt");
+
+                $("#modalpesquisaart").modal("hide");
+                $("#SpanNumeroArt" + indice).text(numeroArt);
+                campoArt.val(numeroArt);
+            });
+            $(document).on("hide.bs.modal", "#modalpesquisaart", function () {
+                $("#resultadoPesquisaArt").empty();
+                $("#formPesquisaArt").get(0).reset();
+            });
+            $(document).on("click", ".btnVincularArt", function () {
+                indice = $(this).data("indice");
+
+                $("#modalpesquisaart").modal("show");
+                $("#resultadoPesquisaArt").empty();
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

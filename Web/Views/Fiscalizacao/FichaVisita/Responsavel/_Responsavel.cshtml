@@ -1,0 +1,207 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.Entities.Cadastro.PF.Profissional;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.ResponsavelViewModel
+@{
+    var responsavel = Model.Responsaveis.LastOrDefault();
+    var profissional = responsavel != null ? responsavel.Pessoa as ProfissionalSistema : null;
+    var labelSituacaoProfissionalEmpresa = string.Format("Situação d{0}", profissional != null ? "o Profissional" : "a Empresa");
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (responsavel != null)
+{
+    @Html.Hidden("responsavelNome" + responsavel.ResponsavelFichaVisitaID, responsavel.ResponsavelDescricao)
+
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Ajax.RawAjaxActionLink(EIcone.fa__fa_address_book_o.MontarIcone(), "CarregarModalEnderecoResponsavel", "FichaVisita", new { id = responsavel.ResponsavelFichaVisitaID, fichaID = responsavel.FichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "sucessoModalEndereco", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-info", title = "Endereço" })
+
+            @if (responsavel.EhDoSistema)
+            {
+                var toolTipTitle = string.Empty;
+                var controllerVisualizacao = string.Empty;
+
+                if (profissional != null)
+                {
+                    toolTipTitle = "Visualizar Profissional do Sistema";
+                    controllerVisualizacao = "ProfissionalSistema";
+                }
+                else
+                {
+                    toolTipTitle = "Visualizar Empresa do Sistema";
+                    controllerVisualizacao = "EmpresaSistema";
+                }
+
+                <a data-toggle="tooltip" data-placement="top" title="@toolTipTitle" target="_blank" href="@Url.Action("Visualizar", controllerVisualizacao, new { id = responsavel.PessoaID })" class="btn btn-info" type="button">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone())
+                </a>
+            }
+
+            @if (!responsavel.PossuiEnderecoCorrespondencia && responsavel.EhDoSistema)
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ROAD.MontarIcone(), "CarregarModalObservacaoEndereco", "FichaVisita", new { id = responsavel.ResponsavelFichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnSuccess = "carregaModal", OnFailure = "error", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-info", title = "Adicionar/Editar Observação Endereço" })
+            }
+
+            @if (responsavel.FoiAdicionadoComoNovo && !responsavel.EhDoSistema)
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone(), "SalvarResponsavel", "FichaVisita", new { fichaVisitaID = Model.FichaVisitaID, responsavelFichaVisitaID = responsavel.ResponsavelFichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnSuccess = "carregaModal", OnFailure = "error", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-info", title = "Editar Responsável" })
+            }
+
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirResponsavel", "FichaVisita", new { fichaVisitaID = Model.FichaVisitaID, responsavelFichaVisitaID = responsavel.ResponsavelFichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, UpdateTargetId = "conteudo", OnComplete = "onCompleteFinalizarAcao", OnFailure = "error" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-info hide", title = "Excluir Responsável", id = "btnExcluirResponsavelHide" + responsavel.ResponsavelFichaVisitaID })
+
+            <button class="btn btn-info btnExcluirResponsavelConfirm" id="@string.Format("btnExcluirResponsavelConfirm{0}", responsavel.ResponsavelFichaVisitaID)" type="button" title="Excluir Responsável" data-toggle="tooltip">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone())
+            </button>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.Label("Responsável:")
+            <div class="controls">
+                @Html.Raw(string.Format("{0}{1}", string.IsNullOrWhiteSpace(responsavel.CpfCnpj) ? responsavel.Nome : string.Format("{0} - {1}", responsavel.CpfCnpj.FormatarIeCpfCnpj(), responsavel.Nome), responsavel.EhContratante ? " <strong>(CONTRATANTE)</strong>" : string.Empty))
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.Label("Tipo:")
+            <div class="controls">
+                @responsavel.TipoResponsavelValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.Label("E-mail:")
+            <div class="controls">
+                @responsavel.Email
+            </div>
+        </div>
+    </div>
+
+    if (responsavel.ResponsavelEhProfissionalDoSistema)
+    {
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.Label("Título:")
+                <div class="controls">
+                    @if (profissional != null && profissional.TitulosValidos.Any())
+                    {
+                        @Html.Raw(string.Join(string.Empty, profissional.TitulosValidos.Select(t => string.Format("<span class='badge' data-toggle='tooltip' data-lacement='top' title='{1}'>{0}</span>&nbsp;", t.TituloProfissional.Abreviacao, t.DescricaoTitulo))))
+                    }
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Nº Registro:")
+                <div class="controls">
+                    @string.Format("{0}", !responsavel.UFRegistroID.HasValue ? responsavel.NumeroRegistro : string.Format("{0} - {1}", responsavel.NumeroRegistro, responsavel.UFRegistroID.Descricao()))
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Nº Visto:")
+                <div class="controls">
+                    @responsavel.NumeroVisto
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.Label(string.Format("{0}:", labelSituacaoProfissionalEmpresa))
+                <div class="controls">
+                    @responsavel.SituacaoProfissionalEmpresa
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Situação Cadastro:")
+                <div class="controls">
+                    @responsavel.Pessoa.SituacaoValorID.Descricao()
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Possui Endereço Correspondência?")
+                <div class="controls">
+                    @responsavel.PossuiEnderecoCorrespondencia.SimNao()
+                </div>
+            </div>
+
+            @if (!responsavel.PossuiEnderecoCorrespondencia && responsavel.EhDoSistema)
+            {
+                <div class="form-group col-md-4">
+                    @Html.Label("Observação Endereço (Adicionado pelo Fiscal):")
+                    <div class="controls">
+                        @responsavel.ObservacaoEndereco
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.Label("Nº Registro:")
+                <div class="controls">
+                    @string.Format("{0}", !responsavel.UFRegistroID.HasValue ? responsavel.NumeroRegistro : string.Format("{0} - {1}", responsavel.NumeroRegistro, responsavel.UFRegistroID.Descricao()))
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Nº Visto:")
+                <div class="controls">
+                    @responsavel.NumeroVisto
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Situação Cadastro:")
+                <div class="controls">
+                    @string.Format("{0}", responsavel.Pessoa != null ? responsavel.Pessoa.SituacaoValorID.Descricao() : string.Empty)
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.Label("Possui Endereço Correspondência?")
+                <div class="controls">
+                    @responsavel.PossuiEnderecoCorrespondencia.SimNao()
+                </div>
+            </div>
+
+            @if (!responsavel.PossuiEnderecoCorrespondencia && responsavel.EhDoSistema)
+            {
+                <div class="form-group col-md-4">
+                    @Html.Label("Observação Endereço (Adicionado pelo Fiscal):")
+                    <div class="controls">
+                        @responsavel.ObservacaoEndereco
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atividades</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_LIST_ALT.MontarIcone(), "SalvarAtividade", "FichaVisita", new { responsavelFichaVisitaID = responsavel.ResponsavelFichaVisitaID, atividadeResponsavelFichaVisitaID = 0 }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnSuccess = "carregaModal", OnFailure = "error", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-info", title = "Adicionar Atividade" })
+                        </div>
+                        <div class="form-group col-md-12">
+                            @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Responsavel/_Atividades.cshtml", responsavel)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            <strong>Nenhum responsável cadastrado!</strong>
+        </div>
+    </div>
+}

@@ -1,0 +1,38 @@
+﻿@model Domain.Architecture.Notificacao
+@if (Model != null && (Model.Total() > 0 || Model.QuantidadeSolicitacaoConcluidaUsuario > 0))
+{
+    <li class="download">
+        <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+            <span class="label label-danger">@Model.Total()</span>
+            <i class="glyphicon glyphicon-bell"></i><span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+            @if (Model.QuantidadeUsuario > 0)
+            {
+                <li>
+                    <a href="@Url.Action("Index", "Apontamento", new RouteValueDictionary(new { m = "s" }))" title="Minhas Ocorrências">
+                        <i class="glyphicon glyphicon-tasks"></i> Minhas Ocorrências <span class="badge"> @Model.QuantidadeUsuario </span>
+                    </a>
+                </li>
+            }
+
+            @if (Model.QuantidadeSolicitacaoConcluidaUsuario > 0)
+            {
+                <li>
+                    <a href="@Url.Action("Index", "Tarefa", new RouteValueDictionary(new { m = "s" }))" title="Minhas Solicitações Concluídas">
+                        <i class="glyphicon glyphicon-tasks"></i> Minhas Solicitações Concluídas <span class="badge"> @Model.QuantidadeSolicitacaoConcluidaUsuario </span>
+                    </a>
+                </li>
+            }
+
+            @if (Model.QuantidadeArea > 0)
+            {
+                <li>
+                    <a href="@Url.Action("Index", "Apontamento", new RouteValueDictionary(new { m = "n" }))" title="Ocorrências da Área">
+                        <i class="glyphicon glyphicon-tasks"></i> Ocorrências da Área <span class="badge"> @Model.QuantidadeArea </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </li>
+}

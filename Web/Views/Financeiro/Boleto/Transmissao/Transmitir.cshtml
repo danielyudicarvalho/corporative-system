@@ -1,0 +1,118 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Financeiro.Boleto.WbsBancos.TransmissaoBoletoBancoViewModel
+
+<div class="page-header">
+    <h3>Transmitir Boletos para Bancos</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("PesquisarBoletosParaEnvioTransmissao", "Boleto", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarPesquisaBoleto"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.OperacaoTransmissaoBoleto, model => model.OperacaoTransmissaoBoleto, new { @for = "OperacaoTransmissaoBoletoBanco" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.OperacaoTransmissaoBoleto, model => model.OperacaoTransmissaoBoleto, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.OperacaoTransmissaoBoleto, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.EBanco, model => model.EBanco, new { @for = "EBanco" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.EBanco, model => model.EBanco, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.EBanco, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Quantidade, new { @for = "Quantidade" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Quantidade, new { @class = "form-control", min = 1, type = "number" })
+                        @Html.ValidationMessageFor(model => model.Quantidade, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NossoNumero, new { @for = "NossoNumero" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NossoNumero, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NossoNumero, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Valor, new { @for = "Valor" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Valor, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Valor, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicio, new { @for = "DataInicio" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicio, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFinal, new { @for = "DataFinal" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFinal, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar">Pesquisar</button>
+        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+    @Content.Calendario("DataInicio", Url)
+    @Content.Calendario("DataFinal", Url)
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $.validator.methods.number = function (value, element) {
+                return this.optional(element) || !isNaN(Globalize.parseFloat(value));
+            };
+            $.extend(jQuery.validator.methods, {
+                range: function (value, element, param) {
+                    //Use the Globalization plugin to parse the value
+                    var val = $.global.parseFloat(value);
+                    return this.optional(element) || (val >= param[0] && val <= param[1]);
+                }
+            });
+
+            Globalize.culture('pt-BR');
+            $("#Valor").priceFormat({ allowNegative: false, prefix: '', suffix: '', limit: 14, centsLimit: 2, thousandsSeparator: '', centsSeparator: ',' });
+        });
+
+        function finalizarPesquisaBoleto() {
+            $('[data-toggle="tooltip"]').tooltip();
+            finalizarRequisicaoAjax();
+        };
+    </script>
+}

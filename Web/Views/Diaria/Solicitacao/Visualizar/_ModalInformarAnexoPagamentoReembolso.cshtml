@@ -1,0 +1,37 @@
+﻿<div class="modal fade" id="modalInformarAnexoPagamentoReembolso" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Informar Comprovante Pagamento Reembolso Nº <strong id="spanNumeroProtocoloReembolso"></strong></h4>
+            </div>
+            <div class="modal-body">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @Html.Label("Comprovante:", new { @for = "AnexoPagamentoReembolso" })
+                            <div class="controls">
+                                <input type="file" name="AnexoPagamentoReembolso" id="AnexoPagamentoReembolso" accept=".pdf">
+                                @Html.ValidationMessage("AnexoPagamentoReembolso", string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@using (Ajax.BeginForm("InformarAnexoPagamentoReembolsoPelaVisualizacao", "DiariaSolicitacao", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "finalizarFechandoModal('modalInformarAnexoPagamentoReembolso')",
+    UpdateTargetId = "divDadosSolicitacaoDiaria"
+}, new { id = "formModalInformarAnexoPagamentoReembolso" }))
+{
+    @Html.Hidden("Codigo")
+    @Html.Hidden("DiariaReembolsoID")
+}

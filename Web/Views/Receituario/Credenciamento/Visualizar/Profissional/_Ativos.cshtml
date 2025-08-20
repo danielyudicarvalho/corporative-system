@@ -1,0 +1,51 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model List<Application.ViewModel.Receituario.Credencimamento.VisualizarProfissional.VisualizarCredenciamentoProfissionalViewModel>
+<br />
+<div class="row">
+    <div class="form-group col-md-12 table-responsive">
+        @if (Model.Any(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.ATIVO))
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Cpf/Cnpj</th>
+                        <th>Interresado</th>
+                        <th>Data Cadastro</th>
+                        <th>Data Aprovação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var empresa in Model.Where(x => x.SituacaoValorID == ESituacaoReceitaAgroCredenciamentoProfissional.ATIVO).OrderBy(p => p.NomeInteressado))
+                    {
+                    <tr>
+                        <td>@empresa.CnpjInteressado.FormatarIeCpfCnpj()</td>
+                        <td>@empresa.NomeInteressado</td>
+                        <td>@empresa.DataCadastro</td>
+                        <td>@empresa.DataAtivacaoRejeicao</td>
+                        <td class="text-center">
+                            @*@if (profissional.PodeSerDesvinculado)
+            {
+                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "DesvincularProfissional", new {receitaAgroCredenciamentoID = profissional.ReceitaAgroCredenciamentoID, receitaAgroCredenciamentoProfissionalID = profissional.ReceitaAgroCredenciamentoProfissionalID}, new AjaxOptions
+                {
+                    HttpMethod = "POST",
+                    InsertionMode = InsertionMode.Replace,
+                    OnBegin = "iniciarRequisicaoAjax",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    UpdateTargetId = "divprofissionais",
+                    Confirm = string.Format("Tem certeza que deseja desvincular o profissional {0}?", profissional.ProfissionalSistemaNome)
+                })
+            }*@
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p>Não existe solicitação ativa!</p>
+        }
+    </div>
+</div>

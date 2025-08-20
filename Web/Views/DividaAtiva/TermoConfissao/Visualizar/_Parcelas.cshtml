@@ -1,0 +1,197 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaTermoConfissaoViewModel
+<br />
+<div class="">
+    @if(Model.TemPermissao("GerarBoletoUnificado", "DividaAtivaTermoConfissao"))
+    {
+        var iconeSolicitarAssinatura = EIcone.GLYPHICON__GLYPHICON_WRENCH.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_MAGNET.MontarIcone();
+        if (Model.PodeGerarBoletoUnico)
+        {
+            @Html.RawActionLink(iconeSolicitarAssinatura, "GerarBoletoUnificado", "DividaAtivaTermoConfissao", new { id = Model.DividaAtivaTermoConfissaoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Gerar Boleto único" })
+        }
+        else
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Boleto único" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(iconeSolicitarAssinatura)
+            </button>
+        }
+    }
+    @if (Model.ParcelasAtivas.Any(p => p.PodeImprimirBoleto))
+    {
+        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_CREDIT_CARD.MontarIcone(), Model.PermissoesPagina, "BoletosEmAberto", "Boleto", new { id = Model.PessoaInteressadoID }, new { @class = "btn btn-info btnTooltip", title = "Pagar com Cartão de Crédito" })
+    }
+</div>
+<hr />
+@if (Model.BoletoHonorarios != null)
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <table class="table table-bordered table-condensed table-hover table-responsive">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Nosso Número</th>
+                        <th>Pagador</th>
+                        <th>Data Vencimento</th>
+                        <th>Valor(R$)</th>
+                        <th>Situação Boleto</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @if (Model.BoletoHonorarios != null)
+                    {
+                        <tr>
+                            <td>Boleto de Honorário de Sucumbência</td>
+                            <td class="text-center">@Model.BoletoHonorarios.NossoNumero</td>
+                            <td>@Model.BoletoHonorarios.PagadorFormatado</td>
+                            <td class="text-center">@Model.BoletoHonorarios.DataVencimento.ToShortDateString()</td>
+                            <td class="text-right">@Model.BoletoHonorarios.Valor.ToString("C")</td>
+                            <td class="text-center">@Model.BoletoHonorarios.SituacaoValorID.Descricao()</td>
+                            <td class="text-center">
+                                @if (Model.BoletoHonorarios.SituacaoValorID == ESituacaoBoleto.PENDENTE)
+                                {
+                                    if (!Model.BoletoHonorarios.EstaVencido)
+                                    {
+                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoleto", "Boleto", new { id = Model.BoletoHonorarios.BoletoID }, new AjaxOptions
+                                        {
+                                            HttpMethod = "GET",
+                                            InsertionMode = InsertionMode.Replace,
+                                            OnBegin = "iniciarRequisicaoAjax",
+                                            OnComplete = "finalizarRequisicaoAjax",
+                                            UpdateTargetId = "divModal",
+                                            OnFailure = "error",
+                                            OnSuccess = "aplicarConfiguracaoCss"
+                                        }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+@if (Model.ParcelasAtivas.Any())
+{
+    @Html.Action("ApresentarMensagem", "Home")<div class="row">
+        <div class="form-group col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th class="text-center">Número</th>
+                        <th class="text-center">Valor</th>
+                        @if (Model.PossuiDesconto)
+                        {
+                            <th>Valor Desconto</th>
+                            <th>Valor Devido</th>
+                        }
+
+                        <th class="text-center">Valor Pago</th>
+                        <th class="text-center">Data Vencimento</th>
+                        <th class="text-center">Data Pagamento</th>
+                        <th class="text-center">Tipo Baixa</th>
+                        <th class="text-center">Situação</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var parcela in Model.ParcelasAtivas.Where(x => x.SituacaoValorID == ESituacaoDividaAtivaTermoConfissaoParcela.ATIVA).OrderBy(x => x.Numero))
+                    {
+                        <tr>
+                            <td class="text-center">@(Model.ParcelasAtivas.Count(x=>x.SituacaoValorID == ESituacaoDividaAtivaTermoConfissaoParcela.ATIVA) == 1? "À vista" : parcela.Numero.ToString())</td>
+                            <td class="text-right">@parcela.Valor.ToString("C")</td>
+                            @if (Model.PossuiDesconto)
+                            {
+                                <td class="text-right">@((parcela.ValorDesconto ?? 0).ToString("C"))</td>
+                                <td class="text-right">@parcela.ValorAtualizado.ToString("C")</td>
+                            }
+                            <td class="text-right">@string.Format("{0}", !parcela.ValorPago.HasValue ? string.Empty : parcela.ValorPago.Value.ToString("C"))</td>
+                            <td class="text-center">@parcela.DataVencimento.ToShortDateString()</td>
+                            <td class="text-center">@parcela.DataPagamento.DateToStr()</td>
+                            <td>@parcela.SituacaoBaixaValorID.Descricao()</td>
+                            <td>@parcela.SituacaoValorID.Descricao()</td>
+                            <td class="text-center">
+                                @if (Model.SituacaoValorID == ESituacaoDividaAtivaTermoConfissao.ATIVO)
+                                {
+                                    if (parcela.PodeGerarBoleto)
+                                    {
+
+                                        var numeroParcela = string.Format("{0}/{1} ", parcela.Numero, Model.QuantidadeParcela);
+                                        var iconeGerarBoleto = numeroParcela + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone();
+                                        @Ajax.PermissaoAjaxActionLink(iconeGerarBoleto, Model.PermissoesPagina, "GerarBoletoCobranca", "DividaAtivaTermoConfissao", new { id = Model.DividaAtivaTermoConfissaoID, parcela = parcela.Numero }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "parcelas", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Gerar Boleto" })
+
+                                    }
+                                    else if (parcela.PodeGerarBoletoIndependenteDaParcelaAnterior)
+                                    {
+
+                                        var numeroParcela = string.Format("{0}/{1} ", parcela.Numero, Model.QuantidadeParcela);
+                                        var iconeGerarBoleto = numeroParcela + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone();
+                                        @Ajax.PermissaoAjaxActionLink(iconeGerarBoleto, Model.PermissoesPagina, "GerarBoletoCobrancaIndependenteDaParcelaAnterior", "DividaAtivaTermoConfissao", new { id = Model.DividaAtivaTermoConfissaoID, parcela = parcela.Numero }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "parcelas", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Gerar Boleto" })
+
+                                    }
+                                    else if (parcela.PodeImprimirBoleto)
+                                    {
+                                        if (Model.UsuarioEstaLogado)
+                                        {
+                                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoleto", "Boleto", new { id = parcela.BoletoID }, new AjaxOptions
+                                            {
+                                                HttpMethod = "GET",
+                                                InsertionMode = InsertionMode.Replace,
+                                                OnBegin = "iniciarRequisicaoAjax",
+                                                OnComplete = "finalizarRequisicaoAjax",
+                                                UpdateTargetId = "divModal",
+                                                OnFailure = "error",
+                                                OnSuccess = "aplicarConfiguracaoCss"
+                                            }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+                                        }
+                                        else
+                                        {
+                                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoletoModal", "ConsultaPublica", new { id = parcela.BoletoID, nossoNumero = parcela.NossoNumero }, new AjaxOptions
+                                            {
+                                                HttpMethod = "GET",
+                                                InsertionMode = InsertionMode.Replace,
+                                                OnBegin = "iniciarRequisicaoAjax",
+                                                OnComplete = "finalizarRequisicaoAjax",
+                                                UpdateTargetId = "divModal",
+                                                OnFailure = "error",
+                                                OnSuccess = "aplicarConfiguracaoCss"
+                                            }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+                                        }
+                                    }
+                                    else if (Model.TemPermissao("Gerar2ViaBoletoCobranca", "DividaAtivaTermoConfissao") && parcela.ParcelaEstaAtrasada && !parcela.PodeImprimirBoleto)
+                                    {
+                                        <button type="button" class="btn btn-info btnTooltip btnGerar2ViaBoleto" title="Gerar 2ª Via do Boleto" data-numero="@parcela.Numero" data-id="@parcela.DividaAtivaTermoConfissaoID" data-toggle="tooltip" data-placement="top">
+                                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone())
+                                        </button>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th class="text-right">Total</th>
+                        <th class="text-right">@Model.ParcelasAtivas.Sum(p => p.Valor).ToString("C")</th>
+                        @if (Model.PossuiDesconto)
+                        {
+                            <th class="text-right">@Model.ParcelasAtivas.Sum(p => p.ValorDesconto ?? 0).ToString("C")</th>
+                            <th class="text-right">@Model.ParcelasAtivas.Sum(p => p.ValorAtualizado).ToString("C")</th>
+                        }
+                        <th class="text-right">@Model.ParcelasAtivas.Sum(p => p.ValorPago ?? 0).ToString("C")</th>
+                        <th colspan="5"></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Nenhuma parcela cadastrada!</strong></p>
+}

@@ -1,0 +1,42 @@
+﻿@using Domain.Architecture
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers
+@model Application.ViewModel.Administracao.LogSistemaViewModel
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Nível</th>
+                <th>Data-Hora</th>
+                <th>Mensagem</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Logs)
+            {
+                <tr>
+                    <td>@item.LogSistemaID</td>
+                    <td>@item.Nivel</td>
+                    <td>@item.DataHora</td>
+                    <td>@item.Mensagem</td>
+                    <td>@Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.LogSistemaID })</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarLogs", "LogSistema", new { Model.DataHora, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

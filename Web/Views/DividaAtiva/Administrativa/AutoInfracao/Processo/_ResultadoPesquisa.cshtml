@@ -1,0 +1,50 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Processo.AutoInfracao.ProcessoAIParaGeracaoDividaAtivaViewModel
+
+@if (Model.Processos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Autuado</th>
+                <th>Data Atualização</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Processos)
+            {
+                <tr>
+                    <td class="text-center">@item.NumeroProtocoloFormatado</td>
+                    <td>
+                        <ul>
+                            @foreach (var interessado in item.Interessados)
+                            {
+                                <li>@interessado.InteressadoFormatado</li>
+                            }
+                        </ul>
+                    </td>
+                    <td class="text-center">@item.DataAtualizacao</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT, Model.PermissoesPagina, "GerarProcessoDividaAtivaAI", new { id = item.ProcessoAutoInfracaoID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Gerar Processo Dívida Ativa AI" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaProcessosAIAguardandoGeracaoDividaAtivaPaginacao", "DividaAtivaAdministrativa", new { paginaAtual = _, Model.NumeroProtocolo, Model.CpfCnpjAutuado, Model.NomeAutuado, Model.PeriodoInicial, Model.PeriodoFinal }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <div class="panel panel-info">
+        <div class="panel-body">Atenção</div>
+        <div class="panel-footer">Nenhum processo pendente de encaminhamento para a Dívida Ativa!</div>
+    </div>
+}

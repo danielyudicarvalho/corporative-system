@@ -1,0 +1,104 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+@{
+    Layout = null;
+}
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#titulosAtivos" aria-controls="titulosAtivos" role="tab" data-toggle="tab">Ativos</a></li>
+            <li role="presentation"><a href="#titulosFinalizados" aria-controls="titulosFinalizados" role="tab" data-toggle="tab">Finalizados</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="titulosAtivos">
+                <br />
+                @if (Model.Titulos.Any(x => x.SituacaoValorID == ESituacaoProfissionalTitulo.ATIVO))
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Data Colação/Formação</th>
+                                <th>Instituição/Campus</th>
+                                <th>Curso</th>
+                                <th>Atribuição</th>
+                                <th>Restrição</th>
+                                <th>Georreferenciamento</th>
+                                <th>Tipo</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var item in Model.Titulos.Where(x => x.SituacaoValorID == ESituacaoProfissionalTitulo.ATIVO))
+                            {
+                                <tr>
+                                    <td>@item.DescricaoTitulo</td>
+                                    <td class="text-center">@item.DataColacaoConclusaoCurso.ToShortDateString()</td>
+                                    <td>@string.Format("{0}", item.InstituicaoCursoID.HasValue ? string.Format("{0} / {1}", item.InstituicaoCursoInstituicaoCampusInstituicaoRazaoSocial, item.InstituicaoCursoInstituicaoCampusNome) : string.Empty)</td>
+                                    <td>@string.Format("{0}", item.InstituicaoCursoID.HasValue ? item.InstituicaoCursoNome : string.Empty)</td>
+                                    <td>@Html.Raw(item.Atribuicao)</td>
+                                    <td>@Html.Raw(item.Restricao)</td>
+                                    <td class="text-center">@item.PossuiGeorreferenciamento.SimNao()</td>
+                                    <td>@string.Format("{0}", item.DataFim.HasValue ? string.Format("Provisório - Data Final: {0}", item.DataFim.DateToStr()) : "Definitivo")</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p>
+                        <strong>Não existe título cadastrado!</strong>
+                    </p>
+                }
+                </div>
+            <div role="tabpanel" class="tab-pane" id="titulosFinalizados">
+                <br />
+                @if (Model.Titulos.Any(x => x.SituacaoValorID == ESituacaoProfissionalTitulo.FINALIZADO))
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Data Colação/Formação</th>
+                                    <th>Instituição/Campus</th>
+                                    <th>Curso</th>
+                                    <th>Atribuição</th>
+                                    <th>Restrição</th>
+                                    <th>Georreferenciamento</th>
+                                    <th>Tipo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Titulos.Where(x => x.SituacaoValorID == ESituacaoProfissionalTitulo.FINALIZADO))
+                                {
+                                    <tr>
+                                        <td>@item.DescricaoTitulo</td>
+                                        <td class="text-center">@item.DataColacaoConclusaoCurso.ToShortDateString()</td>
+                                        <td>@string.Format("{0}", item.InstituicaoCursoID.HasValue ? string.Format("{0} / {1}", item.InstituicaoCursoInstituicaoCampusInstituicaoRazaoSocial, item.InstituicaoCursoInstituicaoCampusNome) : string.Empty)</td>
+                                        <td>@string.Format("{0}", item.InstituicaoCursoID.HasValue ? item.InstituicaoCursoNome : string.Empty)</td>
+                                        <td>@Html.Raw(item.Atribuicao)</td>
+                                        <td>@Html.Raw(item.Restricao)</td>
+                                        <td class="text-center">@item.PossuiGeorreferenciamento.SimNao()</td>
+                                        <td>@string.Format("{0}", item.DataFim.HasValue ? string.Format("Provisório - Data Final: {0}", item.DataFim.DateToStr()) : "Definitivo")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p>
+                        <strong>Não existe título finalizado!</strong>
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

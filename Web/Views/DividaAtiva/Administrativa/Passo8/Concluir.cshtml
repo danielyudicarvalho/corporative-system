@@ -1,0 +1,44 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+<style>
+    .panel-group {
+         margin-bottom: 0; 
+    }
+</style>
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID, passo = EPassoDividaAtiva.Passo_8________Conclusão })
+        <div class="col-lg-9">
+            @Html.Action("ApresentarMensagem", "Home")
+            @using (Html.BeginForm("Passo8", "DividaAtivaAdministrativa", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.DividaAtivaID)
+
+                <div class="row-fluid">
+                    @Html.Partial("~/Views/DividaAtiva/Administrativa/Passo8/_Passo1.cshtml", Model)
+                    @Html.Partial("~/Views/DividaAtiva/Administrativa/Passo8/_Passo2.cshtml", Model)
+                    @Html.Partial("~/Views/DividaAtiva/Administrativa/Passo8/_Passo3.cshtml", Model)
+                    @Html.Partial("~/Views/DividaAtiva/Administrativa/Passo8/_Passo4.cshtml", Model)
+                    @Html.Partial("~/Views/DividaAtiva/Administrativa/Passo8/_Passo5.cshtml", Model)
+                    @Html.Partial("~/Views/DividaAtiva/Administrativa/Passo8/_Passo6.cshtml", Model)
+                    @Html.Partial("~/Views/DividaAtiva/Administrativa/Passo8/_Passo7.cshtml", Model)
+
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <div class="controls">
+                                @Html.ActionLink("Cancelar", "Index", "DividaAtivaAdministrativa", false, new { @class = "btn btn-default" })
+                                <a href="@Url.Action("Passo7", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID })" class="btn btn-default">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_LEFT.MontarIcone()) Anterior</a>
+                                <button type="submit" class="btn btn-primary">Concluir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,136 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Atendimento.Solicitacao.ConferenciaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@{
+    Layout = null;
+
+    if (Model != null)
+    {
+        var disabledPrimeira = Model.Primeira ? "disabled" : string.Empty;
+        var disabledUltima = Model.Ultima ? "disabled" : string.Empty;
+        var titulo = Model.TipoAnexoValorID.Descricao();
+
+        if (Model.SolicitacaoItem != null)
+        {
+            if (Model.SolicitacaoItem.SolicitacaoItemRegistroID.HasValue)
+            {
+                titulo += string.Format(" - {0}", Model.SolicitacaoItem.SolicitacaoItemRegistro.TituloProfissional.Abreviacao);
+            }
+            else if (Model.SolicitacaoItem.SolicitacaoPessoaJuridicaItemID.HasValue)
+            {
+                titulo += string.Format(" - {0}", Model.SolicitacaoItem.SolicitacaoPessoaJuridicaItem.ResponsavelTecnico.Nome);
+            }
+        }
+
+        var stylereprovar = !Model.Valida && Model.AnexoConferido ? "style=border-color: #d43f3a;background-color: #d9534f;color: white;" : string.Empty;
+        var styleatestar = Model.Valida && Model.AnexoConferido ? "style=border-color: #398439;background-color: #449d44;color: white;" : string.Empty;
+
+        <style>
+            .pager {
+                margin: 0;
+            }
+
+                .pager .previous > a, .pager .previous > span {
+                    float: none;
+                }
+
+                .pager .next > a, .pager .next > span {
+                    float: none;
+                }
+
+                .pager li > a, .pager li > span, .bootstrap-switch, .btn-sm, .btn-group-sm > .btn {
+                    border-radius: 8px;
+                }
+
+            .thumbnail {
+                margin-top: 2%;
+            }
+
+            embed {
+                margin-top: 2%;
+            }
+        </style>
+        @Html.Hidden("SolicitacaoItemID", Model.SolicitacaoItemID)
+        <nav class="navtnimg">
+            <ul class="pager">
+                <li class="previous @disabledPrimeira">
+                    <a data-toggle="tooltip" data-placement="top" title="Anterior" class="btn btn-sm">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_LEFT.MontarIcone())
+                    </a>
+                </li>
+                <li>
+                    @if (!Model.SumarioAnexo.EhPdf)
+                    {
+                        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_DOWNLOAD.MontarIcone(), "DownloadArquivo", "Anexo", new { arquivoID = Model.SumarioAnexo.ArquivoID }, new { data_toggle = "tooltip", data_placement = "top", title = "Download", @class = "btn btn-sm", target = "_blank" })<text></text>
+                    }
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = Model.SumarioAnexo.ArquivoID }, new AjaxOptions
+               {
+                   HttpMethod = "GET",
+                   InsertionMode = InsertionMode.Replace,
+                   OnBegin = "iniciarRequisicaoAjax",
+                   OnComplete = "finalizarRequisicaoAjax",
+                   UpdateTargetId = "modal"
+               }, new { @class = "btn btn-sm", title = "Visualizar", data_toggle = "tooltip", data_placement = "top" })
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_REMOVE.MontarIcone(), "CarregarModalConferenciaAnexo", "Solicitacao",
+                        new { Reapresentar = true, Valida = false, Model.SolicitacaoItemID, Model.Observacao }, new AjaxOptions
+                        {
+                            HttpMethod = "GET",
+                            InsertionMode = InsertionMode.Replace,
+                            OnBegin = "iniciarRequisicaoAjax",
+                            OnComplete = "finalizarRequisicaoAjax",
+                            UpdateTargetId = "modalbodysalvarconferencia",
+                            Confirm = string.Format("Deseja realmente recusar o anexo {0}?", titulo)
+                        }, new { data_toggle = "tooltip", data_placement = "top", title = "Reprovar", @class = "btn btn-sm", style = stylereprovar })
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_OK.MontarIcone(), "CarregarModalConferenciaAnexo", "Solicitacao",
+                        new { Valida = true, Model.SolicitacaoItemID, Model.Observacao }, new AjaxOptions
+                        {
+                            HttpMethod = "GET",
+                            InsertionMode = InsertionMode.Replace,
+                            OnBegin = "iniciarRequisicaoAjax",
+                            OnComplete = "finalizarRequisicaoAjax",
+                            UpdateTargetId = "modalbodysalvarconferencia"
+                        }, new { data_toggle = "tooltip", data_placement = "top", title = "Atestar", @class = "btn btn-sm", style = styleatestar })
+                </li>
+                <li class="next @disabledUltima">
+                    <a data-toggle="tooltip" data-placement="top" title="Próximo" class="btn btn-sm">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        if (Model.SumarioAnexo.EhPdf)
+        {
+            <embed src="@Url.Action("PdfPorArquivoID", "Anexo", new {arquivoID = Model.SumarioAnexo.ArquivoID})" width="100%" height="500" type="application/pdf" />
+        }
+        else
+        {
+            <div class="thumbnail">
+                <img data-zoom="1" data-id="@Model.SolicitacaoItemID" class="img-responsive center-block img-rounded imagemanexo" src="@Url.Action("DownloadArquivo", "Anexo", new {arquivoID = Model.SumarioAnexo.ArquivoID})">
+            </div>
+        }
+
+        <script>
+            $("#numeroAnexo").html("Anexo " + @Model.NumeroAnexo + " de " + @Model.QtdAnexos + " - @titulo");
+            $("#SolicitacaoItemID").val(@Model.SolicitacaoItemID);
+            $("#btnProximo").prop("disabled", !@Model.Ultima.ToString().ToLower());
+            $("[data-toggle='tooltip']").tooltip();
+            aplicarCSSModal();
+        </script>
+    }
+    else
+    {
+        <span class="label label-default span12">Não existe nenhum anexo!</span>
+        <script>
+            $("#numeroAnexo").html("");
+            $("#SolicitacaoItemID").val("");
+            $("#btnProximo").prop("disabled", false);
+            $("[data-toggle='tooltip']").tooltip();
+            aplicarCSSModal();
+        </script>
+    }
+}
+

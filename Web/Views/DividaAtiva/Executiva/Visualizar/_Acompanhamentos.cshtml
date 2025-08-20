@@ -1,0 +1,87 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Executiva.Visualizar.VisualizarDividaAtivaCobrancaExecucaoFiscalViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_TEXT_COLOR.MontarIcone(), Model.PermissoesPagina, "Acompanhamento", "DividaAtivaExecutiva", new { id = Model.DividaAtivaCobrancaExecucaoFiscalID }, new { @class = "btn btn-info", title = "Novo Acompanhamento", data_toggle = "tooltip", data_placement = "top" })
+    </div>
+</div>
+
+@if (Model.Acompanhamentos.Any())
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Situação</th>
+                        <th>Usuário</th>
+                        <th>Data</th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var acompanhamento in Model.Acompanhamentos.OrderByDescending(x => x.DataCadastro))
+                    {
+                        <tr>
+                            <td>@acompanhamento.TipoAcompanhamentoValorID.Descricao()</td>
+                            <td>@acompanhamento.SituacaoValorID.Descricao()</td>
+                            <td>@acompanhamento.UsuarioCadastro</td>
+                            <td class="text-center">@acompanhamento.DataCadastro</td>
+                            <td width="40%">
+                                @using (Html.BeginFiltro("Detalhar", "primary", false, false))
+                                {
+                                    <div class="row">
+                                        @foreach (var item in acompanhamento.Itens)
+                                        {
+                                            <div class="col-md-4 form-group">
+                                                @Html.Label(string.Format("{0}", item.OterValorLabel()))
+                                                <div class="controls">
+                                                    @item.OterValor()
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    if (acompanhamento.SituacaoValorID == ESituacaoExecucaoFiscalAcompanhamento.CANCELADA)
+                                    {
+                                        <div class="row">
+                                            <div class="col-md-4 form-group">
+                                                @Html.Label("Resp. Cancelamento:")
+                                                <div class="controls">
+                                                    @acompanhamento.UsuarioAtualizacao
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 form-group">
+                                                @Html.Label("Data Cancelamento:")
+                                                <div class="controls">
+                                                    @acompanhamento.DataAtualizacao
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (acompanhamento.SituacaoValorID == ESituacaoExecucaoFiscalAcompanhamento.ATIVO && Model.TemPermissao("CancelarAcompanhamento"))
+                                {
+                                    <button type="button" class="btn btn-default cancelarAcompanhamento" data-toggle="tooltip" data-placement="top" data-execucao-id="@acompanhamento.DividaAtivaCobrancaExecucaoFiscalID" data-acompanhamento-id="@acompanhamento.DividaAtivaExecucaoFiscalAcompanhamentoID" title="Cancelar Acompanhamento"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone()) </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum acompanhamento cadastrado!</strong></p>
+}

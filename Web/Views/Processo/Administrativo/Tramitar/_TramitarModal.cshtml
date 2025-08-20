@@ -1,0 +1,57 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.Administrativo.TramitarProcessoAdmViewModel
+
+<div id="tramitar-modal" class="modal fade">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Tramitar Processo Administrativo</h4>
+            </div>
+            @using (Ajax.BeginForm("Tramitar", null, "ProcessoAdministrativo", new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", OnSuccess = "finalizarTramite", UpdateTargetId = "dvResultado" }, new { id = "frmTramitar" }))
+            {
+                @Html.HiddenFor(x => x.ProcessoAdministrativoID)
+
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @Html.LabelFor(model => model.AreaOrigemID, model => model.AreaOrigemID)
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.AreaOrigemID, new SelectList(Model.Areas, "AreaID", "DescricaoComSigla", Model.AreaOrigemID), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.AreaOrigemID, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            @Html.LabelFor(model => model.DesejaAcompanharOProcesso, model => model.DesejaAcompanharOProcesso)
+                            <div class="controls">
+                                @Html.CheckBoxFor(model => model.DesejaAcompanharOProcesso, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.DesejaAcompanharOProcesso, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <div id="dvEnviarEmail" class="form-group hidden">
+                                @Html.LabelFor(model => model.EnviarEmail, model => model.EnviarEmail)
+                                <div class="controls">
+                                    @Html.CheckBoxFor(model => model.EnviarEmail, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.EnviarEmail, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <div id="dvUsuarios"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

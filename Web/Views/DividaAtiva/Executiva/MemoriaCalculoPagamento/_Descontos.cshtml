@@ -1,0 +1,50 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Executiva.MemoriaCalculoPagamento.GerarMemoriaCalculoPagamentoDividaAtivaExecutivaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Descontos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Motivo</th>
+                <th>Justificativa</th>
+                <th>Valor</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var desconto in Model.Descontos)
+            {
+                var indice = Model.Descontos.FindIndex(c => c.Codigo == desconto.Codigo);
+
+                <tr>
+                    <td>@desconto.DescricaoMotivo</td>
+                    <td>@desconto.Justificativa</td>
+                    <td class="text-right">@string.Format("{0:C}", desconto.ValorDesconto ?? 0)</td>
+                    <td class="text-center">
+                        @Html.HiddenFor(x => x.Descontos[indice].Codigo)
+                        @Html.HiddenFor(x => x.Descontos[indice].ValorDesconto)
+                        @Html.HiddenFor(x => x.Descontos[indice].DescricaoMotivo)
+                        @Html.HiddenFor(x => x.Descontos[indice].ProcessoMotivoID)
+                        @Html.HiddenFor(x => x.Descontos[indice].Justificativa)
+
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverDescontoGerarMemoriaCalculoPagamento", "DividaAtivaExecutiva", new { codigo = desconto.Codigo }, new AjaxOptions { Confirm = "Deseja remover o desconto?", UpdateTargetId = "divListaDescontos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Remover", data_toggle = "tooltip", data_placement = "top" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2">Total</th>
+                <th class="text-right">
+                    @Model.Descontos.Sum(d => d.ValorDesconto ?? 0).ToString("C")
+                    @Html.Hidden("hdValorTotalDesconto", Model.Descontos.Sum(d => d.ValorDesconto ?? 0))
+                </th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+}

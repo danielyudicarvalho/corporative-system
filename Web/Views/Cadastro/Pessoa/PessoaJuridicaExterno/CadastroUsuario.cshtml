@@ -1,0 +1,78 @@
+﻿@model Application.ViewModel.Cadastro.Pessoa.CadastroUsuarioViewModel
+
+@{
+    ViewBag.Title = "Pessoa Jurídica";
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+}
+<link href="~/Content/css/select2.min.css" rel="stylesheet" />
+<link href="~/Content/select2-bootstrap.css" rel="stylesheet" />
+@Html.AntiForgeryToken()
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Pessoa Jurídica - Cadastro Usuário do Sistema  (Passo 3/3)</h3>
+    </div>
+</div>
+@using (Html.BeginForm("CadastroUsuario", "PessoaJuridicaExterno"))
+{
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.Action("ApresentarMensagem", "Home")
+
+    <h4>
+        O cadastro está quase completo! Cadastre agora o usuário que será responsável pela conta da Pessoa Jurídica no CREA/MS!
+    </h4>
+    <br />
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.DescricaoEmpresa, x => x.DescricaoEmpresa)
+                    <div class="controls">
+                        @Model.DescricaoEmpresa
+                        @Html.HiddenFor(x => x.DescricaoEmpresa)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-2">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.Cpf, x => x.Cpf, htmlAttributes: new { @class = "label-form" })
+                    <div class="controls">
+                        @Html.TextBoxFor(x => x.Cpf, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.Cpf, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid" id="divUsuarioInfo">
+        @Html.Partial("~/Views/Cadastro/Pessoa/PessoaJuridicaExterno/_CadastroUsuarioInfo.cshtml", Model)
+    </div>
+    <br />
+    <button type="submit" class="btn btn-primary">Finalizar Cadastro</button>
+    @Html.ActionLink("Voltar", "InserirPasso2", "PessoaJuridicaExterno", null, new { @class = "btn btn-default" })
+    @Html.ActionLink("Cancelar", "Registro", "PessoaJuridicaExterno", null, new { @class = "btn btn-default" })
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#Cpf").mask("999.999.999-99");
+            $("#Cpf").val('');
+        });
+
+        $('#Cpf').on("change", "", function () {
+            var selected = $(this).val();
+            if (verificaValor(selected))
+                $("#divUsuarioInfo").load('@Url.Action("ConsultarUsuario", "PessoaJuridicaExterno")', { cpf: selected }, function () { });
+            else
+                $("#divUsuarioInfo").empty();
+        });
+    </script>
+}

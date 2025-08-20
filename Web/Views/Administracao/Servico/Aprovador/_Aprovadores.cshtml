@@ -1,0 +1,43 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Administracao.Servico.InserirServicoAprovadorViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Aprovadores.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Área</th>
+                <th>Cargo</th>
+                <th>Ordem</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Aprovadores.Where(x=>x.SituacaoValorID == ESituacaoServicoAprovador.ATIVO).OrderBy(x =>  x.Ordem))
+            {
+                <tr>
+                    <td>@item.Area</td>
+                    <td>@item.Cargo</td>
+                    <td>@item.Ordem</td>
+                    <td>@item.SituacaoValorID.ToString().FormatarNomeEnum()</td>
+                    <td>
+                        @if (item.SituacaoValorID != ESituacaoServicoAprovador.CANCELADO)
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), "CancelarAprovador", "Servico", new { id = item.ServicoID, item.ServicoAprovadorID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvResultado", Confirm = "Deseja cancelar " + item.Area + " - " + item.Cargo + "?" }, new { @class = "btn btn-default" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+}
+else
+{
+    <p>
+        <strong>Nenhum aprovador cadastrado!</strong>
+    </p>
+}

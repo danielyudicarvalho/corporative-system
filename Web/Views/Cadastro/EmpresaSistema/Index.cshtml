@@ -1,0 +1,115 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.EmpresaSistema.PesquisaEmpresaSistemaViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Empresa do Sistema </h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("PesquisaEmpresa", "EmpresaSistema", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "Get",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, new { @for = "CpfCnpj" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control", maxlength = 18 })
+                            @Html.ValidationMessageFor(model => model.CpfCnpj)
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Nome, model => model.Nome, new { @for = "Nome" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.Nome, new { @class = "form-control", maxlength = 200 })
+                            @Html.ValidationMessageFor(model => model.Nome)
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.SituacaoEmpresaSistemaValorID, model => model.SituacaoEmpresaSistemaValorID, new { @for = "SituacaoValorID" })
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(model => model.SituacaoEmpresaSistemaValorID, model => model.SituacaoEmpresaSistemaValorID, "SELECIONE", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.SituacaoEmpresaSistemaValorID)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.NumeroRegistro, model => model.NumeroRegistro, new { @for = "NumeroRegistro" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.NumeroRegistro, new { @class = "form-control", maxlength = 20 })
+                            @Html.ValidationMessageFor(model => model.NumeroRegistro)
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.RazaoSocial, model => model.RazaoSocial, new { @for = "RazaoSocial" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.RazaoSocial, new { @class = "form-control", maxlength = 100 })
+                            @Html.ValidationMessageFor(model => model.RazaoSocial)
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.TipoEmpresaValorID, model => model.TipoEmpresaValorID, new { @for = "TipoEmpresaValorID" })
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(model => model.TipoEmpresaValorID, model => model.TipoEmpresaValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(x => x.TipoEmpresaValorID, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.TipoEmpresaSistemaValorID, model => model.TipoEmpresaSistemaValorID, new { @for = "TipoEmpresaSistemaValorID" })
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(model => model.TipoEmpresaSistemaValorID, model => model.TipoEmpresaSistemaValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.TipoEmpresaSistemaValorID)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar">Pesquisar</button>
+        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+    }
+}
+<div class="form-group">
+    @Html.PermissaoActionLink("Nova", Model.PermissoesPagina, EOperacao.INCLUIR, null, new { @class = "btn btn-info" })
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            $('#CpfCnpj').mask("99.999.999/9999-99");
+        });
+
+    </script>
+}

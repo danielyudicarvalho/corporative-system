@@ -1,0 +1,43 @@
+﻿@model Application.ViewModel.Cadastro.Judicial.OrgaoJulgadorViewModel
+
+<div id="orgao-modal" class="modal fade">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Novo Foro</h4>
+            </div>
+            @using (Ajax.BeginForm("InserirOrgaoJulgador", "DividaAtivaExecutiva",null, new AjaxOptions
+            {
+                InsertionMode = InsertionMode.InsertAfter,
+                HttpMethod = "POST",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnFailure = "error",
+                OnSuccess = "finalizarCadastroOrgaoJulgador",
+                UpdateTargetId = "dvOrgao"
+            }, new { id = "frmOrgao" }))
+            {
+             
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.Descricao, model => model.Descricao)
+                                    <div class="controls">
+                                        @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Cadastrar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

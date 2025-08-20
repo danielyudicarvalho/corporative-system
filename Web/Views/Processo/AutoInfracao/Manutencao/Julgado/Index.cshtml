@@ -1,0 +1,137 @@
+﻿@using System.Web.Mvc.Html;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Processo.AutoInfracao.Manutencao.Julgado.ConsultaProcessoAutoInfracaoJulgadoViewModel
+
+<div class="page-header">
+    <h3>Gestão de Processos de Auto de Infração Julgados</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaProcessoJulgadoPaginacao", "ProcessoAutoInfracao", new { PaginaAtual = 1 }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "finalizarRequisicaoAjax", OnSuccess = "inicializarComponentes" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NivelInstancia, new { @for = "NivelAcessoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.NivelInstancia, model => model.NivelInstancia, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NivelInstancia, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ProcessoInstanciaID, new { @for = "ProcessoInstanciaID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ProcessoInstanciaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                        @Html.ValidationMessageFor(model => model.ProcessoInstanciaID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoPenalidadeValorID, new { @for = "SituacaoPenalidadeValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoPenalidadeValorID, model => model.SituacaoPenalidadeValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoPenalidadeValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ProcessoMotivoID, new { @for = "ProcessoMotivoID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ProcessoMotivoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                        @Html.ValidationMessageFor(model => model.ProcessoMotivoID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.Label("Período da Decisão:")
+                    <div class="controls">
+                        <div class="col-md-5" style="padding-left: 0">
+                            @Html.TextBoxFor(model => model.DataInicial, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataInicial, string.Empty, new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-2">
+                            <span>até</span>
+                        </div>
+                        <div class="col-md-5">
+                            @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataFinal, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-8 form-group">
+                    @Html.LabelFor(model => model.IrregularidadeFiscalizadaID, new { @for = "IrregularidadeFiscalizadaID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.IrregularidadeFiscalizadaID, Model.Irregularidades, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.IrregularidadeFiscalizadaID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicial", Url)
+    @Content.CalendarioComLimiteDataFinal("DataFinal", DateTime.Today, Url)
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $(document).on("change", "#NivelInstancia", function () {
+                var select = $("#ProcessoInstanciaID");
+                select.empty();
+                select.select2("val", "");
+
+                if (verificaValor(this.value)) {
+                    $.get(window.contentRoot + "ProcessoAutoInfracao/ObterTodasInstanciasAtivasPorNivelSelect2", { nivelInstancia: this.value }).success(function (data) {
+                        select.select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                        select.prop("disabled", false);
+                    });
+                }
+                else
+                    select.prop("disabled", true);
+            });
+            $(document).on("change", "#SituacaoPenalidadeValorID, #ProcessoInstanciaID", function () {
+                var select = $("#ProcessoMotivoID");
+                select.empty();
+                select.select2("val", "");
+
+                if (verificaValor($("#SituacaoPenalidadeValorID").select2("val")) && Number($("#SituacaoPenalidadeValorID").select2("val")) === 734) {
+                    $.get(window.contentRoot + "ProcessoAutoInfracao/ObterTodosOsMotivosPorSituacaoNulidadeJulgamentoSelect2", { processoInstanciaID: $("#ProcessoInstanciaID").select2("val") }).success(function (data) {
+                        select.select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                        select.prop("disabled", false);
+                    });
+                }
+                else
+                    select.prop("disabled", true);
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

@@ -1,0 +1,117 @@
+﻿@using MVC.Helpers;
+@model Application.ViewModel.Processo.AutoInfracao.Visualizar.VisualizarProcessoAutoInfracaoViewModel
+@{
+    Layout = null;
+    var icone = string.Empty;
+}
+<style>
+    .panel-group {
+        margin-bottom: 2px;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+@Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+@Html.HiddenFor(model => model.CpfCnpjAutuado)
+
+<div class="row">
+    @if (Model.AutoInfracaoID.HasValue)
+    {
+        icone = "<span class=\"glyphicon glyphicon-print big\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-file\" aria-hidden=\"true\">";
+        <div class="col-md-3 form-group">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    @Ajax.RawAjaxActionLink(icone, "ImprimirPorResponsavel", "FichaVisita", new { id = Model.AutoInfracao.IrregularidadeAtividadeResponsavelFichaVisita.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.FichaVisitaID, cpfCnpj = Model.CpfCnpjAutuado }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvResultado", OnFailure = "error" }, new { @class = "btn btn-info btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Ficha de Visita" })
+                </div>
+                <div class="panel-heading">Imprimir Ficha de Visita</div>
+            </div>
+        </div>
+
+        if (Model.AutoInfracao.AutoJaFoiAssinado)
+        {
+            icone = "<span class=\"glyphicon glyphicon-print big\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-font\" aria-hidden=\"true\">";
+            <div class="col-md-3 form-group">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        @Ajax.RawAjaxActionLink(icone, "ImprimirAutoAssinado", "AutoInfracao", new { id = Model.AutoInfracao.Numero }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvResultado", OnFailure = "error" }, new { @class = "btn btn-info btn-lg btn-block", title = "Imprimir Auto de Infração", data_toggle = "tooltip", data_placement = "top" })
+                    </div>
+                    <div class="panel-heading">Imprimir Auto de Infração</div>
+                </div>
+            </div>
+        }
+    }
+
+    <div class="col-md-3 form-group">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                @Ajax.RawAjaxActionLink("<span class=\"glyphicon glyphicon-print big\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-file\" aria-hidden=\"true\">", "GerarPdfProcessoAdministrativoPorInteressado", "ConsultaPublica", new { processoAdministrativoID = Model.ProcessoAdministrativoID, numeroProtocolo = Model.ProcessoAdministrativo.NumeroProtocoloFormatado, cpfCnpj = Model.CpfCnpjAutuado }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvResultado", OnFailure = "error" }, new { @class = "btn btn-info btn-lg btn-block", title = "Imprimir Processo de Auto de Infração", data_toggle = "tooltip", data_placement = "top" })
+            </div>
+            <div class="panel-heading">Imprimir Processo AI</div>
+        </div>
+    </div>
+
+    @if (Model.PodeApresentarRecurso)
+    {
+        icone = "<span class=\"glyphicon glyphicon-copy big\" aria-hidden=\"true\">";
+
+        if (Model.UsuarioEstaLogado)
+        {
+            if (Model.TemPermissao("ApresentarRecurso"))
+            {
+                <div class="col-md-3 form-group">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            @Html.RawActionLink(icone, "ApresentarRecurso", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID, Model.ProcessoAdministrativo.NumeroProtocolo, CpfCnpj = Model.CpfCnpjAutuado }, new { @class = "btn btn-info btn-lg btn-block", title = "Apresentar Recurso", data_toggle = "tooltip", data_placement = "top" })
+                        </div>
+                        <div class="panel-heading">Apresentar Recurso</div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-md-3 form-group">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        @Html.RawActionLink(icone, "ApresentarRecursoExterno", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID, Model.ProcessoAdministrativo.NumeroProtocolo, CpfCnpj = Model.CpfCnpjAutuado }, new { @class = "btn btn-info btn-lg btn-block", title = "Apresentar Recurso", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                    </div>
+                    <div class="panel-heading">Apresentar Recurso</div>
+                </div>
+            </div>
+        }
+    }
+
+    <div class="col-md-3 form-group">
+        @if (Model.PodeImprimirBoletoGerado)
+        {
+            var ultimoJulgamento = Model.JulgamentosAtivos.Last();
+            icone = "<span class=\"glyphicon glyphicon-print big\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-barcode\" aria-hidden=\"true\">";
+
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    @Ajax.RawAjaxActionLink(icone, "ImprimirBoletoModal", "ConsultaPublica", new { id = ultimoJulgamento.BoletoID, nossoNumero = ultimoJulgamento.NossoNumeroBoleto }, new AjaxOptions
+                    {
+                        HttpMethod = "GET",
+                        InsertionMode = InsertionMode.Replace,
+                        OnBegin = "iniciarRequisicaoAjax",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        UpdateTargetId = "dvResultado"
+                    }, new { @class = "btn btn-info btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+                </div>
+                <div class="panel-heading">Imprimir Boleto</div>
+            </div>
+        }
+        else
+        {
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <button class="btn btn-default btn-block btn-lg" disabled="disabled">
+                        <span class="glyphicon glyphicon-barcode big" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <div class="panel-heading">Boleto vencido ou não gerado! Procure o CREA-MS para mais informações.</div>
+            </div>
+        }
+    </div>
+</div>
+@Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/_VisualizarDetalhado.cshtml", Model)

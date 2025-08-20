@@ -1,0 +1,63 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Pauta.Visualizar.VisualizarReuniaoPautaViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.TemPermissao("IniciarReuniao", "ReuniaoPauta"))
+        {
+            var iconeIniciarReuniao = EIcone.GLYPHICON__GLYPHICON_FACETIME_VIDEO.MontarIcone();
+
+            if (Model.PodeIniciarReuniao)
+            {
+                @Html.RawActionLink(iconeIniciarReuniao, "IniciarReuniao", "ReuniaoPauta", new { id = Model.ReuniaoPautaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Iniciar Reunião" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Iniciar Reunião" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeIniciarReuniao)
+                </button>
+            }
+        }
+    </div>
+    <div class="col-md-12 form-group table-responsive">
+        @if (Model.Reunioes.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Situação</th>
+                        <th>Data Cadastro</th>
+                        <th>Usuário Cadastro</th>
+                        <th>Data Atualização</th>
+                        <th>Usuário Atualização</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var reuniao in Model.Reunioes.OrderByDescending(c => c.DataCadastro))
+                    {
+                        <tr>
+                            <td>@reuniao.SituacaoValorID.Descricao()</td>
+                            <td class="text-center">@reuniao.DataCadastro</td>
+                            <td>@reuniao.UsuarioCadastro</td>
+                            <td class="text-center">@reuniao.DataAtualizacao</td>
+                            <td>@reuniao.UsuarioAtualizacao</td>
+                            <td class="text-center">
+                                @if (Model.TemPermissao("Visualizar", "Reuniao"))
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "Reuniao", new { id = reuniao.Codigo }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Reunião" })
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <strong>Nenhuma reunião iniciada!</strong>
+        }
+    </div>
+</div>

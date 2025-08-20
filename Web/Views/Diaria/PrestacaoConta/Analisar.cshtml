@@ -1,0 +1,174 @@
+﻿@using Application.ViewModel.Diaria.Solicitacao.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.PrestacaoConta.AnalisarPrestacaoContaDiariaViewModel
+
+<style>
+    .btn-xs, .btn-group-xs > .btn {
+        padding: 0.5px 2px !important;
+        font-size: 8px !important;
+    }
+</style>
+<div class="page-header">
+    <h3>Analisar Prestação de Contas da Solicitação Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Analisar", "DiariaPrestacaoConta", FormMethod.Post, new { id = "formAnalisarPrestacaoConta" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Codigo)
+    @Html.HiddenFor(model => model.DiariaSolicitacaoID)
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Prestação de Contas", "primary", false, false))
+            {
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @Html.LabelFor(model => model.Beneficiario)
+                        <div class="controls">
+                            @Model.Beneficiario
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Protocolo:")
+                        <div class="controls">
+                            @Model.PrestacaoContaValida.NumeroProtocoloFormatado
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Responsável:")
+                        <div class="controls">
+                            @Model.PrestacaoContaValida.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Data da Prestação:")
+                        <div class="controls">
+                            @Model.PrestacaoContaValida.DataCadastro
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @Html.Label("Relatório de Prestação:")
+                        <div class="controls">
+                            @Model.PrestacaoContaValida.RelatorioPrestacao
+                        </div>
+                    </div>
+                    <div class="col-md-12 form-group">
+                        <div class="panel panel-primary">
+                            <div class="panel-heading">
+                                <h3 class="panel-title">Itens</h3>
+                            </div>
+                            <div class="panel-body">
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Meio de Transporte</th>
+                                            <th>Placa</th>
+                                            <th>Modelo</th>
+                                            <th>Marca</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.PrestacaoContaValida.Itens)
+                                        {
+                                            <tr>
+                                                <td>@item.MeioTransporteValorID.Descricao()</td>
+                                                <td class="text-center">@item.Placa</td>
+                                                <td class="text-center">@item.Modelo</td>
+                                                <td class="text-center">@item.Marca</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.PrestacaoContaValida.AnexoRelatorioPrestacao != null)
+                    {
+                        <div class="col-md-12 form-group">
+                            @Html.Partial("~/Views/Cadastro/Componentes/Anexo/Visualizar/_Anexos.cshtml", Model.PrestacaoContaValida.AnexoRelatorioPrestacao)
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.PossuiComprovanteDevolucaoValor, model => model.PossuiComprovanteDevolucaoValor, new { @for = "PossuiComprovanteDevolucaoValor" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.PossuiComprovanteDevolucaoValor, model => model.PossuiComprovanteDevolucaoValor, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.PossuiComprovanteDevolucaoValor, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row" id="divMotivosRejeicao" @Model.StyleDivMotivoRejeicao>
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.MotivosID, model => model.MotivosID, new { @for = "MotivosID" })
+            <div class="controls">
+                @foreach (var motivo in Model.Motivos)
+                {
+                    var checado = string.Empty;
+                    var active = string.Empty;
+                    if (Model.MotivosID.Any(motivoID => motivoID.ToString() == motivo.Value))
+                    {
+                        checado = "checked";
+                        active = "active";
+                    }
+
+                    <div class="col-md-4 form-group">
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-default btn-xs @active">
+                                <input type="checkbox" name="MotivosID" value="@motivo.Value" @checado>
+                                <span class="glyphicon glyphicon-ok"></span>
+                            </label>&nbsp;@motivo.Text
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Justificativa" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = 10 })
+                @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Observacao, model => model.Observacao, new { @for = "Observacao" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Observacao, new { @class = "form-control", rows = 10 })
+                @Html.ValidationMessageFor(model => model.Observacao, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.RawActionLink("Cancelar", "Visualizar", "DiariaSolicitacao", new { id = Model.Codigo, urlRetorno = string.Empty, abaAtiva = EAbaPainelVisualizacaoDiaria.Prestação_de_Contas }, new { @class = "btn btn-default" })
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Diaria/PrestacaoConta/Analisar.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+}

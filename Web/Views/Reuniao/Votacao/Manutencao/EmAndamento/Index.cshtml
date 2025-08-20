@@ -1,0 +1,62 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Reuniao.Votacao.Manutencao.ReuniaoEmAndamentoViewModel
+<div class="page-header">
+    <h3>Reunião em andamento</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+
+<div class="row">
+    <div class="col-md-12">
+
+        @if (Model.Reunioes.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Finalidade</th>
+                        <th>Dt Início</th>
+                        <th>Número</th>
+                        <th>Exercício</th>
+                        <th>Situação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var reuniao in Model.Reunioes)
+                    {
+                        <tr>
+                            <td>@reuniao.FinalidadeValorID.Descricao() @reuniao.Area</td>
+                            <td class="text-center">@reuniao.DataHoraInicio.DateTimeToStr()</td>
+                            <td class="text-center">@reuniao.Numero</td>
+                            <td class="text-center">@reuniao.Exercicio</td>
+                            <td>@reuniao.SituacaoValorID.Descricao()</td>
+                            <td class="text-center">
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN, Model.PermissoesPagina, "Visualizar", "Reuniao", new { id = reuniao.Codigo }, new { @class = "btn btn-default", title = "Visualizar" })
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <strong> Não existe reunião em andamento!</strong>
+            <br />
+        }
+
+        <div class="form-group">
+            <div class="btn-toolbar">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+

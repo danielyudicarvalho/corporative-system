@@ -1,0 +1,26 @@
+﻿@model  Application.ViewModel.Anuidade.Cobranca.Gerar.Individual.GerarCobrancaIndividualAnuidadeViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (Model.ProfissionalSistema != null || Model.EmpresaSistema != null)
+{
+    using (Ajax.BeginForm("GerarIndividual", "AnuidadeCobranca", null, new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", UpdateTargetId = "resultadoPesquisa" }, new { id = "formGerarCobrancaIndividual" }))
+    {
+        @Html.HiddenFor(model => model.CpfCnpj)
+
+        <div class="row">
+            @if (Model.ProfissionalSistema != null)
+            {
+                @Html.Partial("~/Views/Anuidade/Cobranca/GerarIndividual/_Profissional.cshtml", Model.ProfissionalSistema)
+            }
+            else
+            {
+                @Html.Partial("~/Views/Anuidade/Cobranca/GerarIndividual/_Empresa.cshtml", Model.EmpresaSistema)
+            }
+
+            <div class="col-md-12 form-group">
+                <button class="btn btn-primary" type="button" id="btnGerarCobrancaIndividual">Gerar</button>
+            </div>
+        </div>
+    }
+}

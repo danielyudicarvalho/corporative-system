@@ -1,0 +1,20 @@
+﻿@model List<Application.ViewModel.Cadastro.Pessoa.Fisica.AniversarianteViewModel>
+
+@foreach (var pessoa in Model)
+{
+    var foto = pessoa.AvatarArquivoID.HasValue ? Url.Action("Imagem", "Anexo", new { id = pessoa.AvatarArquivoID }) : Url.Content("~/Content/images/default_profile.png");
+
+    <div class="media">
+        <div class="media-left">
+            <img src="@foto" alt="foto" width="32" class="img-circle">
+        </div>
+        <div class="media-body">
+            @pessoa.Nome.ToUpper()
+        </div>
+        <div class="media-right">
+            <span class="badge">
+                @string.Format("{0}", pessoa.DataNascimento.HasValue ? pessoa.DataNascimento.Value.Day.ToString() : string.Empty)
+            </span>
+        </div>
+    </div>
+}

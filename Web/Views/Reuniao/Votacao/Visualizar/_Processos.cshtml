@@ -1,0 +1,138 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Votacao.Visualizar.CarregarProcessosReuniaoItemViewModel
+
+@if (Model != null && Model.Filhos.Any())
+{
+    foreach (var processo in Model.Filhos.OrderBy(l => l.Ordem))
+    {
+        var resumo = WebUtility.HtmlDecode(processo.Resumo).RemoveTagHtml();
+        var divCollapseID = string.Format("collapse{0}", processo.ReuniaoItemID);
+
+        <li data-ordem="@processo.Ordem" class="itemvotacao-li">
+            @if (processo.PossuiProcessosAutoInfracaoOuAtendimentoVinculados)
+            {
+                <i class="@EIcone.GLYPHICON__GLYPHICON_CHEVRON_RIGHT.ToString().ToLower().Replace("__", " ").Replace("_", "-")" data-toggle="collapse" href="#@divCollapseID"></i>
+            }
+            else if (processo.Filhos.Any())
+            {
+                <i class="@EIcone.GLYPHICON__GLYPHICON_CHEVRON_RIGHT.ToString().ToLower().Replace("__", " ").Replace("_", "-") rotacionar-90" data-toggle="collapse" href="#@divCollapseID"></i>
+            }
+            else
+            {
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_MINUS.MontarIcone())
+            }
+
+            <span class="label label-@processo.ObterCorLiOuTrDeAcordoComSituacao()">
+                <strong>@processo.OrdemCompleta</strong> - @processo.NumeroProtocoloFormatado
+            </span>
+            - @Html.Raw(resumo) @Html.Raw(string.Format("{0}", processo.SituacaoValorID == ESituacaoReuniaoItem.PEDIDO_VISTAS ? string.Format(" - Pedido de vistas para <strong>{0}</strong> - <strong>{1}</strong>", processo.NomeParticipantePedidoVistas, processo.CargoParticipantePedidoVistas) : string.Empty))
+
+            <button type="button" class="btn btn-default btn-xs btnResumo" data-toggle="tooltip" data-placement="top" title="Ampliar Resumo" data-resumo="@processo.Resumo">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_INFO_SIGN.MontarIcone())</button>
+
+            @if (processo.ProcessoAtendimentoID.HasValue)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "Processo", new { id = processo.ProcessoAtendimentoID }, new { @class = "btn btn-default btn-xs", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Atendimento", target = "_blank" })
+            }
+            else if (processo.ProcessoAutoInfracaoID.HasValue)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAutoInfracao", new { id = processo.ProcessoAutoInfracaoID }, new { @class = "btn btn-default btn-xs", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Auto Infração", target = "_blank" })
+            }
+            else if (processo.ProcessoAdministrativoID.HasValue || processo.DocumentoProcessoAdministrativoID.HasValue)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = processo.ProcessoAdministrativoID ?? processo.DocumentoProcessoAdministrativoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Administrativo", target = "_blank" })
+            }
+
+            @if (processo.DocumentoArquivoID.HasValue)
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = processo.DocumentoArquivoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar documento" })
+            }
+
+            @if (Model.SituacaoValorID == ESituacaoReuniao.EM_ANDAMENTO && Model.ExibirAcoes)
+            {
+                if (processo.SituacaoValorID == ESituacaoReuniaoItem.ATIVO)
+                {
+                    if (!processo.Filhos.Any() && !processo.PossuiProcessosAutoInfracaoOuAtendimentoVinculados)
+                    {
+                        if (Model.TemPermissao("PedidoVistas", "Reuniao"))
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_OK_SIGN.MontarIcone(), "CarregarModalPedirVistas", "Reuniao", new { codigo = Model.Codigo, reuniaoItemID = processo.ReuniaoItemID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "modalBodyPedirVistas", OnSuccess = "exibirModalPedirVistas", OnFailure = "error" }, new { @class = "btn btn-default btn-xs btnTooltip", @data_toggle = "tooltip", @data_placement = "top", @title = "Pedir Vistas" })
+                        }
+
+                        if (Model.TemPermissao("RemoverIncluirItemSubitem", "Reuniao"))
+                        {
+                            var btnSubmitRemover = string.Format("btnSubmitRemoverSubitem_{0}", processo.ReuniaoItemID);
+
+                            <button type="button" class="btn btn-default btn-xs btnTooltip btnRemoverOuReativarItemOuSubItem" data-toggle="tooltip" data-placement="top" title="Remover Subitem" data-mensagemconfirmacao="@string.Format("Deseja realmente remover o subitem <b>{0} - {1}</b>?", processo.OrdemCompleta, resumo)" data-idbtnsubmit="@btnSubmitRemover">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REMOVE_SIGN.MontarIcone())
+                            </button>
+
+                            @Ajax.RawAjaxActionLink(string.Empty, "RemoverItemOuSubitem", "Reuniao", new { codigo = Model.Codigo, reuniaoItemID = processo.ReuniaoItemID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "itens", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "hide", id = btnSubmitRemover })
+                        }
+                    }
+
+                    if (Model.TemPermissao("EditarItem", "Reuniao"))
+                    {
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), "CarregarModalEditarItemSubitem", "Reuniao", new { id = Model.Codigo, reuniaoItemID = processo.ReuniaoItemID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "modalBodyEditarItemSubitem", OnSuccess = "onSuccessCarregarModalEditarItemSubitem" }, new { @class = "btn btn-default btn-xs btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Editar Subitem" })
+                        <text></text>
+                    }
+
+                    if (Model.TemPermissao("ReordenarItemOuSubitem", "Reuniao") && Model.Filhos.Count > 1)
+                    {
+                        if (processo.Ordem == Model.Filhos.Min(x => x.Ordem))
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHEVRON_DOWN.MontarIcone(), "MoverItemOuSubitemParaBaixo", "Reuniao", new { codigo = Model.Codigo, reuniaoItemID = processo.ReuniaoItemID }, new AjaxOptions { UpdateTargetId = "itens", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes" }, new { @class = "btn btn-default btn-xs", title = "Mover para baixo", data_toggle = "tooltip", data_placement = "top" })
+                        }
+                        else if (processo.Ordem == Model.Filhos.Max(x => x.Ordem))
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHEVRON_UP.MontarIcone(), "MoverItemOuSubitemParaCima", "Reuniao", new { codigo = Model.Codigo, reuniaoItemID = processo.ReuniaoItemID }, new AjaxOptions { UpdateTargetId = "itens", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes" }, new { @class = "btn btn-default btn-xs", title = "Mover para cima", data_toggle = "tooltip", data_placement = "top" })
+                        }
+                        else
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHEVRON_UP.MontarIcone(), "MoverItemOuSubitemParaCima", "Reuniao", new { codigo = Model.Codigo, reuniaoItemID = processo.ReuniaoItemID }, new AjaxOptions { UpdateTargetId = "itens", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes" }, new { @class = "btn btn-default btn-xs", title = "Mover para cima", data_toggle = "tooltip", data_placement = "top" })
+                            <text></text>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHEVRON_DOWN.MontarIcone(), "MoverItemOuSubitemParaBaixo", "Reuniao", new { codigo = Model.Codigo, reuniaoItemID = processo.ReuniaoItemID }, new AjaxOptions { UpdateTargetId = "itens", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes" }, new { @class = "btn btn-default btn-xs", title = "Mover para baixo", data_toggle = "tooltip", data_placement = "top" })
+                        }
+                    }
+                }
+                else if (processo.SituacaoValorID == ESituacaoReuniaoItem.PEDIDO_VISTAS && Model.TemPermissao("PedidoVistas", "Reuniao"))
+                {
+                    var btnSubmitRemoverPedidoVistas = string.Format("btnSubmitRemoverPedidoVistas_{0}", processo.ReuniaoItemID);
+
+                    <button type="button" class="btn btn-default btn-xs btnTooltip btnRemoverPedidoVistas" data-toggle="tooltip" data-placement="top" title="Remover Pedido Vistas" data-mensagemconfirmacao="@string.Format("Deseja realmente remover o pedido de vistas do subitem <b>{0} - {1}</b>?", processo.OrdemCompleta, resumo)" data-idbtnsubmit="@btnSubmitRemoverPedidoVistas">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_REMOVE_SIGN.MontarIcone())
+                    </button>
+
+                    @Ajax.RawAjaxActionLink(string.Empty, "RemoverPedidoVistas", "Reuniao", new { codigo = Model.Codigo, reuniaoItemID = processo.ReuniaoItemID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "itens", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "hide", id = btnSubmitRemoverPedidoVistas })
+                }
+                else if (processo.SituacaoValorID == ESituacaoReuniaoItem.EXCLUÍDO && Model.TemPermissao("RemoverIncluirItemSubitem", "Reuniao"))
+                {
+                    var btnSubmitReativar = string.Format("btnSubmitReativarSubitem_{0}", processo.ReuniaoItemID);
+
+                    <button type="button" class="btn btn-default btn-xs btnTooltip btnRemoverOuReativarItemOuSubItem" data-toggle="tooltip" data-placement="top" title="Reativar Subitem" data-mensagemconfirmacao="@string.Format("Deseja realmente reativar o subitem <b>{0} - {1}</b>?", processo.OrdemCompleta, resumo)" data-idbtnsubmit="@btnSubmitReativar">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_OK_SIGN.MontarIcone())
+                    </button>
+
+                    @Ajax.RawAjaxActionLink(string.Empty, "ReativarItemOuSubitem", "Reuniao", new { codigo = Model.Codigo, reuniaoItemID = processo.ReuniaoItemID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "itens", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "hide", id = btnSubmitReativar })
+                }
+            }
+
+            @if (processo.Filhos.Any())
+            {
+                processo.ExibirAcoes = Model.ExibirAcoes;
+                processo.PermissoesPagina = Model.PermissoesPagina;
+                @Html.Partial("~/Views/Reuniao/Votacao/Visualizar/_Subitem.cshtml", processo)
+            }
+
+            <div id="@divCollapseID" class="collapse divProcessosItemOuSubitem" style="padding-left: 0.5%;">
+                <div style="overflow-y: scroll; max-height: 300px;" data-reuniaoitempaiid="@processo.ReuniaoItemID"></div>
+            </div>
+        </li>
+    }
+
+    if (Model.MaiorOrdem == Model.Filhos.Max(x => x.Ordem))
+    {
+        @Html.Hidden(string.Format("CarregouTodosOsProcessoDoItem{0}", Model.ReuniaoItemPaiID), true)
+    }
+}

@@ -1,0 +1,35 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Cadastro.Pessoa.Juridica.Visualizar.VisualizarPessoaJuridicaViewModel
+@{
+    Layout = null;
+}
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.AtividadesEconomicas.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Atividade Econômica</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var atividadeEconomica in Model.AtividadesEconomicas)
+                    {
+                        <tr>
+                            <td>@atividadeEconomica.TipoAtividadeEconomicaValorID.Descricao()</td>
+                            <td>@atividadeEconomica.CnaeNome</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p><strong>Nenhuma atividade econômica cadastrada!</strong></p>
+        }
+    </div>
+</div>

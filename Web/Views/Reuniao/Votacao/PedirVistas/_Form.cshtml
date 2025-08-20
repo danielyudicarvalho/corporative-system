@@ -1,0 +1,24 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model Application.ViewModel.Reuniao.Votacao.PedirVistasReuniaoViewModel
+
+@Html.AntiForgeryToken()
+@Html.HiddenFor(x => x.Codigo)
+@Html.HiddenFor(x => x.ReuniaoItemID)
+@Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.LabelFor(model => model.Resumo)
+        <div class="controls">
+            @Html.Raw(Model.Resumo)
+        </div>
+    </div>
+    <div class="col-md-12 form-group">
+        @Html.LabelFor(model => model.ReuniaoParticipanteCodigo, model => model.ReuniaoParticipanteCodigo, new { @for = "ReuniaoParticipanteCodigo" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.ReuniaoParticipanteCodigo, Model.Participantes, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.ReuniaoParticipanteCodigo, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>

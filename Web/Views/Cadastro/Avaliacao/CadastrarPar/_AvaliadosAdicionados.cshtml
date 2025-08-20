@@ -1,0 +1,46 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers
+@model  List<Domain.Logic.Entities.Cadastro.Avaliacao.AvaliacaoPessoa>
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Any())
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>CPF</th>
+                            <th>Nome</th>
+                            <th>E-mail</th>
+                            <th>Cargo</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var avaliado in Model.OrderBy(u => u.Avaliado.Nome))
+                        {
+                            string id_tr = string.Format("tr_id_avaliado_{0}", avaliado.Avaliado.PessoaID);
+
+                            <tr id="@id_tr">
+                                <td class="text-center" width="10%">@avaliado.Avaliado.CpfCnpj.FormatarCPF()</td>
+                                <td>@avaliado.Avaliado.Nome</td>
+                                <td>@avaliado.Avaliado.Email</td>
+                                <td>@string.Join(" - ", avaliado.Avaliado.PessoasAreasValidas.OrderBy(a => a.Cargo.Nome).Select(a => a.Cargo.Nome).Distinct())</td>
+                                <td class="text-center" width="8%">
+                                    @Html.Hidden("PessoaAvaliadoID", avaliado.Avaliado.PessoaID)
+                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirAvaliadorModal", "Avaliacao", new { id = avaliado.Avaliado.PessoaID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "divAvaliadosAdicionados", OnComplete = "finalizarRequisicaoAjax", OnSuccess = "aplicarCSSModal", Confirm = string.Format("Deseja realmente remover o avalido {0} ?", avaliado.Avaliado.Nome) }, new { @class = "btn btn-default btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Remover Avaliado" })
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

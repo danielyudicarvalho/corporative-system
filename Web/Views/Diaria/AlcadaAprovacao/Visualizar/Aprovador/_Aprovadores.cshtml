@@ -1,0 +1,83 @@
+﻿@model  Application.ViewModel.Diaria.AlcadaAprovacao.Visualizar.VisualizarDiariaAlcadaAprovacaoViewModel
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist" id="tabAprovadores">
+            <li role="presentation" class="active"><a href="#aprovadoresativos" aria-controls="aprovadoresativos" role="tab" data-toggle="tab">Ativo</a></li>
+            <li role="presentation"><a href="#aprovadorescancelados" aria-controls="aprovadorescancelados" role="tab" data-toggle="tab">Cancelado</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="aprovadoresativos">
+                <br />
+                @if (Model.AprovadoresAtivos.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Ordem</th>
+                                    <th>Área</th>
+                                    <th>Cargo</th>
+                                    <th>Data Cadastro</th>
+                                    <th>Usuário Cadastro</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var aprovador in Model.AprovadoresAtivos.OrderBy(a => a.Ordem))
+                                {
+                                    <tr>
+                                        <td class="text-center">@aprovador.Ordem</td>
+                                        <td>@aprovador.Area</td>
+                                        <td>@aprovador.Cargo</td>
+                                        <td class="text-center">@aprovador.DataCadastro</td>
+                                        <td>@aprovador.UsuarioCadastro</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Não existe aprovador ativo!</strong></p>
+                }
+            </div>
+            <div role="tabpanel" class="tab-pane" id="aprovadorescancelados">
+                <br />
+                @if (Model.AprovadoresCancelados.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Ordem</th>
+                                    <th>Área</th>
+                                    <th>Cargo</th>
+                                    <th>Data Atualização</th>
+                                    <th>Usuário Atualização</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var aprovador in Model.AprovadoresCancelados.OrderBy(a => a.Ordem))
+                                {
+                                    <tr>
+                                        <td class="text-center">@aprovador.Ordem</td>
+                                        <td>@aprovador.Area</td>
+                                        <td>@aprovador.Cargo</td>
+                                        <td class="text-center">@aprovador.DataAtualizacao</td>
+                                        <td>@aprovador.UsuarioAtualizacao</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Não existe aprovador cancelado!</strong></p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

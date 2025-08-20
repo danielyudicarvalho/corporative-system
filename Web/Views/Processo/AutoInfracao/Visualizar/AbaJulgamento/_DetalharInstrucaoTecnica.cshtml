@@ -1,0 +1,94 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Processo.AutoInfracao
+@using MVC.Helpers
+@model VisualizarProcessoAIJulgamentoViewModel
+
+@if (Model.InstrucaoTecnica != null && Model.InstrucaoTecnica.SituacaoValorID == ESituacaoProcessoAIJulgamentoInstrucaoTecnica.FINALIZADA && Model.UsuarioLogado != null && Model.UsuarioLogado.EhFuncionarioDoCrea)
+{
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Instrução Técnica", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Analista:")
+                            <div class="controls">
+                                @Model.InstrucaoTecnica.AnalistaTecnico
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Data de Cadastro:")
+                            <div class="controls">
+                                @Model.InstrucaoTecnica.DataCadastro
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Data de Conclusão:")
+                            <div class="controls">
+                                @Model.InstrucaoTecnica.DataConclusao
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Situação:")
+                            <div class="controls">
+                                @Model.InstrucaoTecnica.SituacaoPenalidadeValorID.Descricao()
+                            </div>
+                        </div>
+
+                        @if (Model.InstrucaoTecnica.ProcessoAdmDocumentoID.HasValue)
+                        {
+                            <div class="col-md-4 form-group">
+                                @Html.Label("Documento:")
+                                <div class="controls">
+                                    <button type="button" class="btn btn-info visualizarInstrucaoTecnica" data-toggle="tooltip" data-placement="top" data-titulo="@Model.InstrucaoTecnica.TituloDocumento" data-texto="@Model.InstrucaoTecnica.TextoDocumento" title="Visualizar Instrução Técnica">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone())</button>
+                                    @Ajax.RawAjaxActionLink(EIcone.fa__fa_file_pdf_o.MontarIcone(), "GerarPDF", "ProcessoAdministrativo", new { Model.ProcessoAdministrativoID, DocumentosSelecionados = Model.InstrucaoTecnica.ProcessoAdmDocumentoID }, new AjaxOptions { HttpMethod = "POST", UpdateTargetId = "dvResultado", OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error" }, new { @class = "btn btn-info", title = "Gerar PDF Instrução Técnica", data_toggle = "tooltip", data_placement = "top" })
+                                </div>
+                            </div>
+                        }
+
+                        @if (!new[] { ESituacaoPenalidadeComSituacaoRelato.DILIGÊNCIA, ESituacaoPenalidadeComSituacaoRelato.DECLARAR___SE_IMPEDIDO }.Contains(Model.InstrucaoTecnica.SituacaoPenalidadeValorID ?? 0))
+                        {
+                            if (!string.IsNullOrWhiteSpace(Model.InstrucaoTecnica.MotivoPenalidade))
+                            {
+                                <div class="col-md-8 form-group">
+                                    @Html.Label("Motivo:")
+                                    <div class="controls">
+                                        @Html.Raw(Model.InstrucaoTecnica.MotivoPenalidade)
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="col-md-12 form-group">
+                                @Html.Label("Fundamentação Técnica:")
+                                <div class="controls">
+                                    @Html.Raw(Model.InstrucaoTecnica.Fundamentacao)
+                                </div>
+                            </div>
+                            <div class="col-md-12 form-group">
+                                @Html.Label("Conclusão e Sugestão de Voto:")
+                                <div class="controls">
+                                    @Html.Raw(Model.InstrucaoTecnica.SugestaoVoto)
+                                </div>
+                            </div>
+                        }
+
+                        @if (new[] { ESituacaoPenalidadeComSituacaoRelato.DILIGÊNCIA, ESituacaoPenalidadeComSituacaoRelato.DECLARAR___SE_IMPEDIDO }.Contains(Model.InstrucaoTecnica.SituacaoPenalidadeValorID ?? 0))
+                        {
+                            <div class="col-md-12 form-group">
+                                @Html.Label("Justificativa:")
+                                <div class="controls">
+                                    @Html.Raw(Model.InstrucaoTecnica.JustificativaPenalidade)
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

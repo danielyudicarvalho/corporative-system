@@ -1,0 +1,72 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao.Visualizar;
+@using Commons.Util;
+@model VisualizarProcessoAutoInfracaoViewModel
+
+@if (Model.AbaAtual == EAbaVisualizarProcessoAutoInfracao.Controle_de_Assinatura)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+<br />
+@if (Model.Documentos.Any())
+{
+    <div class="row">
+        <div class="col-lg-12 table-responsive">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Documento</th>
+                        <th>Assinador</th>
+                        <th>Data Assinatura</th>
+                        <th>Tipo</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var documento in Model.Documentos)
+                    {
+                        foreach (var assinatura in documento.Assinaturas.OrderByDescending(x => x.ProcessoAdmControleAssinaturaID))
+                        {
+                            <tr>
+                                <td>@documento.Titulo</td>
+                                <td>
+                                    @assinatura.NomeUsuarioAssinador
+                                    @if (!string.IsNullOrEmpty(assinatura.TextoAssinatura))
+                                    {
+                                        @Html.Raw("(" + assinatura.TextoAssinatura + ")")
+                                    }
+                                </td>
+                                <td class="text-center">@assinatura.DataAssinatura</td>
+                                <td>@assinatura.TipoAssinaturaValorID.Descricao()</td>
+                                <td class="text-center">
+                                    <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacoesDocumentoControleAssinatura{0}", documento.ProcessoAdmDocumentoID)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trInformacoesDocumentoControleAssinatura{0}", documento.ProcessoAdmDocumentoID)">
+                                        <i class="glyphicon glyphicon-th-list"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="collapse collapsedexpara" id="@string.Format("trInformacoesDocumentoControleAssinatura{0}", documento.ProcessoAdmDocumentoID)">
+                                <td colspan="5">
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Solicitante</th>
+                                                <th>Data Solicitação</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>@assinatura.NomeUsuarioCadastro</td>
+                                                <td class="text-center">@assinatura.DataCadastro</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+            <hr />
+        </div>
+    </div>
+}

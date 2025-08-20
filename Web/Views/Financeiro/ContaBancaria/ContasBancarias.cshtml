@@ -1,0 +1,104 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Application.ViewModel.Financeiro.ContaBancaria;
+@using Application.ViewModel.Financeiro.Pix;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@model ConsultaContaBancariaViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Contas Bancárias/Chaves Pix</h3>
+    </div>
+</div>
+
+@Html.HiddenFor(model => model.PessoaID)
+@Html.HiddenFor(model => model.CpfCnpj)
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Pessoa</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.CpfCnpj)
+                                <div class="controls">
+                                    @Model.CpfCnpj.FormatarIeCpfCnpj()
+                                </div>
+                            </div>
+                            <div class="col-md-8 form-group">
+                                @Html.LabelFor(model => model.Nome)
+                                <div class="controls">
+                                    @Model.Nome
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Contas</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <button data-toggle="modal" data-target="#modalContaBancaria" class="btn btn-info btnTooltip" type="button" title="Adicionar Conta Bancária" data-placement="top">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone()) Conta Bancária
+                                </button>
+                            </div>
+                            <div class="col-md-12 form-group" id="divContasBancarias">
+                                @Html.Partial("~/Views/Financeiro/ContaBancaria/_Contas.cshtml", Model)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Chaves Pix</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <button data-toggle="modal" data-target="#modalChavePix" class="btn btn-info btnTooltip" type="button" title="Adicionar Chave Pix" data-placement="top">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone()) Chave Pix
+                                </button>
+                            </div>
+                            <div class="col-md-12 form-group" id="divChavesPix">
+                                @Html.Partial("~/Views/Financeiro/ContaBancaria/_Chaves.cshtml", Model)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="controls">
+                @Html.BotaoVoltar()
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("~/Views/Financeiro/ContaBancaria/_ContaBancariaModal.cshtml", new NovaContaBancariaViewModel { PessoaID = Model.PessoaID })
+@Html.Partial("~/Views/Financeiro/ContaBancaria/_ChavePixModal.cshtml", new NovaChavePixViewModel { PessoaID = Model.PessoaID, TipoPessoa = Model.CpfCnpj.ValidarCPF() ? ETipoPessoa.FÍSICA : ETipoPessoa.JURÍDICA })
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Financeiro/ContaBancaria/ContaBancaria.js"));
+}

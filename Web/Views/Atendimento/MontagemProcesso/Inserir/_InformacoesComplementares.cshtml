@@ -1,0 +1,17 @@
+﻿@using Domain.Logic.ConstantTypes.Cadastro;
+@model Application.ViewModel.Atendimento.MontagemProcesso.MontagemProcessoViewModel
+
+@Html.HiddenFor(x => x.ProcessoID)
+@Html.HiddenFor(x => x.AbaAtual)
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (Model.Solicitacao.Servico.TipoPessoaValorID == ETipoPessoa.FÍSICA)
+{
+    @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_InformacoesComplementaresPF.cshtml", Model)
+}
+else
+{
+    <div id="informacoescomplementarespj">
+        @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_InformacoesComplementaresPJ.cshtml", Model)
+    </div>
+}

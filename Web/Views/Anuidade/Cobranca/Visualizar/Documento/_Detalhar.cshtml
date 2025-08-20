@@ -1,0 +1,49 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Anuidade.Cobranca.Visualizar.VisualizarAnuidadeCobrancaDocumentoViewModel
+@{
+    Layout = null;
+}
+
+<div class="row">
+
+    @if (!string.IsNullOrWhiteSpace(Model.NumeroProtocoloFormatado))
+    {
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.NumeroProtocoloFormatado)
+            <div class="controls">
+                @Model.NumeroProtocoloFormatado
+            </div>
+        </div>
+    }
+
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.TipoAssinaturaDocumentoValorID)
+        <div class="controls">
+            @Model.TipoAssinaturaDocumentoValorID.Descricao()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.NomeUsuarioAssinatura)
+        <div class="controls">
+            @Model.NomeUsuarioAssinatura
+        </div>
+    </div>
+
+    @if (Model.DataAssinatura.HasValue)
+    {
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.DataAssinatura)
+            <div class="controls">
+                @Model.DataAssinatura.DateToStr()
+            </div>
+        </div>
+    }
+
+    <div class="col-md-4 form-group">
+        @Html.Label(Model.TipoDocumentoValorID.Descricao())
+        <div class="controls">
+            <button type="button" class="btn btn-info visualizarDocumento" data-toggle="tooltip" data-texto="@Model.TextoProcessoAdmDocumento" data-titulo="@Model.TipoDocumentoValorID.Descricao()" data-numerooficio="@Model.NumeroProtocoloFormatado" data-placement="top" title="@string.Format("Visualizar {0}", Model.TipoDocumentoValorID.Descricao())">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone())</button>
+        </div>
+    </div>
+</div>

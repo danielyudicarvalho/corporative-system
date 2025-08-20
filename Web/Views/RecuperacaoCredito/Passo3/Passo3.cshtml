@@ -1,0 +1,96 @@
+﻿@using Application.ViewModel.RecuperacaoCredito;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.RecuperacaoCredito.Passo3.RecuperacaoCreditoPasso3ViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+<div class="row-fluid">
+    <div class="row">
+        @Html.Partial("~/Views/RecuperacaoCredito/_MenuPassos.cshtml", new RecuperacaoCreditoMenuViewModel { RecuperacaoCreditoID = Model.RecuperacaoCreditoID, PassoValorID = EPassoRecuperacaoCredito.Passo_3________Parcelamento })
+        <div class="col-lg-9">
+            @Html.Action("ApresentarMensagem", "Home")
+
+            @using (Html.BeginForm("Passo3", "RecuperacaoCredito", FormMethod.Post, new { id = "formPasso3" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+                @Html.Partial("~/Views/RecuperacaoCredito/_CabecalhoPassos.cshtml", Model)
+                @Html.Partial("~/Views/RecuperacaoCredito/Passo3/_Dividas.cshtml", Model)
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="alert alert-info" role="alert">
+                            <h4>Formas de parcelamento</h4>
+                            <ol>
+                                <li>Em parcela única, com redução de até <strong>90% (noventa por cento)</strong> dos juros de mora.</li>
+                                <li>Em até <strong>06 (seis)</strong> parcelas mensais e sucessivas, com redução de até <strong>60% (sessenta por cento)</strong> dos juros de mora.</li>
+                                <li>Em até <strong>12 (doze)</strong> parcelas mensais e sucessivas, com redução de até <strong>40% (quarenta por cento)</strong> dos juros de mora.</li>
+                                <li>Em até <strong>24 (vinte e quatro)</strong> parcelas mensais e sucessivas, com redução de até <strong>30% (trinta por cento)</strong> dos juros de mora.</li>
+                                <li>O parcelamento poderá ser realizado em até <strong>24 (vinte e quatro)</strong> vezes, desde que o valor da parcela não seja inferior a <strong>@Model.ValorMinimoParcelaPF.ToString("C")</strong> para <strong>Pessoa Física</strong> e <strong>@Model.ValorMinimoParcelaPJ.ToString("C")</strong> para <strong>Pessoa Jurídica</strong>.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.ValorDevido)
+                        <div class="controls">
+                            @string.Format("{0:C}", Model.ValorDevido ?? 0)
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.ValorTotalJuros)
+                        <div class="controls">
+                            @string.Format("{0:C}", Model.ValorTotalJuros ?? 0)
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Total:")
+                        <div class="controls">
+                            @string.Format("{0:C}", (Model.ValorDevido ?? 0) + (Model.ValorTotalJuros ?? 0))
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DataVencimentoPrimeiraParcela, model => model.DataVencimentoPrimeiraParcela, new { @class = "control-label", @for = "DataVencimentoPrimeiraParcela" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.DataVencimentoPrimeiraParcela, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataVencimentoPrimeiraParcela, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.QuantidadeParcelas, model => model.QuantidadeParcelas, new { @class = "control-label", @for = "QuantidadeParcelas" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.QuantidadeParcelas, Model.QuantidadeMaximaParcelamentoSelectList(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.QuantidadeParcelas, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-12 form-group" id="divParcelamento"></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <div class="controls">
+                            @Html.ActionLink("Cancelar", "Index", "RecuperacaoCredito", false, new { @class = "btn btn-default" })
+                            <button type="submit" class="btn btn-primary">Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Scripts.Render("~/bundles/datepicker")
+    @Content.CalendarioComLimiteDataInicialFinal("DataVencimentoPrimeiraParcela", DateTime.Today.AddDays(1), DateTime.Today.AddDays(31), Url)
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/RecuperacaoCredito/Passo3.js"))
+}

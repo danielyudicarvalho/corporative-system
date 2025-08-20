@@ -1,0 +1,76 @@
+﻿@using Commons.Util
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Art.ContratanteArtViewModel
+
+<div class="row">
+    <div class="form-group col-md-4">
+        @Html.LabelFor(model => model.EnderecoArt.Logradouro, model => model.EnderecoArt.Logradouro, new { @class = "control-label", @for = "EnderecoArt_Logradouro" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.EnderecoArt.Logradouro, string.IsNullOrEmpty(Model.EnderecoArt.Logradouro) ? (object)new { @class = "form-control", id = "EnderecoArt_Logradouro" } : new { @class = "form-control opcional", id = "EnderecoArt_Logradouro", @readonly = "readonly" })
+            @Html.ValidationMessageFor(model => model.EnderecoArt.Logradouro, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-group col-md-4">
+        @Html.LabelFor(model => model.EnderecoArt.Numero, model => model.EnderecoArt.Numero, new { @class = "control-label", @for = "EnderecoArt_Numero" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.EnderecoArt.Numero, new { @class = "form-control", id = "EnderecoArt_Numero" })
+            @Html.ValidationMessageFor(model => model.EnderecoArt.Numero, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-group col-md-4">
+        @Html.LabelFor(model => model.EnderecoArt.Bairro, model => model.EnderecoArt.Bairro, new { @class = "control-label", @for = "EnderecoArt_Bairro" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.EnderecoArt.Bairro, string.IsNullOrEmpty(Model.EnderecoArt.Bairro) ? (object)new { @class = "form-control", id = "EnderecoArt_Bairro" } : new { @class = "form-control", id = "EnderecoArt_Bairro", @readonly = "readonly" })
+            @Html.ValidationMessageFor(model => model.EnderecoArt.Bairro, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+
+    <div class="form-group col-md-4">
+        @Html.LabelFor(model => model.EnderecoArt.UnidadeFederativaID, model => model.EnderecoArt.UnidadeFederativaID, new { @class = "control-label", @for = "EnderecoArt_UnidadeFederativaID" })
+        <div class="controls">
+            @if (Model.EnderecoArt.UnidadeFederativaID == null)
+            {
+                @Html.EnumDropDownListFor(model => model.EnderecoArt.UnidadeFederativaID, model => model.EnderecoArt.UnidadeFederativaID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control", id = "EnderecoArt_UnidadeFederativaID" })
+            }
+            else
+            {
+                @Model.EnderecoArt.UnidadeFederativaID.ToString().FormatarNomeEnum()
+                @Html.HiddenFor(model => model.EnderecoArt.UnidadeFederativaID, new { id = "EnderecoArt_UnidadeFederativaID" })
+            }
+            @Html.ValidationMessageFor(model => model.EnderecoArt.UnidadeFederativaID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-group col-md-4">
+        @Html.LabelFor(model => model.EnderecoArt.MunicipioID, model => model.EnderecoArt.MunicipioID, new { @class = "control-label", @for = "EnderecoArt_MunicipioID" })
+        <div class="controls">
+            @if (Model.EnderecoArt.MunicipioID == null)
+            {
+                @Html.DropDownListFor(model => model.EnderecoArt.MunicipioID, new SelectList(Model.EnderecoArt.Municipios, "MunicipioID", "Nome"), EItemSelecionado.SELECIONE.ToString(), Model.EnderecoArt.MunicipioID == null ? (object)new { @class = "form-control", id = "EnderecoArt_MunicipioID" } : new { @class = "form-control", id = "EnderecoArt_MunicipioID", @readonly = "readonly" })
+            }
+            else
+            {
+                if (Model.EnderecoArt.Municipio != null)
+                {
+                    @Model.EnderecoArt.Municipio.Nome
+                }
+                else if (Model.EnderecoArt.Municipios.Any())
+                {
+                    @Model.EnderecoArt.Municipios.First(x => x.MunicipioID == Model.EnderecoArt.MunicipioID).Nome
+                }
+
+                @Html.HiddenFor(model => model.EnderecoArt.MunicipioID, new { id = "EnderecoArt_MunicipioID" })
+            }
+            @Html.ValidationMessageFor(model => model.EnderecoArt.MunicipioID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-group col-md-4">
+        @Html.LabelFor(model => model.EnderecoArt.Complemento, model => model.EnderecoArt.Complemento, new { @class = "control-label", @for = "EnderecoArt_Complemento" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.EnderecoArt.Complemento, new { @class = "form-control", id = "EnderecoArt_Complemento" })
+            @Html.ValidationMessageFor(model => model.EnderecoArt.Complemento, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+﻿@model Domain.Logic.Entities.Fiscalizacao.FichaVisita.AtividadeResponsavelFichaVisita
+@{
+    Layout = null;
+
+    string irregularidades = string.Empty;
+    if (Model.IrregularidadesFiscalizadas != null && Model.IrregularidadesFiscalizadas.Any())
+    {
+        foreach (var irregularidade in Model.IrregularidadesFiscalizadas.OrderBy(x => x.IrregularidadeFiscalizadaID))
+        {
+            irregularidades += string.Format("<span class='badge' data-toggle='tooltip' data-lacement='top' title='{1}'>{0}</span>&nbsp;", irregularidade.IrregularidadeFiscalizadaID, irregularidade.IrregularidadeFiscalizada.Nome);
+        }
+    }
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+<div id="@string.Format("dvtableirregularidade{0}", Model.AtividadeResponsavelFichaVisitaID)">
+    @Html.Raw(irregularidades)
+</div>

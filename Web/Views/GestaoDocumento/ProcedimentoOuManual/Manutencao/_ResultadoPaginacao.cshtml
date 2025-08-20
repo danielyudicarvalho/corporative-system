@@ -1,0 +1,90 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.GestaoDocumento.Manutencao.ConsultaGeDocViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Descrição</th>
+                <th>Área</th>
+                <th>Serviço</th>
+                <th>Palavras Chaves</th>
+                <th>Versão</th>
+                <th>Data Próx. Revisão</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var documento in Model.Docs)
+            {
+                var btnCancelarAcessoRapido = string.Format("btnCancelarAcessoRapido_{0}", documento.Id);
+                var btnMarcarAcessoRapido = string.Format("btnMarcarAcessoRapido_{0}", documento.Id);
+
+                <tr>
+                    <td>@documento.Descricao</td>
+                    <td>@documento.Area</td>
+                    <td>@documento.Servico</td>
+                    <td>
+                        @if (documento.Palavras.Any())
+                        {
+                            <ul>@Html.Raw(string.Join(string.Empty, documento.Palavras.Select(p => string.Format("<li>{0}</li>", p))))</ul>
+                        }
+                        else
+                        {
+                            <strong>documento não possui palavra chave!</strong>
+                        }
+                    </td>
+                    <td class="text-center">@documento.Versao</td>
+                    <td class="text-center">@documento.DataProximaRevisao.DateToStr()</td>
+                    <td class="text-center">
+                        @if (!documento.SumarioAnexoVisualizacaoEhPdf)
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_DOWNLOAD.MontarIcone(), "DownloadArquivo", "Anexo", new { arquivoID = documento.SumarioAnexoVisualizacaoArquivoID }, new { data_toggle = "tooltip", data_placement = "left", title = "Download Documento", @class = "btn btn-default", target = "_blank" })
+                        }
+                        else
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.fa__fa_file_pdf_o.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = documento.SumarioAnexoVisualizacaoArquivoID }, new AjaxOptions
+                            {
+                                HttpMethod = "GET",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "divRelatorio"
+                            }, new { @class = "btn btn-default", title = "Visualizar Documento", data_toggle = "tooltip", data_placement = "left" })
+                        }
+
+                        @if (documento.UsuariosAcessosRapidosAtivos.Contains(Model.UsuarioLogado.UsuarioID) || documento.ExibirNoAcessoRapido && !documento.UsuariosAcessosRapidosCancelados.Contains(Model.UsuarioLogado.UsuarioID))
+                        {
+                            <button type="button" class="btn btn-default btnTooltip btnCancelarAcessoRapido" data-toggle="tooltip" data-placement="left" title="Remover Acesso Rápido" data-mensagemconfirmacao="Deseja realmente remover o acesso rápido do documento?" data-idbtnsubmit="@btnCancelarAcessoRapido">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_CHECK.MontarIcone())
+                            </button>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHECK.MontarIcone(), "CancelarAcessoRapido", "ProcedimentoOuManual", new { id = documento.Id, Model.ServicoID, Model.AreaID, Model.PalavraChave, Model.Descricao, Model.Versao, Model.DataInicio, Model.DataFim }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnSuccess = "inicializarComponentes" }, new { @class = "hide", id = btnCancelarAcessoRapido })
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-default btnTooltip btnMarcarAcessoRapido" data-toggle="tooltip" data-placement="left" title="Marcar Acesso Rápido" data-mensagemconfirmacao="Deseja realmente marcar o documento para o acesso rápido?" data-idbtnsubmit="@btnMarcarAcessoRapido">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_UNCHECKED.MontarIcone())
+                            </button>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_UNCHECKED.MontarIcone(), "AdicionarAcessoRapido", "ProcedimentoOuManual", new { id = documento.Id, Model.ServicoID, Model.AreaID, Model.PalavraChave, Model.Descricao, Model.Versao, Model.DataInicio, Model.DataFim }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnSuccess = "inicializarComponentes" }, new { @class = "hide", id = btnMarcarAcessoRapido })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaDocumentoPaginacao", "ProcedimentoOuManual", new { Model.ServicoID, Model.AreaID, Model.PalavraChave, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong>Não existem procedimentos ou manuais para esta consulta!</strong>
+    <br />
+}

@@ -1,0 +1,44 @@
+﻿@model IEnumerable<Domain.Logic.Entities.Fiscalizacao.FichaVisita.IrregularidadeAtividadeResponsavelFichaVisita>
+@{
+    Layout = null;
+}
+
+@if (Model != null && Model.Any())
+{
+    <div id="irregularidadesfichadevista" style="width: 100%; max-height: 200px; overflow-y: scroll;">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Responsável</th>
+                    <th>Irregularidade</th>
+                    <th>Atividade</th>
+                    <th>Fase</th>
+                    <th>N° do Comunicado</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    int fichaVisitaID = item.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.FichaVisitaID;
+                    <tr>
+                        <td width="30%">@item.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Nome</td>
+                        <td>@item.IrregularidadeFiscalizada.Nome</td>
+                        <td>@item.AtividadeResponsavelFichaVisita.AtividadeFiscalizada.Descricao</td>
+                        <td>@item.AtividadeResponsavelFichaVisita.FaseExecucaoFiscalizacao.Descricao</td>
+                        <td class="text-center"><strong id="@string.Format("{0}-{1}-numerocomunicadogerado", fichaVisitaID, item.IrregularidadeAtividadeID)"></strong></td>
+                        <td class="text-center">
+                            <div id="@string.Format("{0}-{1}-iconeprocessamento", fichaVisitaID, item.IrregularidadeAtividadeID)">
+                                <i class="fa fa-spinner fa-pulse" data-trigger="hover"></i>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <script>
+        verificarProcessamentoComunicados();
+    </script>
+}
+

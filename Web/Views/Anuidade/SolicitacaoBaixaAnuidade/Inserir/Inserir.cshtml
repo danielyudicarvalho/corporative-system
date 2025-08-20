@@ -1,0 +1,256 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using MVC.Helpers;
+@model Application.ViewModel.Anuidade.BaixaAnuidadeOutroCrea.InserirSolicitacaoBaixaAnuidadeViewModel
+
+<link href="@Url.Content("~/Content/bootstrap-fileinput/css/fileinput.css")" rel="stylesheet" />
+<style>
+    .btn-default:active, .btn-default.active, .open > .dropdown-toggle.btn-default {
+        color: #fff;
+        background-color: #337ab7;
+        border-color: #337ab7;
+    }
+</style>
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Solicitação de Baixa de Anuidade Paga em Outro CREA</h3>
+    </div>
+</div>
+@using (Html.BeginForm("Inserir", "SolicitacaoBaixaAnuidade", FormMethod.Post, new { id = "frmInserirSolicitacaoBaixaAnuidade", role = "form" }))
+{
+    @Html.Action("ApresentarMensagem", "Home")
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ProfissionalSistemaID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-2">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Cpf/Cnpj</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.ProfissionalSistema.CpfCnpj.FormatarCPF()
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Nome</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.ProfissionalSistema.Nome
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Situação</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.ProfissionalSistema.SituacaoProfissionalValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.ConselhoRegionalID, model => model.ConselhoRegionalID, new { @class = "control-label", @for = "ConselhoRegionalID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.ConselhoRegionalID, model => model.ConselhoRegionalID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.ConselhoRegionalID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.Anos, model => model.Anos, new { @class = "control-label", @for = "Anos" })
+                <div class="controls">
+                    <div class="btn-group" data-toggle="buttons">
+                        @foreach (var item in Model.AnosExibicao.OrderBy(a => a))
+                        {
+                            var checado = string.Empty;
+                            var active = string.Empty;
+                            if (Model.Anos.Any(a => a == item))
+                            {
+                                checado = "checked";
+                                active = "active";
+                            }
+
+                            <label class="btn btn-default btnAnos @active">
+                                <input type="checkbox" name="Anos" value="@item" autocomplete="off" @checado /> @item
+                            </label>
+                        }
+                    </div>
+                    @Html.ValidationMessageFor(model => model.Anos, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.EstaParcelada, x => x.EstaParcelada, new { @for = "EstaParcelada" })
+                <div class="controls">
+                    @Html.CheckBoxFor(model => model.EstaParcelada, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.EstaParcelada, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4 @string.Format("{0}", !Model.EstaParcelada ? "hide" : string.Empty)" id="divTotalParcelas">
+                @Html.LabelFor(x => x.TotalParcelas, x => x.TotalParcelas, new { @for = "TotalParcelas" })
+                <div class="controls">
+                    <div class="btn-group" data-toggle="buttons">
+                        @for (var i = 1; i <= Model.QuantidadeMaximaParcelas; i++)
+                        {
+                            var checado = string.Empty;
+                            var active = string.Empty;
+                            if (Model.TotalParcelas == i)
+                            {
+                                checado = "checked";
+                                active = "active";
+                            }
+
+                            <label class="btn btn-default btnTotalDeParcelas @active">
+                                <input type="radio" name="TotalParcelas" value="@i" autocomplete="off" @checado /> @string.Format("{0}X", i)
+                            </label>
+                        }
+                    </div>
+                    @Html.ValidationMessageFor(model => model.EstaParcelada, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4 @string.Format("{0}", !Model.EstaParcelada ? "hide" : string.Empty)" id="divDataDoPrimeiroVencimento">
+                @Html.LabelFor(x => x.DataDoPrimeiroVencimento, x => x.DataDoPrimeiroVencimento, new { @for = "DataDoPrimeiroVencimento" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataDoPrimeiroVencimento, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataDoPrimeiroVencimento, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-4 @string.Format("{0}", Model.EstaParcelada ? "hide" : string.Empty)" id="divDataDoPagamento">
+                @Html.LabelFor(x => x.DataDoPagamento, x => x.DataDoPagamento, new { @for = "DataDoPagamento" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataDoPagamento, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataDoPagamento, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12" id="divParcelas">
+                @if (Model.EstaParcelada && Model.TotalParcelas.HasValue && Model.DataDoPrimeiroVencimento.HasValue)
+                {
+                    Html.RenderAction("MontarParcelas", "SolicitacaoBaixaAnuidade", Model);
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<div class="alert alert-info">
+    <strong>Anexo:</strong>O anexo de arquivo é <strong>Obrigatorio</strong>! É possível anexar até 5 arquivos!
+</div>
+@using (Html.BeginForm("UploadAnexo", "SolicitacaoBaixaAnuidade", FormMethod.Post, new { id = "frmAnexoSolicitacaoBaixaAnuidade", role = "form", enctype = "multipart/form-data" }))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group" id="divAnexosSolicitacaoBaixaAnuidade">
+                @Html.Partial("~/Views/Anuidade/SolicitacaoBaixaAnuidade/Inserir/_Anexos.cshtml", Model.Anexos)
+            </div>
+        </div>
+    </div>
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.Label("Comprovantes:")
+                <div class="controls">
+                    <input id="Anexos" name="Anexos" type="file" multiple class="file-loading fileinputuploadautomatico" accept="image/*, application/pdf" />
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="controls">
+                <button type="button" class="btn btn-primary" onclick="$('#frmInserirSolicitacaoBaixaAnuidade').submit();">Salvar</button>
+                @(Model.UsuarioLogado.EhFuncionarioDoCrea ? Html.ActionLink("Voltar", "InformarProfissionalSistema", "SolicitacaoBaixaAnuidade", false, new { @class = "btn btn-default" }) : Html.BotaoVoltar())
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    @Content.Calendario("DataDoPrimeiroVencimento", Url)
+    @Content.Calendario("DataDoPagamento", Url)
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#ConselhoRegionalID>option[value='13']").prop('disabled', true);//Desablita CREA-MS
+            $("#ConselhoRegionalID").select2();
+            $("#EstaParcelada").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+            $("#Anexos").fileinput({ language: "pt-BR", showCaption: true, maxFileCount: 5, allowedFileExtensions: obterExtensoesAnexo() });
+
+            $("#frmAnexoSolicitacaoBaixaAnuidade").on("submit", function (e) {
+                e.preventDefault();
+                var form = e.target;
+                var data = new FormData(form);
+                $.ajax({
+                    url: form.action,
+                    method: form.method,
+                    processData: false,
+                    contentType: false,
+                    data: data,
+                    success: function (data) {
+                        $("#Anexos").fileinput('clear');
+                        $("#divAnexosSolicitacaoBaixaAnuidade").empty().append(data);
+                    }
+                });
+            });
+            $(document).on("switchChange.bootstrapSwitch", "#EstaParcelada", function (event, state) {
+                if (state) {
+                    $("#divTotalParcelas").removeClass("hide");
+                    $(".btnTotalDeParcelas>input").prop("checked", false);
+                    $("#divDataDoPrimeiroVencimento").removeClass("hide");
+                    $("#divDataDoPagamento").addClass("hide");
+                    $("#DataDoPagamento").val("");
+                } else {
+                    $(".btnTotalDeParcelas").removeClass("active");
+                    $("#divTotalParcelas").addClass("hide");
+                    $("#divDataDoPrimeiroVencimento").addClass("hide");
+                    $("#DataDoPrimeiroVencimento").val("");
+                    $("#divDataDoPagamento").removeClass("hide");
+                    $("#divParcelas").empty();
+                }
+            });
+            $(document).on("change", "#DataDoPrimeiroVencimento", function () {
+                var quantidadeDeParcelas = $("input[name='TotalParcelas']:checked").val();
+                var dataDoPrimeiroVencimento = this.value;
+                if (RemoverMascara(dataDoPrimeiroVencimento).length < 8) return;
+
+                carregarParcelas(quantidadeDeParcelas, dataDoPrimeiroVencimento);
+            });
+            $(document).on("click", ".btnTotalDeParcelas", function () {
+                var quantidadeDeParcelas = $(this).find("input").val();
+                var dataDoPrimeiroVencimento = $("#DataDoPrimeiroVencimento").val();
+                if (!verificaValor(dataDoPrimeiroVencimento) || RemoverMascara(dataDoPrimeiroVencimento).length < 8) return;
+
+                carregarParcelas(quantidadeDeParcelas, dataDoPrimeiroVencimento);
+            });
+
+            function carregarParcelas(quantidadeDeParcelas, dataDoPrimeiroVencimento) {
+                var parcelasJaPagas = [];
+                $("input[name='ParcelasJaPagas']:checked").each(function () { parcelasJaPagas.push(this.value); });
+                if (verificaValor(quantidadeDeParcelas) && verificaValor(dataDoPrimeiroVencimento)) {
+                    $("#divParcelas").load(window.contentRoot + "SolicitacaoBaixaAnuidade/MontarParcelas", {
+                        TotalParcelas: quantidadeDeParcelas,
+                        DataDoPrimeiroVencimento: dataDoPrimeiroVencimento,
+                        ParcelasJaPagas: parcelasJaPagas
+                    }, function () { });
+                }
+            }
+        })
+    </script>
+}

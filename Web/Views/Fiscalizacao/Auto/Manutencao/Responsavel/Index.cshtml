@@ -1,0 +1,134 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@model Application.ViewModel.Fiscalizacao.Auto.ConsultaAutoInfracaoViewModel
+
+<div class="page-header">
+    <h3>Consulta Auto de Infração </h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaAutoInfracaoResponsavelPaginacao", "AutoInfracao", new { paginaAtual = 1 }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "onCompleteFinalizarAcao" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                    <div class="controls input-group">
+                        <span class="input-group-addon">I</span>
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicio, new { @for = "DataInicio" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicio, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFinal, new { @for = "DataFinal" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFinal, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoLocalMotivoFiscalizacaoID, new { @for = "TipoLocalMotivoFiscalizacaoID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.TipoLocalMotivoFiscalizacaoID, Model.LocaisObraServicoMotivoFiscalizacao, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoLocalMotivoFiscalizacaoID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ModalidadeValorID)
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.ModalidadeValorID, model => model.ModalidadeValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ModalidadeValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">    </div>
+</div>
+<div id="gerarRelatorio"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    @Content.Calendario("DataInicio", Url)
+    @Content.Calendario("DataFinal", Url)
+
+    <script type="text/javascript">
+        $("#NumeroProtocolo").mask("9999/999999-9");
+        $(".btn").tooltip();
+
+        $(document).on("click", ".btnGerarBoletoConfirm", function (e) {
+            var link = $(this).attr("href");
+            e.preventDefault();
+
+            bootbox.dialog({
+                message: $(this).data("mensagem"),
+                buttons: {
+                    success: {
+                        label: "OK",
+                        className: "btn-primary",
+                        callback: function () {
+                            $.ajax({
+                                type: "POST",
+                                url: link,
+                                contentType: "application/x-www-form-urlencoded",
+                                dataType: "html",
+                                success: function () {
+                                    ImprimirGerarBoleto();
+                                }
+                            });
+                        }
+                    },
+                    cancel: { label: "Cancelar", className: "btn-default", callback: function () { return; } }
+                }
+            });
+        });
+
+        function onCompleteFinalizarAcao() {
+            $(".btn").tooltip();
+            finalizarRequisicaoAjax();
+        }
+        function ImprimirGerarBoleto() {
+            $.ajax({
+                url: window.contentRoot + "AutoInfracao/ImprimirBoletoGerarBoleto", success: function (result) {
+                    $("#gerarRelatorio").html(result);
+                },
+                error: function (xhr) {
+                    window.error(erro);
+                }
+            });
+        };
+    </script>
+}

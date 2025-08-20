@@ -1,0 +1,107 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Art.TOS.DePara.ConsultaDeParaTOSViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.TiposObraServicoArts.Any())
+{
+    <style>
+        #resultadoPesquisa .collapsedexpara {
+            margin-bottom: 0;
+        }
+
+        #resultadoPesquisa .collapsedexpara .panel-body {
+            padding: 5px !important;
+        }
+
+        #resultadoPesquisa .collapsedexpara .table {
+            margin-bottom: 0;
+        }
+    </style>
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>TOS</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.TiposObraServicoArts)
+            {
+                <tr>
+                    <td>
+                        <p><b>Vigente:</b> @item.TOSAntigaCONFEA</p>
+                        <p><b>Nova:</b> @item.NovaTOSCONFEA</p>
+                    </td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @if (Model.TemPermissao("CancelarDePara") && item.PodeCancelarDePara)
+                        {
+                            var idBtn = string.Format("btnSubmitCancelarDePara{0}", item.TipoObraServicoArtID);
+
+                            <button type="button" class="btn btn-default btnTooltip btnCancelarDePara" data-toggle="tooltip" data-placement="top" title="Cancelar De x Para" data-idbtnsubmit="@idBtn">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                            </button>
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "CancelarDePara", new { id = item.TipoObraServicoArtID, Model.FoiRealizadoDexPara, Model.EstaoEmUsoNasARTs, Model.JaPossuiuDexPara, Model.GrupoID, Model.GrupoPaiID, Model.TipoObraServicoArtID, Model.NovoGrupoID, Model.NovoGrupoPaiID, Model.NovoTipoObraServicoArtID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnSuccess = "inicializarComponentes" }, new { @class = "btn btn-default btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar De x Para", id = idBtn })
+                        }
+
+                        @if (item.Historicos.Any())
+                        {
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacoesTOS{0}", item.TipoObraServicoArtID)" title="Exibir Históricos De x Para" aria-expanded="false" aria-controls="@string.Format("trInformacoesTOS{0}", item.TipoObraServicoArtID)">
+                                <i class="glyphicon glyphicon-th-list"></i>
+                            </button>
+                        }
+                    </td>
+                </tr>
+
+                if (item.Historicos.Any())
+                {
+                    <tr class="collapse collapsedexpara" id="@string.Format("trInformacoesTOS{0}", item.TipoObraServicoArtID)">
+                        <td colspan="3">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Ação</th>
+                                        <th>Usuário</th>
+                                        <th>Data</th>
+                                        <th>TOS</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var historico in item.Historicos.OrderByDescending(h => h.DataCadastro))
+                                    {
+                                        <tr>
+                                            <td class="text-center">@historico.AcaoValorID.Descricao()</td>
+                                            <td class="text-center">@historico.NomeUsuarioCadastro</td>
+                                            <td class="text-center">@historico.DataCadastro</td>
+                                            <td>@historico.NovaTOSCONFEA</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaDeParaPaginacao", "TipoObraServicoArt", new { Model.FoiRealizadoDexPara, Model.EstaoEmUsoNasARTs, Model.JaPossuiuDexPara, Model.GrupoID, Model.GrupoPaiID, Model.TipoObraServicoArtID, Model.NovoGrupoID, Model.NovoGrupoPaiID, Model.NovoTipoObraServicoArtID, paginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

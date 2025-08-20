@@ -1,0 +1,163 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.Anuidade.Cobranca.EnviarDividaAtiva.EnviarDividaAtivaAnuidadeCobrancaViewModel
+
+<div class="page-header">
+    <h3>Gerar Processo de Dívida de Anuidade</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm())
+{
+    var index = 0;
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.AnuidadeCobrancaID)
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.CpfCnpj, x => x.CpfCnpj)
+                <div class="controls">
+                    @Html.HiddenFor(x => x.CpfCnpj, new { @class = "form-control" })
+                    @Model.CpfCnpj.FormatarIeCpfCnpj()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.Nome, x => x.Nome)
+                <div class="controls">
+                    @Html.HiddenFor(x => x.Nome, new { @class = "form-control" })
+                    @Model.Nome
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.NumeroRegistro, x => x.NumeroRegistro)
+                <div class="controls">
+                    @Html.HiddenFor(x => x.NumeroRegistro, new { @class = "form-control" })
+                    @Model.NumeroRegistro
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @if (Model.EnderecoViewModel != null)
+                {
+                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                        <thead>
+                            <tr>
+                                <th>CEP</th>
+                                <th>Logradouro</th>
+                                <th>Bairro</th>
+                                <th>Número</th>
+                                <th>Município</th>
+                                <th>Complemento</th>
+                                <th>Caixa Postal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>@Model.EnderecoViewModel.Cep.FormatarCep()</td>
+                                <td>@Model.EnderecoViewModel.Logradouro</td>
+                                <td>@Model.EnderecoViewModel.Bairro</td>
+                                <td>@Model.EnderecoViewModel.Numero</td>
+                                <td>@string.Format("{0}/{1}", Model.EnderecoViewModel.MunicipioNome, Model.EnderecoViewModel.UnidadeFederativaNome)</td>
+                                <td>@Model.EnderecoViewModel.Complemento</td>
+                                <td>@Model.EnderecoViewModel.CaixaPostal</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    @Html.HiddenFor(x => x.EnderecoViewModel.Cep)
+                    @Html.HiddenFor(x => x.EnderecoViewModel.Logradouro)
+                    @Html.HiddenFor(x => x.EnderecoViewModel.Bairro)
+                    @Html.HiddenFor(x => x.EnderecoViewModel.Numero)
+                    @Html.HiddenFor(x => x.EnderecoViewModel.MunicipioNome)
+                    @Html.HiddenFor(x => x.EnderecoViewModel.UnidadeFederativaNome)
+                    @Html.HiddenFor(x => x.EnderecoViewModel.Complemento)
+                    @Html.HiddenFor(x => x.EnderecoViewModel.CaixaPostal)
+                }
+                else
+                {
+                    <p><strong>Nenhum endereço cadastrado!</strong></p>
+                }
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Exercício</th>
+                            <th>Data Prescrição</th>
+                            <th>Valor Original</th>
+                            <th>Valor Pago</th>
+                            <th>Valor Devido</th>
+                            <th>Valor Corrigido</th>
+                            <th>Total Parc. Pag</th>
+                            <th>Total Parc. Em Aberto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var anuidade in Model.Exercicios.OrderByDescending(a => a.Exercicio))
+                        {
+                            <tr>
+                                <td class="text-center">
+                                    @anuidade.Exercicio
+                                    @Html.HiddenFor(x => x.Exercicios[index].Exercicio)
+                                </td>
+                                <td class="text-center">
+                                    @anuidade.DataPrescricao.ToShortDateString()
+                                    @Html.HiddenFor(x => x.Exercicios[index].DataPrescricao)
+                                </td>
+                                <td class="text-right">
+                                    @anuidade.ValorAnuidade.ToString("C")
+                                    @Html.HiddenFor(x => x.Exercicios[index].ValorAnuidade)
+                                </td>
+                                <td class="text-right">
+                                    @anuidade.ValorPago.ToString("C")
+                                    @Html.HiddenFor(x => x.Exercicios[index].ValorPago)
+                                </td>
+                                <td class="text-right">
+                                    @anuidade.ValorDevido.ToString("C")
+                                    @Html.HiddenFor(x => x.Exercicios[index].ValorDevido)
+                                </td>
+                                <td class="text-right">
+                                    @anuidade.ValorCorrigido.ToString("C")
+                                    @Html.HiddenFor(x => x.Exercicios[index].ValorCorrigido)
+                                </td>
+                                <td class="text-center">
+                                    @anuidade.TotalParcelasPagas
+                                    @Html.HiddenFor(x => x.Exercicios[index].TotalParcelasPagas)
+                                </td>
+                                <td class="text-center">
+                                    @anuidade.TotalParcelasEmAberto
+                                    @Html.HiddenFor(x => x.Exercicios[index].TotalParcelasEmAberto)
+                                </td>
+                            </tr>
+
+                            index++;
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="2" class="text-right">Total</th>
+                            <th class="text-right">@Model.Exercicios.Sum(a => a.ValorAnuidade).ToString("C")</th>
+                            <th class="text-right">@Model.Exercicios.Sum(a => a.ValorPago).ToString("C")</th>
+                            <th class="text-right">@Model.Exercicios.Sum(a => a.ValorDevido).ToString("C")</th>
+                            <th class="text-right">@Model.Exercicios.Sum(a => a.ValorCorrigido).ToString("C")</th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "ListarAnuidadeCobranca", "DividaAtivaAdministrativa", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,245 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers
+@using Newtonsoft.Json.Linq;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        @Html.Action("ApresentarMensagem", "Home")
+        @if (Model != null && Model.AnuidadesEcreaVisualizacao.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Exercício</th>
+                        <th>Origem</th>
+                        <th>Nível</th>
+                        <th>Tipo</th>
+
+                        @if (Model.AnuidadesEcreaVisualizacao.Any(a => a.QuantidadeDuodecimo.HasValue))
+                        {
+                            <th>Qtd Duodécimo</th>
+                        }
+
+                        <th>Tipo Desconto</th>
+                        <th>Total de Parcelas</th>
+                        <th>Total de Par. Pagas</th>
+                        <th>Dt Último Pagamento</th>
+                        <th>Situação Pagamento</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.AnuidadesEcreaVisualizacao.OrderByDescending(x => x.Ano).GroupBy(ap => ap.TituloID))
+                    {
+                        if (item.Key.HasValue)
+                        {
+                            var anuidadeProfissional = item.OrderBy(x => x.Ano).Last();
+                            var exercicios = string.Join(", ", item.Select(x => x.Ano));
+
+                            <tr>
+                                <td class="text-center">@exercicios</td>
+                                <td class="text-center">@anuidadeProfissional.Origem</td>
+                                <td>@anuidadeProfissional.TipoCriterioCobrancaID.Descricao().Replace("Anuidade PF - Nível ", string.Empty)</td>
+                                <td>@anuidadeProfissional.TipoAnuidadeValorID.Descricao()</td>
+
+                                @if (Model.AnuidadesEcreaVisualizacao.Any(a => a.QuantidadeDuodecimo.HasValue))
+                                {
+                                    <td class="text-center">@anuidadeProfissional.QuantidadeDuodecimo</td>
+                                }
+
+                                <td>
+                                    @if (item.Count() > 1 && item.Any(a => a.TipoDescontoValorID.HasValue))
+                                    {
+                                        <ul>
+                                            @foreach (var anuidadeDesconto in item)
+                                            {
+                                                <li>@string.Format("{0} - {1}", anuidadeDesconto.TipoDescontoValorID.HasValue ? anuidadeDesconto.TipoDescontoValorID.Descricao() : "Sem desconto", anuidadeDesconto.Ano)</li>
+                                            }
+                                        </ul>
+                                    }
+                                    else
+                                    {
+                                        @Html.Raw(string.Format("{0}", anuidadeProfissional.TipoDescontoValorID.HasValue ? anuidadeProfissional.TipoDescontoValorID.Descricao() : "Sem desconto"))
+                                    }
+                                </td>
+                                <td class="text-center">@anuidadeProfissional.TotalParcelas</td>
+                                <td class="text-center">@anuidadeProfissional.TotalParcelasPagas</td>
+                                <td class="text-center">@anuidadeProfissional.DataPagamento.DateToStr()</td>
+                                <td class="text-center">
+                                    @string.Format("{0}", anuidadeProfissional.TotalParcelas == anuidadeProfissional.TotalParcelasPagas ? "Quite" : "Aberto") @if (anuidadeProfissional.EstaNaDivida)
+                                    {
+                                        <span class="label label-danger">EM DÍVIDA ATIVA</span>
+
+                                    }
+
+
+                                    @if (anuidadeProfissional.SituacaoValorID == ESituacaoAnuidade.PRESCRITA)
+                                    {
+                                        <span class="label label-danger">
+                                            @anuidadeProfissional.SituacaoValorID.Descricao()
+                                        </span>
+                                    }
+
+
+                                </td>
+                                <td class="text-center">
+
+
+
+                                    @if (anuidadeProfissional.SituacaoValorID == ESituacaoAnuidade.ATIVA && Model.TemPermissao("ObterAnuidadeConfea") && Model.PossuiRNP && anuidadeProfissional.TotalParcelas != anuidadeProfissional.TotalParcelasPagas)
+                                    {
+
+                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CLOUD_DOWNLOAD.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), "ObterAnuidadeConfeaPorExercicio", "ProfissionalSistema", new { id = Model.PessoaID, Exercicio = anuidadeProfissional.Ano }, new AjaxOptions
+                                        {
+                                            HttpMethod = "POST",
+                                            InsertionMode = InsertionMode.Replace,
+                                            OnBegin = "iniciarRequisicaoAjax",
+                                            OnComplete = "finalizarRequisicaoAjax",
+                                            UpdateTargetId = "anuidade",
+                                            OnFailure = "error",
+                                            Confirm = "Deseja realmente obter a anuidade " + anuidadeProfissional.Ano + " do profissional " + Model.Nome + " informadas no confea?"
+                                        }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Obter Anuidades do Confea" })
+                                    }
+
+                                    <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trParcelasAnuidadeEcrea{0}", item.Key)" title="Expandir Parcelas" aria-expanded="false" aria-controls="@string.Format("trParcelasAnuidadeEcrea{0}", item.Key)">
+                                        <i class="glyphicon glyphicon-th-list"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="collapse" id="@string.Format("trParcelasAnuidadeEcrea{0}", item.Key)">
+                                <td colspan="11">
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Nº Parcela</th>
+                                                <th>Data do Vencimento</th>
+                                                <th>Data do Pagamento</th>
+                                                <th>Valor Devido</th>
+                                                <th>Valor Pago</th>
+                                                <th>Tipo Baixa</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var parcela in anuidadeProfissional.Parcelas.OrderBy(p => p.NumeroParcela))
+                                            {
+                                                var str = JObject.Parse("{ProfissionalSistemaID:" + anuidadeProfissional.ProfissionalSistemaID + ", TituloID:" + anuidadeProfissional.TituloID + ", NumeroParcela:" + parcela.NumeroParcela + ",Exercicio:'" + exercicios + "'}");
+
+                                                <tr>
+                                                    <td class="text-center">@parcela.NumeroParcela</td>
+                                                    <td class="text-center">@parcela.DataVencimento.ToShortDateString()</td>
+                                                    <td class="text-center">@parcela.DataPagamento.DateToStr()</td>
+                                                    <td class="text-right">@item.Sum(a => a.Parcelas.Where(p => p.NumeroParcela == parcela.NumeroParcela).Sum(p => p.ValorDevido)).ToString("C")</td>
+                                                    <td class="text-right">@item.Sum(a => a.Parcelas.Where(p => p.NumeroParcela == parcela.NumeroParcela).Sum(p => p.ValorPago)).ToString("C")</td>
+                                                    <td>@Html.Raw(parcela.SituacaoBaixa())</td>
+                                                    <td class="text-center">
+
+
+
+                                                        @if (Model.TemPermissao("BaixarAnuidade") && parcela.PodeRealizarBaixaManual)
+                                                        {
+                                                            <button type="button" class="btn btn-default btnBaixar" title="Baixar Manual" data-toggle="tooltip" data-placement="top" name="@str">
+                                                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone())
+                                                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                                                            </button>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+
+                                            <tr class="info">
+                                                <td colspan="3"><b><p class="text-right">Total:</p></b></td>
+                                                <td><b> <span class="badge">@item.Sum(a => a.Parcelas.Sum(t => t.ValorDevido)).ToString("C")</span></b></td>
+                                                <td colspan="4"><b> <span class="badge">@item.Sum(a => a.Parcelas.Sum(t => t.ValorPago)).ToString("C")</span></b></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var anuidadeProfissional in item)
+                            {
+                                <tr>
+                                    <td class="text-center">@anuidadeProfissional.Ano</td>
+                                    <td class="text-center">@anuidadeProfissional.Origem</td>
+                                    <td>@anuidadeProfissional.TipoCriterioCobrancaID.Descricao().Replace("Anuidade PF - Nível ", string.Empty)</td>
+                                    <td>@anuidadeProfissional.TipoAnuidadeValorID.Descricao()</td>
+                                    @if (Model.AnuidadesEcreaVisualizacao.Any(a => a.QuantidadeDuodecimo.HasValue))
+                                    {
+                                        <td class="text-center">@anuidadeProfissional.QuantidadeDuodecimo</td>
+                                    }
+                                    <td>@string.Format("{0}", anuidadeProfissional.TipoDescontoValorID.HasValue ? anuidadeProfissional.TipoDescontoValorID.Descricao() : "Sem desconto")</td>
+                                    <td class="text-center">@anuidadeProfissional.TotalParcelas</td>
+                                    <td class="text-center">@anuidadeProfissional.TotalParcelasPagas</td>
+                                    <td class="text-center">@anuidadeProfissional.DataPagamento.DateToStr()</td>
+                                    <td class="text-center">@string.Format("{0}", anuidadeProfissional.TotalParcelas == anuidadeProfissional.TotalParcelasPagas ? "Quite" : "Aberto")</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trParcelasAnuidadeEcrea{0}", anuidadeProfissional.AnuidadeProfissionalID)" title="Expandir Parcelas" aria-expanded="false" aria-controls="@string.Format("trParcelasAnuidadeEcrea{0}", anuidadeProfissional.AnuidadeProfissionalID)">
+                                            <i class="glyphicon glyphicon-th-list"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="collapse" id="@string.Format("trParcelasAnuidadeEcrea{0}", anuidadeProfissional.AnuidadeProfissionalID)">
+                                    <td colspan="11">
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Nº Parcela</th>
+                                                    <th>Data do Vencimento</th>
+                                                    <th>Data do Pagamento</th>
+                                                    <th>Valor Devido</th>
+                                                    <th>Valor Pago</th>
+                                                    <th>Tipo Baixa</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var parcela in anuidadeProfissional.Parcelas.OrderBy(p => p.NumeroParcela))
+                                                {
+                                                    var str = JObject.Parse("{ProfissionalSistemaID:" + anuidadeProfissional.ProfissionalSistemaID + ", TituloID:" + anuidadeProfissional.TituloID + ", NumeroParcela:" + parcela.NumeroParcela + ",Exercicio:'" + anuidadeProfissional.Ano + "'}");
+
+                                                    <tr>
+                                                        <td class="text-center">@parcela.NumeroParcela</td>
+                                                        <td class="text-center">@parcela.DataVencimento.ToShortDateString()</td>
+                                                        <td class="text-center">@parcela.DataPagamento.DateToStr()</td>
+                                                        <td class="text-right">@parcela.ValorDevido.ToString("C")</td>
+                                                        <td class="text-right">@parcela.ValorPago.ToString("C")</td>
+                                                        <td>@Html.Raw(parcela.SituacaoBaixa())</td>
+                                                        <td class="text-center">
+                                                            @if (Model.TemPermissao("BaixarAnuidade") && parcela.PodeRealizarBaixaManual)
+                                                            {
+                                                                <button type="button" class="btn btn-default btnBaixar" title="Baixar Manual" data-toggle="tooltip" data-placement="top" name="@str">
+                                                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone())
+                                                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                                                                </button>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+
+                                                <tr class="info">
+                                                    <td colspan="3"><b><p class="text-right">Total:</p></b></td>
+                                                    <td><b> <span class="badge">@anuidadeProfissional.Parcelas.Sum(t => t.ValorDevido).ToString("C")</span></b></td>
+                                                    <td colspan="4"><b> <span class="badge">@anuidadeProfissional.Parcelas.Sum(t => t.ValorPago).ToString("C")</span></b></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <strong>Não existe anuidade gerada pelo sistema e-Crea!</strong>
+        }
+    </div>
+</div>

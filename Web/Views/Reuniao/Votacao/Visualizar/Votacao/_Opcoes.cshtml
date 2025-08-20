@@ -1,0 +1,121 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Application.ViewModel.Reuniao.Votacao.Visualizar;
+@using Commons.Util;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Votacao.GerenciarVotacaoViewModel
+
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.SituacaoValorID == ESituacaoReuniaoVotacao.AGUARDANDO_VOTAÇÃO)
+        {
+            <button type="button" id="btnAdicionarOpcao" class="btn btn-info" data-toggle="tooltip" data-placement="top" title="Adicionar Opção">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone())</button>
+        }
+    </div>
+    <div class="col-md-12 form-group">
+        @if (Model.Opcoes.Any())
+        {
+            var opcoesAtivas = Model.Opcoes.Where(o => o.SituacaoValorID == ESituacaoReuniaoVotacaoOpcao.ATIVA).ToList();
+            var opcoesCanceldas = Model.Opcoes.Except(opcoesAtivas).ToList();
+
+            if (opcoesAtivas.Any() && opcoesCanceldas.Any())
+            {
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <ul class="nav nav-tabs" role="tablist">
+                            <li role="presentation" class="active"><a href="#opcoesativas" aria-controls="opcoesativas" role="tab" data-toggle="tab">Ativa</a></li>
+                            <li role="presentation"><a href="#opcoescanceladas" aria-controls="opcoescanceladas" role="tab" data-toggle="tab">Cancelada</a></li>
+                        </ul>
+                        <div class="tab-content">
+                            <div role="tabpanel" class="tab-pane active" id="opcoesativas">
+                                <br />
+                                @montarTabela(opcoesAtivas)
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="opcoescanceladas">
+                                <br />
+                                @montarTabela(opcoesCanceldas)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else if (opcoesAtivas.Any())
+            {
+                @montarTabela(opcoesAtivas)
+            }
+            else
+            {
+                @montarTabela(opcoesCanceldas)
+            }
+        }
+        else
+        {
+            <strong>Nenhum opção cadastrada!</strong>
+        }
+    </div>
+</div>
+
+@helper montarTabela(List<VisualizarReuniaoVotacaoOpcaoViewModel> opcoes)
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Descrição</th>
+
+                    @if (opcoes.Any(o => o.SituacaoValorID == ESituacaoReuniaoVotacaoOpcao.ATIVA))
+                    {
+                        <th>Qtd Voto</th>
+                        <th>Resultado Votação</th>
+                        <th>Data Cadastro</th>
+                        <th>Usuário Cadastro</th>
+                        <th></th>
+                    }
+                    else
+                    {
+                        <th>Data Cadastro</th>
+                        <th>Usuário Cadastro</th>
+                        <th>Data Atualização</th>
+                        <th>Usuário Atualização</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var opcao in opcoes.OrderByDescending(o => o.DataAtualizacao.HasValue ? o.DataAtualizacao : o.DataCadastro))
+                {
+                    <tr>
+                        <td>@opcao.Descricao</td>
+
+                        @if (opcoes.Any(o => o.SituacaoValorID == ESituacaoReuniaoVotacaoOpcao.ATIVA))
+                        {
+                            <td class="text-center">@opcao.QtdVoto</td>
+                            <td>@opcao.ResultadoVotacaoValorID.Descricao()</td>
+                            <td class="text-center">@opcao.DataCadastro</td>
+                            <td>@opcao.UsuarioCadastro</td>
+                            <td class="text-center">
+                                @if (Model.SituacaoValorID == ESituacaoReuniaoVotacao.AGUARDANDO_VOTAÇÃO && opcao.SituacaoValorID == ESituacaoReuniaoVotacaoOpcao.ATIVA && Model.TemPermissao("CancelarOpcaoVotacao", "Reuniao"))
+                                {
+                                    var btnSubmitCancelar = string.Format("btnSubmitCancelarOpcao_{0}", opcao.ReuniaoVotacaoOpcaoID);
+
+                                    <button type="button" class="btn btn-default btnTooltip btnCancelarOpcao" data-toggle="tooltip" data-placement="top" title="Cancelar Opção Voto" data-mensagemconfirmacao="@string.Format("Deseja realmente cancelar a opção</b>?", opcao.Descricao)" data-idbtnsubmit="@btnSubmitCancelar">
+                                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                                    </button>
+
+                                    @Ajax.RawAjaxActionLink(string.Empty, "CancelarOpcaoVotacao", "Reuniao", new { codigo = Model.Codigo, reuniaoVotacaoOpcaoID = opcao.ReuniaoVotacaoOpcaoID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvInfoReuniaoVotacao", OnSuccess = "inicializarComponentes", OnFailure = "error" }, new { @class = "hide", id = btnSubmitCancelar })
+                                }
+                            </td>
+                        }
+                        else
+                        {
+                            <td class="text-center">@opcao.DataCadastro</td>
+                            <td>@opcao.UsuarioCadastro</td>
+                            <td class="text-center">@opcao.DataAtualizacao</td>
+                            <td>@opcao.UsuarioAtualizacao</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

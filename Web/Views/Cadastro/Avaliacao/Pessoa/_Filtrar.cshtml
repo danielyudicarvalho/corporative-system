@@ -1,0 +1,77 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.Avaliacao.ConsultaAvaliacaoPessoaViewModel
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Descrição</th>
+                <th>Tipo</th>
+                <th>Dt Inicial</th>
+                <th>Dt Final</th>
+                <th>Avaliado</th>
+                <th>Já Avaliou?</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.AvaliacoesPessoas.ToList().OrderBy(x => x.JaAvaliou))
+            {
+                string str;
+                if (item.JaAvaliou)
+                {
+                    str = "success";
+                }
+                else
+                {
+                    str = item.Avaliacao.Finalizada ? "danger" : "warning";
+                }
+
+                <tr class="@str">
+                    <td>@item.Avaliacao.Descricao</td>
+                    <td>@item.Avaliacao.TipoAvaliacaoID.Descricao()</td>
+                    <td>@item.Avaliacao.DataInicial.ToShortDateString()</td>
+                    <td>@item.Avaliacao.DataFinal.ToShortDateString()</td>
+                    <td>@item.Avaliado.Nome</td>
+                    <td>@item.JaAvaliou.SimNao()</td>
+                    <td>
+                        @if (!item.Avaliacao.Finalizada)
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.INCLUIR, new { id = item.AvaliacaoPessoaID })
+                        }
+
+                        @if (item.Avaliacao.PodeImprimir)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), Model.PermissoesPagina, "Imprimir", new { id = item.AvaliacaoID, avaliacaoPessoaID = item.AvaliacaoPessoaID }, new AjaxOptions
+                            {
+                                HttpMethod = "GET",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "gerarRelatorio",
+                                OnFailure = "error"
+                            }, new { @class = "btn btn-default" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("Filtrar", "AvaliacaoPessoa", new { paginaAtual = _ }), "", "")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

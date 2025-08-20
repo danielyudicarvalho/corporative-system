@@ -1,0 +1,94 @@
+﻿<script type="text/javascript">
+    $(document).ready(function () {
+        $('#EnderecoViewModel_Cep').mask("99999-999");
+        $('#EnderecoViewModel_EnderecoID').attr("name", "EnderecoViewModel.EnderecoID");
+        $('#EnderecoViewModel_Cep').attr("name", "EnderecoViewModel.Cep");
+        $('#EnderecoViewModel_InformarTipoEnderecoValorID').attr("name", "EnderecoViewModel.InformarTipoEnderecoValorID");
+        $('#EnderecoViewModel_TipoEnderecoValorID').attr("name", "EnderecoViewModel.TipoEnderecoValorID");
+        $('#EnderecoViewModel_Logradouro').attr("name", "EnderecoViewModel.Logradouro");
+        $('#EnderecoViewModel_Numero').attr("name", "EnderecoViewModel.Numero");
+        $('#EnderecoViewModel_Bairro').attr("name", "EnderecoViewModel.Bairro");
+        $('#EnderecoViewModel_Complemento').attr("name", "EnderecoViewModel.Complemento");
+        $('#EnderecoViewModel_UnidadeFederativaEnderecoID').attr("name", "EnderecoViewModel.UnidadeFederativaEnderecoID");
+        $('#EnderecoViewModel_MunicipioEnderecoID').attr("name", "EnderecoViewModel.MunicipioEnderecoID");
+        $('#EnderecoViewModel_AreaFiscalizacaoID').attr("name", "EnderecoViewModel.AreaFiscalizacaoID");
+        $('#EnderecoViewModel_SalvarArea').attr("name", "EnderecoViewModel.SalvarArea");
+    });
+
+    $('#EnderecoViewModel_UnidadeFederativaEnderecoID').on("change", "", function () {
+        var selectedUF = $(this).val();
+        $.blockUI();
+
+        if (verificaValor(selectedUF)) {
+            $.get(contentRoot + "Municipio/ObterPorUnidadeFederativaID", { unidadeFederativaID: selectedUF }).success(function (data) {
+                $('#EnderecoViewModel_MunicipioEnderecoID').empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+            });
+        }
+        $.unblockUI();
+    });
+    $('#EnderecoViewModel_MunicipioEnderecoID').on("change", "", function () {
+        var selected = $(this).val();
+
+        $('#divAreaFiscalizacaoID').hide();
+        $('#EnderecoViewModel_AreaFiscalizacaoID').empty();
+        $('#EnderecoViewModel_AreaFiscalizacaoID').append($('<option/>', { value: '', text: 'SELECIONE' }));
+        
+        if (selected != null && selected != '') {
+            $.blockUI();
+            $.getJSON('@Url.Action("ObterAreasJson", "Area")', { municipioID: selected }, function (data) {                
+                if (data.length > 0) {
+                    $('#divAreaFiscalizacaoID').removeClass('hide');
+                    $('#divAreaFiscalizacaoID').show();
+                    $.each(data, function (indice, area) {
+                        $('#EnderecoViewModel_AreaFiscalizacaoID').append($('<option/>', { value: area.Value, text: area.Text }));
+                    });
+                }
+            });
+        }
+
+        $.unblockUI();
+    });
+    $('#EnderecoViewModel_Cep').on("change", "", function () {
+        var cep = $(this).val();
+
+        if (verificaValor(cep)) {
+            var pesquisarAreas = $('#EnderecoViewModel_SalvarArea').val();
+            $.getJSON('@Url.Action("ObterEnderecoPorCepComAreas", "Endereco")', { cep: cep, pesquisarAreas: pesquisarAreas }, function (data) {                
+                
+                $('#EnderecoViewModel_Logradouro').val(data.Logradouro)
+                $('#EnderecoViewModel_Bairro').val(data.Bairro)
+                $('#EnderecoViewModel_UnidadeFederativaEnderecoID').val(data.UnidadeFederativaEnderecoID);
+                $('#EnderecoViewModel_TipoEnderecoValorID').select2();
+                // AREA
+                $('#divAreaFiscalizacaoID').hide();
+                $('#EnderecoViewModel_AreaFiscalizacaoID').empty();
+                $('#EnderecoViewModel_AreaFiscalizacaoID').append($('<option/>', { value: '', text: 'SELECIONE' }));
+                
+                // MUNICIPIO
+                $('#EnderecoViewModel_MunicipioEnderecoID').empty();
+                $('#EnderecoViewModel_MunicipioEnderecoID').append($('<option/>', { value: '', text: 'SELECIONE' }));
+
+                if (data.EhValido) {
+                    $('#EnderecoViewModel_Logradouro').val(data.Logradouro)
+                    $('#EnderecoViewModel_Bairro').val(data.Bairro)
+                    $('#EnderecoViewModel_UnidadeFederativaEnderecoID').val(data.UnidadeFederativaEnderecoID)
+                                        
+                    $.each(data.Municipios, function (indice, municipio) {
+                        $('#EnderecoViewModel_MunicipioEnderecoID').append($('<option/>', { value: municipio.Value, text: municipio.Text }));
+                    });
+                    $('#EnderecoViewModel_MunicipioEnderecoID').val(data.MunicipioEnderecoID);
+                                        
+                    if (data.Areas.length > 0) {
+                        $('#divAreaFiscalizacaoID').removeClass('hide');
+                        $('#divAreaFiscalizacaoID').show();
+                        $.each(data.Areas, function (indice, area) {
+                            $('#EnderecoViewModel_AreaFiscalizacaoID').append($('<option/>', { value: area.Value, text: area.Text }));
+                        });
+                    }
+                }
+                else
+                    bootbox.alert(data.Mensagem);
+            });
+        }
+    });
+</script>

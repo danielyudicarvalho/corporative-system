@@ -1,0 +1,89 @@
+﻿@using Application.ViewModel.Cadastro.Calendario
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.Calendario.CalendarioViewModel
+<div class="page-header">
+    <h3> Editar Calendário</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Editar", "Calendario", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    @Html.HiddenFor(x=>x.CalendarioID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoCalendarioValorID, new { @for = "TipoCalendarioValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoCalendarioValorID, model => model.TipoCalendarioValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoCalendarioValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Descricao, new { @for = "Descricao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataInicio, new { @for = "DataInicio" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataInicio, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataFim, new { @for = "DataFim" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataFim, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataFim, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row @(Model.TipoCalendarioValorID == ETipoCalendario.Atualização_Cadastral ? "" : "hide")" id="dvPerfil">
+            <div class="col-md-12">
+                <div class="alert alert-warning" role="alert">
+                    É obrigatorio informar ao menos um perfil para atualização cadastral!.
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                <button id="btnAdicionarPerfil" type="button" class="btn btn-info btnTooltip" title="Adicionar perfil" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone())
+                </button>
+            </div>
+
+            <div class="col-md-12" id="dvPerfis">
+                @Html.Partial("~/Views/Cadastro/Calendario/Perfil/_Perfis.cshtml", Model)
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Index", "Calendario", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Partial("~/Views/Cadastro/Calendario/Perfil/_PerfilModal.cshtml", new CalendarioPerfilViewModel())
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/Cadastro/Calendario/Inserir.js")" type="text/javascript"></script>
+    @Content.Calendario("DataInicio", Url)
+    @Content.Calendario("DataFim", Url)
+}

@@ -1,0 +1,30 @@
+﻿@model  Application.ViewModel.Financeiro.Boleto.WbsBancos.ConsultaBoletoTransmitidoBancoViewModel
+
+@if (!string.IsNullOrWhiteSpace(Model.RetornoConsulta))
+{
+    <link href="~/Content/css/jquery.json-viewer.css" rel="stylesheet" />
+    <style>
+        #boletoDetalheJson {
+            border: 1px solid #000;
+            margin: 0;
+            padding: 10px 20px;
+        }
+    </style>
+
+    @Html.Hidden("InputBoletoJson", Model.RetornoConsulta)
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Banco:")
+            <div class="controls">
+                @Model.Banco
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            <pre id="boletoJson"></pre>
+        </div>
+    </div>
+    <script type="text/javascript">
+        new JsonEditor("#boletoJson", JSON.parse($("#InputBoletoJson").val()));
+    </script>
+}

@@ -1,0 +1,23 @@
+﻿@model Application.ViewModel.Cadastro.Avaliacao.ConsultaAvaliacaoPessoaViewModel
+<div class="page-header">
+    <h3>Avaliação</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-lg-4">
+        <ul class="list-group list-inline">
+            <li class="list-group-item list-group-item-success">Já avaliou</li>
+            <li class="list-group-item list-group-item-warning">Ainda não avaliou</li>
+            <li class="list-group-item list-group-item-danger">Prazo esgotado</li>
+        </ul>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+        @{ Html.RenderPartial("~/Views/Cadastro/Avaliacao/Pessoa/_Filtrar.cshtml", Model); }
+    </div>
+</div>
+<div id="gerarRelatorio"></div>
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+}

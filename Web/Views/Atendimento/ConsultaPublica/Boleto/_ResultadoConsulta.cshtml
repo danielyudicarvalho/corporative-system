@@ -1,0 +1,74 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@model  Application.ViewModel.Financeiro.Boleto.ConsultaPublica.ConsultaPublicaBoletoViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (Model.Boletos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nosso Número</th>
+                <th>Pagador</th>
+                <th>Data Documento</th>
+                <th>Data Vencimento</th>
+                <th>Valor(R$)</th>
+                <th>Parcela</th>
+                <th>Mensagem</th>
+                <th>Situação Boleto</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var boleto in Model.Boletos)
+            {
+                <tr>
+                    <td class="text-center">@boleto.NossoNumero</td>
+                    <td>@boleto.PagadorFormatado</td>
+                    <td class="text-center">@boleto.DataDocumento.ToShortDateString()</td>
+                    <td class="text-center">@boleto.DataVencimento.ToShortDateString()</td>
+                    <td class="text-right">@boleto.Valor</td>
+                    <td class="text-center">@boleto.NumeroParcelaComTotalParcelas</td>
+                    <td>@Html.Raw(boleto.Mensagem) @Html.Raw(boleto.MensagemCriteriosCobranca)</td>
+                    <td class="text-center">@boleto.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @if (boleto.PermiteImpressao)
+                        {
+                            var texto = " <span class=\"glyphicon glyphicon-print\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-barcode\" aria-hidden=\"true\">";
+
+                            /*evitar que usuario fique acessando outros numeros*/
+                            @Ajax.RawAjaxActionLink(texto, "ImprimirBoletoModal", "ConsultaPublica", new { id = boleto.BoletoID, nossoNumero = boleto.NossoNumero  }, new AjaxOptions
+                            {
+                                HttpMethod = "GET",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "gerarRelatorio"
+                            }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarBoletos", "ConsultaPublica", new { Model.CpfCnpj, Model.ValorCaptcha, paginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".btnTooltip").tooltip();
+        });
+    </script>
+}
+else
+{
+    <div class="alert alert-info">Nenhum boleto encontrado!</div>
+}

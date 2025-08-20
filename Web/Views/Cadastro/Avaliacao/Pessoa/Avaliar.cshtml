@@ -1,0 +1,101 @@
+﻿@model Application.ViewModel.Cadastro.Avaliacao.AvaliarViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Avaliação - @Model.AvaliacaoPessoa.Avaliacao.Descricao</h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginForm("Avaliar", "AvaliacaoPessoa", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.AvaliacaoPessoaID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+
+                <div class="panel panel-primary">
+                    <div class="panel-heading">Pessoa avaliada</div>
+                    <div class="panel-body">
+                        @Model.AvaliacaoPessoa.Avaliado.Nome
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <fieldset>
+        <legend>Perguntas</legend>
+
+        <div class="row-fluid">
+            @{
+                int indice = 0;
+                foreach (var arp in Model.AvaliacaoRespostas)
+                {
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            @{
+                                string corPanel = "panel panel-warning";
+                                if (arp.RespostaID != 0)
+                                {
+                                    corPanel = "panel panel-success";
+                                }
+                            }
+                            <div id="divPanelPergunta@(indice)" class="@(corPanel)">
+                                <div class="panel-heading">@arp.Pergunta.Descricao</div>
+                                <div class="panel-body">
+                                    <div class="controls">
+                                        <div class="btn-group" data-toggle="buttons">
+
+                                            @foreach (var r in arp.Pergunta.Respostas)
+                                            {
+                                                bool selecionado = r.RespostaID == arp.RespostaID;
+                                                <label class="btn btn-default btnResposta @string.Format("{0}", selecionado ? "active" : string.Empty)" @string.Format("{0}", selecionado ? "checked" : string.Empty)>
+                                                    <input type="radio" name="PerguntaIndice@(indice)" autocomplete="off" value="@r.RespostaID"> @r.Descricao
+                                                </label>
+                                            }
+                                        </div>
+                                    </div>
+                                    @Html.Hidden("AvaliacaoRespostas[" + indice + "].RespostaID", arp.RespostaID)
+                                    @Html.Hidden("AvaliacaoRespostas[" + indice + "].PerguntaID", arp.PerguntaID)
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                                    indice++;
+                                }
+            }
+        </div>
+
+    </fieldset>
+    <br />
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    @Html.ActionLink("Cancelar", "Index", "AvaliacaoPessoa", new { }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+                                }
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+
+        $(document).on("click", ".btnResposta", function () {
+            var input = $(this).find("input");
+            var indice = input.attr("name").replace('PerguntaIndice', '');
+            var respostaID = input.val();
+            $('#divPanelPergunta' + indice).removeClass('panel-warning').addClass('panel-success');
+            $("#AvaliacaoRespostas_" + indice + "__RespostaID").val(respostaID)
+        });
+
+    </script>
+
+}

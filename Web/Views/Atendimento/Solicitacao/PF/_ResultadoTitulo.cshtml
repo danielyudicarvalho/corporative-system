@@ -1,0 +1,55 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Cadastro
+@using Domain.Logic.Entities.Cadastro.PF
+@using MVC.Helpers
+@model Domain.Logic.Entities.Atendimento.Solicitacao
+@{
+    Layout = null;
+    var tipoSexo = Model.Pessoa is PessoaFisica ? ((PessoaFisica)Model.Pessoa).TipoSexoID : null;
+}
+@if (Model.Registros.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Instituição de Ensino</th>
+                <th>Curso</th>
+                <th>Título</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Registros.Where(x => x.SituacaoValorID == ESituacao.ATIVO))
+            {
+                <tr>
+                    <td>@string.Format("{0}", item.InstituicaoCampusID.HasValue ? item.InstituicaoCampus.Nome : item.DescricaoInstituicao)</td>
+                    <td>@string.Format("{0}", item.CursoID.HasValue ? item.Curso.Nome : item.DescricaoCurso)</td>
+                    <td>@string.Format("{0}", (tipoSexo == ETipoSexo.MASCULINO ? item.TituloProfissional.TituloMasculino : tipoSexo == ETipoSexo.FEMININO ? item.TituloProfissional.TituloFeminino : item.TituloProfissional.Abreviacao))</td>
+                    <td class="text-center">
+                        @Ajax.RawAjaxActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_REMOVE.MontarIcone()).ToString(), "CancelarTitulo", "SolicitacaoPF", new { id = item.SolicitacaoItemRegistroID }, new AjaxOptions
+                        {
+                            HttpMethod = "GET",
+                            InsertionMode = InsertionMode.Replace,
+                            OnBegin = "iniciarRequisicaoAjax",
+                            OnComplete = "finalizarRequisicaoAjax",
+                            UpdateTargetId = "resultadoPesquisa",
+                            Confirm = string.Format("Tem certeza que deseja remover o título {0}?", (tipoSexo == ETipoSexo.MASCULINO ? item.TituloProfissional.TituloMasculino : tipoSexo == ETipoSexo.FEMININO ? item.TituloProfissional.TituloFeminino : item.TituloProfissional.Abreviacao))
+                        }, new { @class = "btn btn-default" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p>
+        @Html.ActionLink("Salvar e Avançar", "FinalizarRegistro", "SolicitacaoPF", new { id = Model.SolicitacaoID }, new { @class = "btn btn-primary" })
+        @Html.ActionLink("Cancelar", "Index", "SolicitacaoPF", null, new { @class = "btn btn-default" })
+    </p>
+}
+else
+{
+    <p>
+        <strong>Não existem títulos cadastrados</strong>
+    </p>
+}

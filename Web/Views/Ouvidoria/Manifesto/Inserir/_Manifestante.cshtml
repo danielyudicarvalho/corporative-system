@@ -1,0 +1,51 @@
+﻿@model Application.ViewModel.Ouvidoria.Manifesto.ManifestoViewModel
+
+<div id="divManifestante" style="@(Model.Anonimo ? "display:none;" : string.Empty)">
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, new { @class = "control-label", @for = "CpfCnpj" })
+            <div class="controls">
+                @if (Model.EhDaOuvidoriaOuNaoEstaLogado)
+                {
+                    @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control inteiro", maxlength = "18" })
+                    @Html.ValidationMessageFor(model => model.CpfCnpj, string.Empty, new { @class = "text-danger" })
+                }
+                else
+                {
+                    @Model.CpfCnpj
+                }
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.NomeManifestante, model => model.NomeManifestante, new { @class = "control-label", @for = "NomeManifestante" })
+            <div class="controls">
+                @if (Model.EhDaOuvidoriaOuNaoEstaLogado)
+                {
+                    @Html.TextBoxFor(model => model.NomeManifestante, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.NomeManifestante, string.Empty, new { @class = "text-danger" })
+                }
+                else
+                {
+                    @Model.NomeManifestante
+                }
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Email, model => model.Email, new { @class = "control-label", @for = "Email" })
+            <div class="controls">
+                @if (Model.EhDaOuvidoriaOuNaoEstaLogado)
+                {
+                    @Html.TextBoxFor(model => model.Email, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Email, string.Empty, new { @class = "text-danger" })
+                }
+                else
+                {
+                    @Model.Email
+                }
+            </div>
+        </div>
+    </div>
+    <br />
+
+    @Html.Partial("~/Views/Cadastro/Componentes/Telefone/_Telefone.cshtml", Model.TelefoneViewModel)
+</div>

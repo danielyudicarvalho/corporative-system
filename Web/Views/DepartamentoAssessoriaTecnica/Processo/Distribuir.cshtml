@@ -1,0 +1,61 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.DistribuirProcesso.DistribuirProcessoViewModel
+
+@using (Html.BeginForm("Distribuir", "Processo"))
+{
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Distribuir Processo</h3>
+        </div>
+    </div>
+    @Html.HiddenFor(x => Model.ProcessoID)
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.Action("ApresentarMensagem", "Home")
+
+    var indice = 0;
+    foreach (var item in Model.Relatores)
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">
+                            @Model.Relatores[indice].AreaDescricao
+                            @Html.HiddenFor(x => Model.Relatores[indice].AreaDescricao)
+                            @Html.HiddenFor(x => Model.Relatores[indice].AreaID)
+                        </h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    @Html.LabelFor(x => item.PessoaAreaID, x => item.PessoaAreaID, new { @for = "PessoaAreaID" })
+                                    <div class="controls">
+                                        @Html.DropDownListFor(x => Model.Relatores[indice].PessoaAreaID, Model.Relatores[indice].Pessoas, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control select2" })
+                                        @Html.ValidationMessageFor(model => Model.Relatores[indice].PessoaAreaID, string.Empty, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        indice++;
+    }
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Processo", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

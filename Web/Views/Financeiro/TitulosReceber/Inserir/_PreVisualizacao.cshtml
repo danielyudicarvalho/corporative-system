@@ -1,0 +1,27 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Financeiro.TitulosReceber.TituloManualViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.Parcelas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº Parcela</th>
+                <th>Vencimento</th>
+                <th>Valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var g in Model.Parcelas.OrderBy(x => x.NumeroParcela))
+            {
+                <tr>
+                    <td>@g.NumeroParcela</td>
+                    <td>@g.DataVencimento.ToShortDateString()</td>
+                    <td>@g.Valor.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

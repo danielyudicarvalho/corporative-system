@@ -1,0 +1,58 @@
+﻿@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Assinatura.AssinaturaViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Assinador de documentos fiscalização</h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@Html.AntiForgeryToken()
+@Html.ValidationSummary(true, "", new { @class = "text-danger" })
+<div class="row-fluid">
+    @Html.HiddenFor(x => x.VersaoAssinador)
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="alert alert-warning" role="alert">
+                <p>Para efetuar a assinatura com Certificado digital:</p>
+                <ol>
+                    <li>Conecte o seu Token USB no seu computador;</li>
+                    <li>Abra o programa Assinador digital;</li>
+                    <li>No programa Assinador digital em opções => Iniciar Servidor;</li>
+                    <li>Ainda no programa Assinador digital selecione o seu certificado;</li>
+                    <li>Depois na página web selecione o(s) auto(s) que deseja assinar.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            <ul class="nav nav-tabs" role="tablist" id="myTabs">
+                <li role="presentation" class="@(Model.PossuiFichasPendentes || !Model.PossuiAutosPendentes ? "active" : "")"><a href="#ficha" aria-controls="ficha" role="tab" data-toggle="tab">Ficha de Visita</a></li>
+                <li role="presentation" class="@(!Model.PossuiFichasPendentes && Model.PossuiAutosPendentes ? "active" : "")"><a href="#auto" aria-controls="auto" role="tab" data-toggle="tab">Auto de Infração</a></li>
+
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane @(Model.PossuiFichasPendentes || !Model.PossuiAutosPendentes ? "active" : "")" id="ficha">
+                    @{ Html.RenderPartial("~/Views/Fiscalizacao/Assinatura/_Ficha.cshtml", Model); }
+                </div>
+                <div role="tabpanel" class="tab-pane @(!Model.PossuiFichasPendentes && Model.PossuiAutosPendentes ? "active" : "")" id="auto">
+                    @{ Html.RenderPartial("~/Views/Fiscalizacao/Assinatura/_Auto.cshtml", Model); }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Html.ActionLink("Voltar para FV", "Index", "FichaVisita", null, new { @class = "btn btn-default" })
+            @Html.ActionLink("Voltar para AI", "Index", "AutoInfracao", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+
+</div>
+<div id="dvDocumentos"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Fiscalizacao/Assinar.js"))
+}

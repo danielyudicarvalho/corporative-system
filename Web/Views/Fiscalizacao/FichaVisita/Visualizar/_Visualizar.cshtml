@@ -1,0 +1,247 @@
+﻿@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Application.ViewModel.Fiscalizacao.FichaVisita;
+@model FichaVisitaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+
+@Html.Hidden("SituacaoAtualValorID", (int)Model.FichaVisita.SituacaoValorID)
+
+@if (Model.UsuarioLogado != null)
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+            {
+                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), Model.PermissoesPagina, "Imprimir", "FichaVisita", new { id = Model.FichaVisita.FichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvImpressao", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Ficha de Visita" })
+
+                if (Model.FichaVisita.ProcessoAdministrativoID.HasValue)
+                {
+                    <text></text>
+                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = Model.FichaVisita.ProcessoAdministrativoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Administrativo", target = "_blank" })
+                }
+
+                if (Model.TemPermissao("AtualizarSituacao", "FichaVisita"))
+                {
+                    var dataTaregt = Model.FichaVisita.PodeAtualizarSituacao() ? "#modalAtualizarSituacao" : string.Empty;
+                    var desabilitarBotaoAtualizarSituacao = !Model.FichaVisita.PodeAtualizarSituacao() ? "disabled" : string.Empty;
+
+                    <button type="button" class="btn btn-info btnTooltip @desabilitarBotaoAtualizarSituacao" data-toggle="modal" data-target="@dataTaregt" title="Atualizar Situação">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone())
+                    </button>
+                }
+
+
+                if (Model.TemPermissao("AnalisarConclusao", "FichaVisita"))
+                {
+                    var dataTaregt = Model.FichaVisita.EstaComSituacao(ESituacaoFichaVisita.AGUARDANDO_VALIDAÇÃO) ? "#modalAnalisarConclusao" : string.Empty;
+                    var desabilitarBotaoAtualizarSituacao = !Model.FichaVisita.EstaComSituacao(ESituacaoFichaVisita.AGUARDANDO_VALIDAÇÃO) ? "disabled" : string.Empty;
+
+        <button type="button" class="btn btn-info btnTooltip @desabilitarBotaoAtualizarSituacao" data-toggle="modal" data-target="@dataTaregt" title="Analisar Conclusão">
+            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone()) @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+        </button>
+                }
+
+
+
+            }
+            else
+            {
+                var cpfCnpj = string.Empty;
+
+                if (Model.UsuarioLogado.EhProfissionalSistema)
+                {
+                    cpfCnpj = Model.UsuarioLogado.CPF;
+                }
+                else if (Model.UsuarioLogado.EhEmpresaSistema)
+                {
+                    cpfCnpj = Model.UsuarioLogado.CNPJ;
+                }
+
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirPorResponsavel", "FichaVisita", new { id = Model.FichaVisita.FichaVisitaID, cpfCnpj = cpfCnpj }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvImpressao", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Ficha de Visita" })
+            }
+        </div>
+    </div>
+}
+
+@if (Model.UsuarioLogado != null && Model.UsuarioLogado.EhFuncionarioDoCrea)
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            @using (Html.BeginFiltro("Dados Cadastrais", "primary", false, false))
+            {
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.Label("Agente Fiscal:")
+                        <div class="controls">
+                            @string.Format("{0}", Model.FichaVisita.FiscalPessoaID.HasValue ? Model.FichaVisita.Fiscal.Nome : string.Empty)
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.Label("Situação:")
+                        <div class="controls">
+                            @Model.FichaVisita.SituacaoValorID.Descricao()
+                        </div>
+                    </div>
+
+                    @if (Model.FichaVisita.SituacaoValorID == ESituacaoFichaVisita.ARQUIVADO)
+                    {
+                        <div class="form-group col-md-4">
+                            @Html.Label("Motivo do Arquivamento:")
+                            <div class="controls">
+                                @Model.FichaVisita.MotivoFiscalizacaoArquivamento.Descricao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.Label("Justificativa do Arquivamento:")
+                            <div class="controls">
+                                @Model.FichaVisita.JustificativaArquivamento
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                if (Model.FichaVisita.FichaEhMobile())
+                {
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            @using (Html.BeginFiltro("Mobile", "primary", false, true))
+                            {
+                                <div class="row">
+                                    <div class="col-md-4 form-group">
+                                        @Html.Label("Nº FV")
+                                        <div class="controls">
+                                            @Model.FichaVisita.NumeroFichaVisitaMobile
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 form-group">
+                                        @Html.Label("Data de Cadastro")
+                                        <div class="controls">
+                                            @Model.FichaVisita.DataCadastroMobile
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Usuário de Transmissão:")
+                                        <div class="controls">
+                                            @Model.FichaVisita.UsuarioTransmissao.PessoaFisica.Nome
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Data de Transmissão:")
+                                        <div class="controls">
+                                            @Model.FichaVisita.DataTransmissao
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="form-group col-md-12">
+        <div>
+            <ul class="nav nav-tabs" role="tablist">
+                <li role="presentation" class="active"><a href="#AbaContratante" aria-controls="AbaContratante" role="tab" data-toggle="tab">Contratante</a></li>
+                <li role="presentation"><a href="#AbaProprietario" aria-controls="AbaProprietario" role="tab" data-toggle="tab">Proprietário</a></li>
+                <li role="presentation"><a href="#AbaObraServico" aria-controls="AbaObraServico" role="tab" data-toggle="tab">Obra/Serviço</a></li>
+                <li role="presentation"><a href="#AbaAnexos" aria-controls="AbaAnexos" role="tab" data-toggle="tab">Anexo</a></li>
+                <li role="presentation"><a href="#AbaResponsavel" aria-controls="AbaResponsavel" role="tab" data-toggle="tab">Responsável</a></li>
+                <li role="presentation"><a href="#AbaSituacao" aria-controls="AbaSituacao" role="tab" data-toggle="tab">Situação</a></li>
+
+                @if (Model.UsuarioLogado != null && Model.UsuarioLogado.EhFuncionarioDoCrea && Model.FichaVisita.Responsaveis.Any(x => x.SumarioAnexoPdfAssinadoID.HasValue))
+                {
+                    <li role="presentation"><a href="#assinaturas" aria-controls="assinaturas" role="tab" data-toggle="tab">FV Assinada</a></li>
+                }
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active" id="AbaContratante">
+                    @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_Contratante.cshtml", Model.FichaVisita)
+                </div>
+                <div role="tabpanel" class="tab-pane fade" id="AbaProprietario">
+                    @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_Proprietario.cshtml", Model.FichaVisita)
+                </div>
+                <div role="tabpanel" class="tab-pane fade" id="AbaObraServico">
+                    @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_DadosObraServico.cshtml", Model.FichaVisita)
+                </div>
+                <div role="tabpanel" class="tab-pane fade" id="AbaAnexos">
+                    @if (Model.AnexoViewModel != null && Model.AnexoViewModel.Anexos.Any())
+                    {
+                        <br />
+                        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", Model.AnexoViewModel)
+                    }
+                </div>
+                <div role="tabpanel" class="tab-pane fade" id="AbaResponsavel">
+                    @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_Responsaveis.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane fade" id="AbaSituacao">
+                    @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_Situacoes.cshtml", Model)
+                </div>
+
+                @if (Model.UsuarioLogado != null && Model.UsuarioLogado.EhFuncionarioDoCrea && Model.FichaVisita.Responsaveis.Any(x => x.SumarioAnexoPdfAssinadoID.HasValue))
+                {
+                    <div role="tabpanel" class="tab-pane fade" id="assinaturas">
+                        @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_VisualizarAssinatura.cshtml", Model)
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.Label("Usuário:")
+                        <div class="controls">
+                            @Model.FichaVisita.UsuarioCadastro.Nome
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.Label("Data:")
+                        <div class="controls">
+                            @Model.FichaVisita.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.FichaVisita.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.Label("Usuário:")
+                            <div class="controls">
+                                @Model.FichaVisita.UsuarioAtualizacao.Nome
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.Label("Data:")
+                            <div class="controls">
+                                @Model.FichaVisita.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

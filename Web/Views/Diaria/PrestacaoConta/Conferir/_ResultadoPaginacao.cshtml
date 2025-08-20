@@ -1,0 +1,277 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using Domain.Logic.ConstantTypes.Diaria;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.PrestacaoConta.Conferencia.ConferirPrestacaoContaDiariaViewModel
+<br />
+@if (Model.DiariasPrestacoesConta.Any())
+{
+    using (Ajax.BeginForm("Confirmar", "DiariaPrestacaoConta", new { Model.NumeroProtocolo, Model.CPFBeneficiario, Model.NomeBeneficiario, Model.TipoBeneficiarioValorID, Model.TipoParticipacaoValorID }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "inicializarComponentes"
+    }, new { id = "formConfirmarPrestacaoConta" }))
+    {
+
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th class="text-center">
+                        @Html.Raw("Marcar todas?")
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-default btn-xs">
+                                <input type="checkbox" name="ConfirmarTodasDiaria" id="ConfirmarTodasDiaria">
+                                <span class="glyphicon glyphicon-ok"></span>
+                            </label>
+                        </div>
+                    </th>
+                    <th>Protocolo</th>
+                    <th>Beneficiário</th>
+                    <th>Tipo</th>
+                    <th>Participação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var diaria in Model.DiariasPrestacoesConta)
+                {
+                    var active = string.Empty;
+                    var index = Model.DiariasPrestacoesConta.IndexOf(diaria);
+
+                    <tr>
+
+                       
+                            <td width="8%" class="text-center">
+
+                               
+                                    <div class="btn-group" data-toggle="buttons">
+                                        <label class="btn btn-default btn-xs @active">
+                                            @Html.CheckBoxFor(x => x.DiariasPrestacoesConta[index].Selecionada, new { @class = "ckbConfirmarPrestacao" })
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        </label>
+                                    </div>
+                                
+                            </td>
+                        
+                        <td class="text-center">
+                            @Html.HiddenFor(x => x.DiariasPrestacoesConta[index].Id)
+                            @diaria.NumeroProtocoloFormatado
+                        </td>
+                        <td>@diaria.PessoaFisica</td>
+                        <td>@diaria.TipoBeneficiarioValorID.Descricao()</td>
+                        <td>@diaria.TipoParticipacaoValorID.Descricao()</td>
+                        <td class="text-center">
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = diaria.Id, urlRetorno = "AguardandoConfirmacao"})
+
+                            <button class="btn btn-default btnTooltip confirmarRefazer" data-id="@diaria.Id" data-protocolo="@diaria.NumeroProtocoloFormatado" data-beneficiario="@diaria.PessoaFisica" type="button" title="Confirmar ou Refazer">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ZOOM_IN.MontarIcone())
+                            </button>
+
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", diaria.DiariaSolicitacaoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", diaria.DiariaSolicitacaoID)">
+                                <i class="glyphicon glyphicon-th-list"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="@string.Format("trInformacao{0}", diaria.DiariaSolicitacaoID)">
+                        <td colspan="11">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Objetivo</th>
+                                        <th>Justificativa</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>@diaria.Objetivo</td>
+                                        <td>@diaria.Justificativa</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            @if (diaria.RoteirosAtivos.Any())
+                            {
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th>Início Permanência</th>
+                                            <th>Local Origem</th>
+                                            <th>Final Permanência</th>
+                                            <th>Local Destino</th>
+                                            <th>Meio Transporte</th>
+                                            <th>Retorno?</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var roteiro in diaria.RoteirosAtivos.OrderBy(a => a.Numero))
+                                        {
+                                            var detalharRoteiro = new[] { EMeioTransporte.Aéreo, EMeioTransporte.Veículo_Próprio }.Contains(roteiro.MeioTransporteValorID) || roteiro.Retorno && !string.IsNullOrWhiteSpace(roteiro.Justificativa);
+
+                                            <tr>
+                                                <td class="text-center">@roteiro.Numero º</td>
+                                                <td class="text-center">@roteiro.DataHoraInicio.DateTimeToStr()</td>
+                                                <td>@roteiro.MunicipioOrigem</td>
+                                                <td class="text-center">@roteiro.DataHoraFim.DateTimeToStr()</td>
+                                                <td>@roteiro.MunicipioDestino</td>
+                                                <td>@roteiro.MeioTransporteValorID.Descricao()</td>
+                                                <td class="text-center">@roteiro.Retorno.SimNao()</td>
+                                                <td class="text-center">
+                                                    @if (detalharRoteiro)
+                                                    {
+                                                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoRoteiro{0}", roteiro.Numero)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacaoRoteiro{0}", roteiro.Numero)">
+                                                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone())
+                                                        </button>
+                                                    }
+                                                </td>
+                                            </tr>
+
+                                            if (detalharRoteiro)
+                                            {
+                                                <tr class="collapse" id="@string.Format("trInformacaoRoteiro{0}", roteiro.Numero)">
+                                                    <td colspan="8">
+                                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                            <thead>
+                                                                <tr>
+                                                                    @if (roteiro.MeioTransporteValorID == EMeioTransporte.Veículo_Próprio)
+                                                                    {
+                                                                        <th>Deslocamento Terrestre?</th>
+                                                                        <th>Distância</th>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <th>Auxílio traslado?</th>
+                                                                        <th>Data Previsão Voo</th>
+                                                                    }
+
+                                                                    @if (!string.IsNullOrWhiteSpace(roteiro.Justificativa))
+                                                                    {
+                                                                        <th>Justificativa</th>
+                                                                    }
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    @if (roteiro.MeioTransporteValorID == EMeioTransporte.Veículo_Próprio)
+                                                                    {
+                                                                        <td class="text-center">@roteiro.ComDeslocamentoTerrestre.SimNao()</td>
+                                                                        <td>@roteiro</td>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <td class="text-center">@roteiro.AuxilioTraslado.SimNao()</td>
+                                                                        <td class="text-center">@roteiro.DataPrevisaoVoo.DateTimeToStr()</td>
+                                                                    }
+
+                                                                    @if (!string.IsNullOrWhiteSpace(roteiro.Justificativa))
+                                                                    {
+                                                                        <td>@roteiro.Justificativa</td>
+                                                                    }
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            
+                            
+                                <div class="row">
+                                    <div class="col-md-12 form-group">
+                                        @Html.Label("Relatório de Prestação:")
+                                        <div class="controls">
+                                            @Html.Raw(diaria.PrestacaoContaValida.RelatorioPrestacao)
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 form-group">
+                                        <div class="panel panel-primary">
+                                            <div class="panel-heading">
+                                                <h3 class="panel-title">Itens</h3>
+                                            </div>
+                                            <div class="panel-body">
+                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Meio de Transporte</th>
+                                                            <th>Placa</th>
+                                                            <th>Marca</th>
+                                                            <th>Modelo</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var item in diaria.PrestacaoContaValida.Itens)
+                                                        {
+                                                            <tr>
+                                                                <td>@item.MeioTransporteValorID.Descricao()</td>
+                                                                <td class="text-center">@item.Placa</td>
+                                                                <td class="text-center">@item.Marca</td>
+                                                                <td class="text-center">@item.Modelo</td>
+                                                            </tr>
+                                                            if (item.AnexoRelatorioPrestacao != null)
+                                                            {
+                                                                <tr>
+                                                                    <td colspan="4">
+                                                                        @using (Html.BeginFiltro("Anexos - " + item.MeioTransporteValorID.Descricao(), "primary", false, false))
+                                                                        {
+                                                                            @Html.Partial("~/Views/Cadastro/Componentes/Anexo/Visualizar/_Anexos.cshtml", item.AnexoRelatorioPrestacao)
+                                                                        }
+                                                                    </td>
+                                                                </tr>
+
+                                                            }
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @if (diaria.PrestacaoContaValida.AnexoRelatorioPrestacao != null)
+                                    {
+                                        diaria.PrestacaoContaValida.AnexoRelatorioPrestacao.ExibirDivTituloAnexo = false;
+
+                                        <div class="col-md-12 form-group">
+                                            @using (Html.BeginFiltro("Anexos", "primary", false, false))
+                                            {
+                                                @Html.Partial("~/Views/Cadastro/Componentes/Anexo/Visualizar/_Anexos.cshtml", diaria.PrestacaoContaValida.AnexoRelatorioPrestacao)
+                                            }
+                                        </div>
+                                    }
+                                </div>
+
+                        </td>
+                    </tr>
+                }
+            </tbody>
+              <tfoot>
+                    <tr>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-primary" id="btnConfirmar">Confirmar</button>
+                        </td>
+                        <td colspan="7"></td>
+                    </tr>
+                </tfoot>
+            
+        </table>
+    }
+}
+else
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body">
+                    Atenção
+                </div>
+                <div class="panel-footer">Nenhuma prestação de contas de diária pendente de confirmação para você!</div>
+            </div>
+        </div>
+    </div>
+}

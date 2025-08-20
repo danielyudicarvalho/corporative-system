@@ -1,0 +1,56 @@
+﻿@model  Application.ViewModel.Cadastro.Pergunta.PerguntaViewModel
+
+<div class="page-header">
+    <h3>@(Model.PerguntaID > 0 ? "Editar Pergunta" : "Nova Pergunta")</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(x => x.PerguntaID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.EhObrigatoria, model => model.EhObrigatoria, new { @for = "EhObrigatoria" })
+                <div class="controls">
+                    @Html.CheckBoxFor(model => model.EhObrigatoria, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.EhObrigatoria, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.EhMultiplaEscolha, model => model.EhMultiplaEscolha, new { @for = "EhMultiplaEscolha" })
+                <div class="controls">
+                    @Html.CheckBoxFor(model => model.EhMultiplaEscolha, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.EhMultiplaEscolha, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" }) <span style="display: inline-block; font-size: 0.8em" id="DescricaoCounter">(<i>@string.Format("{0}", 500 - (Model.Descricao ?? string.Empty).Length)</i> caracteres restantes)</span>
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control", maxlength = 500, rows = 3, cols = 4, onkeypress = "window.Contador(this)", onkeyup = "window.Contador(this)" })
+                    @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar e Avançar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Pergunta", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#EhObrigatoria, #EhMultiplaEscolha").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+        });
+    </script>
+}

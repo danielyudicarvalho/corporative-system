@@ -1,0 +1,48 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+@if (Model.CobrancasAtivas.Any(c => c.DividaAtivaCobrancaControlePagamentoValidoID.HasValue && c.ControlesDePagamentosAtivos.Any()))
+{
+    var cobranca = Model.CobrancasAtivas.First(c => c.DividaAtivaCobrancaControlePagamentoValidoID.HasValue && c.ControlesDePagamentosAtivos.Any());
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro(EPassoDividaAtiva.Passo_7________Informações_de_Pagamento.Descricao(), "primary", false, true))
+            {
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @Html.Label("Tipo de Cobrança:")
+                            <div class="controls">
+                                @cobranca.TipoCobrancaValorID.Descricao()
+                            </div>
+                        </div>
+                        <div class="col-md-12 form-group">
+                            <table class="table table-bordered table-condensed table-hover table-responsive">
+                                <thead>
+                                    <tr>
+                                        <th>Nosso Número</th>
+                                        <th>Pagador</th>
+                                        <th>Data Vencimento</th>
+                                        <th>Valor(R$)</th>
+                                        <th>Situação Boleto</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>@cobranca.ControlePagamentoValido.Pagamento.NossoNumero</td>
+                                        <td>@cobranca.ControlePagamentoValido.Pagamento.PagadorFormatado</td>
+                                        <td>@cobranca.ControlePagamentoValido.Pagamento.DataVencimento.ToShortDateString()</td>
+                                        <td>@cobranca.ControlePagamentoValido.Pagamento.Valor.ToString("C")</td>
+                                        <td>@cobranca.ControlePagamentoValido.Pagamento.SituacaoBoletoValorID.Descricao()</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

@@ -1,0 +1,73 @@
+﻿@using MVC.Helpers
+@model  Application.ViewModel.Cadastro.Correios.ConvenioCorreiosViewModel
+
+<div class="page-header">
+    <h3>@(Model.ConvenioCorreiosID > 0 ? "Alterar Convênio" : "Novo Convênio")</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row-fluid">
+        @Html.HiddenFor(x=>x.ConvenioCorreiosID)
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.NumeroContrato, model => model.NumeroContrato)
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.NumeroContrato, new { @class = "form-control", maxlength = 10 })
+                            @Html.ValidationMessageFor(model => model.NumeroContrato, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.CodigoAdministrativo, model => model.CodigoAdministrativo, new { @for = "CodigoAdministrativo" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CodigoAdministrativo, new { @class = "form-control", maxlength = 8 })
+                            @Html.ValidationMessageFor(model => model.CodigoAdministrativo, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.CartaoPostagem, model => model.CartaoPostagem, new {@class = "label-form"})
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CartaoPostagem, new {@class = "form-control", maxlength = 10})
+                            @Html.ValidationMessageFor(model => model.CartaoPostagem, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.UnidadePostagem, model => model.UnidadePostagem, new { @for = "CodigoAdministrativo" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.UnidadePostagem, new { @class = "form-control", maxlength = 30 })
+                            @Html.ValidationMessageFor(model => model.UnidadePostagem, "", new { @class = "text-danger" })  
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <hr />
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Convenio", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script type="text/javascript">
+        
+    </script>
+
+}

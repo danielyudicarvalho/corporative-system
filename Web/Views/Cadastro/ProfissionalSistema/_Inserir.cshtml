@@ -1,0 +1,101 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Atendimento
+@using MVC.Helpers
+@model Application.ViewModel.Cadastro.ProfissionalSistema.NovoProfissionalSistemaViewModel
+@if (Model.Processo != null && Model.Processo.Titulos.Any())
+{
+    int indice = 0;
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                @Html.Label("Nome:")
+                <div class="controls">
+                    @Model.Processo.Solicitacao.Pessoa.Nome
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                @Html.Label("Serviço:")
+                <div class="controls">
+                    @Model.Processo.Solicitacao.Servico.Descricao
+                </div>
+            </div>
+        </div>
+    </div>
+    if (Model.Processo.Solicitacao.ServicoID == (int)EServicoPF.Visto_Profissional_)
+    {
+        @Html.HiddenFor(x => x.RegistroNacionalProfissional)
+    }
+    foreach (var item in Model.Processo.Titulos)
+    {
+        <div class="row">
+            <fieldset>
+                <legend>@item.InstituicaoCurso.Curso.Nome</legend>
+            </fieldset>
+            @Html.HiddenFor(x => x.Titulos[indice].InstituicaoCursoID,new {Value = item.InstituicaoCursoID})
+
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.Label("Título:")
+                    <div class="controls">
+                        @item.TituloProfissional.TituloMasculino
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.Label("Instituição/Campus:")
+                    <div class="controls">
+                        @item.InstituicaoCurso.InstituicaoCampus.Nome
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.Label("Data Colação/Formação:")
+                    <div class="controls">
+                        @(item.DataColacaoConclusao.HasValue ? item.DataColacaoConclusao.Value.ToShortDateString() : "")
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.Titulos[indice].Atribuicao, x => x.Titulos[indice].Atribuicao)
+                    <div class="controls">
+                        @Html.TextAreaFor(x => x.Titulos[indice].Atribuicao, new { @class = "form-control", rows = "5" })
+                        @Html.ValidationMessageFor(x => x.Titulos[indice].Atribuicao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.Titulos[indice].Restricao, x => x.Titulos[indice].Restricao)
+                    <div class="controls">
+                        @Html.TextAreaFor(x => x.Titulos[indice].Restricao, new { @class = "form-control", rows = "5" })
+                        @Html.ValidationMessageFor(x => x.Titulos[indice].Restricao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.Titulos[indice].EhProvisorio, x => x.Titulos[indice].EhProvisorio)
+                    <div class="controls">
+                        @Html.CheckBoxFor(x => x.Titulos[indice].EhProvisorio)
+                    </div>
+                </div>
+            </div>
+        </div>
+        indice++;
+    }
+
+    <div class="row">
+        <div class="col-md-12">
+            <input type="submit" value="Salvar" class="btn btn-primary" />
+            @Html.ActionLink("Cancelar", "Index", "ProfissionalSistema", null, new { @class = "btn btn-default" })
+        </div>
+
+    </div>
+
+}

@@ -1,0 +1,42 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Art.ResultadoPesquisaARTViewModel
+@{
+    Layout = null;
+}
+
+@if (Model.Enderecos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>CEP</th>
+                <th>Logradouro</th>
+                <th>Número</th>
+                <th>Bairro</th>
+                <th>Município</th>
+                <th>Complemento</th>
+                <th>País</th>
+                <th>Coordenada Geográfica</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var endereco in Model.Enderecos)
+        {
+            <tr>
+                <td>@endereco.Cep.FormatarCep()</td>
+                <td>@endereco.Logradouro</td>
+                <td>@endereco.Numero</td>
+                <td>@endereco.Bairro</td>
+                <td>@string.Format("{0}-{1}", endereco.Cidade, endereco.Estado)</td>
+                <td>@endereco.Complemento</td>
+                <td>@endereco.PaisID.Descricao()</td>
+                <td>@endereco.CoordenadaGeografica</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhum endereço cadastrado!</strong></p>
+}

@@ -1,0 +1,43 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.AutoInfracao.ApresentarRecurso.InformarNumeroProtocoloProcessoAIViewModel
+
+@if (Model != null && Model.ProcessoAutoInfracao != null && Model.ProcessoAutoInfracao.EhValido)
+{
+    using (Html.BeginForm("InformarNumeroProtocoloAI", "ConsultaPublica", FormMethod.Post, new { id = "formInformarNumero" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.HiddenFor(model => model.NumeroProtocolo)
+        @Html.HiddenFor(model => model.CpfCnpj)
+        @Html.HiddenFor(model => model.ValorCaptcha)
+        @Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Autuado</h3>
+                        </div>
+                        <div class="panel-body">
+                            @Html.Raw(string.Format("{0} - {1}", Model.ProcessoAutoInfracao.CpfCnpjAutuado.FormatarIeCpfCnpj(), Model.ProcessoAutoInfracao.NomeAutuado))
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <button type="submit" class="btn btn-primary"> Próximo @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <script>
+        $("#btnNovaCaptcha").click();
+    </script>
+}

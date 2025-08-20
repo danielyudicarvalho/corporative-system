@@ -1,0 +1,141 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+
+@Html.HiddenFor(model => model.PessoaID)
+@Html.HiddenFor(model => model.CpfCnpj)
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.TemPermissao("AtualizarRNP"))
+        {
+            <button id="btnAtualizarRnp" class="btn btn-info">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone()) RNP
+            </button>
+        }
+    </div>
+    <div class="form-group col-md-12">
+        @using (Html.BeginFiltro("Profissional", "primary", false, true))
+        {
+            <div class="row-fluid">
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.CpfCnpj)
+                        <div class="controls">
+                            @Model.CpfCnpj.FormatarCPF()
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.Nome)
+                        <div class="controls">
+                            @Model.Nome
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.Email)
+                        <div class="controls">
+                            @Model.Email
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.RegistroNacionalProfissional)
+                        <div class="controls">
+                            @Model.RegistroNacionalProfissional
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.NumeroRegistro)
+                        <div class="controls">
+                            @Model.NumeroRegistro - @Model.UFRegistroID.Descricao()
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.NumeroVisto)
+                        <div class="controls">
+                            @Model.NumeroVisto
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.TeveDescontoPrimeiroRegistro)
+                        <div class="controls">
+                            @Model.TeveDescontoPrimeiroRegistro.SimNao()
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.DataSolicitacaoRegistro)
+                        <div class="controls">
+                            @Model.DataSolicitacaoRegistro.DateToStr()
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.DataRegistro)
+                        <div class="controls">
+                            @Model.DataRegistro.DateToStr()
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.DataTransmissao)
+                        <div class="controls">
+                            @Model.DataTransmissao.DateTimeToStr()
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.EmiteRA)
+                        <div class="controls">
+                            @Model.EmiteRA.SimNao()
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.SituacaoProfissionalValorID)
+                        <div class="controls">
+                            @Model.SituacaoProfissionalValorID.Descricao()
+                            @Html.Raw(string.Format("{0}", Model.MotivoSituacaoValorID.HasValue ? "(Motivo: <b>" + Model.MotivoSituacaoValorID.Value.Descricao() + "</b>)" : string.Empty))
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.Label("Situação Cadastro:")
+                        <div class="controls">
+                            @Model.SituacaoValorID.Descricao()
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.Pontuacao)
+                        <div class="controls">
+                            @Model.Pontuacao
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.Idade)
+                        <div class="controls">
+                            @Model.Idade
+                        </div>
+                    </div>
+
+                    @if (Model.DataInicioDesconto.HasValue)
+                    {
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.DataInicioDesconto)
+                            <div class="controls">
+                                @Model.DataInicioDesconto.DateToStr()
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.TipoDataDeDescontoValorID)
+                            <div class="controls">
+                                @Model.TipoDataDeDescontoValorID.Descricao()
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

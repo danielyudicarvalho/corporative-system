@@ -1,0 +1,64 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@model Application.ViewModel.Tarefa.Visualizar.VisualizarTarefaViewModel
+@if (Model.Apontamentos.Any())
+{
+    int index = Model.Anotacoes.Count;
+
+    <div class="row">
+        <br />
+        @Html.Action("ApresentarMensagem", "Home")
+        @if (Model.TemPermissao("Anotar", "AnotacaoTarefa"))
+        {
+            <div class="col-md-12 form-group">
+                <button id="btnAnotar" type="button" class="btn btn-info btnTooltip" title="Anotar Tarefa" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone())
+                </button>
+            </div>
+        }
+    </div>
+    <div class="row">
+
+        <div class="col-md-12">
+            <div class="panel-group" id="accordion_anotacao" role="tablist" aria-multiselectable="true">
+                @foreach (var anotacao in Model.Anotacoes.OrderByDescending(u => u.TarefaAnotacaoID))
+                {
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab" id="@("heading_anotacao" + index)">
+                            <a role="button" data-toggle="collapse" data-parent="#accordion_anotacao" href="@("#collapse_anotacao" + index)" aria-expanded="true" aria-controls="@("collapse_anotacao" + index)">
+                                Nº @index
+                            </a>
+                        </div>
+                        <div id="@("collapse_anotacao" + index)" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="@("heading_anotacao" + index)">
+                            <div class="panel-body">
+                                <p><b>Descrição:</b> @anotacao.Descricao</p>
+                                <p><b>Ambiente:</b> @anotacao.AmbienteTesteValorID.Descricao()</p>
+                                @if (anotacao.Versao != null)
+                                {
+                                    <p>
+                                        <b>Versão:</b>
+                                        @Html.ActionLink(anotacao.Versao.NomeVersao, "Visualizar", "Versao", new { id = anotacao.VersaoID }, new { target = "_blank" })
+                                        @anotacao.Versao.Descricao
+                                    </p>
+                                    <p><b>Dt Versão:</b> @anotacao.Versao.DataCadastro</p>
+
+                                }
+                                <p><b>Situação:</b> @anotacao.SituacaoValorID.Descricao()</p>
+                                <p><b>Usuário Responsável:</b> @anotacao.UsuarioResponsavel</p>
+                                <p><b>Usuário Cadastro:</b> @anotacao.UsuarioCadastro</p>
+                                <p><b>Data Cadastro:</b> @anotacao.DataAnotacao.ToShortDateString()</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    index--;
+                }
+            </div>
+        </div>
+    </div>
+}
+
+else
+{
+    <p><strong>Não existe classificação para esta tarefa!</strong></p>
+}

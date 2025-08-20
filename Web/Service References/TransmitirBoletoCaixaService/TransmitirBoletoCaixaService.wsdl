@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:tns="http://tempuri.org/" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:wsx="http://schemas.xmlsoap.org/ws/2004/09/mex" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" name="TransmitirBoletoCaixaService" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsp:Policy wsu:Id="BasicHttpsBinding_ITransmitirBoletoCaixaService_policy">
+    <wsp:ExactlyOne>
+      <wsp:All>
+        <sp:TransportBinding xmlns:sp="http://schemas.xmlsoap.org/ws/2005/07/securitypolicy">
+          <wsp:Policy>
+            <sp:TransportToken>
+              <wsp:Policy>
+                <sp:HttpsToken RequireClientCertificate="false" />
+              </wsp:Policy>
+            </sp:TransportToken>
+            <sp:AlgorithmSuite>
+              <wsp:Policy>
+                <sp:Basic256 />
+              </wsp:Policy>
+            </sp:AlgorithmSuite>
+            <sp:Layout>
+              <wsp:Policy>
+                <sp:Strict />
+              </wsp:Policy>
+            </sp:Layout>
+          </wsp:Policy>
+        </sp:TransportBinding>
+      </wsp:All>
+    </wsp:ExactlyOne>
+  </wsp:Policy>
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://tempuri.org/Imports">
+      <xsd:import schemaLocation="https://devwcf.creams.org.br/Financeiro/Boleto/TransmitirBoletoCaixaService.svc?xsd=xsd0" namespace="http://tempuri.org/" />
+      <xsd:import schemaLocation="https://devwcf.creams.org.br/Financeiro/Boleto/TransmitirBoletoCaixaService.svc?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="ITransmitirBoletoCaixaService_TransmitirBoletos_InputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBoletos" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_TransmitirBoletos_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBoletosResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_TransmitirBoleto_InputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBoleto" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_TransmitirBoleto_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBoletoResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_TransmitirBoletosSegundaVia_InputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBoletosSegundaVia" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_TransmitirBoletosSegundaVia_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBoletosSegundaViaResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_TransmitirBoletoSegundaVia_InputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBoletoSegundaVia" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_TransmitirBoletoSegundaVia_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBoletoSegundaViaResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_TransmitirBoletosCancelados_InputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBoletosCancelados" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_TransmitirBoletosCancelados_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBoletosCanceladosResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_TransmitirBoletoCancelado_InputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBoletoCancelado" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_TransmitirBoletoCancelado_OutputMessage">
+    <wsdl:part name="parameters" element="tns:TransmitirBoletoCanceladoResponse" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_ConsultarBoletoCaixa_InputMessage">
+    <wsdl:part name="parameters" element="tns:ConsultarBoletoCaixa" />
+  </wsdl:message>
+  <wsdl:message name="ITransmitirBoletoCaixaService_ConsultarBoletoCaixa_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ConsultarBoletoCaixaResponse" />
+  </wsdl:message>
+  <wsdl:portType name="ITransmitirBoletoCaixaService">
+    <wsdl:operation name="TransmitirBoletos">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletos" message="tns:ITransmitirBoletoCaixaService_TransmitirBoletos_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletosResponse" message="tns:ITransmitirBoletoCaixaService_TransmitirBoletos_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoleto">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoleto" message="tns:ITransmitirBoletoCaixaService_TransmitirBoleto_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletoResponse" message="tns:ITransmitirBoletoCaixaService_TransmitirBoleto_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoletosSegundaVia">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletosSegundaVia" message="tns:ITransmitirBoletoCaixaService_TransmitirBoletosSegundaVia_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletosSegundaViaResponse" message="tns:ITransmitirBoletoCaixaService_TransmitirBoletosSegundaVia_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoletoSegundaVia">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletoSegundaVia" message="tns:ITransmitirBoletoCaixaService_TransmitirBoletoSegundaVia_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletoSegundaViaResponse" message="tns:ITransmitirBoletoCaixaService_TransmitirBoletoSegundaVia_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoletosCancelados">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletosCancelados" message="tns:ITransmitirBoletoCaixaService_TransmitirBoletosCancelados_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletosCanceladosResponse" message="tns:ITransmitirBoletoCaixaService_TransmitirBoletosCancelados_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoletoCancelado">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletoCancelado" message="tns:ITransmitirBoletoCaixaService_TransmitirBoletoCancelado_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletoCanceladoResponse" message="tns:ITransmitirBoletoCaixaService_TransmitirBoletoCancelado_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="ConsultarBoletoCaixa">
+      <wsdl:input wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/ConsultarBoletoCaixa" message="tns:ITransmitirBoletoCaixaService_ConsultarBoletoCaixa_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ITransmitirBoletoCaixaService/ConsultarBoletoCaixaResponse" message="tns:ITransmitirBoletoCaixaService_ConsultarBoletoCaixa_OutputMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="BasicHttpBinding_ITransmitirBoletoCaixaService" type="tns:ITransmitirBoletoCaixaService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="TransmitirBoletos">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoleto">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoleto" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoletosSegundaVia">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletosSegundaVia" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoletoSegundaVia">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletoSegundaVia" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoletosCancelados">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletosCancelados" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoletoCancelado">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletoCancelado" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConsultarBoletoCaixa">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/ConsultarBoletoCaixa" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="BasicHttpsBinding_ITransmitirBoletoCaixaService" type="tns:ITransmitirBoletoCaixaService">
+    <wsp:PolicyReference URI="#BasicHttpsBinding_ITransmitirBoletoCaixaService_policy" />
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="TransmitirBoletos">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoleto">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoleto" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoletosSegundaVia">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletosSegundaVia" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoletoSegundaVia">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletoSegundaVia" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoletosCancelados">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletosCancelados" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="TransmitirBoletoCancelado">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/TransmitirBoletoCancelado" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ConsultarBoletoCaixa">
+      <soap:operation soapAction="http://tempuri.org/ITransmitirBoletoCaixaService/ConsultarBoletoCaixa" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="TransmitirBoletoCaixaService">
+    <wsdl:port name="BasicHttpBinding_ITransmitirBoletoCaixaService" binding="tns:BasicHttpBinding_ITransmitirBoletoCaixaService">
+      <soap:address location="http://devwcf.creams.org.br/Financeiro/Boleto/TransmitirBoletoCaixaService.svc" />
+    </wsdl:port>
+    <wsdl:port name="BasicHttpsBinding_ITransmitirBoletoCaixaService" binding="tns:BasicHttpsBinding_ITransmitirBoletoCaixaService">
+      <soap:address location="https://devwcf.creams.org.br/Financeiro/Boleto/TransmitirBoletoCaixaService.svc" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

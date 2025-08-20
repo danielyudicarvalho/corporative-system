@@ -1,0 +1,51 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers
+@model  Application.ViewModel.Administracao.Notificacao.ConsultaNotificacaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Resumo</th>
+                <th>Usuário</th>
+                <th>Data Validade</th>
+                <th>Data Cadastro</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.ListaNotificacoes)
+            {
+                <tr>
+                    <td>@item.Titulo</td>
+                    <td>@item.Resumo.RemoveTagHtml()</td>
+                    <td>@item.Usuario</td>
+                    <td>
+                        @if (item.DataValidade != null)
+                        {
+                            @item.DataValidade.Value.ToShortDateString()
+                        }
+                    </td>
+                    <td>@item.DataCadastro</td>
+                    <td>@Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.NotificacaoID })</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaNotificacaoPaginacao", "Notificacao", new { Model.Titulo, Model.Mensagem, paginaAtual = _ }), "", "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong> Não existem notificações para esta consulta!</strong>
+    <br />
+}

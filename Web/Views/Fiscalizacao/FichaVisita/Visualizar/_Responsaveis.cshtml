@@ -1,0 +1,214 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.Entities.Cadastro.PF.Profissional;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.FichaVisitaViewModel
+@{
+    ViewBag.TemPermissaoVisualizarAutoInfracao = Model.TemPermissao("Visualizar", "AutoInfracao");
+}
+
+<br />
+<div class="row-fluid">
+    @if (Model.FichaVisita.Responsaveis.Count > 1)
+    {
+        <div class="row">
+            <div class="form-group col-md-12">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>CPF/CNPJ</th>
+                            <th>Nome</th>
+                            <th>Tipo Responsável</th>
+                            <th>E-mail</th>
+                            <th>Nº Registro</th>
+                            <th>Nº Visto</th>
+                            <th>É do CREA-MS</th>
+                            <th>Endereço</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var responsavel in Model.FichaVisita.Responsaveis.OrderBy(x => x.Nome))
+                        {
+                            <tr style="background-color: #e6e6e6;">
+                                <td class="text-center">@responsavel.CpfCnpj.FormatarIeCpfCnpj()</td>
+                                <td>
+                                    @responsavel.Nome
+                                    @if (responsavel.EhContratante)
+                                    {
+                                        <span style="color:red">(CONTRATANTE)</span>
+                                    }
+                                </td>
+                                <td>@responsavel.TipoResponsavelValorID.Descricao()</td>
+                                <td>@responsavel.Email</td>
+                                <td class="text-center">@string.Format("{0}", !responsavel.UFRegistroID.HasValue ? responsavel.NumeroRegistro : string.Format("{0} - {1}", responsavel.NumeroRegistro, responsavel.UFRegistroID.Descricao()))</td>
+                                <td class="text-center">@responsavel.NumeroVisto</td>
+                                <td class="text-center">@responsavel.EhDoSistema.SimNao()</td>
+                                <td>@string.Format("{0}", responsavel.Endereco != null ? responsavel.Endereco.ToString() : string.Empty)</td>
+                                <td class="text-center">
+                                    <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trListaAtividade{0}", responsavel.ResponsavelFichaVisitaID)" title="Detalhar Responsável" aria-expanded="false" aria-controls="@string.Format("trListaAtividade{0}", responsavel.ResponsavelFichaVisitaID)">
+                                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone())
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="collapse" id="@string.Format("trListaAtividade{0}", responsavel.ResponsavelFichaVisitaID)">
+                                <td colspan="9">
+                                    @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_Atividades.cshtml", responsavel)
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else if (Model.FichaVisita.Responsaveis.Count == 1)
+    {
+        var responsavel = Model.FichaVisita.Responsaveis.Last();
+        var profissional = responsavel != null ? responsavel.Pessoa as ProfissionalSistema : null;
+        var labelSituacaoProfissionalEmpresa = string.Format("Situação d{0}", profissional != null ? "o Profissional" : "a Empresa");
+
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.Label("Responsável:")
+                <div class="controls">
+                    @Html.Raw(string.Format("{0}{1}", string.IsNullOrWhiteSpace(responsavel.CpfCnpj) ? responsavel.Nome : string.Format("{0} - {1}", responsavel.CpfCnpj.FormatarIeCpfCnpj(), responsavel.Nome), responsavel.EhContratante ? " <strong>(CONTRATANTE)</strong>" : string.Empty))
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Tipo:")
+                <div class="controls">
+                    @responsavel.TipoResponsavelValorID.Descricao()
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("E-mail:")
+                <div class="controls">
+                    @responsavel.Email
+                </div>
+            </div>
+        </div>
+
+        if (responsavel.ResponsavelEhProfissionalDoSistema)
+        {
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.Label("Título:")
+                    <div class="controls">
+                        @if (profissional != null && profissional.TitulosValidos.Any())
+                        {
+                            @Html.Raw(string.Join(string.Empty, profissional.TitulosValidos.Select(t => string.Format("<span class='badge' data-toggle='tooltip' data-lacement='top' title='{1}'>{0}</span>&nbsp;", t.TituloProfissional.Abreviacao, t.DescricaoTitulo))))
+                        }
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.Label("Nº Registro:")
+                    <div class="controls">
+                        @string.Format("{0}", !responsavel.UFRegistroID.HasValue ? responsavel.NumeroRegistro : string.Format("{0} - {1}", responsavel.NumeroRegistro, responsavel.UFRegistroID.Descricao()))
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.Label("Nº Visto:")
+                    <div class="controls">
+                        @responsavel.NumeroVisto
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.Label(string.Format("{0}:", labelSituacaoProfissionalEmpresa))
+                    <div class="controls">
+                        @responsavel.SituacaoProfissionalEmpresa
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.Label("Situação Cadastro:")
+                    <div class="controls">
+                        @responsavel.Pessoa.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.Label("Possui Endereço Correspondência?")
+                    <div class="controls">
+                        @responsavel.PossuiEnderecoCorrespondencia.SimNao()
+                    </div>
+                </div>
+
+                @if (!responsavel.PossuiEnderecoCorrespondencia && responsavel.EhDoSistema)
+                {
+                    <div class="form-group col-md-4">
+                        @Html.Label("Observação Endereço (Adicionado pelo Fiscal):")
+                        <div class="controls">
+                            @responsavel.ObservacaoEndereco
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.Label("Nº Registro:")
+                    <div class="controls">
+                        @string.Format("{0}", !responsavel.UFRegistroID.HasValue ? responsavel.NumeroRegistro : string.Format("{0} - {1}", responsavel.NumeroRegistro, responsavel.UFRegistroID.Descricao()))
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.Label("Nº Visto:")
+                    <div class="controls">
+                        @responsavel.NumeroVisto
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.Label("Situação Cadastro:")
+                    <div class="controls">
+                        @string.Format("{0}", responsavel.Pessoa != null ? responsavel.Pessoa.SituacaoValorID.Descricao() : string.Empty)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.Label("Possui Endereço Correspondência?")
+                    <div class="controls">
+                        @responsavel.PossuiEnderecoCorrespondencia.SimNao()
+                    </div>
+                </div>
+
+                @if (!responsavel.PossuiEnderecoCorrespondencia && responsavel.EhDoSistema)
+                {
+                    <div class="form-group col-md-4">
+                        @Html.Label("Observação Endereço (Adicionado pelo Fiscal):")
+                        <div class="controls">
+                            @responsavel.ObservacaoEndereco
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        if (responsavel.Endereco != null)
+        {
+            <div class="row">
+                <div class="form-group col-md-12">
+                    @Html.Label("Endereço:")
+                    <div class="controls">
+                        @responsavel.Endereco.ToString()
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                @using (Html.BeginFiltro("Atividades", "primary", false, true))
+                {
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Visualizar/_Atividades.cshtml", responsavel)
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

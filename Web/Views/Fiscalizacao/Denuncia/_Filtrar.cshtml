@@ -1,0 +1,86 @@
+﻿@using Commons.Util;
+@using Domain.Architecture;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Denuncia.ConsultaDenunciaFiscalizacaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Denuncias != null && Model.Denuncias.Any())
+{
+    <div id="gerarRelatorio">
+    </div>
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th style="width:120px">Nº Protocolo</th>
+                <th>CPF/Nome</th>
+                <th>Logradouro</th>
+                <th>Bairro</th>
+                <th>Município</th>
+                <th>Fiscal</th>
+                <th>Data Cadastro</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Denuncias)
+            {
+                <tr>
+                    <td>@item.Protocolo.ProtocoloFormatado</td>
+
+                    @if (item.Anonima)
+                    {
+                        <td>Anônimo</td>
+                    }
+                    else
+                    {
+                        <td>@item.CPFDenunciante.FormatarCPF() @item.NomeDenunciante</td>
+                    }
+                    <td>@item.EnderecoLocalDenuncia.Logradouro</td>
+                    <td>@item.EnderecoLocalDenuncia.Bairro</td>
+                    <td>@item.EnderecoLocalDenuncia.Municipio.Nome/@item.EnderecoLocalDenuncia.Municipio.UnidadeFederativa.UF</td>
+                    <td>
+                        @if (item.FiscalPessoaID.HasValue)
+                        {
+                            @(Model.EhFuncionarioCrea ? item.Fiscal.Nome + " (" + item.Fiscal.NomeAbreviado + ")" : item.Fiscal.NomeAbreviado)
+                        }
+                    </td>
+                    <td>@item.DataCadastro.ToShortDateString()</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", new { id = item.DenunciaFiscalizacaoID }, new { @class = "btn btn-default", title = "Visualizar", data_toggle = "tooltip", data_placement = "top" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("Filtrar", "DenunciaFiscalizacao",
+           new
+           {
+               Model.NumeroProtocolo,
+               Model.CPFDenunciante,
+               Model.NomeDenunciante,
+               Model.SituacaoValorID,
+               Model.Bairro,
+               Model.Logradouro,
+               Model.MunicipioID,
+               Model.FiscalPessoaID,
+               Model.DataInicio,
+               Model.DataFinal,
+               paginaAtual = _
+           }), "", "POST", "")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

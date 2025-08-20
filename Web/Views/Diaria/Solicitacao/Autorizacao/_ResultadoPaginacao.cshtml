@@ -1,0 +1,46 @@
+﻿@model  Application.ViewModel.Diaria.Solicitacao.Autorizacao.AutorizacaoDiariaSolicitacaoViewModel
+
+<style>
+    .btn-xs, .btn-group-xs > .btn {
+        padding: 0.5px 2px !important;
+        font-size: 8px !important;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.Solicitacoes.Any() || Model.Reembolsos.Any())
+        {
+            <ul class="nav nav-tabs" role="tablist">
+                @if (Model.Solicitacoes.Any())
+                {
+                    <li role="presentation" class="active"><a href="#diarias" aria-controls="diarias" role="tab" data-toggle="tab">Diária</a></li>
+                }
+
+                @if (Model.Reembolsos.Any())
+                {
+                    <li role="presentation" class="@string.Format("{0}", !Model.Solicitacoes.Any() ? "active" : string.Empty)"><a href="#reembolsos" aria-controls="reembolsos" role="tab" data-toggle="tab">Reembolso</a></li>
+                }
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane @string.Format("{0}", Model.Solicitacoes.Any() ? "active" : string.Empty)" id="diarias">
+                    @Html.Partial("~/Views/Diaria/Solicitacao/Autorizacao/_ResultadoPaginacaoDiaria.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane @string.Format("{0}", !Model.Solicitacoes.Any() ? "active" : string.Empty)" id="reembolsos">
+                    @Html.Partial("~/Views/Diaria/Solicitacao/Autorizacao/_ResultadoPaginacaoReembolso.cshtml", Model)
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="panel panel-info">
+                <div class="panel-body">
+                    Atenção
+                </div>
+                <div class="panel-footer">Nenhuma solicitação de diária ou de reembolso pendente de autorização para você!</div>
+            </div>
+        }
+    </div>
+</div>

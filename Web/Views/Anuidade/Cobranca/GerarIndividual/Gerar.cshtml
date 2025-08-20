@@ -1,0 +1,81 @@
+﻿@model  Application.ViewModel.Anuidade.Cobranca.Gerar.Individual.GerarCobrancaIndividualAnuidadeViewModel
+
+<div class="page-header">
+    <h3>Gerar Cobrança Individual de Anuidades em Atraso</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("PesquisaEmpresaProfissionalIndividual", "AnuidadeCobranca", new { PaginaAtual = 1 }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "inicializarComponentes", OnFailure = "error" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpj, new { @for = "CpfCnpj" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control inteiro" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpj, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-8 form-group">
+                    <label> </label>
+                    <div class="controls">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar">Pesquisar</button>
+                        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+                        @Html.ActionLink("Cancelar", "Index", "AnuidadeCobranca", null, new { @class = "btn btn-default" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $(document).on("focus", "#CpfCnpj", function () {
+                try {
+                    $(this).unmask();
+                } catch (e) {
+                    console.log(e);
+                }
+            });
+            $(document).on("change, blur", "#CpfCnpj", function () {
+                try {
+                    $(this).unmask();
+                } catch (e) {
+                    console.log(e);
+                }
+
+                var tamanho = RemoverMascara(this.value).length;
+
+                if (tamanho <= 11)
+                    $(this).mask("999.999.999-99");
+                else
+                    $(this).mask("99.999.999/9999-99");
+
+                var elem = this;
+                setTimeout(function () { elem.selectionStart = elem.selectionEnd = 10000; }, 0);
+
+                var currentValue = $(this).val();
+                $(this).val("");
+                $(this).val(currentValue);
+            });
+            $(document).on("click", "#btnGerarCobrancaIndividual", function () {
+                bootbox.confirm("Deseja realmente gerar a cobrança?", function (result) {
+                    if (!result) return;
+
+                    $("#formGerarCobrancaIndividual").submit();
+                });
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

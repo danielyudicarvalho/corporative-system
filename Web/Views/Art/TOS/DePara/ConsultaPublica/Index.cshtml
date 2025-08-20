@@ -1,0 +1,59 @@
+﻿@model  Application.ViewModel.Art.TOS.DePara.ConsultaDeParaTOSProfissionalViewModel
+@if (!Model.UsuarioEstaLogado)
+{
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+}
+<div class="page-header">
+    <h3>
+        Tabela de equivalência dos tipos de obras das ARTs do Crea-MS com a TOS-Tabela de Obras e Serviços da ART (Nacional)
+    </h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaDeParaTos", "ConsultaPublica", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.Pesquisa, new { @class = "control-label", @for = "Pesquisa" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Pesquisa, Model.Pesquisa, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Pesquisa, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12" id="resultadoPesquisa"></div>
+    @if (!Model.UsuarioEstaLogado)
+    {
+        <div class="col-md-12 form-group">
+            @Html.ActionLink("Voltar", "Index", "ConsultaPublica", false, new { @class = "btn btn-default" })
+        </div>
+    }
+</div>
+
+
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

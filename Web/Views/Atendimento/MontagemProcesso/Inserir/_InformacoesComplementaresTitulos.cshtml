@@ -1,0 +1,136 @@
+﻿@model Application.ViewModel.Atendimento.MontagemProcesso.MontagemProcessoViewModel
+@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using Domain.Logic.ConstantTypes.Cadastro;
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Solicitacao.Servico.TipoPessoaValorID == ETipoPessoa.FÍSICA && Model.MontagemPessoaFisicaViewModel.Titulos != null)
+{
+    var TemInformacaoSolicitante = Model.MontagemPessoaFisicaViewModel.Titulos.Any(x => x.SolicitacaoItemRegistroID != null);
+
+    if (Model.MontagemPessoaFisicaViewModel.Titulos != null && Model.MontagemPessoaFisicaViewModel.Titulos.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        @if (TemInformacaoSolicitante)
+                        {
+                            <th>Informação Cedida pelo Solicitante</th>
+                        }
+
+                        <th>Instituição</th>
+                        <th>Curso</th>
+                        <th>Título</th>
+                        <th>Modalidade</th>
+                        <th>Data Colação/Conclusão</th>
+                        <th>Atribuição</th>
+                        <th>Restrição</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.MontagemPessoaFisicaViewModel.Titulos)
+                    {
+                        var indice = Model.MontagemPessoaFisicaViewModel.Titulos.FindIndex(x => x.InstituicaoCursoID == item.InstituicaoCursoID && x.TituloProfissionalID == item.TituloProfissionalID);
+                        var btnAlterarInformacoesTitulo = string.Format("btnAlterarInformacoesTitulo{0}", indice);
+                        var btnExcluirTitulo = string.Format("btnExcluirTitulo{0}", indice);
+
+                        <tr>
+                            @if (TemInformacaoSolicitante)
+                            {
+                                <td>
+                                    @if (item.SolicitacaoItemRegistro != null)
+                                    {
+                                        <ul>
+                                            <li>@string.Format("Instituição: {0}", item.SolicitacaoItemRegistro.InstituicaoCampusID.HasValue ? item.SolicitacaoItemRegistro.InstituicaoCampus.Nome : item.SolicitacaoItemRegistro.DescricaoInstituicao)</li>
+                                            <li>@string.Format("Curso: {0}", item.SolicitacaoItemRegistro.CursoID.HasValue ? item.SolicitacaoItemRegistro.Curso.Nome : item.SolicitacaoItemRegistro.DescricaoCurso)</li>
+                                            <li>@string.Format("Título: {0}", item.TituloProfissionalDescricao)</li>
+                                            <li>Data Colação/Conclusão: @item.SolicitacaoItemRegistro.DataColacaoConclusao.ToShortDateString()</li>
+                                        </ul>
+                                    }
+                                </td>
+                            }
+
+                            <td>
+                                <ul>
+                                    <li>Instituição: @item.InstituicaoDescricao</li>
+                                    <li>Campus: @item.CampusDescricao</li>
+                                    <li>Município: @item.MunicipioDescricao</li>
+                                </ul>
+                            </td>
+                            <td>@item.CursoDescricao</td>
+                            <td>
+                                @item.TituloProfissionalDescricao
+                                @string.Format("{0}", new[] { (int)EServicoPF.Registro, (int)EServicoPF.Visto_Profissional_, (int)EServicoPF.Regularização }.Contains(Model.MontagemPessoaFisicaViewModel.ServicoID) ? "- Tipo Registro: " : string.Empty)
+                                @string.Format("{0}", item.TipoRegistroPessoaFisicaValorID == null ? string.Empty : ((ETipoRegistroPessoaFisica)item.TipoRegistroPessoaFisicaValorID).Descricao())
+                                @string.Format("{0}", item.DataFim == null ? string.Empty : " - Data Fim: " + ((DateTime)item.DataFim).ToShortDateString())
+                            </td>
+                            <td>@item.ModalidadeEnsinoDescricao</td>
+                            <td class="text-center">@item.DataColacaoConclusao.DateToStr()</td>
+                            <td>@item.Atribuicao</td>
+                            <td>@item.Restricao</td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-default btnAlterarInformacoesTitulo" id="@btnAlterarInformacoesTitulo" title="Alterar"><span class="glyphicon glyphicon-edit"></span></button>
+                                @if (item.SolicitacaoItemRegistroID == null || item.SolicitacaoItemRegistroID == 0)
+                                {
+                                    <button type="button" class="btn btn-default btnExcluirTitulo" id="@btnExcluirTitulo" title="Excluir"><span class="glyphicon glyphicon-trash"></span></button>
+                                }
+
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__TituloProcessoPessoaFisicaID" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].TituloProcessoPessoaFisicaID" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].TituloProcessoPessoaFisicaID">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__InstituicaoCursoID" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].InstituicaoCursoID" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].InstituicaoCursoID">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__InstituicaoDescricao" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].InstituicaoDescricao" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].InstituicaoDescricao">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__CampusDescricao" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].CampusDescricao" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].CampusDescricao">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__CursoDescricao" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].CursoDescricao" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].CursoDescricao">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__MunicipioDescricao" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].MunicipioDescricao" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].MunicipioDescricao">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__TituloProfissionalID" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].TituloProfissionalID" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].TituloProfissionalID">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__TituloProfissionalDescricao" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].TituloProfissionalDescricao" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].TituloProfissionalDescricao">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__DataColacaoConclusao" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].DataColacaoConclusao" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].DataColacaoConclusao">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__SolicitacaoItemRegistroID" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].SolicitacaoItemRegistroID" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].SolicitacaoItemRegistroID">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__TipoRegistroPessoaFisicaValorID" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].TipoRegistroPessoaFisicaValorID" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].TipoRegistroPessoaFisicaValorID">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__TipoRegistroPessoaFisicaDescricao" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].TipoRegistroPessoaFisicaDescricao" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].TipoRegistroPessoaFisicaDescricao">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__ModalidadeEnsinoValorID" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].ModalidadeEnsinoValorID" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].ModalidadeEnsinoValorID">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__ModalidadeEnsinoDescricao" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].ModalidadeEnsinoDescricao" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].ModalidadeEnsinoDescricao">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__Atribuicao" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].Atribuicao" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].Atribuicao">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__Restricao" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].Restricao" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].Restricao">
+                                <input id="MontagemPessoaFisicaViewModel_Titulos_@(indice)__DataFim" name="MontagemPessoaFisicaViewModel.Titulos[@(indice)].DataFim" type="hidden" value="@Model.MontagemPessoaFisicaViewModel.Titulos[indice].DataFim">
+                            </td>
+                        </tr>
+
+                        @Html.Hidden("TituloGrid", string.Empty, new
+                        {
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].TituloProcessoPessoaFisicaID,
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].InstituicaoCursoID,
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].InstituicaoDescricao,
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].CampusDescricao,
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].CursoDescricao,
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].MunicipioDescricao,
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].TituloProfissionalID,
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].TituloProfissionalDescricao,
+                            DataColacaoConclusao = Model.MontagemPessoaFisicaViewModel.Titulos[indice].DataColacaoConclusao.DateToStr(),
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].SolicitacaoItemRegistroID,
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].TipoRegistroPessoaFisicaValorID,
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].TipoRegistroPessoaFisicaDescricao,
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].ModalidadeEnsinoValorID,
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].ModalidadeEnsinoDescricao,
+                            Model.MontagemPessoaFisicaViewModel.Titulos[indice].Atribuicao, Model.MontagemPessoaFisicaViewModel.Titulos[indice].Restricao,
+                            DataFim = Model.MontagemPessoaFisicaViewModel.Titulos[indice].DataFim.DateToStr()
+                        })
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p><strong>Nenhum título cadastrado!</strong> </p>
+    }
+}
+
+@section scripts
+{
+    <script type="text/javascript">
+        $(".btn").tooltip();
+    </script>
+}

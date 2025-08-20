@@ -1,0 +1,95 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.Estrutura.Visualizar.VisualizarEstruturaBasicaViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.SituacaoValorID == ESituacaoEstruturaBasica.ATIVO)
+        {
+            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, EOperacao.CANCELAR, new { id = Model.EstruturaBasicaID, }, new AjaxOptions { HttpMethod = "Post", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvVisualizarEstrutura", Confirm = "Deseja cancelar a estrutura " + Model.Area + ", " + Model.Calendario + "?" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Cancelar" })
+        }
+    </div>
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Estrutura", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Area, model => model.Area)
+                    <div class="controls">
+                        @Model.Area
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Calendario, model => model.Calendario)
+                    <div class="controls">
+                        @Model.Calendario
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID)
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+
+            </div>
+        }
+    </div>
+</div>
+<div class="row" id="dvIntegrantes">
+    @Html.Partial("~/Views/Cadastro/Estrutura/Visualizar/_Integrantes.cshtml", Model)
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastro)
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacao)
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,143 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Credencimamento = Application.ViewModel.Receituario.Credencimamento;
+@model Credencimamento.Visualizar.VisualizarReceitaAgroCredenciamentoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar Credenciado Transmissão Receita</h3>
+    </div>
+</div>
+<div class="row-fluid">
+    @Html.Partial("~/Views/Receituario/Credenciamento/Visualizar/_Credenciado.cshtml", Model)
+
+    @if (Model.CpfCnpj.ValidarCnpj())
+    {
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Profissionais</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row-fluid">
+                            <div class="row">
+                                @if (Model.TemPermissao("VincularProfissional"))
+                                {
+                                    <div class="col-md-12 form-group">
+                                        <button data-toggle="modal" data-target="#modalVincularProfissional" class="btn btn-info btnTooltip" type="button" title="Vincular Profissional" data-placement="top">
+                                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone()) Vincular Profissional
+                                        </button>
+                                    </div>
+                                    @Html.Partial("~/Views/Receituario/Credenciamento/Visualizar/_ModalVincularProfissional.cshtml", new Credencimamento.VincularProfissionalReceitaAgroCredenciamentoViewModel { ReceitaAgroCredenciamentoID = Model.ReceitaAgroCredenciamentoID })
+                                }
+                                <div class="form-group col-md-12" id="divprofissionais">
+                                    @Html.Partial("~/Views/Receituario/Credenciamento/Visualizar/_Profissionais.cshtml", Model)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Usuário Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.UsuarioCadastroNome
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Data Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.DataCadastro
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.UsuarioAtualizacaoNome))
+        {
+            <div class="col-md-4">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Usuário Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.UsuarioAtualizacaoNome
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Data Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.DataAtualizacao
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.BotaoVoltar()
+        </div>
+    </div>
+</div>
+
+@if (Model.TemPermissao("VincularProfissional"))
+{
+    @section scripts {
+        @Scripts.Render("~/bundles/jqueryval")
+
+        <script type="text/javascript">
+            (function ($, window, document) {
+                $(".btnTooltip").tooltip();
+                $("#ProfissionalSistemaID").select2({
+                    language: "pt-BR",
+                    placeholder: "Pesquise informando o CPF, Nome, Número de Registro ou de Visto",
+                    allowClear: true,
+                    minimumInputLength: 3,
+                    ajax: {
+                        url: contentRoot + "ProfissionalSistema/Select2QueryProfissionaisSistema",
+                        dataType: 'json',
+                        delay: 500,
+                        data: function (params) {
+                            return { q: params.term, page: params.page };
+                        },
+                        processResults: function (data, page) {
+                            return { results: data };
+                        },
+                        cache: true
+                    }
+                });
+
+                $(document).on("show.bs.modal", "#modalVincularProfissional", function () {
+                    liberarModalVincularProfissional();
+
+                    limparAlertDismissible();
+                });
+            }(window.jQuery, window, document));
+
+            function fecharModalVincularProfissional() {
+                liberarModalVincularProfissional();
+                $("#modalVincularProfissional").modal("hide");
+            }
+            function liberarModalVincularProfissional() {
+                $("#ProfissionalSistemaID").select2("val", "");
+            }
+        </script>
+    }
+}

@@ -1,0 +1,95 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Tarefa.PesquisaTarefaViewModel
+
+<div class="page-header">
+    <h3>Minhas Tarefas</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("PesquisaTarefa", "Tarefa", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }, new { id = "formPesquisaTarefa" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TarefaID, model => model.TarefaID, new { @for = "TarefaID" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.TarefaID, new { @class = "form-control inteiro", type = "number" })
+                        @Html.ValidationMessageFor(model => model.TarefaID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicial, model => model.DataInicial, new { @for = "DataInicial" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataInicial, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicial, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFinal, model => model.DataFinal, new { @for = "DataFinal" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFinal, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "descricao" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control", maxlength = 200 })
+                        @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input class="btn" type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+    }
+}
+
+<div class="form-group">
+    <div class="btn-toolbar">
+        @Html.PermissaoActionLink("Novo", Model.PermissoesPagina, EOperacao.INCLUIR, null, new { @class = "btn btn-info" })
+    </div>
+</div>
+<div id="gerarRelatorio"></div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+</div>
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicial", Url)
+    @Content.CalendarioComLimiteDataFinal("DataFinal", DateTime.Today, Url)
+
+    <script type="text/javascript">
+        (function($, window, document) {
+            $(function () {
+                @if (Model.PesquisaRedirecionada)
+                {
+                    <text>$("#formPesquisaTarefa").submit();</text>
+                }
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

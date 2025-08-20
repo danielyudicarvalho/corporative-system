@@ -1,0 +1,44 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Pauta.Visualizar.CarregarProcessosReuniaoPautaItemViewModel
+
+@if (Model != null && Model.ItensFilhos.Any())
+{
+    foreach (var processo in Model.ItensFilhos.OrderBy(l => l.Ordem))
+    {   
+        <tr data-ordem="@processo.OrdemCompleta">
+            <td class="text-center">@processo.OrdemCompleta</td>
+            <td class="text-center">@processo.NumeroProtocoloFormatado <br> @processo.NomeInteressado</td>
+            <td>@Html.Raw(processo.Resumo)</td>
+            <td class="text-center">
+                @if (processo.ProcessoAtendimentoID.HasValue)
+                {
+                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "Processo", new { id = processo.ProcessoAtendimentoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Atendimento", target = "_blank" })
+                }
+                else if (processo.ProcessoAutoInfracaoID.HasValue)
+                {
+                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAutoInfracao", new { id = processo.ProcessoAutoInfracaoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Auto Infração", target = "_blank" })
+                }
+                else if (processo.ProcessoAdministrativoID.HasValue)
+                {
+                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = processo.ProcessoAdministrativoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Administrativo", target = "_blank" })
+                }
+
+                @if (processo.PautaEstaAtiva)
+                {
+                    <button type="button" class="btn btn-default btnTooltip btnEditarItemPauta" data-id="@processo.ReuniaoPautaID" data-item-id="@processo.ReuniaoPautaItemID" data-resumo="@processo.Resumo" title="Editar Item/Subitem" data-toggle="tooltip" data-placement="top">
+                        <span class="glyphicon glyphicon-edit"></span>
+                    </button>
+
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), "CancelarItem", "ReuniaoPauta", new { id = processo.ReuniaoPautaID, processo.ReuniaoPautaItemID }, new AjaxOptions { HttpMethod = "GET", Confirm = "Tem certeza que deseja cancelar o item?", UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Cancelar Item", data_toggle = "tooltip", data_placement = "top" })
+                }
+            </td>
+        </tr>
+    }
+
+    if (Model.MaiorOrdem == Model.ItensFilhos.Max(x => x.Ordem))
+    {
+        @Html.Hidden(string.Format("CarregouTodosOsProcessoDoItem{0}", Model.ReuniaoPautaItemPaiID), true)
+    }
+}

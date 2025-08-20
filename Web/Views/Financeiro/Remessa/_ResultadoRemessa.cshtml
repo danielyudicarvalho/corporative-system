@@ -1,0 +1,29 @@
+﻿@model Application.ViewModel.Financeiro.Remessa.RemessaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QuantidadeRemessas != null && Model.QuantidadeRemessas.Any())
+{
+    <ul class="list-group">
+        @foreach (var item in Model.QuantidadeRemessas)
+        {
+            <li class="@(item.Quantidade > 0 ? "list-group-item list-group-item-success" : "list-group-item list-group-item-info")">@item.Mensagem</li>
+        }
+    </ul>
+    if (Model.QuantidadeRemessas.Any(x => x.Quantidade > 0))
+    {
+        using (Html.BeginForm("Nova", "Remessa", FormMethod.Post))
+        {
+            @Html.HiddenFor(x => x.DataInicio)
+            @Html.HiddenFor(x => x.DataFinal)
+            @Html.HiddenFor(x => x.Valor)
+            @Html.HiddenFor(x => x.BoletosParaImpressaoCaixa)
+            <button class="btn btn-primary" type="submit" name="Gerar">Gerar</button>
+        }
+    }
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

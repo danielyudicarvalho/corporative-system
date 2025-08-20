@@ -1,0 +1,87 @@
+﻿@model Application.ViewModel.Processo.AutoInfracao.ApresentarRecurso.ApresentarRecursoProcessoAIViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+}
+
+<link href="@Url.Content("~/Content/bootstrap-fileinput/css/fileinput.css")" rel="stylesheet" />
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Apresentar Recurso - Processo de Auto de Infração Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("ApresentarRecursoExterno", "ProcessoAutoInfracao", FormMethod.Post, new { id = "formApresentarRecurso" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.NumeroProtocolo)
+    @Html.HiddenFor(model => model.CpfCnpjAutuado)
+    @Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+
+    <div class="row-fluid">
+        <div class="row">
+            @Html.Partial("~/Views/Processo/AutoInfracao/ApresentarRecurso/_InformacaoAutuado.cshtml", Model)
+            @Html.Partial("~/Views/Processo/AutoInfracao/ApresentarRecurso/_ResponsavelApresentarDefesa.cshtml", Model)
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Email, model => model.Email, new { @for = "Email" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Email, new { @class = "form-control", maxlength = 156 })
+                    @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                <div class="col-md-10">
+                    <label class="label-form"></label>
+                    <div class="controls">
+                        <img id="imgCaptcha" class="img-responsive img-rounded" src="@Url.Action("ObterCaptcha", "Shared")" />
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    <label class="label-form"></label>
+                    <div class="controls">
+                        <button type="button" id="btnNovaCaptcha" class="btn btn-default"><span class="glyphicon glyphicon-refresh"></span></button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ValorCaptcha, model => model.ValorCaptcha, new { @for = "ValorCaptcha" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.ValorCaptcha, new { @class = "form-control inteiro" })
+                    @Html.ValidationMessageFor(model => model.ValorCaptcha, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Justificativa" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = 6 })
+                    @Html.ValidationMessageFor(model => model.Justificativa, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        @Html.Partial("~/Views/Processo/AutoInfracao/ApresentarRecurso/_TipoRegistro.cshtml", Model)
+    </div>
+}
+
+@Html.Partial("~/Views/Processo/AutoInfracao/ApresentarRecurso/_Anexo.cshtml", Model)
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <button type="button" class="btn btn-primary" onclick="$('#formApresentarRecurso').submit();"> Salvar</button>
+            @Html.ActionLink("Cancelar", "InformarNumeroProtocoloAI", "ConsultaPublica", new { CpfCnpj = Model.CpfCnpjAutuado, NumeroProtocolo = Model.NumeroProtocoloFormatado }, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+<div id="modal"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+
+    @Html.Partial("~/Views/Processo/AutoInfracao/ApresentarRecurso/_Script.cshtml", Model)
+}

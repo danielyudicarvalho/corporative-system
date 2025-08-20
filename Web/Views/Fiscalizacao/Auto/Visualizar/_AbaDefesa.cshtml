@@ -1,0 +1,122 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Fiscalizacao.Auto.Visualizar.VisualizarAutoInfracaoViewModel
+
+<br />
+@if (Model.Defesas.Any())
+{
+    if(Model.TemPermissao("ComplementarDefesa"))
+    {
+        <button id="btnComplementarDefesa" type="button" class="btn btn-info btnTooltip" title="Complementar Defesa Auto de Infração" data-placement="top" data-toggle="modal" data-target="#complementacao-defesa-modal">
+            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone())
+        </button>
+    }
+
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model.Defesas.OrderByDescending(x => x.DefesaRecurso.DataDefesa))
+                {
+                    <tr>
+                        <td class="text-center" width="15%">@d.DefesaRecurso.DataDefesa</td>
+                        <td>
+                            @using (Html.BeginFiltro(string.Format("Detalhar Defesa / Protocolo: {0}", d.DefesaRecurso.Protocolo.NumeroProtocolo.FormatarProtocolo()), "primary", false, true))
+                            {
+                                @Html.Partial("~/Views/Fiscalizacao/Auto/Visualizar/_DetalharDefesaRecursoAutoInfracao.cshtml", d.DefesaRecurso)
+                            }
+                        </td>
+                    </tr>
+
+                }
+            </tbody>
+        </table>
+
+
+        if (Model.Defesas.Any(c => c.Complementacao != null && c.Complementacao.SituacaoValorID == ESituacaoAIComplementacaoDefesaInstrucao.ATIVO))
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Defesas.Where(c => c.Complementacao != null && c.Complementacao.SituacaoValorID == ESituacaoAIComplementacaoDefesaInstrucao.ATIVO).OrderByDescending(x => x.Complementacao.DataCadastro))
+                    {
+                        <tr>
+                            <td class="text-center" width="15%">@d.Complementacao.DataCadastro</td>
+                            <td>
+                                @using (Html.BeginFiltro("Detalhar Complementação", "primary", false, true))
+                                {
+
+                                    <div class="row">
+                                        <div class="form-group col-md-12">
+                                            <div class="panel panel-primary">
+                                                <div class="panel-heading">
+                                                    <h3 class="panel-title">Responsável</h3>
+                                                </div>
+                                                <div class="panel-body">
+                                                    <div class="row">
+                                                        <div class="col-md-6 form-group">
+                                                            @(d.Complementacao.Profissional ?? d.Complementacao.Empresa)
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12 form-group">
+                                            @Html.Label("ART:")
+                                            <div class="controls">
+                                                @d.Complementacao.Art
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 form-group">
+                                            @Html.Label("Observação:")
+                                            <div class="controls">
+                                                @d.Complementacao.Observacao
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="form-group col-md-12">
+                                            <div class="panel panel-primary">
+                                                <div class="panel-heading">
+                                                    <h3 class="panel-title">Cadastro</h3>
+                                                </div>
+                                                <div class="panel-body">
+                                                    <div class="row">
+                                                        <div class="col-md-6 form-group">
+                                                            @d.Complementacao.UsuarioCadastro
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                }
+                            </td>
+                            <td>
+                                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "CancelarComplementacaoDefesa", new {id = Model.AutoInfracaoID, autoInfracaoComplementacaoID = d.Complementacao.AutoInfracaoComplementacaoID}, new AjaxOptions {HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvGridDefesa", Confirm = "Deseja cancelar esta complementação?"})
+                            </td>
+
+                        </tr>
+
+                    }
+                </tbody>
+            </table>
+
+        }
+    }
+

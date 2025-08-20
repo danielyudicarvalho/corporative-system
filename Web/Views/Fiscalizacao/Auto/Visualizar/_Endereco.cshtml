@@ -1,0 +1,78 @@
+﻿@model List<Application.ViewModel.Fiscalizacao.Endereco.VisualizarEnderecoFiscalizacaoViewModel>
+@using Commons.Util
+@{
+    Layout = null;
+}
+
+@if (Model != null && Model.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                @if (Model.All(e => !string.IsNullOrWhiteSpace(e.CaixaPostal)))
+                {
+                    <th>CEP</th>
+                    <th>Caixa Postal</th>
+                    <th>Município</th>
+                    <th>Complemento</th>
+                }
+                else if (Model.Any(e => !string.IsNullOrWhiteSpace(e.CaixaPostal)))
+                {
+                    <th>CEP</th>
+                    <th>Logradouro</th>
+                    <th>Bairro</th>
+                    <th>Número</th>
+                    <th>Município</th>
+                    <th>Complemento</th>
+                    <th>Caixa Postal</th>
+                }
+                else
+                {
+                    <th>CEP</th>
+                    <th>Logradouro</th>
+                    <th>Bairro</th>
+                    <th>Número</th>
+                    <th>Município</th>
+                    <th>Complemento</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var endereco in Model)
+            {
+                <tr>
+                    @if (Model.All(e => !string.IsNullOrWhiteSpace(e.CaixaPostal)))
+                    {
+                        <td class="text-center">@endereco.Cep.FormatarCep()</td>
+                        <td>@endereco.CaixaPostal</td>
+                        <td>@endereco.MunicipioNome - @endereco.UF</td>
+                        <td>@endereco.Complemento</td>
+                    }
+                    else if (Model.Any(e => !string.IsNullOrWhiteSpace(e.CaixaPostal)))
+                    {
+                        <td class="text-center">@endereco.Cep.FormatarCep()</td>
+                        <td>@endereco.Logradouro</td>
+                        <td>@endereco.Bairro</td>
+                        <td class="text-center">@endereco.Numero</td>
+                        <td>@endereco.MunicipioNome - @endereco.UF</td>
+                        <td>@endereco.Complemento</td>
+                        <td>@endereco.CaixaPostal</td>
+                    }
+                    else
+                    {
+                        <td class="text-center">@endereco.Cep.FormatarCep()</td>
+                        <td>@endereco.Logradouro</td>
+                        <td>@endereco.Bairro</td>
+                        <td class="text-center">@endereco.Numero</td>
+                        <td>@endereco.MunicipioNome - @endereco.UF</td>
+                        <td>@endereco.Complemento</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhum endereço cadastrado!</strong></p>
+}

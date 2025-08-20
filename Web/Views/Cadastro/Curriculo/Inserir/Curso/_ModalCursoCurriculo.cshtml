@@ -1,0 +1,49 @@
+﻿
+@using Commons.Util
+@using MVC.Helpers
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.Curriculo.Inserir.CursoCurriculoViewModel
+
+<div class="modal fade" id="modal">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">Adicionar Curso/Especialização/Pós-Graduação</h4>
+            </div>
+            <div class="modal-body" id="modalBodyAdicionarCurso">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            @Html.LabelFor(model => model.DescricaoCurso, model => model.DescricaoCurso, new { @class = "control-label", @for = "DescricaoCurso" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.DescricaoCurso, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.DescricaoCurso, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.AnoInicio, model => model.AnoInicio, new { @class = "control-label", @for = "AnoInicio" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.AnoInicio, new { @class = "form-control inteiro", maxlength=4 })
+                                @Html.ValidationMessageFor(model => model.AnoInicio, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.AnoTermino, model => model.AnoTermino, new { @class = "control-label", @for = "AnoTermino" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.AnoTermino, new { @class = "form-control inteiro", maxlength = 4 })
+                                @Html.ValidationMessageFor(model => model.AnoTermino, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnAdicionarCurso">Adicionar Curso</button>
+                <button class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>

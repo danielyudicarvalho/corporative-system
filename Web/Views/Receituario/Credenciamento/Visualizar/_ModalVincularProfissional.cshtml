@@ -1,0 +1,44 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Receituario.Credencimamento.VincularProfissionalReceitaAgroCredenciamentoViewModel
+
+@using (Ajax.BeginForm("VincularProfissional", "ReceitaAgroCredenciamento", null, new AjaxOptions
+{
+    HttpMethod = "POST",
+    InsertionMode = InsertionMode.Replace,
+    OnBegin = "iniciarRequisicaoAjax",
+    OnComplete = "finalizarRequisicaoAjax",
+    UpdateTargetId = "divprofissionais",
+    OnFailure = "error",
+    OnSuccess = "fecharModalVincularProfissional"
+}, new { id = "formVincularProfissionalModal" }))
+{
+    @Html.HiddenFor(model => model.ReceitaAgroCredenciamentoID)
+
+    <div class="modal fade" id="modalVincularProfissional" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="myModalLabel">Vincular Profissional</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.ProfissionalSistemaID, model => model.ProfissionalSistemaID, new { @for = "ProfissionalSistemaID" })
+                                <div class="controls">
+                                    @Html.DropDownListFor(model => model.ProfissionalSistemaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.ProfissionalSistemaID, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Vincular</button>
+                    <button class="btn" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

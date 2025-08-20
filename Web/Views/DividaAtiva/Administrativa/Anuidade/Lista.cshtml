@@ -1,0 +1,136 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model  Application.ViewModel.Anuidade.Cobranca.Divida.ConsultaCobrancaParaEnviarParaDividaAtivaViewModel
+<div class="page-header">
+    <h3>Gerar Processo de Dívida de Anuidade</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row-fluid">
+    @using (Html.BeginFiltro())
+    {
+        using (Ajax.BeginForm("ConsultaAnuidadeCobrancaPaginacao", "DividaAtivaAdministrativa", new { PaginaAtual = 1 }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "finalizarPesquisa", OnSuccess = "inicializarComponentes" }, new { id = "formConsultaAnuidadeAguardandoGeracaoDividaAtivaPaginacao" }))
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpj, new { @for = "CpfCnpj" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpj, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Nome, new { @for = "NomeAutuado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Nome, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Nome, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Exercicio, new { @for = "Exercicio" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Exercicio, new { @class = "form-control", type="number"})
+                        @Html.ValidationMessageFor(model => model.Exercicio, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+
+
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.PeriodoInicial, new { @class = "label-form" })
+                    <div class="controls">
+                        <div class="col-md-5" style="padding-left: 0">
+                            @Html.TextBoxFor(model => model.PeriodoInicial, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.PeriodoInicial, string.Empty, new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-2">
+                            <span>até</span>
+                        </div>
+                        <div class="col-md-5">
+                            @Html.TextBoxFor(model => model.PeriodoFinal, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.PeriodoFinal, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                    <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+                </div>
+            </div>
+        }
+    }
+
+    <div class="row">
+        <div class="form-group col-md-12" id="resultadoPesquisa"></div>
+        <div class="form-group col-md-12">
+            @Html.ActionLink("Cancelar", "Index", "DividaAtivaAdministrativa", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("PeriodoInicial", Url)
+    @Content.Calendario("PeriodoFinal", Url)
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $(function () {
+                $.blockUI();
+                $("#formConsultaAnuidadeAguardandoGeracaoDividaAtivaPaginacao").submit();
+            });
+
+            $(document).on("click", "#btnGerarProcessos", function () {
+                bootbox.confirm("Deseja realmente gerar a(s) dívida(s) de anuidade?", function (result) {
+                    if (result) {
+                        $('#frmGerarCobranca').submit();
+                    }
+                });
+            });
+
+        }(window.jQuery, window, document));
+
+
+
+
+        function finalizarPesquisa() {
+            if ($("#ckbTodos").length) {
+                $("#ckbTodos").bootstrapSwitch();
+                $("#ckbTodos").on("switchChange.bootstrapSwitch", function (event, state) {
+                    selecionarTodos(state, "Ids");
+                });              
+
+            }          
+
+            finalizarRequisicaoAjax();
+        }
+        function selecionarTodos(state, nome) {
+            var checkboxes = document.getElementsByName(nome);
+
+            for (var i in checkboxes) {
+                if (state)
+                    $(checkboxes[i]).parent().addClass("active");
+                else
+                    $(checkboxes[i]).parent().removeClass("active");
+
+                checkboxes[i].checked = state;
+            }
+        }
+
+    </script>
+}

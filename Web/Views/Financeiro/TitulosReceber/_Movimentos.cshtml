@@ -1,0 +1,124 @@
+﻿@using WebGrease.Css.Extensions
+@model Application.ViewModel.Financeiro.TitulosReceber.Visualizar.VisualizarTituloFinanceiroViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Movimentos.Any())
+{
+    var strClass = "";
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Movimentos</h3>
+                    </div>
+                    <div class="panel-body">
+
+                        <div class="form-group col-md-12">
+                            <ul class="nav nav-tabs" role="tablist" id="tbsMovimento">
+
+                                @if (Model.MovimentosBaixaAutomatica.Any())
+                                {
+                                    strClass = "active";
+                                    <li role="presentation" class="@strClass"><a href="#automatico" aria-controls="automatico" role="tab" data-toggle="tab">Baixa por retorno automático</a></li>
+                                }
+                                @if (Model.MovimentosRetornoOnline.Any())
+                                {
+                                    strClass = string.IsNullOrEmpty(strClass) ? "active" : string.Empty;
+
+                                    <li role="presentation"><a href="#online" aria-controls="online" role="tab" data-toggle="tab">Baixa por retorno online</a></li>
+                                }
+                                @if (Model.MovimentosBaixaManual.Any())
+                                {
+                                    strClass = string.IsNullOrEmpty(strClass) ? "active" : string.Empty;
+
+                                    <li role="presentation" class="@strClass"><a href="#manual" aria-controls="manual" role="tab" data-toggle="tab">Baixa manual</a></li>
+                                }
+                                @if (Model.MovimentosBaixaConfea.Any())
+                                {
+                                    strClass = string.IsNullOrEmpty(strClass) ? "active" : string.Empty;
+
+                                    <li role="presentation" class="@strClass"><a href="#confea" aria-controls="confea" role="tab" data-toggle="tab">Baixa pelo CONFEA</a></li>
+                                }
+                                @if (Model.MovimentosBaixaSolicitacao.Any())
+                                {
+                                    strClass = string.IsNullOrEmpty(strClass) ? "active" : string.Empty;
+
+                                    <li role="presentation" class="@strClass"><a href="#solicitacao" aria-controls="solicitacao" role="tab" data-toggle="tab">Baixa por solicitação</a></li>
+                                }
+
+                                @if (Model.MovimentosBaixaSistemaLegado.Any())
+                                {
+                                    strClass = string.IsNullOrEmpty(strClass) ? "active" : string.Empty;
+
+                                    <li role="presentation" class="@strClass"><a href="#legado" aria-controls="legado" role="tab" data-toggle="tab">Baixa do legado</a></li>
+                                }
+
+                            </ul>
+                            
+                            @{ strClass = string.Empty;}
+
+                            <div class="tab-content">
+                                @if (Model.MovimentosBaixaAutomatica.Any())
+                                {
+                                    strClass = "active";
+
+                                    <div role="tabpanel" class="tab-pane @strClass" id="automatico">
+                                        @Html.Partial("~/Views/Financeiro/TitulosReceber/_GridMovimento.cshtml", Model.MovimentosBaixaAutomatica)
+                                    </div>
+                                }
+                                @if (Model.MovimentosRetornoOnline.Any())
+                                {
+
+                                    strClass = string.IsNullOrEmpty(strClass) ? "active" : string.Empty;
+
+                                    <div role="tabpanel" class="tab-pane @strClass" id="online">
+                                        @Html.Partial("~/Views/Financeiro/TitulosReceber/_GridMovimento.cshtml", Model.MovimentosRetornoOnline)
+                                    </div>
+                                }
+                                @if (Model.MovimentosBaixaManual.Any())
+                                {
+                                    strClass = string.IsNullOrEmpty(strClass) ? "active" : string.Empty;
+                                    Model.MovimentosBaixaManual.ForEach(x => x.PermissoesPagina = Model.PermissoesPagina);
+                                    <div role="tabpanel" class="tab-pane @strClass" id="manual">
+                                        @Html.Partial("~/Views/Financeiro/TitulosReceber/_GridMovimento.cshtml",Model.MovimentosBaixaManual)
+                                    </div>
+                                }
+                                @if (Model.MovimentosBaixaConfea.Any())
+                                {
+
+                                    strClass = string.IsNullOrEmpty(strClass) ? "active" : string.Empty;
+
+                                    <div role="tabpanel" class="tab-pane @strClass" id="confea">
+                                        @Html.Partial("~/Views/Financeiro/TitulosReceber/_GridMovimento.cshtml", Model.MovimentosBaixaConfea)
+                                    </div>
+                                }
+                                @if (Model.MovimentosBaixaSolicitacao.Any())
+                                {
+
+                                    strClass = string.IsNullOrEmpty(strClass) ? "active" : string.Empty;
+
+                                    <div role="tabpanel" class="tab-pane @strClass" id="solicitacao">
+                                        @Html.Partial("~/Views/Financeiro/TitulosReceber/_GridMovimento.cshtml", Model.MovimentosBaixaSolicitacao)
+                                    </div>
+                                }
+                                @if (Model.MovimentosBaixaSistemaLegado.Any())
+                                {
+                                    strClass = string.IsNullOrEmpty(strClass) ? "active" : string.Empty;
+
+                                    <div role="tabpanel" class="tab-pane @strClass" id="legado">
+                                        @Html.Partial("~/Views/Financeiro/TitulosReceber/_GridMovimento.cshtml", Model.MovimentosBaixaSistemaLegado)
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

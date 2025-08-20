@@ -1,0 +1,44 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.Fiscalizacao.Comunicado.ConsultaComunicadoFiscalizacaoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Comunicado != null)
+{
+    using (Html.BeginForm("VisualizarPorLink", "ComunicadoFiscalizacao", new { id = Model.Comunicado.Numero }, FormMethod.Post, new { id = "formInformarNumero" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Responsável Notificado</h3>
+                        </div>
+                        <div class="panel-body">
+                            @if (Model.Comunicado.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Pessoa != null)
+                            {
+                                @Html.Raw(string.Format("{0} - {1}", Model.Comunicado.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Pessoa.CpfCnpj.FormatarIeCpfCnpj(), Model.Comunicado.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Pessoa.Nome))
+                            }
+                            else
+                            {
+                                @Model.Comunicado.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.ResponsavelDescricao
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-12">
+                    @Html.ActionLink("Cancelar", "Index", "Home", null, new { @class = "btn btn-default" })
+                    <button type="submit" class="btn btn-primary"> Próximo @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="alert alert-info">Nenhum comunicado encontrado!</div>
+}

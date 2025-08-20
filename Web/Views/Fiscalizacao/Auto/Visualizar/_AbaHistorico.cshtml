@@ -1,0 +1,52 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Fiscalizacao.Auto.Visualizar.VisualizarAutoInfracaoViewModel
+
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist" id="myTabs">
+            <li role="presentation" class="active"><a href="#historicoauto" aria-controls="historicoauto" role="tab" data-toggle="tab">Auto de Infração</a></li>
+            <li role="presentation"><a href="#historicopostagem" aria-controls="historicopostagem" role="tab" data-toggle="tab">Postagem</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="historicoauto">
+                <br />
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Operação</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var historico in Model.Historicos.OrderByDescending(x => x.DataHistorico))
+                        {
+                            <tr>
+                                <td class="text-center">@historico.DataHistorico</td>
+                                <td>@historico.AcaoHistoricoValorID.Descricao()</td>
+                                <td>
+                                    @if (historico.AcaoPodeSerDetalhada)
+                                    {
+                                        using (Html.BeginFiltro("Detalhar", "primary", false, true))
+                                        {
+                                            @Html.Partial("~/Views/Fiscalizacao/Auto/Visualizar/_DetalharHistorico.cshtml", historico)
+                                        }
+                                    }
+                                    else
+                                    {
+                                        @Html.Partial("~/Views/Fiscalizacao/Auto/Visualizar/_DetalharHistorico.cshtml", historico)
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div role="tabpanel" class="tab-pane" id="historicopostagem">
+                @Html.Partial("~/Views/Fiscalizacao/Auto/Visualizar/_AbaHistoricoPostagem.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,100 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Art.Multipla.QuantidadeArtMultiplaViewModel
+
+<div id="quantidade-modal" class="modal fade">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Atividade Quantidade</h4>
+            </div>
+
+            @using (Ajax.BeginForm("InserirQuantidade", "ArtMultiplaMensal", null, new AjaxOptions
+            {
+                InsertionMode = InsertionMode.Replace,
+                HttpMethod = "POST",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnFailure = "error",
+                OnSuccess = "finalizarInserirQuantidade",
+                UpdateTargetId = "dvContratantes"
+            }, new { id = "frmQuantidadeModal" }))
+            {
+                @Html.HiddenFor(x => x.ArtID)
+                @Html.HiddenFor(x => x.Contratante.ContratanteArtID)
+
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Tipo do Contratante:")
+                            <div class="controls">
+                                @Model.Contratante.TipoContratanteValorID.Descricao()
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Contratante:")
+                            <div class="controls">
+                                @string.Format("{0} - {1}", Model.Contratante.CpfCnpjContratante.FormatarIeCpfCnpj(), Model.Contratante.NomeContratante)
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Valor do Contrato:")
+                            <div class="controls">
+                                @Model.Contratante.ObraServicoArtMultiplaMensal.ValorContrato.ToString("C")
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            <div class="panel panel-primary">
+                                <div class="panel-heading">Atividades</div>
+                                <div class="panel-body">
+                                    <div class="row">
+                                        <div class="form-group col-md-12">
+                                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Atividade</th>
+                                                        <th>Grupo</th>
+                                                        <th>Subgrupo</th>
+                                                        <th>Obra/Serviço</th>
+                                                        <th>Unidade</th>
+                                                        <th>Quantidade</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var atividade in Model.Atividades)
+                                                    {
+                                                        var indice = Model.Atividades.IndexOf(atividade);
+                                                        string valor = null;
+                                                        if (Model.Contratante.QuantidadeAtividades.Any() && Model.Contratante.QuantidadeAtividades.Any(y => y.AtividadeTecnicaArtID == atividade.AtividadeTecnicaArtID))
+                                                        {
+                                                            valor = Model.Contratante.QuantidadeAtividades.First(y => y.AtividadeTecnicaArtID == atividade.AtividadeTecnicaArtID).Quantidade.ToString("n4");
+                                                        }
+
+                                                        <tr>
+                                                            @Html.Hidden("QuantidadesAtividades[" + indice + "].AtividadeTecnicaArtID", atividade.AtividadeTecnicaArtID)
+                                                            <td>@atividade.AtividadeArt.Descricao</td>
+                                                            <td>@atividade.TipoObraServicoArt.GrupoArt.Descricao</td>
+                                                            <td>@atividade.TipoObraServicoArt.GrupoArt.GrupoArtPai.Descricao</td>
+                                                            <td>@atividade.TipoObraServicoArt.Descricao</td>
+                                                            <td>@Html.Raw(string.Format("{0}{1}", atividade.UnidadeMedidaAtividadeArt.Descricao, string.IsNullOrWhiteSpace(atividade.UnidadeMedidaAtividadeArt.Sigla) ? string.Empty : string.Format(" <b>({0})</b>", atividade.UnidadeMedidaAtividadeArt.Sigla)))</td>
+                                                            <td>@Html.TextBoxFor(x => x.QuantidadesAtividades[indice].Quantidade, new { @class = "form-control decimal", Value = valor })</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,202 @@
+﻿@using System.Web.Mvc.Html
+@using Commons.Util
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers
+@model  Domain.Logic.Entities.Cadastro.Avaliacao.Avaliacao
+
+<div class="page-header">
+    <h3>Visualizar Avaliação </h3>
+</div>
+@Html.AntiForgeryToken()
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 ">
+            @if (Model.PodeAlterar)
+            {
+                @Html.ActionLink("Ativar a avaliação", "Finalizar", "Avaliacao", new { id = Model.AvaliacaoID }, new { @class = "btn btn-primary" })
+            }
+        </div>
+    </div>
+    <br />
+    <div class="row">
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">Data Inicial</div>
+                <div class="panel-body">
+                    @Model.DataInicial.ToShortDateString()
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">Data Final</div>
+                <div class="panel-body">
+                    @Model.DataFinal.ToShortDateString()
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">Tipo</div>
+                <div class="panel-body">
+                    @Model.TipoAvaliacaoID.Descricao()
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">Situação</div>
+                <div class="panel-body">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">Descrição</div>
+                <div class="panel-body">
+                    @Model.Descricao
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Perguntas</h3>
+                </div>
+                <div class="panel-body">
+
+                    @if (Model.AvaliacaoPerguntas != null && Model.AvaliacaoPerguntas.Any())
+            {
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Cd Pergunta</th>
+                                    <th>Pergunta</th>
+                                    <th>Competência</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.AvaliacaoPerguntas)
+                                {
+                                    <tr>
+                                        <td>@item.PerguntaID</td>
+                                        <td>
+                                            @item.Pergunta.Descricao
+                                        </td>
+                                        <td>@item.TipoCompetenciaValorID.Descricao()</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p>
+                            <strong>Ainda não foi associada nenhuma Pergunta para esta avaliação!</strong>
+                        </p>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    @if (Model != null && Model.ParesAvaliacao.Any())
+    {
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Pares</h3>
+                    </div>
+                    <div class="panel-body">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Avalidor</th>
+                                    <th>Avaliados</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var avaliador in Model.ParesAvaliacao.OrderBy(pa => pa.Avaliador.Nome).GroupBy(pa => pa.PessoaAvaliadorID))
+                                {
+                                    <tr>
+                                        <td>@avaliador.First().Avaliador.Nome</td>
+                                        <td>
+                                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Avaliado</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var avaliado in Model.ParesAvaliacao.Where(pa => pa.PessoaAvaliadorID == avaliador.First().PessoaAvaliadorID).OrderBy(pa => pa.Avaliado.Nome))
+                                                    {
+                                                        <tr>
+                                                            <td>@avaliado.Avaliado.Nome</td>
+
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">Usuário de Cadastro</div>
+                            <div class="panel-body">
+                                @Model.UsuarioCadastro.PessoaFisica.Nome
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">Data Cadastro</div>
+                            <div class="panel-body">
+                                @Model.DataCadastro
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">Usuario Atualização</div>
+                            <div class="panel-body">
+                                @(Model.UsuarioAtualizacaoID.HasValue ? Model.UsuarioAtualizacao.PessoaFisica.Nome : "")
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">Data Atualização</div>
+                            <div class="panel-body">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="row">
+                    <div class="col-md-12 ">
+
+                        @Html.ActionLink("Cancelar", "Index", "Avaliacao", null, new { @class = "btn btn-default" })
+
+                    </div>
+                </div>
+            </div>
+

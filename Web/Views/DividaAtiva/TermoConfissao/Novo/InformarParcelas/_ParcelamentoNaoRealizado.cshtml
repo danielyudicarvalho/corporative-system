@@ -1,0 +1,20 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.DividaAtiva.TermoConfissao.Novo.DividaAtivaTermoConfissaoNovoViewModel
+<div class="col-md-3 form-group">
+    @Html.LabelFor(x => x.DataVencimentoPrimeiraParcela, x => x.DataVencimentoPrimeiraParcela, new { @class = "control-label", @for = "DataVencimentoPrimeiraParcela" })
+    <div class="controls">
+        @Html.TextBoxFor(model => model.DataVencimentoPrimeiraParcela, new { @class = "form-control" })
+        @Html.ValidationMessageFor(model => model.DataVencimentoPrimeiraParcela, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>
+<div class="col-md-6 form-group">
+    @Html.LabelFor(x => x.QuantidadeParcelas, x => x.QuantidadeParcelas, new { @class = "control-label", @for = "QuantidadeParcela" })
+    <div class="controls">
+        @Html.DropDownListFor(model => model.QuantidadeParcelas, Model.SelectListParcelas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+        @Html.ValidationMessageFor(model => model.QuantidadeParcelas, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>
+<div id="divParcelas">
+    @Html.Partial("~/Views/DividaAtiva/TermoConfissao/Novo/InformarParcelas/_Parcelas.cshtml", Model)
+</div>

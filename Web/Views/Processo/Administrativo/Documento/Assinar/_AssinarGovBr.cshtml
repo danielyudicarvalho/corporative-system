@@ -1,0 +1,60 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Processo.Administrativo;
+@using MVC.Helpers
+@model Application.ViewModel.Processo.Administrativo.Documento.Assinatura.ConsultaAssinarDocumentoProcessoAdmViewModel
+
+<div class="row">
+    @if (!Model.Solicitacoes.Any() && !Model.AssinaturaJaRealizada.AssinaturasJaRealizada.Any())
+    {
+        <div class="form-group col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body">Atenção</div>
+                <div class="panel-footer">Nenhuma solicitação pendente de assinatura para você!</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="form-group col-md-12">
+            <ul class="nav nav-tabs" role="tablist">
+                @if (Model.PossuiSolicitacoesPendentesDoTipo(ETipoAssinaturaDocumento.LOGIN__SENHA))
+                {
+                    <li role="presentation" class="@(Model.AbaAtivaLoginSenha ? "active" : string.Empty)"><a href="#dvLogin" aria-controls="dvLogin" role="tab" data-toggle="tab">@ETipoAssinaturaDocumento.LOGIN__SENHA.Descricao()</a></li>
+                }
+
+                @if (Model.PossuiSolicitacoesPendentesDoTipo(ETipoAssinaturaDocumento.CERTIFICADO_DIGITAL))
+                {
+                    <li role="presentation" class="@(Model.AbaAtivaCertificado ? "active" : string.Empty)"><a href="#dvCertificado" aria-controls="dvCertificado" role="tab" data-toggle="tab">@ETipoAssinaturaDocumento.CERTIFICADO_DIGITAL.Descricao()</a></li>
+                }
+
+                @if (Model.AssinaturaJaRealizada.AssinaturasJaRealizada.Any())
+                {
+                    <li role="presentation" class="@(Model.AbaAtivaJaAssinadas() ? "active" : string.Empty )"><a href="#jaassinados" aria-controls="jaassinados" role="tab" data-toggle="tab">DOCUMENTO JÁ ASSINADO</a></li>
+                }
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane @(Model.AbaAtivaLoginSenha ? "active" : string.Empty)" id="dvLogin">
+                    @Html.Partial("~/Views/Processo/Administrativo/Documento/Assinar/_LoginSenha.cshtml", Model)
+                </div>
+
+                <div role="tabpanel" class="tab-pane @(Model.AbaAtivaCertificado ? "active" : string.Empty)" id="dvCertificado">
+                    @Html.Partial("~/Views/Processo/Administrativo/Documento/Assinar/_CertificadoGovBr.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane @(Model.AbaAtivaJaAssinadas() ? "active" : string.Empty)" id="jaassinados">
+                    @Html.Partial("~/Views/Processo/Administrativo/Documento/Assinar/_AssinaturaJaRealizada.cshtml", Model)
+                </div>
+            </div>
+        </div>
+        <div id="dvNavAssinatura" class="form-group col-md-12">
+            @if (!Model.AbaAtualEhDocumentoAssinado && (Model.Solicitacoes.Any() || Model.SolicitacoesLogin.Any()))
+            {
+                @Html.Raw(Model.MensagemQuantidadeRegistro)
+                <nav>
+                    <ul class="pagination">
+                        @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaDocumentosPendentesDeAssinaturaGovBr", "ProcessoAdministrativo", new { Model.NumeroProtocolo, Model.TipoProcesso, Model.CpfCnpjInteressado, Model.NomeInteressado,Model.TipoAssinaturaValorID, paginaAtual = _ }), "resultadoPesquisa", "POST", "inicializarComponentes")
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+</div>

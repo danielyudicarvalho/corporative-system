@@ -1,0 +1,43 @@
+﻿@using MVC.Architecture;
+@{
+    var sessao = Context.Session[Context.Session.SessionID] as SessaoWeb;
+}
+
+@if (Request.IsAuthenticated && sessao != null)
+{
+    using (Html.BeginForm("LogOff", "Autenticacao", FormMethod.Post, new { id = "logoutForm", @class = "d-flex" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <ul class="dropdown navbar-nav m-2">
+            @Html.Action("NotificacaoMensagemBootstrap5", "Home")
+            @Html.Action("NotificacaoBootstrap5", "Shared")
+        </ul>
+        <a class="fs-3 btnTooltip" data-bs-original-title="Menu" title="Menu" id="dropdownMenuFuncionario" data-bs-toggle="dropdown" data-bs-auto-close="false" style="color: white; font-weight: bold;"><i class="bi bi-list"></i></a>
+        <ul class="dropdown-menu" aria-labelledby="dropdownMenuFuncionario" style="width: 100%;">
+            @Html.Action("MenuFuncionarioBootstrap5")
+        </ul>
+        <div class="d-flex">
+            <input class="form-control me-2" id="inputPesquisaMenu" type="text" onkeyup="pesquisarMenu()" placeholder="Pesquisa menu">
+        </div>
+        <div class="dropdown">
+            <a href="javascript:void(0);" class="d-block text-decoration-none dropdown-toggle" id="dropdownMenuUsuarioLogado" data-bs-toggle="dropdown" aria-expanded="false" style="color: rgb(255 255 255); font-weight: 400;">
+                <img src="@string.Format("{0}", sessao.Usuario.AvatarArquivoID != null ? Url.Action("Imagem", "Anexo", new {id = sessao.Usuario.AvatarArquivoID}) : Url.Content("~/Content/images/default_profile.png"))" alt="mdo" width="32" height="32" class="rounded-circle">
+                @string.Format("{0}", sessao.Usuario.Nome.Contains(" ") ? sessao.Usuario.Nome.Remove(sessao.Usuario.Nome.IndexOf(" ")) : sessao.Usuario.Nome)
+            </a>
+            <ul class="dropdown-menu text-small shadow mt-2" aria-labelledby="dropdownMenuUsuarioLogado" style="position: absolute; inset: 0px auto auto 0px; transform: translate(-61%, 20%);">
+                <li><a href="#" title="Grupo Acesso" class="dropdown-item btnTooltip" data-bs-placement="left"><i class="bi bi-briefcase-fill"></i> @sessao.Usuario.GrupoAcessoNome</a></li>
+                <li><a href="@Url.Action("EscolhaGrupoAcessoPerfil", "Autenticacao")" title="Perfil" class="dropdown-item btnTooltip" data-bs-placement="left"><i class="bi bi-person-fill"></i> @sessao.Usuario.PerfilNome</a></li>
+                <li><a href="@Url.Action("Visualizar", "Usuario")" title="Visualizar Usuário" class="dropdown-item btnTooltip" data-bs-placement="left"><i class="bi bi-eye-fill"></i><i class="bi bi-person-fill"></i> Usuário</a></li>
+                <li><hr class="dropdown-divider"></li>
+
+                @if (sessao.Usuario.UltimoHistoricoLogin != null)
+                {
+                    <li><a class="dropdown-item" href="javascript:void(0);"><i class="bi bi-box-arrow-in-right"></i> Últ. Acesso em @sessao.Usuario.UltimoHistoricoLogin.DataLogin.ToShortDateString() às @sessao.Usuario.UltimoHistoricoLogin.DataLogin.ToString("HH:mm:ss")</a></li>
+                }
+
+                <li><a class="dropdown-item" onclick="$('#logoutForm').submit();" href="javascript:void(0);"><i class="bi bi-box-arrow-in-left"></i> Sair</a></li>
+            </ul>
+        </div>
+    }
+}

@@ -1,0 +1,233 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao.Novo;
+@using Commons.Util;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@model GerarProcessoAutoInfracaoViewModel
+
+<div class="page-header">
+    <h3>Gerar Processo de Auto de Infração (a partir do AI Nº <strong>@Model.NumeroProtocoloFormatado</strong>)</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("GerarProcessoAI", "ProcessoAutoInfracao", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.AutoInfracaoID)
+    @Html.HiddenFor(model => model.FichaVisitaID)
+    @Html.HiddenFor(model => model.CpfCnpjAutuado)
+    @Html.HiddenFor(model => model.NumeroAutoInfracao)
+    @Html.HiddenFor(model => model.ModalidadeAutoInfracao)
+    @Html.HiddenFor(model => model.NossoNumero)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Autuado</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.CpfCnpjAutuado)
+                                <div class="controls">
+                                    @Model.CpfCnpjAutuado.FormatarIeCpfCnpj()
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.NomeAutuado)
+                                <div class="controls">
+                                    @Model.NomeAutuado
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.DataAutuacao)
+                                <div class="controls">
+                                    @Model.DataAutuacao.DateToStr()
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.FiscalPessoaID)
+                                <div class="controls">
+                                    @Model.Fiscal.Nome
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.SituacaoPostagemValorID)
+                                <div class="controls">
+                                    @Model.SituacaoPostagemValorID.Descricao()
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.DataRecebimento)
+                                <div class="controls">
+                                    @DateTime.Today.DateToStr()
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Model.ModalidadeAutoInfracao.HasValue)
+                        {
+                            <div class="row">
+                                <div class="col-md-4 form-group">
+                                    @Html.LabelFor(model => model.ModalidadeAutoInfracao)
+                                    <div class="controls">
+                                        @Model.ModalidadeAutoInfracao.Descricao()
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FONT.MontarIcone(), "Visualizar", "AutoInfracao", new { id = Model.NumeroAutoInfracao }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Auto de Infração", target = "_blank" })
+                            </div>
+                            <div class="form-group col-md-12">
+                                <div class="panel panel-primary">
+                                    <div class="panel-heading">
+                                        <h3 class="panel-title">Irregularidade</h3>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="row">
+                                            <div class="col-md-4 form-group">
+                                                @Model.IrregularidadeAtividadeResponsavelFichaVisita.IrregularidadeFiscalizada.Nome
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6 form-group">
+                                                @Html.Label("Penalidade:")
+                                                <div class="controls">
+                                                    @Model.IrregularidadeAtividadeResponsavelFichaVisita.IrregularidadeFiscalizada.Penalidade.Nome
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 form-group">
+                                                @Html.Label("Infração:")
+                                                <div class="controls">
+                                                    @Model.IrregularidadeAtividadeResponsavelFichaVisita.IrregularidadeFiscalizada.Infracao.Nome
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-12">
+                                <div class="panel panel-primary">
+                                    <div class="panel-heading">
+                                        <h3 class="panel-title">Endereço</h3>
+                                    </div>
+                                    <div class="panel-body">
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>CEP</th>
+                                                    <th>Logradouro</th>
+                                                    <th>Número</th>
+                                                    <th>Município</th>
+                                                    <th>Complemento</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="text-center">@Model.EnderecoAutuado.Cep.FormatarCep()</td>
+                                                    <td>@Model.EnderecoAutuado.Logradouro</td>
+                                                    <td class="text-center">@Model.EnderecoAutuado.Numero</td>
+                                                    <td>@string.Format("{0}", Model.EnderecoAutuado.MunicipioID.HasValue ? string.Format("{0}/{1}", Model.EnderecoAutuado.MunicipioNome, Model.EnderecoAutuado.UnidadeFederativaID.Descricao()) : string.Empty)</td>
+                                                    <td>@Model.EnderecoAutuado.Complemento</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID, new { @for = "TipoProcessoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoProcessoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(x => x.EmailAutuado, x => x.EmailAutuado, new { @class = "control-label", @for = "EmailAutuado" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.EmailAutuado, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.EmailAutuado, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Defesas.Any())
+        {
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Recursos</h3>
+                        </div>
+                        <div class="panel-body">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Número Protocolo</th>
+                                        <th>Data</th>
+                                        <th>Com Anexo</th>
+                                        <th></th>
+                                        <th>Incluir no processo?</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var recurso in Model.Defesas)
+                                    {
+                                        var checado = Model.DefesasSelecionadas.Any(x => x == recurso.DefesaRecursoID) ? "checked" : string.Empty;
+
+                                        <tr>
+                                            <td class="text-center">@recurso.DefesaRecurso.Protocolo.ProtocoloFormatado</td>
+                                            <td class="text-center">@recurso.DefesaRecurso.DataDefesa.DateToStr()</td>
+                                            <td class="text-center">@recurso.DefesaRecurso.Anexos.Any().SimNao()</td>
+                                            <td class="text-center">
+                                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "DefesaRecurso", new { id = recurso.DefesaRecursoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvResultado", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Recurso" })
+                                            </td>
+                                            <td>
+                                                <input type="checkbox" name="DefesasSelecionadas" value="@recurso.DefesaRecursoID" @checado>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "GerarProcessoAutoInfracao", "ProcessoAutoInfracao", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div id="dvResultado"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script type="text/javascript">
+        (function ($, document) {
+            $(function () {
+                $("input[name='DefesasSelecionadas']").bootstrapSwitch();
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

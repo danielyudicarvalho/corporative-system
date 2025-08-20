@@ -1,0 +1,91 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Documento;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model DocumentoViewModel
+@{
+    var titulo = Model.DocumentoID > 0 ? "Atualizar" : "Novo";
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">@titulo Documento</h3>
+    </div>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.DocumentoID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.Descricao, x => x.Descricao, new { @for = "Descricao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.EhAutomatico, x => x.EhAutomatico, new { @for = "EhAutomatico" })
+                <div class="controls">
+                    @Html.CheckBoxFor(model => model.EhAutomatico, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.EhAutomatico, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.TipoDocumentoAutomaticoValorID, x => x.TipoDocumentoAutomaticoValorID, new { @for = "TipoDocumentoAutomaticoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoDocumentoAutomaticoValorID, model => model.TipoDocumentoAutomaticoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoDocumentoAutomaticoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <button id="btnAssociar" type="button" class="btn btn-info" data-toggle="modal" data-target="#metadado-modal">
+                    Adicionar Metadado
+                </button>
+            </div>
+            <br /><br />
+            <div class="col-lg-12 table-responsive" id="resultadoMetadado">
+                @Html.Partial("~/Views/Cadastro/Arquivo/Documento/Metadado/_Metadados.cshtml", Model.Metadados)
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Documento", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@{ Html.RenderPartial("~/Views/Cadastro/Arquivo/Documento/Metadado/_MetadadoModal.cshtml", new MetadadoViewModel()); }
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#EhObrigatorio, #EhAutomatico").bootstrapSwitch();
+            $("#EhAutomatico").trigger("switchChange");
+        });
+
+        $(document).on("switchChange.bootstrapSwitch", "#EhAutomatico", function (event, state) {
+            $("#TipoDocumentoAutomaticoValorID").prop("disabled", !state);
+            if (!state) $("#TipoDocumentoAutomaticoValorID").select2("val", "");
+        });
+
+        function limparCamposMetadado() {
+            $('#metadado-modal').modal('hide');
+
+            $("#frmMetadado").each(function () {
+                this.reset();
+            });
+        }
+    </script>
+}

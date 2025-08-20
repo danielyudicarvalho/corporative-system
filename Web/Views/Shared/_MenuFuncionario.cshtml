@@ -1,0 +1,148 @@
+﻿@model List<Domain.Logic.Entities.Autenticacao.Metodo>
+@{
+    Layout = null;
+}
+
+<style>
+    .navigation-content .input-group {
+        padding: 10px;
+    }
+
+    .navigation-wrapper {
+        display: none;
+        background-color: #eeeeee;
+        color: #333;
+        border-bottom: 1px solid #f1f1f1;
+        padding: 40px 0;
+        position: absolute;
+        left: 0;
+        right: 0;
+        z-index: 3;
+        box-shadow: 0 8px 6px -6px #ccc;
+    }
+
+    .navigation-wrapper-ativo {
+        display: block !important;
+    }
+
+    .navigation-content {
+        width: 1150px !important;
+        margin: 0 auto;
+        max-width: 100%;
+        position: relative;
+    }
+
+    .main-navigation .list-navigation {
+        flex-wrap: wrap;
+        max-width: 980px;
+    }
+
+    .main-navigation, .main-navigation .list-navigation {
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+    }
+
+    .navigation-wrapper ul, ol {
+        list-style: none;
+    }
+
+        .navigation-wrapper ul li {
+            display: list-item;
+            margin-bottom: 0.9em;
+        }
+
+    .main-navigation .list-navigation li {
+        font-weight: 900;
+        border-right: 1px solid #f1f1f1;
+        margin-right: 25px;
+        box-sizing: border-box;
+    }
+
+    .main-navigation a:hover, .main-navigation a:link, .main-navigation a:visited {
+        color: #c19e00 !important;
+    }
+
+    ul.submenu {
+        display: block;
+        padding-top: 10%;
+        padding-left: 0;
+    }
+
+    .main-navigation .submenu li {
+        font-weight: 400;
+        margin-right: 0;
+        font-size: .9em;
+        border: none;
+    }
+
+        .main-navigation .submenu li a {
+            font-weight: 500;
+            color: #337ab7 !important;
+        }
+</style>
+<div class="navigation-wrapper">
+    <div class="navigation-content">
+        <div class="input-group">
+            <input type="text" class="form-control" id="PesquisaMenu" name="PesquisaMenu" onkeyup="pesquisarMenu()">
+            <label for="PesquisaMenu" class="input-group-addon btn"><span class="glyphicon glyphicon-search"></span></label>
+        </div>
+        <nav class="main-navigation navigation-cell">
+            <ul class="list-navigation">
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var modulo in Model.Where(x => x.Visivel).Select(x => x.Modulo).Distinct().OrderBy(j => j.Descricao))
+                    {
+                        var idli = string.Format("menulista-{0}", modulo.ModuloID);
+                        var metodos = Model.Where(x => x.ModuloID == modulo.ModuloID && x.Visivel);
+
+                        <li id="@idli" class="plain li-menu">
+                            <a href="javascript:void(0)" class="plain">@modulo.Descricao</a>
+
+                            @if (metodos.Any())
+                            {
+                                <ul class="submenu">
+                                    @foreach (var metodo in metodos.OrderBy(_ => _.NomeApresentacao))
+                                    {
+                                        <li class="li-submenu">@Html.ActionLink(metodo.NomeApresentacao, metodo.Acao, metodo.Controle)</li>
+                                    }
+                                </ul>
+                            }
+                        </li>
+                    }
+                }
+            </ul>
+        </nav>
+    </div>
+</div>
+<script type="text/javascript">
+    function pesquisarMenu() {
+        var filtro = removerAcentos($("#PesquisaMenu").val().toUpperCase());
+
+        $(".li-menu").each(function () {
+            var submenu = $(this).find(".li-submenu");
+            var amenu = $(this).find("a:first");
+
+            if (removerAcentos(amenu.text().toUpperCase()).indexOf(filtro) > -1) {
+                $(this).removeClass("hide");
+                submenu.each(function () {
+                    $(this).removeClass("hide");
+                });
+            }
+            else {
+                submenu.each(function () {
+                    var asubmenu = $(this).find("a:first");
+                    if (removerAcentos(asubmenu.text().toUpperCase()).indexOf(filtro) > -1)
+                        $(this).removeClass("hide");
+                    else
+                        $(this).addClass("hide");
+                });
+
+                if (submenu.length === $(this).find(".li-submenu.hide").length)
+                    $(this).addClass("hide");
+                else
+                    $(this).removeClass("hide");
+            }
+        });
+    }
+</script>

@@ -1,0 +1,77 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Administrativo", target = "_blank" })
+
+        @if (Model.FaseValorID == EFaseDividaAtiva.Executiva)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.fa__fa_balance_scale.MontarIcone(), Model.PermissoesPagina, "Visualizar", "DividaAtivaExecutiva", new { id = Model.DividaAtivaCobrancaExecucaoFiscalID }, new { @class = "btn btn-info", title = "Visualizar Cobrança na Fase Executiva", data_toggle = "tooltip", data_placement = "top" })
+        }
+
+        @if (Model.ProcessoAutoInfracaoID.HasValue)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FONT.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo de Auto de Infração", target = "_blank" })
+        }
+
+        @if (Model.EhEmpresaOuProfissionalDoSistemaConfeaCrea && Model.PessoaID.HasValue)
+        {
+            if (Model.CpfCnpjInteressado.ValidarCPF())
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProfissionalSistema", new { id = Model.PessoaID }, new { @class = "btn btn-info btnTooltip", title = "Visualizar Profissional Sistema", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+            }
+            else
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.fa__fa_building.MontarIcone(), Model.PermissoesPagina, "Visualizar", "EmpresaSistema", new { id = Model.PessoaID }, new { @class = "btn btn-info btnTooltip", title = "Visualizar Empresa Sistema", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+            }
+
+        }
+
+        @if (Model.AnuidadeCobrancaID.HasValue)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FONT.MontarIcone(), Model.PermissoesPagina, "Visualizar", "AnuidadeCobranca", new { id = Model.AnuidadeCobrancaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Cobrança de Anuidade Em Atraso", target = "_blank" })
+        }
+
+        @if (Model.DividaAtivaCobrancaValida != null && Model.DividaAtivaCobrancaValida.ControlePagamentoValido != null && Model.DividaAtivaCobrancaValida.ControlePagamentoValido.Pagamento.DividaAtivaTermoConfissaoID.HasValue)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.fa__fa_file_o.MontarIcone(), Model.PermissoesPagina, "Visualizar", "DividaAtivaTermoConfissao", new { id = Model.DividaAtivaCobrancaValida.ControlePagamentoValido.Pagamento.DividaAtivaTermoConfissaoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Termo de Confissão", target = "_blank" })
+        }
+
+        @if (Model.PodeObterValorParaPagamento())
+        {
+            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "ObterValorAtualizadoCobranca", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "divModal", OnFailure = "error" }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Obter Valor Para Pagamento" })
+        }
+
+        @if (Model.TemPermissao("AtualizarAndamento", "DividaAtivaAdministrativa"))
+        {
+            <button id="btnApontamento" type="button" class="btn btn-info btnTooltip" title="Atualizar Andamento da Dívida" data-placement="top" data-toggle="tooltip">
+                <span class="glyphicon glyphicon-refresh"></span>
+                <span class="fa fa-history"></span>
+            </button>
+        }
+
+        @if (Model.TemPermissao("AtualizarSituacao", "DividaAtivaAdministrativa"))
+        {
+            <button id="btnAtualizarSituacao" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeAtualizarSituacao ? string.Empty : "disabled")" title="Atualizar Situação da Dívida" data-placement="top" data-toggle="tooltip">
+                <span class="glyphicon glyphicon-refresh"></span>
+            </button>
+        }
+
+        @if (Model.TemPermissao("AlterarDataTermoInicial", "DividaAtivaAdministrativa"))
+        {
+            <button id="btnAlterarDataTermoInicial" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeAlterarDataTermoInicial ? string.Empty : "disabled")" title="Alterar Data do Termo Inicial" data-placement="top" data-toggle="tooltip">
+                <span class="glyphicon glyphicon-edit"></span>
+                <span class="glyphicon glyphicon-calendar"></span>
+            </button>
+        }
+        @if (Model.TemPermissao("RevisaoDecisaoAI", "DividaAtivaAdministrativa") && Model.PodeDarAndamentoNaReanaliseRealizada)
+        {
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_IMPORT.MontarIcone(), "RevisaoDecisaoAI", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDividaAtivaAdm", OnFailure = "error" }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Alterar situação - Revisão Decisão Processo AI" })
+        }
+    </div>
+</div>
+@Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/_VisualizarDetalhado.cshtml", Model)

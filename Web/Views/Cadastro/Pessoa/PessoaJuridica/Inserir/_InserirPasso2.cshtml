@@ -1,0 +1,88 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.Pessoa.PessoaJuridicaPasso2ViewModel
+
+<div class="row">
+    <div class="col-md-8 form-group">
+        @Html.Label("Pessoa Jurídica")
+        <div class="controls">
+            @Model.CnpjEmpresa - @Model.EmpresaNome
+            @Html.HiddenFor(x => x.CnpjEmpresa)
+            @Html.HiddenFor(x => x.EmpresaNome)
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.UnidadeFederativaCartorioJuntaID, model => model.UnidadeFederativaCartorioJuntaID)
+        @Html.EnumDropDownListFor(model => model.UnidadeFederativaCartorioJuntaID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+        <div class="controls">
+            @Html.ValidationMessageFor(model => model.UnidadeFederativaCartorioJuntaID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-12 form-group">
+        @Html.LabelFor(x => x.ObjetoSocial, x => x.ObjetoSocial)
+        <div class="controls">
+            @Html.TextAreaFor(x => x.ObjetoSocial, new { @class = "form-control", rows = 4 })
+            @Html.ValidationMessageFor(x => x.ObjetoSocial, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.GrupoNaturezaJuridicaID, x => x.GrupoNaturezaJuridicaID)
+        <div class="controls">
+            @Html.EnumDropDownListFor(model => model.GrupoNaturezaJuridicaID, model => model.EGrupoNaturezaJuridica, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control select2" })
+            @Html.ValidationMessageFor(x => x.GrupoNaturezaJuridicaID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.NaturezaJuridicaID, model => model.NaturezaJuridicaID, new { @class = "control-label", @for = "NaturezaJuridicaID" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.NaturezaJuridicaID, Model.Naturezas ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control select2" })
+            @Html.ValidationMessageFor(model => model.NaturezaJuridicaID, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.QuantidadeTotalCotas, x => x.QuantidadeTotalCotas)
+        <div class="controls">
+            @Html.TextBoxFor(x => x.QuantidadeTotalCotas, new { @class = "form-control inteiro" })
+            @Html.ValidationMessageFor(x => x.QuantidadeTotalCotas, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+    <div class="panel panel-primary">
+        <div class="panel-heading" role="tab" id="headingComponenteEmpresa">
+            <h4 class="panel-title">
+                <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseComponenteEmpresa" aria-expanded="true" aria-controls="collapseComponenteEmpresa">
+                    Componentes da Empresa
+                </a>
+            </h4>
+        </div>
+        <div id="collapseComponenteEmpresa" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingComponenteEmpresa">
+            <div class="panel-body">
+                @if (Model.PossuiEngenhariaOuAgronomiaNaRazaoSocial)
+                {
+                    <div class="alert  alert-warning">
+                        <strong>Lei Nº 5.194, de 24 de Dezembro de 1966 - Art. 5º</strong> Só poderá ter em sua denominação as palavras engenharia, arquitetura ou agronomia a firma comercial ou industrial cuja diretoria fôr composta, em sua maioria, de profissionais registrados nos Conselhos Regionais.
+                    </div>
+                }
+
+                <div class="row-fluid">
+                    <div class="row form-group col-md-6">
+                        <input type="button" id="btnAdicionarComponente" value="Novo componente" class="btn btn-info" />
+                    </div>
+                </div>
+                <div class="row-fluid">
+                    <div class="row form-group">
+                    </div>
+                </div>
+                <div class="row-fluid">
+                    <div id="resultadoComponenteEmpresa">
+                        @Html.Partial("~/Views/Cadastro/Pessoa/PessoaJuridica/Inserir/_ComponenteEmpresaResultado.cshtml", Model.ComponenteEmpresaViewModel)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

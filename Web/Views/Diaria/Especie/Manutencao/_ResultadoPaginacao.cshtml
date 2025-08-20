@@ -1,0 +1,104 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.Especie.Manutencao.ConsultaDiariaEspeciePagamentoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.EspeciesPagamento.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Espécie</th>
+                <th>Tipo beneficiário</th>
+                <th>Valor</th>
+                <th>Exercício</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var especiePagamento in Model.EspeciesPagamento)
+            {
+                <tr>
+                    <td>@especiePagamento.EspecieValorID.Descricao()</td>
+                    <td>@especiePagamento.TipoBeneficiarioValorID.Descricao()</td>
+                    <td>@especiePagamento.Valor.ToString("C")</td>
+                    <td>@especiePagamento.Exercicio</td>
+                    <td>@especiePagamento.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @if (especiePagamento.SituacaoValorID != ESituacaoDiariaEspeciePagamento.CANCELADO)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, EOperacao.CANCELAR, new
+                            {
+                                id = especiePagamento.DiariaEspeciePagamentoID,
+                                Model.TipoBeneficiarioValorID,
+                                Model.EspecieValorID,
+                                Model.Exercicio,
+                                Model.SituacaoValorID,
+                                Model.PaginaAtual
+                            }, new AjaxOptions { HttpMethod = "Post", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar a Espécie " + especiePagamento.EspecieValorID.Descricao() + "?" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Cancelar" })
+                        }
+                        @if (especiePagamento.SituacaoValorID == ESituacaoDiariaEspeciePagamento.PENDENTE)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone(), Model.PermissoesPagina, EOperacao.ATIVAR, new
+                            {
+                                id = especiePagamento.DiariaEspeciePagamentoID,
+                                Model.TipoBeneficiarioValorID,
+                                Model.EspecieValorID,
+                                Model.Exercicio,
+                                Model.SituacaoValorID,
+                                Model.PaginaAtual
+                            }, new AjaxOptions {HttpMethod = "Post", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja ativar a Espécie " + especiePagamento.EspecieValorID.Descricao() + "?"}, new {@class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Ativar"})
+
+                        }
+
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = especiePagamento.DiariaEspeciePagamentoID })
+
+                        @if (especiePagamento.UFs.Any())
+                        {
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", especiePagamento.DiariaEspeciePagamentoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", especiePagamento.DiariaEspeciePagamentoID)">
+                                <i class="glyphicon glyphicon-th-list"></i>
+                            </button>
+                        }
+                    </td>
+                </tr>
+
+                if (especiePagamento.UFs.Any())
+                {
+                    <tr class="collapse" id="@string.Format("trInformacao{0}", especiePagamento.DiariaEspeciePagamentoID)">
+
+                        <td colspan="5">
+                            <label>UFs:</label>
+                            <ul class="nav nav-pills">
+                                @foreach (var uf in especiePagamento.UFs)
+                                {
+                                    <li role="presentation">
+
+                                        <span class="badge">@uf.UF</span>
+                                    </li>
+                                }
+                            </ul>
+                        </td>
+                    </tr>
+
+                }
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaPaginacao", "DiariaEspeciePagamento", new { Model.TipoBeneficiarioValorID, Model.EspecieValorID, Model.Exercicio, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existe espécie de pagamento para esta consulta!</strong>
+    <br />
+}

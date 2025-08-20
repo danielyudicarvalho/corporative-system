@@ -1,0 +1,32 @@
+﻿@using Application.ViewModel.Art;
+@using Application.ViewModel.Art.Visualizar;
+@using MVC.Helpers;
+@model VisualizarArtViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar ART</h3>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            @Html.Partial("~/Views/Cadastro/Componentes/Art/_ProfissionalSistema.cshtml", new CabecalhoArtViewModel
+            {
+                NumeroRegistro = Model.NumeroRegistroProfissional,
+                NomeProfissional = Model.NomeProfissional,
+                NumeroArt = Model.Numero,
+                NumeroVisto = Model.NumeroVistoProfissional,
+                SituacaoValorID = Model.SituacaoValorID,
+                RegistroNacionalProfissional = Model.RnpProfissional,
+                Titulos = string.Format("<ul>{0}</ul>", string.Join(string.Empty, Model.Titulos.Select(t => string.Format("<li>{0}</li>", t.DescricaoTitulo))))
+            })
+        </div>
+
+        @Html.Partial("~/Views/ART/_Visualizar.cshtml", Model)
+
+        <div class="col-md-12">
+            @Html.BotaoVoltar()
+        </div>
+    </div>
+</div>

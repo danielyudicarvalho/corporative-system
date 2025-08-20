@@ -1,0 +1,37 @@
+﻿@model Application.ViewModel.Fiscalizacao.Denuncia.VisualizarDenunciaFiscalizacaoViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+}
+<div class="modal fade" role="dialog" aria-labelledby="labelModalDenuncia" id="modalDenuncia" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="labelModalDenuncia">Denúncia</h4>
+            </div>
+            <div class="modal-body" id="modalBodyDenuncia">
+                @Html.Action("ApresentarMensagem", "Home")
+                <div class="alert alert-info" role="alert">Número do Protocolo <strong>@Model.Denuncia.Protocolo.ProtocoloFormatado</strong>!</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#modalDenuncia").modal("show");
+
+            $(document).on("hide.bs.modal", "#modalDenuncia", function() {
+                $.blockUI();
+                window.location.href = "http://www.creams.org.br";
+            });
+        });
+    </script>
+}

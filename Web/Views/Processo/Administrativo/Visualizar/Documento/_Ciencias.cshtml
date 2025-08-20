@@ -1,0 +1,54 @@
+﻿@using Application.ViewModel.Processo.Administrativo.Documento;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model ProcessoAdmDocumentoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.CienciasComSituacao(ESituacaoProcessoAdmDocumentoCiencia.ATIVO).Any())
+{
+    <div class="col-lg-12 table-responsive">
+        <div class="collapse" id="@string.Format("collapseCiencia{0}", Model.ProcessoAdmDocumentoID)">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Usuário Visto</th>
+                        <th>Data Visto</th>
+                        <th>Solicitante</th>
+                        <th>Área/Usuário Notificada(o)</th>
+                        <th>Data Solicitação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ciencia in Model.CienciasComSituacao(ESituacaoProcessoAdmDocumentoCiencia.ATIVO))
+                    {
+                        <tr>
+                            <td>@string.Format("{0}", ciencia.UsuarioVisto != null ? ciencia.UsuarioVisto.Nome : string.Empty)</td>
+                            <td>@ciencia.DataVisto</td>
+                            <td>@ciencia.UsuarioCadastro.Nome</td>
+                            <td>@string.Format("{0}", ciencia.AreaNotificada != null ? ciencia.AreaNotificada.Descricao : ciencia.UsuarioNotificado.Nome)</td>
+                            <td>@ciencia.DataCadastro</td>
+                            <td>
+                                @if (Model.PodeInteragirNoProcesso && ciencia.PodeSerExcluida)
+                                {
+                                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), Model.PermissoesPagina, "ExcluirCiencia", new { id = ciencia.ProcessoAdmDocumentoCienciaID }, new AjaxOptions
+                                    {
+                                        HttpMethod = "POST",
+                                        InsertionMode = InsertionMode.Replace,
+                                        OnBegin = "iniciarRequisicaoAjax",
+                                        OnComplete = "finalizarRequisicaoAjax",
+                                        UpdateTargetId = "divCiencias",
+                                        OnFailure = "error",
+                                        OnSuccess = "aplicarConfiguracaoCss",
+                                        Confirm = string.Format("Deseja remover a ciência {0} do documento {1}?", ciencia.UsuarioNotificado != null ? string.Format(" do usuário {0}", ciencia.UsuarioNotificado.Nome): string.Format(" da área {0}", ciencia.AreaNotificada.Descricao), ciencia.ProcessoAdmDocumento.Titulo)
+                                    }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Excluir Ciência" })
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

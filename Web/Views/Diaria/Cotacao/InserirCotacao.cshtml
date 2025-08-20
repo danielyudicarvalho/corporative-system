@@ -1,0 +1,169 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Diaria;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Cotacao.NovaCotacaoDiariaViewModel
+
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+<div class="page-header">
+    <h3>Nova Cotação de Passagens para Solicitação <strong>Nº @Model.ProtocoloFormatado</strong></h3>
+</div>
+
+@{
+    var ehPdf = Model.Anexos.Any() ? string.Join(",", Model.Anexos.Select(a => a.EhPdf.ToString().ToLower())) : string.Empty;
+    var nomesAnexo = Model.Anexos.Any() ? string.Join(",", Model.Anexos.Select(a => a.NomeArquivo)) : string.Empty;
+    var arquivoIDs = Model.Anexos.Any() ? string.Join(",", Model.Anexos.Select(a => a.ArquivoID)) : string.Empty;
+
+    ehPdf = ehPdf.Contains(",") ? ehPdf : string.Format("{0},", ehPdf);
+    nomesAnexo = nomesAnexo.Contains(",") ? nomesAnexo : string.Format("{0},", nomesAnexo);
+    arquivoIDs = arquivoIDs.Contains(",") ? arquivoIDs : string.Format("{0},", arquivoIDs);
+}
+
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("InserirCotacaoPassagem", "DiariaSolicitacao", FormMethod.Post, new { id = "formInserirCotacaoPassagem", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Id)
+    @Html.HiddenFor(model => model.PessoaFisica)
+    @Html.HiddenFor(model => model.ProtocoloFormatado)
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.PessoaFisica)
+            <div class="controls">
+                @Model.PessoaFisica
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.RoteirosAtivos.Any())
+            {
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Início Permanência</th>
+                            <th>Local Origem</th>
+                            <th>Final Permanência</th>
+                            <th>Local Destino</th>
+                            <th>Meio Transporte</th>
+                            <th>Retorno?</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var roteiro in Model.RoteirosAtivos.OrderBy(a => a.Numero))
+                        {
+                            var detalharRoteiro = new[] { EMeioTransporte.Aéreo, EMeioTransporte.Veículo_Próprio }.Contains(roteiro.MeioTransporteValorID) || roteiro.Retorno && !string.IsNullOrWhiteSpace(roteiro.Justificativa);
+
+                            <tr>
+                                <td class="text-center">@roteiro.Numero º</td>
+                                <td class="text-center">@roteiro.DataHoraInicio.DateTimeToStr()</td>
+                                <td>@roteiro.MunicipioOrigem</td>
+                                <td class="text-center">@roteiro.DataHoraFim.DateTimeToStr()</td>
+                                <td>@roteiro.MunicipioDestino</td>
+                                <td>@roteiro.MeioTransporteValorID.Descricao()</td>
+                                <td class="text-center">@roteiro.Retorno.SimNao()</td>
+                                <td class="text-center">
+
+                                    @if (detalharRoteiro)
+                                    {
+                                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoRoteiro{0}", roteiro.Numero)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacaoRoteiro{0}", roteiro.Numero)">
+                                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone())
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+
+                            if (detalharRoteiro)
+                            {
+                                <tr class="collapse" id="@string.Format("trInformacaoRoteiro{0}", roteiro.Numero)">
+                                    <td colspan="8">
+                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                            <thead>
+                                                <tr>
+                                                    @if (roteiro.MeioTransporteValorID == EMeioTransporte.Veículo_Próprio)
+                                                    {
+                                                        <th>Deslocamento Terrestre?</th>
+                                                        <th>Distância</th>
+                                                    }
+                                                    else
+                                                    {
+                                                        <th>Auxílio traslado?</th>
+                                                        <th>Data Previsão Voo</th>
+                                                    }
+
+                                                    @if (!string.IsNullOrWhiteSpace(roteiro.Justificativa))
+                                                    {
+                                                        <th>Justificativa</th>
+                                                    }
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    @if (roteiro.MeioTransporteValorID == EMeioTransporte.Veículo_Próprio)
+                                                    {
+                                                        <td class="text-center">@roteiro.ComDeslocamentoTerrestre.SimNao()</td>
+                                                        <td>@roteiro</td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td class="text-center">@roteiro.AuxilioTraslado.SimNao()</td>
+                                                        <td class="text-center">@roteiro.DataPrevisaoVoo.DateTimeToStr()</td>
+                                                    }
+
+                                                    @if (!string.IsNullOrWhiteSpace(roteiro.Justificativa))
+                                                    {
+                                                        <td>@roteiro.Justificativa</td>
+                                                    }
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p><strong>Não existe roteiro cadastrado!</strong></p>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control", rows = 10 })
+                @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.Anexos, model => model.Anexos, new { @for = "Anexos" })
+            <div class="controls">
+                <input accept="image/*, .pdf" class="multiple fileinputuploadautomatico valid" data-arquivoidthumbs="@arquivoIDs" data-ehpdf="@ehPdf" data-nomesanexo="@nomesAnexo" data-val="true" data-val-required="Campo obrigatório!" id="Anexos" multiple name="Anexos" type="file">
+                @Html.ValidationMessageFor(model => model.Anexos, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.RawActionLink("Cancelar", "VisualizarCotacao", "DiariaSolicitacao", new { id = Model.Id }, new { @class = "btn btn-default" })
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Diaria/Cotacao/InserirCotacao.js"))
+}

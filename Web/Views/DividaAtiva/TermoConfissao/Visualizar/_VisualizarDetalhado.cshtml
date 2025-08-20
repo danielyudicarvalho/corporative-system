@@ -1,0 +1,191 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaTermoConfissaoViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+@Html.HiddenFor(model => model.DividaAtivaTermoConfissaoID)
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Termo de Confissão", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.Label("Interessado:")
+                    <div class="controls">
+                        @string.Format("{0} - {1}", Model.CpfCnpjInteressado.FormatarIeCpfCnpj(), Model.NomeInteressado)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.QuantidadeParcela)
+                    <div class="controls">
+                        @Model.QuantidadeParcela
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TotalParcelasPagas)
+                    <div class="controls">
+                        @Model.TotalParcelasPagas
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Valor)
+                    <div class="controls">
+                        @Model.Valor.ToString("C")
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataAssinatura)
+                    <div class="controls">
+                        @Model.DataAssinatura
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID)
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+
+                @if (!string.IsNullOrEmpty(Model.CalendarioRecuperacaoCredito))
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.CalendarioRecuperacaoCredito)
+                        <div class="controls">
+                            @Model.CalendarioRecuperacaoCredito
+                        </div>
+                    </div>
+                }
+
+                @if (Model.SituacaoPagamentoValorID.HasValue)
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.SituacaoPagamentoValorID)
+                        <div class="controls">
+                            @Model.SituacaoPagamentoValorID.Descricao()
+                        </div>
+                    </div>
+                }
+            </div>
+
+            if (Model.MemoriaCalculo != null && Model.MemoriaCalculo.Memorias.Any())
+            {
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @using (Html.BeginFiltro("Memória de Cálculo", "primary", false, true))
+                        {
+                            foreach (var memoriaCalculo in Model.MemoriaCalculo.Memorias)
+                            {
+                                <div class="row">
+                                    <div class="col-md-3 form-group">
+                                        @Html.Label("Valor Original:")
+                                        <div class="controls">
+                                            @memoriaCalculo.ValorOriginal.ToString("C")
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 form-group">
+                                        @Html.Label("Valor Atualizado:")
+                                        <div class="controls">
+                                            @memoriaCalculo.ValorAtualizado.ToString("C")
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        @Html.Label("Cálculo:")
+                                        <div class="controls">
+                                            @memoriaCalculo.Calculo
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist" id="tabTermoConfissaoDivida">
+            <li role="presentation" class="active"><a href="#historicos" aria-controls="historicos" role="tab" data-toggle="tab">Historico</a></li>
+            <li role="presentation"><a href="#parcelas" aria-controls="parcelas" role="tab" data-toggle="tab">Parcela/Boleto</a></li>
+            <li role="presentation"><a href="#processos" aria-controls="processos" role="tab" data-toggle="tab">Processo</a></li>
+            <li role="presentation"><a href="#documentos" aria-controls="documentos" role="tab" data-toggle="tab">Documento</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="historicos">
+                @Html.Partial("~/Views/DividaAtiva/TermoConfissao/Visualizar/Historico/_Historicos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="parcelas">
+                @Html.Partial("~/Views/DividaAtiva/TermoConfissao/Visualizar/_Parcelas.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="processos">
+                @Html.Partial("~/Views/DividaAtiva/TermoConfissao/Visualizar/_Processos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="documentos">
+                @Html.Partial("~/Views/DividaAtiva/TermoConfissao/Visualizar/_Documento.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastro)
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacao)
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

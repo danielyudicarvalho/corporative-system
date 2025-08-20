@@ -1,0 +1,198 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model NovoProcessoAutoInfracaoViewModel
+
+<div class="page-header">
+    <h3>Novo Processo de Auto de Infração</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Novo", "ProcessoAutoInfracao", FormMethod.Post, new { role = "formManual" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(x => x.NumeroProtocolo, x => x.NumeroProtocolo)
+                <div class="controls form-inline">
+                    @Html.TextBoxFor(x => x.NumeroProtocolo, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.NumeroProtocolo, "", new { @class = "text-danger" })
+                    <input id="btnPesquisarProcesso" type="button" name="btnPesquisarProcesso" value="Pesquisar" class="btn btn-info" />
+                    <button id="btnLiberarProcesso" type="button" name="btnLiberarProcesso" class="btn hide">Liberar pesquisa</button>
+                </div>
+            </div>
+        </div>
+        <div id="dvProcesso" class="row">
+            @if (Model.ProcessoAdministrativoID > 0 && Model.ProcessoAdministrativo != null)
+            {
+                Html.RenderPartial("~/Views/Processo/AutoInfracao/Novo/_ProcessoAdm.cshtml", Model.ProcessoAdministrativo);
+            }
+        </div>
+        <div class="row">
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataAutuacao, model => model.DataAutuacao)
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataAutuacao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataAutuacao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.DataRecebimentoProcesso, model => model.DataRecebimentoProcesso)
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataRecebimentoProcesso, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataRecebimentoProcesso, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.FiscalAutuacaoID, model => model.FiscalAutuacaoID)
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.FiscalAutuacaoID, Model.Fiscais, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.FiscalAutuacaoID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID)
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoProcessoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.IrregularidadeFiscalizadaID, model => model.IrregularidadeFiscalizadaID)
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.IrregularidadeFiscalizadaID, Model.Irregularidades, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.IrregularidadeFiscalizadaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.Cep, model => model.Cep)
+                <div class="controls form-inline">
+                    @Html.TextBoxFor(model => model.Cep, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Cep, "", new { @class = "text-danger" })
+                    <input id="btnPesquisarCep" type="button" name="btnPesquisarCep" value="Pesquisar" class="btn btn-info" />
+                    <button id="btnLiberarCep" type="button" name="btnLiberarCep" class="btn hide">Liberar pesquisa</button>
+                    <a href="http://www.buscacep.correios.com.br/sistemas/buscacep/" target="_blank">Não sei meu CEP</a>
+                </div>
+            </div>
+        </div>
+        <div id="dvEndereco">
+            @if (Model.Endereco != null && !string.IsNullOrWhiteSpace(Model.Endereco.Cep))
+            {
+                Html.RenderPartial("~/Views/Processo/AutoInfracao/Novo/_Endereco.cshtml", Model);
+            }
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <input id="btnSalvar" type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Index", "ProcessoAutoInfracao", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Scripts.Render("~/bundles/datepicker")
+    @Content.Calendario("DataAutuacao", Url)
+    @Content.Calendario("DataRecebimentoProcesso", Url)
+
+    <script type="text/javascript">
+        $(document).ready(function() {
+            if(verificaValor($('#Cep').val()) && verificaValor($('#Endereco_Cep').val()))
+                bloquearCep();
+
+            if(verificaValor($('#NumeroProtocolo').val()) && verificaValor($('#ProcessoAdministrativoID').val()) && $('#ProcessoAdministrativoID').val() > 0)
+                bloquearProcesso();
+        });
+
+        $(document).on("focus", "#Cep", function() {
+            $(this).mask("99999-999");
+        });
+        $(document).on("click", "#btnPesquisarProcesso", function() {
+            var str = $('#NumeroProtocolo').val();
+            if (str == null || str == '') {
+                bootbox.alert("Informe o Número do protocolo!");
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("ObterPorNumeroDeProtocoloParaVincularAoProcessoDeAutoDeInfracao", "ProcessoAutoInfracao")',
+                data: { numero: str },
+                type: "Get",
+                dataType: "html",
+                success: function(data) {
+                    $('#dvProcesso').empty().append(data);
+                    bloquearProcesso();
+                    finalizarRequisicaoAjax();
+                },
+                error: function(xhr) {
+                    bootbox.alert(xhr.responseText);
+                }
+            });
+        });
+        $("#btnLiberarProcesso").on("click", function() {
+            $("#NumeroProtocolo").val("");
+            $("#dvProcesso").empty();
+            $('#btnLiberarProcesso').addClass('hide');
+            $('#NumeroProtocolo').prop('readonly', false);
+            $("#btnPesquisarProcesso").prop("disabled", false);
+        });
+        $(document).on("click", "#btnPesquisarCep", function() {
+            var str = $('#Cep').val();
+            if (str == null || str == '') {
+                bootbox.alert("Informe o CEP!");
+                return;
+            }
+
+            bloquearCep();
+            $('#dvEndereco').load("@Url.Action("ObterEndereco", "ProcessoAutoInfracao")", { 'cep': str }, function() {
+                bindMunicipio();
+                $.validator.unobtrusive.parse(this);
+                $("#dvEndereco").find("select").select2({
+                    language: "pt-BR",
+                    placeholder: "Selecione...",
+                    allowClear: true
+                });
+            });
+        });
+        $("#btnLiberarCep").on("click", function() {
+            $("#Cep").val("");
+            $("#dvEndereco").empty();
+            $('#btnLiberarCep').addClass('hide');
+            $('#Cep').prop('readonly', false);
+            $("#btnPesquisarCep").prop("disabled", false);
+        });
+
+        function bindMunicipio() {
+            $('#Endereco_UnidadeFederativaID').on("change", function() {
+                var selectedUF = $(this).val();
+                if (verificaValor(selectedUF)) {
+                    $.get(contentRoot + "Municipio/ObterPorUnidadeFederativaID", { unidadeFederativaID: selectedUF }).success(function(data) {
+                        $('#Endereco_MunicipioID').empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                    });
+                }
+            });
+        }
+        function bloquearCep() {
+            $('#btnLiberarCep').removeClass('hide');
+            $('#Cep').prop('readonly', true);
+            $("#btnPesquisarCep").prop("disabled", true);
+        }
+        function bloquearProcesso() {
+            $('#btnLiberarProcesso').removeClass('hide');
+            $('#NumeroProtocolo').prop('readonly', true);
+            $("#btnPesquisarProcesso").prop("disabled", true);
+        }
+    </script>
+}

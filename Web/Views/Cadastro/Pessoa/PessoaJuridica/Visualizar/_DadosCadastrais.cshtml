@@ -1,0 +1,129 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Cadastro.Pessoa.Juridica.Visualizar.VisualizarPessoaJuridicaViewModel
+@{
+    Layout = null;
+}
+
+<br />
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj)
+        <div class="controls">
+            @Model.CpfCnpj.FormatarIeCpfCnpj()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Nome, model => model.Nome)
+        <div class="controls">
+            @Model.Nome
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.RazaoSocial, model => model.RazaoSocial)
+        <div class="controls">
+            @Model.RazaoSocial
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Email, model => model.Email)
+        <div class="controls">
+            @Model.Email
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.PossuiEngenhariaOuAgronomiaNaRazaoSocial, x => x.PossuiEngenhariaOuAgronomiaNaRazaoSocial)
+        <div class="controls">
+            @Model.PossuiEngenhariaOuAgronomiaNaRazaoSocial.SimNao()
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.InscricaoEstadual)
+        <div class="controls">
+            @Model.InscricaoEstadual
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.InscricaoMunicipal)
+        <div class="controls">
+            @Model.InscricaoMunicipal
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.SituacaoValorID)
+        <div class="controls">
+            @Model.SituacaoValorID.Descricao()
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.TipoEmpresaValorID)
+        <div class="controls">
+            @Model.TipoEmpresaValorID.Descricao()
+        </div>
+    </div>
+    <div class="col-md-4 form-group @(Model.EhMatriz ? "hide" : string.Empty)" id="divCapitalSocialInformadoNaMatriz">
+        @Html.LabelFor(x => x.CapitalSocialInformadoNaMatriz)
+        <div class="controls">
+            @Model.CapitalSocialInformadoNaMatriz.SimNao()
+        </div>
+    </div>
+    <div class="col-md-4 form-group @(!Model.EhMatriz && Model.CapitalSocialInformadoNaMatriz ? "hide" : string.Empty)" id="divCapitalSocial">
+        @Html.LabelFor(x => x.CapitalSocial)
+        <div class="controls">
+            @Model.CapitalSocial.ToString("C")
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.UnidadeFederativaCartorioJuntaID)
+        <div class="controls">
+            @Model.UnidadeFederativaCartorioJuntaID.Descricao()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.DataAbertura)
+        <div class="controls">
+            @Model.DataAbertura.DateToStr()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.DataFechamento)
+        <div class="controls">
+            @Model.DataFechamento.DateToStr()
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.GrupoNaturezaValorID)
+        <div class="controls">
+            @Model.GrupoNaturezaValorID.Descricao()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.NomeNaturezaJuridica)
+        <div class="controls">
+            @Model.NomeNaturezaJuridica
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(x => x.QuantidadeCotas)
+        <div class="controls">
+            @Model.QuantidadeCotas
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.LabelFor(x => x.ObjetoSocial)
+        <div class="controls">
+            @Model.ObjetoSocial
+        </div>
+    </div>
+</div>

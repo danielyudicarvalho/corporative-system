@@ -1,0 +1,42 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Fiscalizacao.Comunicado.GerarComunicadoFiscalizacaoViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Fichas != null && Model.Fichas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº FV</th>
+                <th>Contratante</th>
+                <th>Tipo obra</th>
+                <th>Fiscal</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Fichas)
+            {
+                <tr>
+                    <td class="text-center">@item.FichaVisitaID</td>
+                    <td>@string.Format("{0} - {1}", item.CpfCnpjProprietario.FormatarIeCpfCnpj(), item.NomeProprietario)</td>
+                    <td>@item.LocalObraServicoMotivoFiscalizacao.Descricao</td>
+                    <td>@string.Format("{0}", item.FiscalPessoaID.HasValue ? item.Fiscal.Nome : string.Empty)</td>
+                    <td class="text-center">@Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT, Model.PermissoesPagina, "Gerar", new { id = item.FichaVisitaID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Gerar Comunicados" })</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

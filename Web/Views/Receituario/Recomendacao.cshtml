@@ -1,0 +1,375 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@model Application.ViewModel.Receituario.RecomendacaoReceitaAgronomicaViewModel
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Nova Receita Agronômica > Recomendações Técnicas </h3>
+        </div>
+    </div>
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.Action("ApresentarMensagem", "Home")
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Quantidade de receitas disponíveis para emissão</h3>
+                    </div>
+                    <div class="panel-body">
+                        <span class="badge">  @Model.Saldo</span>
+
+                        @Html.HiddenFor(model => model.Saldo)
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Quantidade de receitas já utilizada</h3>
+                    </div>
+                    <div class="panel-body">
+                        <span class="badge">  @Model.QuantidadeUtilizada</span>
+
+                        @Html.HiddenFor(model => model.QuantidadeUtilizada)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4">
+                @Html.HiddenFor(x => x.ReceitaAgronomicaID)
+                @Html.HiddenFor(x => x.CpfCnpj)
+                @Html.HiddenFor(x => x.Nome)
+                @Html.HiddenFor(x => x.CulturaDescricao)
+                @Html.HiddenFor(x => x.CulturaIDIAGRO)
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj)
+                    <div class="controls">
+                        @Model.CpfCnpj.FormatarIeCpfCnpj()
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Nome, model => model.Nome)
+                    <div class="controls">
+                        @Model.Nome
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.CulturaDescricao, model => model.CulturaDescricao, new {@for = "CulturaDescricao"})
+                    <div class="controls">
+                        @Model.CulturaDescricao
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="alert alert-warning" role="alert">
+                    Profissional, você pode adicionar até três recomendações técnicas.
+                </div>
+            </div>
+            <div class="col-md-12">
+                <button id="btnRecomendacao" type="button" class="btn btn-info" data-toggle="modal" data-target="#recomendacao-modal">
+                    Informar Recomendação Técnica
+                </button>
+            </div>
+        </div>
+        <br/>
+        <div class="row">
+            <div id="dvRecomendacoes" class="col-md-12">
+                @{ Html.RenderPartial("~/Views/Receituario/_Recomendacoes.cshtml", Model);}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.LocalDescarteEmbalagemID, model => model.LocalDescarteEmbalagemID, new {@for = "LocalDescarteEmbalagemID"})
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.LocalDescarteEmbalagemID, Model.Locais ?? Enumerable.Empty<SelectListItem>(), "SELECIONE", new {@class = "form-control"})
+                        @Html.ValidationMessageFor(model => model.LocalDescarteEmbalagemID, "", new {@class = "text-danger"})
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr/>
+        <div class="row">
+            <div class="col-md-12">
+                <a href="@Url.Action("Produtor", "ReceitaAgronomica", new {id = Model.ReceitaAgronomicaID})" class="btn btn-default">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_LEFT.MontarIcone()) Anterior</a>
+                <input type="submit" value="Salvar e Avançar" class="btn btn-primary"/>
+                @Html.ActionLink("Cancelar", "Index", "ReceitaAgronomica", null, new {@class = "btn btn-default"})
+            </div>
+        </div>
+    </div>
+                    }
+
+@{ Html.RenderPartial("~/Views/Receituario/_RecomendacaoModal.cshtml", Model.RecomendacaoTecnicaViewModel);}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.mask.min.js")" type="text/javascript"></script>
+    <script type="text/javascript">
+
+        $.validator.methods.number = function (value, element) {
+            return this.optional(element) ||
+                !isNaN(Globalize.parseFloat(value));
+        };
+
+        jQuery.extend(jQuery.validator.methods, {
+            range: function (value, element, param) {
+                //Use the Globalization plugin to parse the value
+                var val = $.global.parseFloat(value);
+                return this.optional(element) || (
+                    val >= param[0] && val <= param[1]);
+            }
+        });
+
+        $(document).ready(function () {
+            Globalize.culture('pt-BR');
+            formatarTabelaRecomendacoes();
+
+            $.getJSON('@Url.Action("ObterDiagnosticos", "ESaniagro")', { culturaID: $('#CulturaIDIAGRO').val() }, function (data) {
+                $.each(data, function (indice, unidade) {
+                    // $('#DiagnosticoIDIAGRO').append($('<option/>', { value: unidade.Value, text: unidade.Text }));
+                    $('#DiagnosticoIDIAGRO').append($('<option/>', { value: unidade.PragaID, text: unidade.NomeCientifico }));
+                });
+
+                window.sessionStorage.setItem('produtoIagro', JSON.stringify(data));
+
+            }).fail(function () { bootbox.alert("Erro na comunicação com a IAGRO!"); });
+
+        });
+
+        $(document).on("show.bs.modal", "#recomendacao-modal", function() {
+            $("#ReceitaID", "#recomendacao-modal").val($("#ReceitaAgronomicaID").val());
+            });
+
+        $("#DiagnosticoIDIAGRO").on("change", function () {
+
+            var selected = $(this).val();
+            var lista = JSON.parse(sessionStorage.getItem('produtoIagro'));
+            var objeto = $(lista).filter(function (p) {
+                return this.PragaID == selected;
+            });
+
+            if (objeto.length > 0) {
+                var nome = objeto[0].NomePopular1;
+                if (objeto[0].NomePopular2 != null)
+                    nome += ', ' + objeto[0].NomePopular2;
+
+                if (objeto[0].NomePopular3 != null)
+                    nome += ', ' + objeto[0].NomePopular3;
+
+                $("#NomePopularDiagnostico").val(nome);
+            }
+        });
+
+
+        $("#ModalidadeAplicacaoID").on("change", function () {
+            var selected = $(this).val();
+            if (selected != '' &&
+            (selected === '@((int) EModalidadeAplicacao.Aérea)'
+                || selected === '@((int) EModalidadeAplicacao.Terrestre__Aérea)')) {
+                $("#dvInstrucao").removeClass("hide");
+            } else {
+                $("#dvInstrucao").addClass("hide");
+            }
+        });
+
+        $("#ModalidadeIDIAGRO").on("change", function () {
+            var str1 = $(this).find(":selected").text().toUpperCase();
+            var str2 = 'AÉREA';
+            if (str1.indexOf(str2) != -1) {
+                $("#dvInstrucao").removeClass("hide");
+            } else {
+                $("#dvInstrucao").addClass("hide");
+            }
+        });
+
+
+        $(document).on("focus", ".inteiro", function () {
+            $(this).keypress(somenteNumeros);
+        });
+
+        $('.decimal13').mask('000000000,0000', { reverse: true });
+
+        //$(".decimal13").priceFormat({ allowNegative: false, prefix: '', suffix: '', limit: 13, centsLimit: 4, thousandsSeparator: '', centsSeparator: ',' });
+        $(".decimal184").priceFormat({ allowNegative: false, prefix: '', suffix: '', limit: 18, centsLimit: 4, thousandsSeparator: '', centsSeparator: ',' });
+        $(".decimal182").priceFormat({ allowNegative: false, prefix: '', suffix: '', limit: 18, centsLimit: 2, thousandsSeparator: '', centsSeparator: ',' });
+
+        function limparCampos() {
+            $('#recomendacao-modal').modal('hide');
+            formatarTabelaRecomendacoes();
+            $("#frmReco").each(function () {
+                this.reset();
+            });
+        }
+
+        $(document).on("change", "#DiagnosticoIDIAGRO", function () {
+
+            $("#ProdutoIDIAGRO").select2("val", "");
+            $("#ProdutoIDIAGRO").empty();
+            $("#ProdutoIDIAGRO").append($('<option/>', { value: '', text: 'SELECIONE' }));
+
+            var selected = $(this).val();
+            if (selected != '') {
+                $.getJSON('@Url.Action("ObterProdutos", "ESaniagro")', { culturaID: $('#CulturaIDIAGRO').val(), pragaID: selected }, function (data) {
+                    $.each(data, function (indice, produto) {
+                        $('#ProdutoIDIAGRO').append($('<option/>', { value: produto.Value, text: produto.Text }));
+                    });
+                });
+            }
+        });
+
+        $("#DiagnosticoIDIAGRO").on("change", function () {
+
+            $("#DiagnosticoDescricao").val("");
+
+            if ($(this).val() === '')
+                return;
+
+            $("#DiagnosticoDescricao").val($("#DiagnosticoIDIAGRO option:selected").text());
+        });
+
+
+        $(document).on("change", "#ProdutoIDIAGRO", function () {
+
+            $("#ClasseAgronomicaIDIAGRO").select2("val", "");
+            $("#ClasseAgronomicaIDIAGRO").empty();
+            $("#ClasseAgronomicaIDIAGRO").append($('<option/>', { value: '', text: 'SELECIONE' }));
+
+            $("#divClasseToxicologicaIDIAGRO").empty();
+            $("#ClasseToxicologicaIDIAGRO").val('');
+
+
+            $("#ModalidadeIDIAGRO").select2("val", "");
+            $("#ModalidadeIDIAGRO").empty();
+            $("#ModalidadeIDIAGRO").append($('<option/>', { value: '', text: 'SELECIONE' }));
+
+            $("#ModalidadeAplicacaoID").select2("val", "");
+
+            $('#divModalidadeAplicacaoID').hide();
+            $('#divModalidadeIDIAGRO').show();
+
+            var produtoID = $(this).val();
+
+            if (produtoID != '') {
+                var culturaID = $('#CulturaIDIAGRO').val();
+                var diagnosticoIDIAGRO = $('#DiagnosticoIDIAGRO').select2("val");
+                if (culturaID != '' && diagnosticoIDIAGRO != '') {
+                    $.getJSON('@Url.Action("ObterClasseAgronomicaClasseToxicologicaModalidade", "ESaniagro")',
+                    {
+                        culturaID: culturaID,
+                        diagnosticoID: diagnosticoIDIAGRO,
+                        produtoID: produtoID
+                    }, function (data) {
+
+                        if (data == null || data == '')
+                            return;
+
+                        if (data.ClassesAgronomicas != null && data.ClassesAgronomicas.length > 0) {
+                            $.each(data.ClassesAgronomicas, function (indice, c) {
+                                $('#ClasseAgronomicaIDIAGRO').append($('<option/>', { value: c.GrupoID, text: c.Descricao }));
+                            });
+                        }
+
+                        if (data.ClasseToxicologica != null && data.ClasseToxicologica != '') {
+                            $('#ClasseToxicologicaIDIAGRO').val(data.ClasseToxicologica.ClasseToxicologicaID);
+                            $('#divClasseToxicologicaIDIAGRO').html(data.ClasseToxicologica.Nome);
+                        }
+
+                        if (data.ModalidadesAplicacao != null && data.ModalidadesAplicacao.length > 0) {
+                            $.each(data.ModalidadesAplicacao, function (indice, m) {
+                                $('#ModalidadeIDIAGRO').append($('<option/>', { value: m.ModalidadeAplicacaoID, text: m.Descricao }));
+                                $('#divModalidadeAplicacaoID').hide();
+                                $('#divModalidadeIDIAGRO').show();
+                            });
+                        } else {
+                            $('#divModalidadeAplicacaoID').show();
+                            $('#divModalidadeIDIAGRO').hide();
+                        }
+                    });
+                }
+            }
+
+        });
+
+
+        @*$("#CodigoDiagnosticoIagroID").on("change", function() {
+            $("#CodigoProdutoIagroID").empty();
+            $("#CodigoProdutoIagroID").append($('<option/>', { value: '', text: 'SELECIONE' }));
+            $("#CodigoProdutoIagroID").select2("val", "");
+            var selected = $(this).val();
+            if (selected != '') {
+                $.getJSON('@Url.Action("ObterProdutoComercial", "ReceitaAgronomica")', { diagnosticoID: selected }, function(data) {
+                    $.each(data, function(indice, produto) {
+                        $('#CodigoProdutoIagroID').append($('<option/>', { value: produto.Value, text: produto.Text }));
+                    });
+                });
+            }
+
+        });
+
+        $("#CodigoProdutoIagroID").on("change", function() {
+            $("#CodigoClasseToxicologicaIagroID").empty();
+            $("#CodigoClasseToxicologicaIagroID").append($('<option/>', { value: '', text: 'SELECIONE' }));
+            $("#CodigoClasseToxicologicaIagroID").select2("val", "");
+
+            $("#CodigoClasseIagroID").empty();
+            $("#CodigoClasseIagroID").append($('<option/>', { value: '', text: 'SELECIONE' }));
+            $("#CodigoClasseIagroID").select2("val", "");
+
+            $("#UnidadeMedidaDoseID").empty();
+            $("#UnidadeMedidaDoseID").append($('<option/>', { value: '', text: 'SELECIONE' }));
+            $("#UnidadeMedidaDoseID").select2("val", "");
+
+            //$("#UnidadeMedidaVolumeCaladaID").empty();
+            //$("#UnidadeMedidaVolumeCaladaID").append($('<option/>', { value: '', text: 'SELECIONE' }));
+            //$("#UnidadeMedidaVolumeCaladaID").select2("val", "");
+
+
+            var selected = $(this).val();
+            if (selected != '') {
+                $.getJSON('@Url.Action("ObterClasseToxicologica", "ReceitaAgronomica")', { produtoID: selected }, function(data) {
+                    $.each(data, function(indice, classe) {
+                        $('#CodigoClasseToxicologicaIagroID').append($('<option/>', { value: classe.Value, text: classe.Text }));
+                    });
+                });
+                $.getJSON('@Url.Action("ObterClasseAgronomica", "ReceitaAgronomica")', { produtoID: selected }, function(data) {
+                    $.each(data, function(indice, classe) {
+                        $('#CodigoClasseIagroID').append($('<option/>', { value: classe.Value, text: classe.Text }));
+                    });
+                });
+
+                $.getJSON('@Url.Action("ObterUnidadeMedida", "ReceitaAgronomica")', { produtoID: selected }, function(data) {
+                    $.each(data, function(indice, unidade) {
+                        //$('#UnidadeMedidaVolumeCaladaID').append($('<option/>', { value: unidade.Value, text: unidade.Text }));
+                        $('#UnidadeMedidaDoseID').append($('<option/>', { value: unidade.Value, text: unidade.Text }));
+                    });
+                });
+
+            }
+        });*@
+
+        function finalizarRecomendacao() {
+            formatarTabelaRecomendacoes();
+            finalizarRequisicaoAjax();
+        }
+
+        function formatarTabelaRecomendacoes() { $("#btnRecomendacao").prop("disabled", $('#tbRecomendacao tr').length > 3); }
+
+    </script>
+}

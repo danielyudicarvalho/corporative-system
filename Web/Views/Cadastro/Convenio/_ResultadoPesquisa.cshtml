@@ -1,0 +1,121 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@using Commons.Util
+@using Domain.Logic.ConstantTypes.Autenticacao
+
+@model Application.ViewModel.Cadastro.Convenio.PesquisaConvenioViewModel
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>
+                    Código Convênio
+                </th>
+                <th>
+                    Nº Convênio
+                </th>
+                <th>
+                    Tipo
+                </th>
+                <th>
+                    Cpf/Cnpj
+                </th>
+                <th>
+                    Data início
+                </th>
+                <th>
+                    Data final
+                </th>
+                <th>
+                    Situação
+                </th>
+                <th>
+                    Ações
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Convenios)
+            {
+                <tr>
+                    <td>
+                        @item.ConvenioID
+                    </td>
+                    <td>
+                        @item.Numero
+                    </td>
+                    <td>
+                        @item.TipoAcaoInstitucionalValorID.ToString().FormatarNomeEnum()
+                    </td>
+                    <td>
+                        @item.Pessoa.ToString()
+                    </td>
+                    <td>
+                        @item.DataInicio.ToShortDateString()
+                    </td>
+                    <td>
+                        @item.DataFinal
+                    </td>
+                    <td>
+                        @item.SituacaoValorID
+                    </td>
+                    <td>
+
+                        @if (item.SituacaoValorID == ESituacao.ATIVO)
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.ConvenioID })
+
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.FINALIZAR, new
+                       {
+                           id = item.ConvenioID
+                       }, new AjaxOptions
+                       {
+                           HttpMethod = "GET",
+                           InsertionMode = InsertionMode.Replace,
+                           OnComplete = "finalizar",
+                           LoadingElementId = "progress",
+                           UpdateTargetId = "dvFinalizarRestricao",
+                           Confirm = "Deseja Finalizar o convenio de nº " + item.Numero + "?"
+                       })
+
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new
+                       {
+                           item.ConvenioID,
+                           Model.DataFinal,
+                           Model.DataInicio,
+                           Model.Numero,
+                           Model.Observacao,
+                           Model.CpfCnpj,
+                           Model.SituacaoValorID,
+                           Model.PaginaAtual
+                       }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar o convênio de nº " + item.Numero + "?" })
+
+
+                        }
+                        @if (item.SituacaoValorID != ESituacao.CANCELADO)
+                        {
+                            @Html.RawActionLink("<i class=\"glyphicon glyphicon-download\"></i>", "Download", "Anexo", new { chavePrimaria = item.ConvenioID, nomeClass = item.ObterNomeCompleto() }, new { @class = "btn btn-default", title = "Download" })
+
+                        }
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisaMnt", "Convenio", new { Model.DataFinal, Model.DataInicio, Model.Numero, Model.Observacao, Model.CpfCnpj, Model.SituacaoValorID, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

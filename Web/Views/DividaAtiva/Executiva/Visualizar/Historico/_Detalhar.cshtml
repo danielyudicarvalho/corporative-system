@@ -1,0 +1,160 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers
+@model Application.ViewModel.DividaAtiva.Executiva.Visualizar.VisualizarDividaAtivaCobrancaExecucaoFiscalMovimentoViewModel
+@{
+    Layout = null;
+}
+
+@switch (Model.AcaoValorID)
+{
+    case EAcaoDividaAtivaCobrancaExecucaoFiscal.Alterar_Situação:
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.SituacaoValorID, new { @class = "label-form" })
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-8 form-group">
+                @Html.LabelFor(model => model.Justificativa, new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Justificativa
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDividaAtivaCobrancaExecucaoFiscal.Gerada:
+        if (Model.SituacaoValorID == ESituacaoDividaAtivaExecutiva.EXECUÇÃO_FISCAL)
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProcessoJudicial, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.NumeroProcessoJudicial
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataDistribuicao, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.DataDistribuicao.DateToStr()
+                    </div>
+                </div>
+                @if (Model.DataPeticao.HasValue)
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DataPeticao, new { @class = "label-form" })
+                        <div class="controls">
+                            @Model.DataPeticao.DateToStr()
+                        </div>
+                    </div>
+                }
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.OrgaoJulgadorID, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.OrgaoJulgadorDescricao
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.SituacaoValorID, new { @class = "label-form" })
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDividaAtivaCobrancaExecucaoFiscal.Dados_da_execução_fiscal_informados:
+        <div class="row">
+            @if (!string.IsNullOrEmpty(Model.NumeroProcessoJudicial))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProcessoJudicial, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.NumeroProcessoJudicial
+                    </div>
+                </div>
+            }
+
+            @if (Model.DataDistribuicao.HasValue)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataDistribuicao, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.DataDistribuicao.DateToStr()
+                    </div>
+                </div>
+            }
+            @if (Model.DataPeticao.HasValue)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.DataPeticao, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.DataPeticao.DateToStr()
+                    </div>
+                </div>
+            }
+
+            @if (Model.OrgaoJulgadorID.HasValue)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.OrgaoJulgadorID, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.OrgaoJulgadorDescricao
+                    </div>
+                </div>
+            }
+        </div><div class="row">
+
+            @if (Model.SituacaoValorID.HasValue)
+            {
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, new { @class = "label-form" })
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+            }
+        </div>
+        break;
+    case EAcaoDividaAtivaCobrancaExecucaoFiscal.Informada_quitação_da_ação:
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.SituacaoPagamentoValorID, new { @class = "label-form" })
+                <div class="controls">
+                    @Model.SituacaoPagamentoValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.DataPagamento, new { @class = "label-form" })
+                <div class="controls">
+                    @Model.DataPagamento.DateTimeToStr()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ValorPago, new { @class = "label-form" })
+                <div class="controls">
+                    @Model.ValorPago.Value.ToString("C")
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoDividaAtivaCobrancaExecucaoFiscal.Petição_gerada:
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.fa__fa_file_pdf_o.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = Model.SumarioAnexoArquivoPeticaoID }, new AjaxOptions
+                    {
+                        HttpMethod = "GET",
+                        InsertionMode = InsertionMode.Replace,
+                        OnBegin = "iniciarRequisicaoAjax",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        UpdateTargetId = "divModal"
+                    }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "rigth", title = "Visualizar Petição" })
+            </div>
+        </div>
+        break;
+}

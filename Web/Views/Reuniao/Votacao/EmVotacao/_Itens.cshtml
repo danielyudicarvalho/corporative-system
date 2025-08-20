@@ -1,0 +1,82 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.Reuniao.Votacao.ColocarEmVotacaoReuniaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.ItensDoGrupo.Any())
+{
+    <div class="col-md-12">
+        <table class="table table-bordered table-condensed table-hover table-striped table-responsive">
+            <thead>
+                <tr>
+                    <th class="text-center">
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-default btn-xs">
+                                <input type="checkbox" class="ckbTodas">
+                                <span class="glyphicon glyphicon-ok"></span>
+                            </label>
+                        </div>
+                    </th>
+
+                    @if (Model.ItensDoGrupo.Any(x => x.NumeroProtocoloFormatado != null))
+                    {
+                        <th>Protocolo</th>
+                    }
+                  
+                    <th>Resumo</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var reuniao in Model.ItensDoGrupo)
+                {
+
+                    <tr>
+                        <td class="col-md-1 text-center">
+                            <div class="btn-group" data-toggle="buttons">
+                                <label class="btn btn-default btn-xs">
+                                    <input class="ckbItem" type="checkbox" value="@reuniao.ReuniaoItemID" name="ItensSelecionados">
+                                    <span class="glyphicon glyphicon-ok"></span>
+                                </label>
+                            </div>
+                        </td>
+
+                        @if (Model.ItensDoGrupo.Any(x => x.NumeroProtocoloFormatado != null))
+                        {
+                            <td class="col-md-1">@reuniao.NumeroProtocoloFormatado</td>
+                        }
+
+                        
+                        <td class="col-md-10">
+
+
+                            <div class="panel-group" id="accordion_@reuniao.ReuniaoItemID" role="tablist" aria-multiselectable="true">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading" role="tab" id="headingOne_@reuniao.ReuniaoItemID">
+                                        <h4 class="panel-title">
+                                            <a role="button" data-toggle="collapse" data-parent="#accordion_@reuniao.ReuniaoItemID" href="#collapseOne_@reuniao.ReuniaoItemID" aria-expanded="true" aria-controls="collapseOne_@reuniao.ReuniaoItemID">
+                                                @reuniao.OrdemCompleta
+                                            </a>
+                                        </h4>
+                                    </div>
+                                    <div id="collapseOne_@reuniao.ReuniaoItemID" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingOne_@reuniao.ReuniaoItemID">
+                                        <div class="panel-body" style="max-width: 650px; word-wrap: break-word;">
+                                            @Html.Raw(reuniao.Resumo)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!--  <div style="max-width: 650px; word-wrap: break-word;">@Html.Raw(reuniao.Resumo)</div>-->
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <strong> Nenhum item foi encontrado!</strong>
+    <br />
+}

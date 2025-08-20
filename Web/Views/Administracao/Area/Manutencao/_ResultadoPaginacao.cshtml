@@ -1,0 +1,96 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Administracao.Area.Manutencao.ConsultaAreaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Sigla</th>
+                <th>Descrição</th>
+                <th>E-mail</th>
+                <th>Área Principal</th>
+                <th>Município</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var area in Model.Areas)
+            {
+                <tr>
+                    <td>@area.Sigla</td>
+                    <td>@area.Descricao</td>
+                    <td>@area.Email</td>
+                    <td>@area.DescricaoAreaPai</td>
+                    <td>@area.NomeMunicipio</td>
+                    <td>@area.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = area.AreaID })
+
+                        @if (area.PodeEditar)
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = area.AreaID })
+                        }
+
+                        @if (Model.TemPermissao("Cancelar") && area.PodeCancelar)
+                        {
+                            var idBtn = string.Format("btnSubmitCancelarArea{0}", area.AreaID);
+
+                            <button type="button" class="btn btn-default btnTooltip btnCancelarArea" data-toggle="tooltip" data-descricao="@area.Descricao" data-placement="top" title="Cancelar" data-idbtnsubmit="@idBtn">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                            </button>
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "Cancelar", new { id = area.AreaID, Model.Sigla, Model.Descricao, Model.Email, Model.MunicipioID, Model.AreaPaiID, Model.SituacaoValorID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnSuccess = "inicializarComponentes" }, new { @class = "btn btn-default btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar", id = idBtn })
+                        }
+
+                        @if (area.RamaisAtivos.Any())
+                        {
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trRamaisArea{0}", area.AreaID)" title="Exibir Ramais" aria-expanded="false" aria-controls="@string.Format("trRamaisArea{0}", area.AreaID)">
+                                <i class="glyphicon glyphicon-th-list"></i>
+                            </button>
+                        }
+                    </td>
+                </tr>
+
+                if (area.RamaisAtivos.Any())
+                {
+                    var thRamal = string.Format("Rama{0}", area.RamaisAtivos.Count > 1 ? "is" : "l");
+
+                    <tr class="collapse collapsedexpara" id="@string.Format("trRamaisArea{0}", area.AreaID)">
+                        <td colspan="7">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>@thRamal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>@Html.Raw(string.Join(", ", area.RamaisAtivos.Select(r => string.Format("<strong>{0}</strong>", r))))</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaAreaPaginacao", "Area", new { Model.Sigla, Model.Descricao, Model.Email, Model.MunicipioID, Model.AreaPaiID, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem áreas para esta consulta!</strong>
+}

@@ -1,0 +1,47 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.Avaliacao.CadastrarParAvaliacaoViewModel
+@{
+    Layout = null;
+}
+
+@if (Model.Usuarios.Any())
+{
+    <div class="row-fluid"style="max-height: 250px; overflow-y: scroll;">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>CPF</th>
+                            <th>Nome</th>
+                            <th>E-mail</th>
+                            <th>Cargo</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var avaliado in Model.Usuarios.OrderBy(u => u.PessoaFisica.Nome))
+                        {
+                            <tr>
+                                <td class="text-center" width="10%">@avaliado.PessoaFisica.CpfCnpj.FormatarCPF()</td>
+                                <td>@avaliado.PessoaFisica.Nome</td>
+                                <td>@avaliado.PessoaFisica.Email</td>
+                                <td>@string.Join(" - ", avaliado.PessoaFisica.PessoasAreasValidas.OrderBy(a => a.Cargo.Nome).Select(a => a.Cargo.Nome).Distinct())</td>
+                                <td class="text-center" width="8%">
+                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone(), "AdicionarAvaliadoModal", "Avaliacao", new { id = avaliado.PessoaID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "divAvaliadosAdicionados", OnComplete = "finalizarRequisicaoAjax", OnSuccess = "aplicarCSSModal", OnFailure = "error" }, new { @class = "btn btn-default btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Adicionar Avaliado" })
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">Caso o <strong>avaliado</strong> não seja encontrado na listagem abaixo, verificar com o setor do <strong>DAR</strong> se o mesmo possui usuário e setor de lotação dentro do <strong>e-Crea</strong>!</div>
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

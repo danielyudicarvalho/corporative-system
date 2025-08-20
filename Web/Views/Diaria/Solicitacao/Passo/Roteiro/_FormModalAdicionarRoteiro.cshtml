@@ -1,0 +1,175 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Solicitacao.Passo.Roteiro.AdicionarDiariaSolicitacaoRoteiroViewModel
+
+@Html.HiddenFor(model => Model.DiariaSolicitacaoID)
+@Html.HiddenFor(model => Model.PrimeiroMunicipioOrigemID)
+@Html.HiddenFor(model => Model.AuxilioTrasladoJaInformado)
+@Html.HiddenFor(model => Model.DataHoraFimRoteiroAnterior)
+@Html.HiddenFor(model => Model.Numero)
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.DataInicio, model => model.DataInicio, new { @for = "DataInicio" })
+            <div class="controls">
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicio, string.Empty, new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-6">
+                        <div class="input-group bootstrap-timepicker timepicker">
+                            @Html.TextBoxFor(model => model.HoraInicio, new { @class = "form-control" })
+                            <span class="input-group-addon">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_TIME.MontarIcone())</span>
+                        </div>
+                        @Html.ValidationMessageFor(model => model.HoraInicio, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.UFOrigemID, model => model.UFOrigemID, new { @for = "UFOrigemID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.UFOrigemID, model => model.UFOrigemID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.UFOrigemID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.MunicipioOrigemID, model => model.MunicipioOrigemID, new { @for = "MunicipioOrigemID" })
+            <div class="controls">
+                @if (Model.MunicipioOrigemID.HasValue)
+                {
+                    @Html.DropDownListFor(model => model.MunicipioOrigemID, new SelectList(Model.MunicipiosOrigem, "MunicipioID", "Nome", Model.MunicipioOrigemID), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                }
+                else
+                {
+                    @Html.DropDownListFor(model => model.MunicipioOrigemID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                }
+                @Html.ValidationMessageFor(model => model.MunicipioOrigemID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.DataFim, model => model.DataFim, new { @for = "DataFim" })
+            <div class="controls">
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        @Html.TextBoxFor(model => model.DataFim, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFim, string.Empty, new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-6">
+                        <div class="input-group bootstrap-timepicker timepicker">
+                            @Html.TextBoxFor(model => model.HoraFim, new { @class = "form-control" })
+                            <span class="input-group-addon">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_TIME.MontarIcone())</span>
+                        </div>
+                        @Html.ValidationMessageFor(model => model.HoraFim, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.UFDestinoID, model => model.UFDestinoID, new { @for = "UFDestinoID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.UFDestinoID, model => model.UFDestinoID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.UFDestinoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.MunicipioDestinoID, model => model.MunicipioDestinoID, new { @for = "MunicipioDestinoID" })
+            <div class="controls">
+                @if (Model.MunicipioOrigemID.HasValue)
+                {
+                    @Html.DropDownListFor(model => model.MunicipioDestinoID, new SelectList(Model.MunicipiosDestino, "MunicipioID", "Nome", Model.MunicipioDestinoID), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                }
+                else
+                {
+                    @Html.DropDownListFor(model => model.MunicipioDestinoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                }
+                @Html.ValidationMessageFor(model => model.MunicipioDestinoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.MeioTransporteValorID, model => model.MeioTransporteValorID, new { @for = "MeioTransporteValorID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.MeioTransporteValorID, model => model.MeioTransporteValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.MeioTransporteValorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div id="divMeioTransporteAereo" @Model.StyleDivMeioTransporteAereo>
+            <div class="col-md-2 form-group col-md-auxiliotraslado">
+                @Html.LabelFor(model => model.AuxilioTraslado, model => model.AuxilioTraslado, new { @for = "AuxilioTraslado" })
+                <div class="controls">
+                    @Html.CheckBoxFor(model => model.AuxilioTraslado, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.AuxilioTraslado, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.UtilizarInicioPermanenciaPrevisaoVoo, new { @for = "UtilizarInicioPermanenciaPrevisaoVoo" })
+                <span data-toggle="tooltip" data-placement="top" title="" data-original-title="Utilizar a mesma do início da permanência para a previsão do voo?">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_INFO_SIGN.MontarIcone())
+                </span>
+                <div class="controls">
+                    @Html.CheckBoxFor(model => model.UtilizarInicioPermanenciaPrevisaoVoo, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.UtilizarInicioPermanenciaPrevisaoVoo, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.DataPrevisaoVoo, model => model.DataPrevisaoVoo, new { @for = "DataPrevisaoVoo" })
+                <div class="controls">
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            @Html.TextBoxFor(model => model.DataPrevisaoVoo, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.DataPrevisaoVoo, string.Empty, new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group bootstrap-timepicker timepicker">
+                                @Html.TextBoxFor(model => model.HoraPrevisaoVoo, new { @class = "form-control" })
+                                <span class="input-group-addon">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_TIME.MontarIcone())</span>
+                            </div>
+                            @Html.ValidationMessageFor(model => model.HoraPrevisaoVoo, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="divMeioTransporteTerrestre" @Model.StyleDivMeioTransporteTerrestre>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ComDeslocamentoTerrestre, model => model.ComDeslocamentoTerrestre, new { @for = "ComDeslocamentoTerrestre" })
+                <div class="controls">
+                    @Html.CheckBoxFor(model => model.ComDeslocamentoTerrestre, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.ComDeslocamentoTerrestre, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Distancia, model => model.Distancia, new { @for = "Distancia" })
+                <div class="controls">
+                    <span id="spanDistancia">@Model.Distancia</span>
+                    @Html.HiddenFor(model => model.Distancia)
+                    @Html.ValidationMessageFor(model => model.Distancia, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 form-group" id="divRetorno" @Model.StyleDivRetorno>
+            @Html.LabelFor(model => model.Retorno, model => model.Retorno, new { @for = "Retorno" })
+            <div class="controls">
+                @Html.CheckBoxFor(model => model.Retorno, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Retorno, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group" id="divJustificativaRetorno" @Model.StyleDivJustificativaRetorno>
+            @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Justificativa" })
+            <span data-toggle="tooltip" data-placement="bottom" title="" data-original-title="Caso o município de destino seja diferente do primeiro município de origem e o roteiro seja de retorno, então a justificativa deve ser informada">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_INFO_SIGN.MontarIcone())
+            </span>
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = 5 })
+                @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</div>

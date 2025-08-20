@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Wcf.DataContract.ConfeaService" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Wcf.DataContract.ConfeaService" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="https://devwcf.creams.org.br/Confea/ConsultaAnuidadeConfea.svc?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/Wcf.DataContract.Architecture" />
+  <xs:import schemaLocation="https://devwcf.creams.org.br/Confea/ConsultaAnuidadeConfea.svc?xsd=xsd4" namespace="http://schemas.datacontract.org/2004/07/Domain.Logic.ConstantTypes" />
+  <xs:import schemaLocation="https://devwcf.creams.org.br/Confea/ConsultaAnuidadeConfea.svc?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+  <xs:complexType name="ConsultaAnuidade">
+    <xs:complexContent mixed="false">
+      <xs:extension xmlns:q1="http://schemas.datacontract.org/2004/07/Wcf.DataContract.Architecture" base="q1:RetornoBase">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="Anuidades" nillable="true" type="tns:ArrayOfConsultaAnuidade.RetornoAnuidade" />
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="ConsultaAnuidade" nillable="true" type="tns:ConsultaAnuidade" />
+  <xs:complexType name="ArrayOfConsultaAnuidade.RetornoAnuidade">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="ConsultaAnuidade.RetornoAnuidade" type="tns:ConsultaAnuidade.RetornoAnuidade" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfConsultaAnuidade.RetornoAnuidade" nillable="true" type="tns:ArrayOfConsultaAnuidade.RetornoAnuidade" />
+  <xs:complexType name="ConsultaAnuidade.RetornoAnuidade">
+    <xs:annotation>
+      <xs:appinfo>
+        <IsValueType xmlns="http://schemas.microsoft.com/2003/10/Serialization/">true</IsValueType>
+      </xs:appinfo>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Ano" type="xs:int" />
+      <xs:element minOccurs="0" name="CodigoCrea" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Rnp" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Situacao" nillable="true" type="xs:string" />
+      <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/Domain.Logic.ConstantTypes" minOccurs="0" name="SituacaoPagamentoValorID" nillable="true" type="q2:ESituacaoPagamento" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ConsultaAnuidade.RetornoAnuidade" nillable="true" type="tns:ConsultaAnuidade.RetornoAnuidade" />
+</xs:schema>

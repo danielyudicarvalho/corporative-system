@@ -1,0 +1,23 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.Fiscalizacao.Auto.ConsultaPublicaAutoInfracaoViewModel
+@{
+    Layout = null;
+}
+
+<table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+    <thead>
+        <tr>
+            <th>Data</th>
+            <th>Ação</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model.AutoInfracao.Historicos.OrderByDescending(x => x.DataHistorico))
+        {
+            <tr>
+                <td>@h.DataHistorico</td>
+                <td>@h.AcaoHistoricoValorID.Descricao()</td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,80 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Receituario.Externa.Manutencao.ConsultaReceitaAgroExternaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="page-header">
+    <h3>Consultar Receitas Enviadas</h3>
+</div>
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaReceitaAgroExternaPaginacao", "ReceitaAgroExterna", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroReceita, model => model.NumeroReceita, new { @for = "NumeroReceita" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroReceita, new { @class = "form-control", maxlength = 20 })
+                        @Html.ValidationMessageFor(model => model.NumeroReceita, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                @if (Model.UsuarioLogado.EhFuncionarioDoCrea || Model.UsuarioLogado.EhEmpresaSistema)
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.CpfProfissional, model => model.CpfProfissional, new {@for = "CpfProfissional"})
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CpfProfissional, new {@class = "form-control"})
+                            @Html.ValidationMessageFor(model => model.CpfProfissional, "", new {@class = "text-danger"})
+                        </div>
+                    </div>
+                }
+                @if (Model.UsuarioLogado.EhFuncionarioDoCrea || Model.UsuarioLogado.EhProfissionalSistema)
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, new {@for = "CpfCnpj"})
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CpfCnpj, new {@class = "form-control", maxlength = 18})
+                            @Html.ValidationMessageFor(model => model.CpfCnpj, "", new {@class = "text-danger"})
+                        </div>
+                    </div>
+                }
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new {@for = "SituacaoValorID"})
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new {@class = "form-control"})
+                            @Html.ValidationMessageFor(model => model.SituacaoValorID)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar">Pesquisar</button>
+        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+    }
+}
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $("#CpfProfissional").mask("999.999.999-99");
+        }(window.jQuery, window, document));
+    </script>
+}

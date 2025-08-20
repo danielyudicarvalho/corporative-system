@@ -1,0 +1,146 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.RecuperacaoCredito.Visualizar.VisualizarRecuperacaoCreditoViewModel
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+
+        @if (Model.PodeGerar2ViaBoletoResidual && Model.TemPermissao("Gerar2ViaBoletoResidual", "RecuperacaoCredito"))
+        {
+            <button type="button" class="btn btn-info btnTooltip btnGerar2ViaBoleto" title="Gerar 2ª Via do Boleto" data-id="@Model.RecuperacaoCreditoID" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone())
+            </button>
+        }
+        else if (Model.TemPermissao("GerarBoletoResidual", "RecuperacaoCredito"))
+        {
+            var iconeGerarBoletoResidual = EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone();
+            if (Model.PodeGerarBoletoResidual)
+            {
+                <button type="button" id="btnGerarBoletoResidual" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Gerar Boleto Residual" data-mensagemconfirmacao="Deseja realmente gerar o boleto residual?" data-idbtnsubmit="btnSubmitGerarBoletoResidual">
+                    @Html.Raw(iconeGerarBoletoResidual)
+                </button>
+                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "GerarBoletoResidual", new { id = Model.RecuperacaoCreditoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosRecuperacaoCredito", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar", id = "btnSubmitGerarBoletoResidual" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Boleto Residual" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeGerarBoletoResidual)
+                </button>
+            }
+        }
+
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.TotalParcelas)
+                <div class="controls">
+                    @Model.TotalParcelas
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.TotalParcelasPagas)
+                <div class="controls">
+                    @Model.TotalParcelasPagas
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model != null && Model.ParcelasAtivas.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Data de Vencimento</th>
+                        <th>Valor</th>
+                        <th>Data de Pagamento</th>
+                        <th>Valor Pago</th>
+                        <th>Tipo Parcela</th>
+                        <th>Tipo Baixa</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var parcela in Model.ParcelasAtivas.OrderBy(x => x.NumeroParcela))
+                    {
+                        <tr>
+                            <td class="text-center">@parcela.NumeroParcela</td>
+                            <td class="text-center">@parcela.DataVencimento.ToShortDateString()</td>
+                            <td class="text-right">@parcela.Valor.ToString("C")</td>
+                            <td class="text-center">@parcela.DataPagamento.DateToStr()</td>
+                            <td class="text-right">@string.Format("{0:C}", parcela.ValorPago ?? 0)</td>
+                            <td class="text-center">@parcela.TipoParcelaValorID.Descricao()</td>
+                            <td class="text-center">@parcela.ObterSituacaoBaixa()</td>
+                            <td class="text-center">
+                                @if (parcela.PodeImprimirBoleto)
+                                {
+                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoleto", "Boleto", new { id = parcela.BoletoID, pessoaID = Model.PessoaID }, new AjaxOptions
+                                    {
+                                        HttpMethod = "GET",
+                                        InsertionMode = InsertionMode.Replace,
+                                        OnBegin = "iniciarRequisicaoAjax",
+                                        OnComplete = "finalizarRequisicaoAjax",
+                                        UpdateTargetId = "divModal"
+                                    }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+                                }
+                                else if (parcela.PodeGerarBoleto)
+                                {
+                                    var icone = EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone();
+                                    @Ajax.PermissaoAjaxActionLink(icone, Model.PermissoesPagina, "GerarBoletoPorParcela", new { id = Model.RecuperacaoCreditoID, numeroParcela = parcela.NumeroParcela }, new AjaxOptions
+                                    {
+                                        HttpMethod = "GET",
+                                        InsertionMode = InsertionMode.Replace,
+                                        OnBegin = "iniciarRequisicaoAjax",
+                                        OnComplete = "finalizarRequisicaoAjax",
+                                        UpdateTargetId = "dvDadosRecuperacaoCredito",
+                                        OnFailure = "error",
+                                        OnSuccess = "aplicarConfiguracaoCss"
+                                    }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Gerar Boleto" })
+                                }
+                                @if (parcela.PodeRealizarBaixaManual)
+                                {
+                                    var icone = EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone();
+                                    @Ajax.PermissaoAjaxActionLink(icone, Model.PermissoesPagina, "BaixarParcelaManual", new { id = Model.RecuperacaoCreditoID, numeroParcela = parcela.NumeroParcela }, new AjaxOptions
+                                    {
+                                        HttpMethod = "GET",
+                                        InsertionMode = InsertionMode.Replace,
+                                        OnBegin = "iniciarRequisicaoAjax",
+                                        OnComplete = "finalizarRequisicaoAjax",
+                                        UpdateTargetId = "dvDadosRecuperacaoCredito",
+                                        OnFailure = "error",
+                                        OnSuccess = "aplicarConfiguracaoCss",
+                                        Confirm = "Tem certeza que deseja baixar a parcela nº "+parcela.NumeroParcela+" manualmente?"
+
+                                    }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Baixar Parcela Manual" })
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2">Total</td>
+                        <td class="text-right">@Model.ParcelasAtivas.Sum(a => a.Valor).ToString("C")</td>
+                        <td></td>
+                        <td class="text-right">@Model.ParcelasAtivas.Sum(a => a.ValorPago ?? 0).ToString("C")</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        }
+        else
+        {
+            <p><strong>Nenhuma parcela cadastrada!</strong></p>
+        }
+    </div>
+</div>

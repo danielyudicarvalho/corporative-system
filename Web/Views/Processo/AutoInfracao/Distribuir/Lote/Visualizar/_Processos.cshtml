@@ -1,0 +1,61 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Processo.AutoInfracao
+@model  Application.ViewModel.Processo.AutoInfracao.Distribuir.Lote.Visualizar.VisualizarProcessoAIDistribuicaoLoteViewModel
+<br />
+@if (Model != null && Model.Profissionais.Any())
+{
+    int index = 1;
+
+    <div class="row">
+        <div class="col-lg-12 table-responsive">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Protocolo</th>
+                        <th>Autuado</th>
+                        <th>@(Model.TipoDistribuicaoValorID == ETipoDistribuicao.Relato ? "Conselheiro":"Analista técnico")</th>
+                        <th>Data Cadastro</th>
+                        <th>Situção</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var processo in Model.Processos)
+                    {
+                    <tr>
+                        <td>@processo.NumeroProtocolo</td>
+                        <td>@processo.Autuado</td>
+                        <td>@processo.ProfissionalDistribuicao</td>
+                        <td>@processo.DataCadastro</td>
+                        <td>@processo.SituacaoValorID.Descricao()</td>
+                        <td>
+                            
+                            @if (processo.FoiProcessada)
+                            {
+                                using (Html.BeginFiltro("Distribuição", processo.DataDistribuicao.HasValue ?"primary" : "danger", false, true))
+                                {
+                                    if (processo.DataDistribuicao.HasValue)
+                                    {
+                                        <label>Data distribuição:</label>
+                                        @processo.DataDistribuicao.DateTimeToStr()
+                                    }
+                                    else if (!string.IsNullOrEmpty(processo.MensagemErroDistribuicao))
+                                    {
+                                        <label>Mensagem de erro:</label>
+                                        @processo.MensagemErroDistribuicao
+                                    }
+                                }
+                            }
+                        </td>
+                    </tr>
+                        index ++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum processo cadastrado!</strong></p>
+}

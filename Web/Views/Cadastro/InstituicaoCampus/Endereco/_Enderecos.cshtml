@@ -1,0 +1,45 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  List<Application.ViewModel.Cadastro.Componentes.Endereco.EnderecoViewModel>
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Tipo Endereço</th>
+                <th>Logradouro</th>
+                <th>Número</th>
+                <th>Cep</th>
+                <th>Bairro</th>
+                <th>Estado</th>
+                <th>Município</th>
+                <th>Complemento</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.TipoEnderecoValorID.Descricao()</td>
+                    <td>@item.Logradouro</td>
+                    <td>@item.Numero</td>
+                    <td>@item.Cep.FormatarCep()</td>
+                    <td>@item.Bairro</td>
+                    <td>@item.UnidadeFederativaEnderecoID.Descricao()</td>
+                    <td>@item.MunicipioNome</td>
+                    <td>@item.Complemento</td>
+                    <td class="text-center" width="10%">
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverEndereco", "InstituicaoCampus", new { item.Cep, item.Numero }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divenderecosadicionados", OnFailure = "error" }, new { @class = "btn btn-default btn-sm", title = "Remover", data_toggle = "tooltip", data_placement = "top" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

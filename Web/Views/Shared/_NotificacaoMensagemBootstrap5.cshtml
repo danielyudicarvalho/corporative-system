@@ -1,0 +1,35 @@
+﻿@using Commons.Util;
+@model Domain.Architecture.Notificacao
+
+@if (Model != null)
+{
+    <li class="download fs-6">
+        <a href="javascript: void(0);" class="d-block text-decoration-none dropdown-toggle" id="dropdownNotificacaoMensagem" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-envelope-fill"></i>
+
+            @if (Model.QtdNotificacoesMensagemNovas > 0)
+            {
+                <span class="position-absolute translate-middle badge rounded-pill bg-danger">@Model.QtdNotificacoesMensagemNovas</span>
+            }
+        </a>
+        <ul class="dropdown-menu text-small shadow mt-2" aria-labelledby="dropdownNotificacaoMensagem">
+            <li>
+                <a href="@Url.Action("Entrada", "Notificacao")" title="Caixa de Entrada" class="dropdown-item d-block text-decoration-none">
+                    <i class="bi bi-inbox-fill"></i>
+                    Caixa de Entrada
+                    <span class="badge rounded-pill bg-danger">@Model.Notificacoes.Count()</span>
+                </a>
+            </li>
+
+            @if (Model.QtdNotificacoesMensagemNovas > 0)
+            {
+                <li><hr class="dropdown-divider"></li>
+
+                foreach (var item in Model.NotificacoesNaoLidas.OrderByDescending(x => x.DataCadastro).Take(20))
+                {
+                    <li><a title="@item.Resumo.RemoveTagHtml()" tabindex="-1" href="@Url.Action("Entrada", "Notificacao", new { id = item.NotificacaoID })">@item.Titulo - @item.DataCadastro.ToShortDateString()</a></li>
+                }
+            }
+        </ul>
+    </li>
+}

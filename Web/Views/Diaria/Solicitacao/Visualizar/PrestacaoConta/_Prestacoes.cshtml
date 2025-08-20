@@ -1,0 +1,109 @@
+﻿@using Application.ViewModel.Diaria.Solicitacao.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaSolicitacaoViewModel
+
+@if (Model.AbaAtivaPainelVisualizacao == EAbaPainelVisualizacaoDiaria.Prestação_de_Contas)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.PodeAnalisarPrestacaoConta)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "Analisar", "DiariaPrestacaoConta", new { id = Model.Id }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Analisar Prestação de Conta" })
+        }
+        else if (Model.TemPermissao("Analisar", "DiariaPrestacaoConta"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Analisar Prestação de Conta" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+            </button>
+        }
+
+        @if (Model.PodePrestarContas)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone(), Model.PermissoesPagina, "Inserir", "DiariaPrestacaoConta", new { id = Model.Id }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Nova Prestação de Contas" })
+        }
+        else if (Model.TemPermissao("Inserir", "DiariaPrestacaoConta"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Nova Prestação de Contas" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone())
+            </button>
+        }
+    </div>
+
+    @if (Model.PrestacoesDeConta.Any())
+    {
+        <div class="col-md-12 form-group">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Protocolo</th>
+                        <th>Responsável</th>
+                        <th>Data</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var prestacaoConta in Model.PrestacoesDeConta.OrderByDescending(p => p.DataCadastro))
+                    {
+                        <tr>
+                            <td class="text-center">@prestacaoConta.NumeroProtocoloFormatado</td>
+                            <td>@prestacaoConta.UsuarioCadastro</td>
+                            <td class="text-center">@prestacaoConta.DataCadastro</td>
+                            <td>
+                                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/PrestacaoConta/_DetalharPrestacao.cshtml", prestacaoConta)
+                            </td>
+                        </tr>
+
+                        if (prestacaoConta.DataConferencia.HasValue)
+                        {
+                            <tr>
+                                <td colspan="5">
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Responsável conferencia</th>
+                                                <th>Data</th>
+                                                <th>Observação/Justificativa</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+
+                                        <tr>
+                                            <td>@prestacaoConta.UsuarioConferencia</td>
+                                            <td class="text-center">@prestacaoConta.DataConferencia</td>
+                                            <td>@prestacaoConta.ObservacaoConferencia</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+
+
+                                </td>
+                            </tr>
+
+                        }
+                        if (prestacaoConta.Analises.Any())
+                        {
+                            <tr>
+                                <td colspan="5">
+                                    @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/PrestacaoConta/_Analises.cshtml", prestacaoConta)
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    }
+    else
+    {
+        <div class="col-md-12 form-group">
+            <p><strong> Não existe prestação de conta cadastrada!</strong></p>
+        </div>
+    }
+</div>

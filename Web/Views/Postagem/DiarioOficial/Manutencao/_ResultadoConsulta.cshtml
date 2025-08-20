@@ -1,0 +1,52 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+
+@model  Application.ViewModel.Postagem.DiarioOficial.Manutencao.ConsultaPublicacaoDiarioOficialViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Publicacoes.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Documento</th>
+                <th>Publicação</th>
+                <th>Edição</th>
+                <th>Seção</th>
+                <th>Página</th>
+                <th>Situação</th>
+                <th>Usuário Cadastro</th>
+                <th>Dt Cadastro</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Publicacoes)
+            {
+                <tr>
+                    <td>@item.TipoDocumentoValorID.Descricao()</td>
+                    <td>@item.TipoPublicacaoDiarioOficialValorID.Descricao()</td>
+                    <td>@item.Edicao</td>
+                    <td>@item.Secao</td>
+                    <td>@item.Pagina</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>@item.UsuarioCadastro</td>
+                    <td>@item.DataCadastro.ToShortDateString()</td>
+                    <td>
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.PublicacaoDiarioOficialID })                      
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+}
+else
+{
+    <strong>
+        Nenhuma publicação em diário oficial foi encontrada!
+    </strong>
+    <br />
+}

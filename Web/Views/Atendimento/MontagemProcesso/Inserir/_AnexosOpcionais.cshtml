@@ -1,0 +1,25 @@
+﻿@model Application.ViewModel.Atendimento.MontagemProcesso.MontagemProcessoViewModel
+@Html.HiddenFor(x => x.ProcessoID)
+@Html.HiddenFor(x => x.AbaAtual)
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @Html.LabelFor(model => model.AnexoOpcionalViewModel.DescricaoAnexoOpcional, model => model.AnexoOpcionalViewModel.DescricaoAnexoOpcional)
+        <div class="controls">
+            <textarea maxlength="2000" class="form-control" id="AnexoOpcionalViewModel_DescricaoAnexoOpcional" name="AnexoOpcionalViewModel_DescricaoAnexoOpcional" rows="4">@Model.AnexoOpcionalViewModel.DescricaoAnexoOpcional</textarea>
+            <label class="control-label"></label>
+            <div id="divFileInputArquivoOpcional">
+                @*a função clear do fileinput esta com problema*@
+                <input id="fileInputArquivoOpcional" type="file" class="file file-loading">
+            </div>
+            <div id="divAnexoOpcionalUploadMensagemErro"></div>
+        </div>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div id="divAnexosOpcionais" class="form-group col-md-12">
+            @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_AnexosOpcionaisGrid.cshtml", Model)
+        </div>
+    </div>
+</div>

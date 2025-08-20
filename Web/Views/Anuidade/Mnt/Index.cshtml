@@ -1,0 +1,86 @@
+﻿@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Anuidade.ConsultaAnuidadeViewModel
+<div class="page-header">
+    <h3>Manutenção de Anuidade</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("Filtrar", "Anuidade", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                {
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, new { @for = "CpfCnpj" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.CpfCnpj)
+                        </div>
+                    </div>
+                }
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.Exercicio, model => model.Exercicio, new {@for = "Exercicio"})
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Exercicio, new {@class = "form-control inteiro", min = 1})
+                        @Html.ValidationMessageFor(model => model.Exercicio)
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.TipoCriterioCobrancaID, model => model.TipoCriterioCobrancaID, new { @for = "TipoCriterioCobrancaID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoCriterioCobrancaID, model => model.TipoCriterioCobrancaID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoCriterioCobrancaID)
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <button type="submit" class="btn btn-primary">Pesquisar</button>
+                    <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                </div>
+            </div>
+        </div>
+    }
+}
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+<div id="gerarRelatorio">
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $(document).on("blur", "#CpfCnpj", function () {
+                var valor = this.value.replace(/\D/g, '');
+                switch (valor.length) {
+                    case 11:
+                        this.value = FormatarCpf(valor);
+                        break;
+                    case 14:
+                        this.value = FormatarCnpj(valor);
+                        break;
+                    default:
+                        this.value = valor;
+                        break;
+                }
+            });
+        });
+    </script>
+}

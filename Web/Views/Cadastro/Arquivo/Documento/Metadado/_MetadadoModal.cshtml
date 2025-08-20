@@ -1,0 +1,64 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Cadastro.Arquivo.Documento.MetadadoViewModel
+
+<div id="metadado-modal" class="modal fade">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Novo metadado</h4>
+            </div>
+
+            @using (Ajax.BeginForm("AdicionarMetadado", "Documento", null, new AjaxOptions
+            {
+                InsertionMode = InsertionMode.Replace,
+                HttpMethod = "POST",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnFailure = "error",
+                OnSuccess = "limparCamposMetadado",
+                UpdateTargetId = "resultadoMetadado"
+            }, new { id = "frmMetadado" }))
+            {
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.Descricao, model => model.Descricao)
+                                    <div class="controls">
+                                        @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.TipoMetaDadoValorID, model => model.TipoMetaDadoValorID)
+                                    <div class="controls">
+                                        @Html.EnumDropDownListFor(model => model.TipoMetaDadoValorID, model => model.TipoMetaDadoValorID,EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.TipoMetaDadoValorID, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.EhObrigatorio, model => model.EhObrigatorio)
+                                    <div class="controls">
+                                        @Html.CheckBoxFor(model => model.EhObrigatorio, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.EhObrigatorio, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Adicionar</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

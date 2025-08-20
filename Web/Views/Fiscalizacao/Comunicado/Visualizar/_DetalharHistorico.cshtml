@@ -1,0 +1,79 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Fiscalizacao
+@using Domain.Logic.Entities.Fiscalizacao;
+@model Domain.Logic.Entities.Fiscalizacao.Comunicado.HistoricoComunicadoFiscalizacao
+@{
+    Layout = null;
+}
+
+<div class="row">
+    @if (Model.AcaoHistoricoValorID == EAcaoHistoricoComunicado.LIDO_POR_E___MAIL)
+    {
+        <div class="col-md-12 form-group">
+            &nbsp;
+            <div class="controls">
+                Comunicado lido através do link recebido no e-mail do responsável.
+            </div>
+        </div>
+    }
+    else if (Model.Usuario != null)
+    {
+        
+        <div class="col-md-4 form-group">
+            @Html.Label("Usuário:")
+            <div class="controls">
+                    @Model.Usuario.PessoaFisica.Nome
+            </div>
+        </div>
+    }
+
+    @if (new[] { EAcaoHistoricoComunicado.ARQUIVADO_AUTOMATICAMENTE, EAcaoHistoricoComunicado.ARQUIVADO }.Contains(Model.AcaoHistoricoValorID))
+    {
+        <div class="col-md-12 form-group">
+            @Html.Label("Motivo:")
+            <div class="controls">
+                @(Model.MotivoFiscalizacaoArquivamento == null ? string.Empty : Model.MotivoFiscalizacaoArquivamento.Descricao)
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            @Html.Label("Justificativa:")
+            <div class="controls">
+                @Html.TextArea("JustificativaArquivamento", Model.ObservacaoJustificativaArquivamento, new { @class = "form-control JustificativaTextArea", @readonly = "readonly", rows = 6, cols = 4 })
+            </div>
+        </div>
+    }
+    else if (new[] { EAcaoHistoricoComunicado.E___MAIL_ALTERADO, EAcaoHistoricoComunicado.ENVIADO_POR_E___MAIL }.Contains(Model.AcaoHistoricoValorID))
+    {
+        <div class="col-md-4 form-group">
+            @Html.Label("E-mail:")
+            <div class="controls">
+                @Model.Email
+            </div>
+        </div>
+    }
+    else if (new[] { EAcaoHistoricoComunicado.ENDEREÇO_ALTERADO, EAcaoHistoricoComunicado.POSTADO_NOS_CORREIOS }.Contains(Model.AcaoHistoricoValorID))
+    {
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Endereço</h3>
+                </div>
+                <div class="panel-body">
+                    @Html.Partial("~/Views/Fiscalizacao/Componente/_VisualizarEnderecoFichaVisita.cshtml", new List<EnderecoFiscalizacao> { Model.EnderecoComunicado })
+                </div>
+            </div>
+        </div>
+    }
+    else if (Model.AcaoHistoricoValorID == EAcaoHistoricoComunicado.AUTO_DE_INFRAÇÃO_GERADO)
+    {
+    }
+    else if (Model.AcaoHistoricoValorID == EAcaoHistoricoComunicado.ANDAMENTO_DO_COMUNICADO)
+    {       
+        <div class="col-md-12 form-group">
+            @Html.Label("Observação:")
+            <div class="controls">
+                @Html.TextArea("JustificativaArquivamento", Model.ObservacaoJustificativaArquivamento, new { @class = "form-control JustificativaTextArea", @readonly = "readonly", rows = 6, cols = 4 })
+            </div>
+        </div>
+    }
+</div>

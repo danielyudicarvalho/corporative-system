@@ -1,0 +1,124 @@
+﻿@model  Application.ViewModel.Administracao.AuditoriaViewModel
+<div class="page-header">
+    <h3>Manutenção de Auditoria</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("PesquisarAuditoria", "Auditoria", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Tabela, model => model.Tabela, new { @for = "Tabela" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.Tabela, new SelectList(Model.Tabelas, "", ""), "SELECIONE", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.Tabela, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.UsuarioID, model => model.UsuarioID, new { @for = "UsuarioID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.UsuarioID, Enumerable.Empty<SelectListItem>(), "SELECIONE", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.UsuarioID, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Filtro, model => model.Filtro, new { @for = "Filtro" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.Filtro, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.Filtro, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.DataInicial, model => model.DataInicial)
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.DataInicial, new { @class = "form-control", maxlength = 10 })
+                            @Html.ValidationMessageFor(model => model.DataInicial, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.DataFinal, model => model.DataFinal)
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control", maxlength = 10 })
+                            @Html.ValidationMessageFor(model => model.DataFinal, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Ip, model => model.Ip, new { @for = "Ip" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.Ip, new { @class = "form-control", type = "number", maxlength = 12 })
+                            @Html.ValidationMessageFor(model => model.Ip, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+
+    }
+}
+
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicial", Url)
+    @Content.Calendario("DataFinal", Url)
+    <script type="text/javascript">
+
+        $("#UsuarioID").select2({
+            language: "pt-BR",
+            
+            typeaheadNoMatchesText: "Usuário não encontrado",
+            allowClear: true,
+            minimumInputLength: 3,
+            ajax: {
+                url: '@Url.Action("AutoCompleteUsuario", "Usuario")',
+                dataType: 'json',
+                delay: 500,
+                data: function (params) {
+                    return { nome: params.term };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data
+                    };
+                },
+                initSelection: function (element, callback) {
+                    callback({ text: "Selecione" });
+                },
+                cache: true
+            }
+        });
+
+
+    </script>
+
+}

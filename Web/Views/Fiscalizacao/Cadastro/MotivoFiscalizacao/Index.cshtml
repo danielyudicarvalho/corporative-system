@@ -1,0 +1,102 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using Domain.Logic.ConstantTypes.Fiscalizacao
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Cadastro.MotivoFiscalizacao.PesquisaMotivoFiscalizacaoViewModel
+<div class="page-header">
+    <h3>Manutenção de Motivo Fiscalização</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("Filtrar", "MotivoFiscalizacao", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "GET",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control", maxlength = 156, style = "text-transform:uppercase;" })
+                        @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoMotivoFiscalizacaoValorID, model => model.TipoMotivoFiscalizacaoValorID, new { @for = "TipoMotivoFiscalizacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoMotivoFiscalizacaoValorID, model => model.TipoMotivoFiscalizacaoValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoMotivoFiscalizacaoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div id="dvMapa" class="col-md-4 hidden">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.PermiteVisualizarMapa, model => model.PermiteVisualizarMapa, new { @for = "TipoMotivoFiscalizacaoValorID" })
+                        <div class="controls">
+                            @Html.CheckBoxFor(model => model.PermiteVisualizarMapa, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.PermiteVisualizarMapa, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+<div class="form-group">
+    @Html.PermissaoActionLink("Novo", Model.PermissoesPagina, EOperacao.INCLUIR, null, new { @class = "btn btn-info" })
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+
+        $("#PermiteVisualizarMapa").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+
+        $('#TipoMotivoFiscalizacaoValorID').on("change",
+            function() {
+                var selected = $(this).val();
+              
+                if (verificaValor(selected) &&
+                    selected === '@((int) ETipoMotivoFiscalizacao.Local_Obra_Serviço_Fiscalização)') {
+                    $("#dvMapa").removeClass("hidden");
+                } else {
+                    $("#dvMapa").addClass("hidden");
+                    $("#PermiteVisualizarMapa").bootstrapSwitch('state', false, true);
+
+                }
+            });
+
+
+    </script>
+
+}

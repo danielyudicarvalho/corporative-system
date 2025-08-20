@@ -1,0 +1,44 @@
+﻿@using Application.ViewModel.Reuniao.Incubencia
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Incubencia.GerenciarIncumbenciaViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Gestão de Incumbências da Reunião</h3>
+    </div>
+</div>
+<div class="row-fluid" id="dvInfoReuniao">
+    @Html.Partial("~/Views/Reuniao/Incumbencia/Gerenciar/_Visualizar.cshtml", Model)
+</div>
+<div class="row">
+    <div class="col-md-12">
+        @Html.ActionLink("Voltar", "Visualizar", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-default" })
+    </div>
+</div>
+<div id="divModal"></div>
+@Html.Partial("~/Views/Reuniao/Incumbencia/Gerenciar/_InformarUltimoNumeroModal.cshtml", new InformarUltimoNumeroDecisaoViewModel { Codigo = Model.Codigo })
+
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/ckeditor.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/adapters/jquery.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/configuracao.js"))
+
+    <script type="text/javascript">
+    $(document).on('ready', function () {
+
+        $(document).on("show.bs.modal", "#modalUltimoNumero", function () {
+            $("#UltimoNumero", "#formModalInformarUltimoNumero").val("");
+                limparAlertDismissible();
+            });
+
+        });
+
+        function finalizarInformarUltimoNumero() {
+            $("#modalUltimoNumero").modal("hide");
+        }
+
+    </script>
+
+}

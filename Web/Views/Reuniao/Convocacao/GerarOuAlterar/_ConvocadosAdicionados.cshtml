@@ -1,0 +1,33 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Convocacao.GerarOuAlterarConvocacaoViewModel
+
+@if (Model.ConvocadosAdicionados.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Descrição</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var convocado in Model.ConvocadosAdicionados.OrderBy(c => c.Nome))
+                {
+                    <tr>
+                        <td>@convocado.Nome</td>
+                        <td>@convocado.Email</td>
+                        <td>@Html.Raw(convocado.Descricao)</td>
+                        <td class="text-center">
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverConvocado", "ReuniaoConvocacao", new { codigo = convocado.Codigo }, new AjaxOptions { Confirm = string.Format("Deseja realmente remover o convocado {0}?", convocado.Nome), InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "tabelaConvocadosAdicionados" }, new { @class = "btn btn-default", title = "Remover", data_toggle = "tooltip", data_placement = "top" })
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

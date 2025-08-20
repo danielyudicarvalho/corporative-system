@@ -1,0 +1,41 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Commons.Util;
+@model Application.ViewModel.DividaAtiva.Administrativa.DividaAtivaFisicaPasso7ViewModel
+<div class="col-md-12">
+
+    @if (Model.Boleto != null)
+    {
+        @Html.HiddenFor(x => x.Boleto.NossoNumero)
+        @Html.HiddenFor(x => x.Boleto.PagadorFormatado)
+        @Html.HiddenFor(x => x.Boleto.DataVencimento)
+        @Html.HiddenFor(x => x.Boleto.Valor)
+        @Html.HiddenFor(x => x.Boleto.SituacaoValorID)
+
+        <table class="table table-bordered table-condensed table-hover table-responsive">
+            <thead>
+                <tr>
+                    <th>Nosso Número</th>
+                    <th>Pagador</th>
+                    <th>Data Vencimento</th>
+                    <th>Valor(R$)</th>
+                    <th>Situação Boleto</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>@Model.Boleto.NossoNumero</td>
+                    <td>@Model.Boleto.PagadorFormatado</td>
+                    <td>@Model.Boleto.DataVencimento.ToShortDateString()</td>
+                    <td>@Model.Boleto.Valor</td>
+                    <td>@Model.Boleto.SituacaoValorID.Descricao()</td>
+                </tr>
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <p>Boleto não encontrado!</p>
+        </div>
+    }
+</div>

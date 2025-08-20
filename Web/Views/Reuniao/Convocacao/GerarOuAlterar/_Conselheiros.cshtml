@@ -1,0 +1,94 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes;
+@model  List<Application.ViewModel.Reuniao.Convocacao.AdicionarConvocadoConselheiroViewModel>
+@if (Model.Any())
+{
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Conselheiros</h3>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive ">
+                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <div class="btn-group" data-toggle="buttons">
+                                        <label class="btn btn-default btn-xs">
+                                            <input type="checkbox" class="ckbTodosConselheiros">
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        </label>
+                                    </div>
+                                    Conselheiro
+                                </th>
+                                <th>Suplente</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var conselheiro in Model.OrderBy(c => c.NomeConselheiro))
+                            {
+                                var indice = Model.IndexOf(conselheiro);
+                                var corTdConselheiro = string.Format("{0}", conselheiro.SituacaoValorID == ESituacaoProfissionalSistemaConselheiro.LICENCIADO || !conselheiro.ConselheiroEstaEmDiaComAnuidade ? "danger" : string.Empty);
+                                var corTdConselheiroSuplente = string.Format("{0}", conselheiro.ProfissionalSistemaConselheiroSuplenteID.HasValue && !conselheiro.ConselheiroSuplenteEstaEmDiaComAnuidade ? "danger" : string.Empty);
+
+                                <tr>
+                                    <td class="@corTdConselheiro">
+                                        @Html.Hidden(string.Format("Conselheiros[{0}].ProfissionalSistemaConselheiroID", indice), conselheiro.ProfissionalSistemaConselheiroID)
+                                        @Html.Hidden(string.Format("Conselheiros[{0}].NomeConselheiro", indice), conselheiro.NomeConselheiro)
+
+                                        @if (conselheiro.SituacaoValorID == ESituacaoProfissionalSistemaConselheiro.ATIVO)
+                                        {
+                                            @Html.CheckBox(string.Format("Conselheiros[{0}].ConselheiroSelecionado", indice), conselheiro.ConselheiroSelecionado, new { @class = "checkboxConselheiroOuSuplente ckbEfetivos" })
+                                        }
+                                        @conselheiro.NomeConselheiro
+
+                                        @if (conselheiro.SituacaoValorID == ESituacaoProfissionalSistemaConselheiro.LICENCIADO || !conselheiro.ConselheiroEstaEmDiaComAnuidade)
+                                        {
+                                            <br />
+                                            <strong>Motivo: </strong><span>@string.Format("{0}", !conselheiro.ConselheiroEstaEmDiaComAnuidade ? "Não está em dia com a anuidade" : "Conselheiro está licenciado").</span>
+                                        }
+                                    </td>
+                                    <td class="@corTdConselheiroSuplente">
+                                        @if (conselheiro.ProfissionalSistemaConselheiroSuplenteID.HasValue)
+                                        {
+                                            @Html.Hidden(string.Format("Conselheiros[{0}].ProfissionalSistemaConselheiroSuplenteID", indice), conselheiro.ProfissionalSistemaConselheiroSuplenteID)
+                                            @Html.Hidden(string.Format("Conselheiros[{0}].NomeConselheiroSuplente", indice), conselheiro.NomeConselheiroSuplente)
+                                            @Html.Hidden(string.Format("Conselheiros[{0}].SituacaoSuplenteValorID", indice), conselheiro.SituacaoSuplenteValorID)
+
+                                            if (conselheiro.SituacaoSuplenteValorID == ESituacaoProfissionalSistemaConselheiro.ATIVO)
+                                            {
+
+                                                @Html.CheckBox(string.Format("Conselheiros[{0}].ConselheiroSuplenteSelecionado", indice), conselheiro.ConselheiroSuplenteSelecionado, new { @class = "checkboxConselheiroOuSuplente" })
+                                            }
+                                            <text></text>
+                                            @conselheiro.NomeConselheiroSuplente
+                                            if (!conselheiro.ConselheiroSuplenteEstaEmDiaComAnuidade || conselheiro.SituacaoSuplenteValorID != ESituacaoProfissionalSistemaConselheiro.ATIVO)
+                                            {
+
+                                                <br /><strong>Motivo: </strong><span>
+                                                    @if (!conselheiro.ConselheiroSuplenteEstaEmDiaComAnuidade)
+                                                    {
+                                                        @Html.Raw("Não está em dia com a anuidade.")
+                                                    }
+                                                    else
+                                                    {
+                                                        @conselheiro.SituacaoSuplenteValorID.Descricao()
+                                                    }
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <strong>Não possui suplente informado.</strong>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}

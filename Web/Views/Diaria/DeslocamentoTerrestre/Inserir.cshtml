@@ -1,0 +1,91 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.DeslocamentoTerrestre.InserirDiariaDeslocamentoTerrestreViewModel
+
+<div class="page-header">
+    <h3>Novo Deslocamento Terrestre</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Inserir", "DiariaDeslocamentoTerrestre", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.UFOrigemID, model => model.UFOrigemID, new { @for = "UFOrigemID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.UFOrigemID, model => model.UFOrigemID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.UFOrigemID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.MunicipioOrigemID, model => model.MunicipioOrigemID, new { @for = "MunicipioOrigemID" })
+                <div class="controls">
+                    @if (Model.UFOrigemID.HasValue)
+                    {
+                        @Html.DropDownListFor(model => model.MunicipioOrigemID, new SelectList(Model.MunicipiosOrigem, "MunicipioID", "Nome"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    }
+                    else
+                    {
+                        @Html.DropDownListFor(model => model.MunicipioOrigemID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                    }
+                    @Html.ValidationMessageFor(model => model.MunicipioOrigemID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.UFDestinoID, model => model.UFDestinoID, new { @for = "UFDestinoID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.UFDestinoID, model => model.UFDestinoID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.UFDestinoID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.MunicipioDestinoID, model => model.MunicipioDestinoID, new { @for = "MunicipioDestinoID" })
+                <div class="controls">
+                    @if (Model.UFDestinoID.HasValue)
+                    {
+                        @Html.DropDownListFor(model => model.MunicipioDestinoID, new SelectList(Model.MunicipiosDestino, "MunicipioID", "Nome"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    }
+                    else
+                    {
+                        @Html.DropDownListFor(model => model.MunicipioDestinoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                    }
+                    @Html.ValidationMessageFor(model => model.MunicipioDestinoID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Quilometro, model => model.Quilometro, new { @for = "Quilometro" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Quilometro, new { @class = "form-control inteiro", type = "number", min = 1 })
+                    @Html.ValidationMessageFor(model => model.Quilometro, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.CadastrarRetornoInvertendoMunicipios, model => model.CadastrarRetornoInvertendoMunicipios, new { @for = "CadastrarRetornoInvertendoMunicipios" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.CadastrarRetornoInvertendoMunicipios, model => model.CadastrarRetornoInvertendoMunicipios, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.CadastrarRetornoInvertendoMunicipios, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Index", "DiariaDeslocamentoTerrestre", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Diaria/DeslocamentoTerrestre/Inserir.js"))
+}

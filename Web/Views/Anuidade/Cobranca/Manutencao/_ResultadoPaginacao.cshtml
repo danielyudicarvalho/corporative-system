@@ -1,0 +1,67 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Anuidade.Cobranca.Manutencao.ConsultaAnuidadeCobrancaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>CPF/CNPJ</th>
+                <th>Nome</th>
+
+                @if (Model.Cobrancas.Any(c => !string.IsNullOrWhiteSpace(c.RazaoSocial)))
+                {
+                    <th>Razão Social</th>
+                }
+
+                <th>Situação</th>
+                <th>Situação Postagem</th>
+                <th>Anuidades</th>
+                <th>Nova Ação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var anuidadeCobranca in Model.Cobrancas)
+            {
+                <tr>
+                    <td>@anuidadeCobranca.NumeroProtocolo</td>
+                    <td class="text-center">@anuidadeCobranca.CpfCnpj.FormatarIeCpfCnpj()</td>
+                    <td>@anuidadeCobranca.Nome</td>
+
+                    @if (Model.Cobrancas.Any(c => !string.IsNullOrWhiteSpace(c.RazaoSocial)))
+                    {
+                        <td>@anuidadeCobranca.RazaoSocial</td>
+                    }
+
+                    <td>@anuidadeCobranca.SituacaoValorID.Descricao()</td>
+                    <td>@anuidadeCobranca.SituacaoPostagemValorID.Descricao()</td>
+                    <td class="text-center">@Html.Raw(string.Join(" <b>/</b> ", anuidadeCobranca.Exercicios))</td>
+                    <td>@anuidadeCobranca.NovaAcaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN, Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = anuidadeCobranca.AnuidadeCobrancaID }, null)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaAnuidadeCobrancaPaginacao", "AnuidadeCobranca", new { Model.CpfCnpj, Model.Nome, Model.RazaoSocial, Model.SituacaoValorID, Model.SituacaoPostagemValorID, Model.Exercicio, Model.NovaAcaoValorID, Model.FiltroPesquisaDocumentoAnuidadeCobrancaID, paginaAtual = _ }), string.Empty, "GET", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem cobranças para esta consulta!</strong>
+    <br />
+}

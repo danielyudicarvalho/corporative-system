@@ -1,0 +1,36 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.HistoricoRelatoViewModel
+@{
+    Layout = null;
+}
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <button id="btnVisualizarRespostaDiligencia" type="button" class="btn btn-default">Resposta Diligência @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone())</button>
+        </div>
+        <div class="form-group col-md-12" id="divRespostaDiligencia" style="display:none;">
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $(document).on("click", "#btnVisualizarRespostaDiligencia", function () {
+        var div = $("#divRespostaDiligencia");
+
+        if(verificaValor(div.text().replace(/\s/g, "").replace(/\n/g, ""))){
+            div.hide("slow");
+            setTimeout(function(){
+                div.empty();
+            }, 1000);
+        }
+        else {
+            div.load(contentRoot + "Processo/VisualizarRespostaDiligencia", { id : @Model.HistoricoRelatoAnterior.HistoricoRelatoID }, function(){
+                $(".btn").tooltip();
+                $('#MotivoDiligencia').ckeditor();
+                $('#DiligenciaRelato_Resposta').ckeditor();
+                $(".componenteAnexo").treed({ openedClass: "glyphicon-folder-open", closedClass: "glyphicon-folder-close" });
+                div.show("slow");
+            });
+        }
+    });
+</script>

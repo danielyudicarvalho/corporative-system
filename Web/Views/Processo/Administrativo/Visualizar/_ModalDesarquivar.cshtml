@@ -1,0 +1,31 @@
+﻿@using Application.ViewModel.Processo.Administrativo;
+@model Application.ViewModel.Processo.Administrativo.ArquivarDesarquivarProcessoAdmViewModel
+
+<div class="modal fade" id="modalDesarquivar" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Desarquivar</h4>
+            </div>
+            <div class="modal-body">
+                @using (Ajax.BeginForm("Desarquivar", "ProcessoAdministrativo", null, new AjaxOptions
+                {
+                    InsertionMode = InsertionMode.Replace,
+                    HttpMethod = "POST",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    OnFailure = "error",
+                    OnSuccess = "finalizarArquivarDesarquivar",
+                    UpdateTargetId = "dvDadosProcesso"
+                }, new { id = "formModalDesarquivar" }))
+                {
+                    @Html.Partial("~/Views/Processo/Administrativo/Visualizar/_ModalArquivarDesarquivar.cshtml",new ArquivarDesarquivarProcessoAdmViewModel())
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="$('#formModalDesarquivar').submit();">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,25 @@
+﻿@model Application.ViewModel.Home.HomeViewModel
+@using Domain.Logic.ConstantTypes.Administracao
+<br/>
+@if (Model != null && Model.UsuarioLogado != null)
+{
+    if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+    {
+        @Html.Partial("~/Views/Home/ConteudoIndex/_GrupoAcessoCrea.cshtml", Model);
+    }
+    else 
+    {
+        if (Model.UsuarioLogado.EhProfissionalSistema)
+        {
+            @Html.Partial("~/Views/Home/ConteudoIndex/_PerfilProfissionalSistema.cshtml", Model);
+        }
+        else if (Model.UsuarioLogado.EhEmpresaSistema)
+        {
+            @Html.Partial("~/Views/Home/ConteudoIndex/_PerfilEmpresaSistema.cshtml", Model);
+        }
+        else if (Model.UsuarioLogado.PerfilID == (int)EPerfil.LEIGO)
+        {
+            @Html.Partial("~/Views/Home/ConteudoIndex/_PerfilLeigo.cshtml", Model);
+        }
+    }
+}

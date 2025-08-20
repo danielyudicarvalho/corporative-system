@@ -1,0 +1,49 @@
+﻿@model Domain.Architecture.Notificacao
+
+@if (Model != null && (Model.Total() > 0 || Model.QuantidadeSolicitacaoConcluidaUsuario > 0))
+{
+    <li class="download fs-6">
+        <a href="javascript: void(0);" class="d-block text-decoration-none dropdown-toggle" id="dropdownNotificacao" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-bell"></i>
+
+            @if (Model.Total() > 0)
+            {
+                <span class="position-absolute translate-middle badge rounded-pill bg-danger">@Model.Total()</span>
+            }
+        </a>
+        <ul class="dropdown-menu text-small shadow mt-2" aria-labelledby="dropdownNotificacao">
+            @if (Model.QuantidadeUsuario > 0)
+            {
+                <li>
+                    <a href="@Url.Action("Index", "Apontamento", new RouteValueDictionary(new { m = "s" }))" title="Minhas Ocorrências" class="dropdown-item d-block text-decoration-none">
+                        <i class="glyphicon glyphicon-tasks"></i>
+                        Minhas Ocorrências
+                        <span class="badge rounded-pill bg-danger">@Model.QuantidadeUsuario</span>
+                    </a>
+                </li>
+            }
+
+            @if (Model.QuantidadeSolicitacaoConcluidaUsuario > 0)
+            {
+                <li>
+                    <a href="@Url.Action("Index", "Tarefa", new RouteValueDictionary(new { m = "s" }))" title="Minhas Solicitações Concluídas" class="dropdown-item d-block text-decoration-none">
+                        <i class="glyphicon glyphicon-tasks"></i>
+                        Minhas Solicitações Concluídas
+                        <span class="badge rounded-pill bg-danger">@Model.QuantidadeSolicitacaoConcluidaUsuario</span>
+                    </a>
+                </li>
+            }
+
+            @if (Model.QuantidadeArea > 0)
+            {
+                <li>
+                    <a href="@Url.Action("Index", "Apontamento", new RouteValueDictionary(new { m = "n" }))" title="Ocorrências da Área" class="dropdown-item d-block text-decoration-none">
+                        <i class="glyphicon glyphicon-tasks"></i>
+                        Ocorrências da Área
+                        <span class="badge rounded-pill bg-danger">@Model.QuantidadeArea</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </li>
+}

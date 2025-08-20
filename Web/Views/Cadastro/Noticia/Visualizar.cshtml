@@ -1,0 +1,160 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@model Application.ViewModel.Cadastro.Noticia.NoticiaViewModel
+@{ViewBag.Title = "Visualizar Notícia";}
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualização de Notícia</h3>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Título</h3>
+            </div>
+            <div class="panel-body">
+                @Model.Titulo
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Descrição</h3>
+            </div>
+            <div class="panel-body">
+                @Html.Raw(Model.Descricao)
+            </div>
+        </div>
+    </div>
+    @if (Model.PossuiImagem)
+    {
+        <div class="col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Imagem</h3>
+                </div>
+                <div class="panel-body">
+                    <img class="img-noticia img-rounded img-responsive" src="@Url.Action("DownloadArquivo", "Anexo", new {arquivoID = Model.Anexo.ArquivoID})" />
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+<div class="row">
+
+    @if (Model.Perfis.Any())
+    {
+        <div class="col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Público Alvo da Notícia</h3>
+                </div>
+                <div class="panel-body">
+                    <ul class="list-inline">
+                    @foreach (var grupo in Model.Perfis.Select(x => x.GrupoPerfilID).Distinct().OrderBy(x => x.Descricao()))
+                    {
+                        <li>
+                        @grupo.Descricao()
+                        </li>
+                    }
+                        
+                    </ul>
+                </div>
+            </div>
+        </div>
+    }
+    <div class="col-md-3">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Situação</h3>
+            </div>
+            <div class="panel-body">
+
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Total de usuários que visualizaram</h3>
+            </div>
+            <div class="panel-body">
+                @Model.TotalLeitura
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Usuário de Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                @Model.NomeUsuarioCadastro
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Data do Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                @Model.DataCadastro
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Usuário de Ativação</h3>
+            </div>
+            <div class="panel-body">
+                @Model.NomeUsuarioAtivacao
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Data da Ativação</h3>
+            </div>
+            <div class="panel-body">
+                @Model.DataAtivacao
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Usuário de Atualização</h3>
+            </div>
+            <div class="panel-body">
+                @Model.NomeUsuarioAtualizacao
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Data da Atualização</h3>
+            </div>
+            <div class="panel-body">
+                @Model.DataAtualizacao
+            </div>
+        </div>
+    </div>
+
+
+</div>
+<hr />
+<div class="row">
+    <div class="col-md-12">
+        @Html.BotaoVoltar()
+    </div>
+</div>

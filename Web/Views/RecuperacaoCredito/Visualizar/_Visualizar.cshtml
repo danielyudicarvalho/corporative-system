@@ -1,0 +1,211 @@
+﻿@using Application.ViewModel.RecuperacaoCredito.Visualizar
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.RecuperacaoCredito.Visualizar.VisualizarRecuperacaoCreditoViewModel
+@{
+    Layout = null;
+}
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+@Html.HiddenFor(model => model.RecuperacaoCreditoID)
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.ProcessoAdministrativoID.HasValue)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Administrativo", target = "_blank" })
+
+            if (Model.TemPermissao("VisualizarInteressado", "RecuperacaoCredito"))
+            {
+                <text></text>
+                @Ajax.RawAjaxActionLink("<span class=\"glyphicon glyphicon-print big\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-file\" aria-hidden=\"true\">", "GerarPdfProcessoAdministrativoPorInteressado", "ConsultaPublica", new { processoAdministrativoID = Model.ProcessoAdministrativoID, numeroProtocolo = Model.NumeroProtocoloFormatado, cpfCnpj = Model.CpfCnpj }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal", OnFailure = "error" }, new { @class = "btn btn-info", title = "Imprimir Processo de Recuperação de Crédito", data_toggle = "tooltip", data_placement = "top" })
+            }
+        }
+
+        @if (Model.TemPermissao("Assinar", "ProcessoAdministrativo"))
+        {
+            var iconeBotaoAssinarTermo = EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone();
+            if (Model.DeveAssinarTermoConfissao)
+            {
+                @Html.PermissaoActionLink(iconeBotaoAssinarTermo, Model.PermissoesPagina, "Assinar", "ProcessoAdministrativo", null, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Assinar Termo de Confissão", target = "_blank" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Assinar Termo de Confissão" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeBotaoAssinarTermo)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("Cancelar", "RecuperacaoCredito"))
+        {
+            var iconeBotaoCancelar = EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone();
+            if (Model.PodeCancelar)
+            {
+                <button type="button" id="btnCancelar" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Cancelar" data-mensagemconfirmacao="Deseja realmente cancelar a recuperação de crédito?" data-idbtnsubmit="btnSubmitCancelar">
+                    @Html.Raw(iconeBotaoCancelar)
+                </button>
+                @Ajax.PermissaoAjaxActionLink(iconeBotaoCancelar, Model.PermissoesPagina, "Cancelar", new { id = Model.RecuperacaoCreditoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosRecuperacaoCredito", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar", id = "btnSubmitCancelar" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeBotaoCancelar)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("AtivarAposEncaminharParaDividaAtiva", "RecuperacaoCredito"))
+        {
+            var iconeBotaoAtivar = EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone();
+            if (Model.PodeAtivarAposEncaminharParaDividaAtiva)
+            {
+                @Ajax.PermissaoAjaxActionLink(iconeBotaoAtivar, Model.PermissoesPagina, "AtivarAposEncaminharParaDividaAtiva", new { id = Model.RecuperacaoCreditoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosRecuperacaoCredito", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Ativar" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Ativar" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeBotaoAtivar)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("EncaminharParaDividaAtiva", "RecuperacaoCredito"))
+        {
+            var iconeBotaoEncaminhar = EIcone.GLYPHICON__GLYPHICON_TRANSFER.MontarIcone();
+            if (Model.PodeEncaminharParaDividaAtiva)
+            {
+                <button type="button" id="btnEncaminharParaDividaAtiva" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Encaminhar Para Dívida Ativa" data-mensagemconfirmacao="Deseja realmente encaminhar a recuperação de crédito para dívida ativa?" data-idbtnsubmit="btnSubmitEncaminharParaDividaAtiva">
+                    @Html.Raw(iconeBotaoEncaminhar)
+                </button>
+                @Ajax.PermissaoAjaxActionLink(iconeBotaoEncaminhar, Model.PermissoesPagina, "EncaminharParaDividaAtiva", new { id = Model.RecuperacaoCreditoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosRecuperacaoCredito", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar", id = "btnSubmitEncaminharParaDividaAtiva" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Encaminhar Para Dívida Ativa" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeBotaoEncaminhar)
+                </button>
+            }
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Recuperação de Crédito", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocoloFormatado)
+                    <div class="controls">
+                        @Model.NumeroProtocoloFormatado
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.Label("Devedor:")
+                    <div class="controls">
+                        @string.Format("{0} - {1}", Model.CpfCnpj.FormatarIeCpfCnpj(), Model.RazaoSocial ?? Model.Nome)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoDividaRecuperacaoCreditoValorID)
+                    <div class="controls">
+                        @Model.TipoDividaRecuperacaoCreditoValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID)
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoPagamentoValorID)
+                    <div class="controls">
+                        @Model.SituacaoPagamentoValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist" id="tabRecuperacaoCredito">
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoRecuperacaoCredito.Dívida)"><a href="#divida" aria-controls="divida" role="tab" data-toggle="tab">@Model.TipoDividaRecuperacaoCreditoValorID.Descricao()</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoRecuperacaoCredito.Parcelamento)"><a href="#parcelamento" aria-controls="parcelamento" role="tab" data-toggle="tab">Parcelamento</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoRecuperacaoCredito.Situacao)"><a href="#situacao" aria-controls="situacao" role="tab" data-toggle="tab">Situação</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoRecuperacaoCredito.Dívida)" id="divida">
+                @Html.Partial("~/Views/RecuperacaoCredito/Visualizar/Divida/_Dividas.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoRecuperacaoCredito.Parcelamento)" id="parcelamento">
+                @Html.Partial("~/Views/RecuperacaoCredito/Visualizar/_Parcelamentos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoRecuperacaoCredito.Situacao)" id="situacao">
+                @Html.Partial("~/Views/RecuperacaoCredito/Visualizar/_Situacoes.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastro)
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacao)
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

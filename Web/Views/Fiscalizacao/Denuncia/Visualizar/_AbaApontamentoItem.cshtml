@@ -1,0 +1,54 @@
+﻿@using Application.ViewModel.Base;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Domain.Logic.Entities.Fiscalizacao.Denuncia.ApontamentoDenunciaFiscalizacao
+@{
+    var baseViewModel = ViewBag.BaseViewModel as BaseViewModel;
+}
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.Label("Data da Ocorrência:")
+            <div class="controls">
+                @Model.DataOcorrencia.ToShortDateString()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.Label("Usuário:")
+            <div class="controls">
+                @Model.UsuarioCadastro.PessoaFisica.Nome
+            </div>
+        </div>
+
+        @if (Model.RealizouFiscalizacao.HasValue)
+        {
+            <div class="form-group col-md-4">
+                @Html.Label("Foi realizada fiscalização no local?:")
+                <div class="controls">
+                    @Model.RealizouFiscalizacao.SimNao()
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.Label("Nº Ficha Visita:")
+                <div class="controls">
+                    @Model.FichaVisitaID
+
+                    @if (baseViewModel != null && baseViewModel.TemPermissao("Visualizar", "FichaVisita"))
+                    {
+                        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "FichaVisita", new { id = Model.FichaVisitaID }, new { @class = "btn btn-info btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Ficha de Visita", target = "_blank" })
+                    }
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Html.Label("Descritivo:")
+            <div class="controls">
+                @Html.TextArea("Descricao", Model.Descricao, new { @class = "form-control DescricaoApontamentoTextArea", @readonly = "readonly", rows = 5 })
+            </div>
+        </div>
+    </div>
+</div>

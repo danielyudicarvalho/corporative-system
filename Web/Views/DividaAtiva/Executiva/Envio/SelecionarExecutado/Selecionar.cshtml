@@ -1,0 +1,59 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Executiva.Envio.ConsultaExecutadoEnviarProcessoExecucaoFiscalViewModel
+
+<div class="page-header">
+    <h3>Consulta Executado Para Enviar Processo Para Execução Fiscal</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    @using (Ajax.BeginForm("PesquisarExecutadosParaEnvio", "DividaAtivaExecutiva", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.CpfCnpj, x => x.CpfCnpj, new { @class = "control-label", @for = "CpfCnpj" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.CpfCnpj, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.TipoProcessoValorID, x => x.TipoProcessoValorID, new { @class = "control-label", @for = "TipoProcessoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoProcessoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                <label class="control-label">&nbsp;</label>
+                <div class="controls">
+                    <input type="submit" value="Pesquisar" class="btn btn-info" />
+                    <button type="reset" class="btn btn-default">Liberar Pesquisa</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-12 form-group" id="resultadoPesquisa"></div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            <div class="controls">
+                @Html.ActionLink("Cancelar", "Index", "DividaAtivaExecutiva", false, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

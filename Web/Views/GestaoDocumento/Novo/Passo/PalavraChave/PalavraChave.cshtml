@@ -1,0 +1,44 @@
+﻿@using Application.ViewModel.GestaoDocumento.Passo.PalavraChave;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Passo3PalavraChaveGeDocViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "GeDoc", new { codigo = Model.Codigo, passo = EPassoGeDoc.Passo_3________Palavra_Chave })
+        <div class="col-lg-9">
+            @using (Html.BeginForm("Passo3", "GeDoc", FormMethod.Post, new { id = "formPalavraChave" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.Codigo)
+
+                @Html.Partial("~/Views/GestaoDocumento/Novo/Passo/_CabecalhoPassos.cshtml", Model)
+                @Html.Partial("~/Views/GestaoDocumento/Novo/Passo/PalavraChave/_PalavraChave.cshtml", Model)
+
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <div class="controls">
+                            @Html.RawActionLink("Cancelar", "Index", "GeDoc", false, new { @class = "btn btn-default" })
+                            <button type="submit" class="btn btn-primary">Salvar e Finalizar</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@Html.Partial("~/Views/GestaoDocumento/Novo/Passo/PalavraChave/_ModalCadastrarPalavraChave.cshtml", new AdicionarPalavraChaveGeDocViewModel())
+
+@using (Ajax.BeginForm("AdicionarPalavraChave", "GeDoc", null, new AjaxOptions { HttpMethod = "POST", UpdateTargetId = "divPalavras", OnBegin = "iniciarRequisicaoAjax", OnSuccess = "onSuccessAdicionarPalavraChave", OnFailure = "onFailureAdicionarPalavraChave" }, new { id = "formAdicionarPalavra" }))
+{
+    @Html.HiddenFor(model => model.Codigo)
+    @Html.HiddenFor(model => model.GeDocPalavraChaveID)
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/GestaoDocumento/Novo/Passo3.js"))
+}

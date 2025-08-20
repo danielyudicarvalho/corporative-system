@@ -1,0 +1,81 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Financeiro.Boleto.WbsBancos.TransmissaoBoletoBancoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @if (Model.QtdItens > 0)
+            {
+                if (Model.QtdItens > 1)
+                {
+                    <p>Existem <strong>@Model.QtdItens boletos</strong> a serem transmitidos.</p>
+                }
+                else
+                {
+                    <p>Existe <strong>@Model.QtdItens boleto</strong> a ser transmitido.</p>
+                }
+
+                @Ajax.RawAjaxActionLink("Transmitir " + EIcone.GLYPHICON__GLYPHICON_SEND.MontarIcone(), "TransmitirBoleto", "Boleto", new { OperacaoTransmissaoBoleto = Model.OperacaoTransmissaoBoleto,Model.EBanco, Model.DataInicio, Model.DataFinal, Model.NossoNumero, Model.Quantidade, Model.Valor}, new AjaxOptions
+                {
+                    HttpMethod = "POST",
+                    InsertionMode = InsertionMode.Replace,
+                    LoadingElementId = "progress",
+                    UpdateTargetId = "resultadoPesquisa",
+                    OnComplete = "finalizarPesquisaBoleto"
+                }, new {id = "btnTransmitirBoletos", @class = "btn btn-primary", data_toggle = "tooltip", data_placement = "top", title = "Transmitir Boletos"})
+            }
+            else
+            {
+                <p><strong>Nenhum boleto aguardando transmissão!</strong></p>
+            }
+        </div>
+    </div>
+
+    @if (Model.BoletosComErros.Any())
+    {
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="panel panel-danger">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Boletos com erros</h3>
+                    </div>
+                    <div class="panel-body">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nosso Número</th>
+                                    <th>Data Vencimento</th>
+                                    <th>CPF/CNPJ Pagador</th>
+                                    <th>Nome Pagador</th>
+                                    <th>Erros</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.BoletosComErros.OrderBy(b => b.DataVencimento))
+                                {
+                                    <tr>
+                                        <td class="text-center">@item.NossoNumero</td>
+                                        <td class="text-center">@item.DataVencimento.DateToStr()</td>
+                                        <td class="text-center">@item.CpfCnpjPagador</td>
+                                        <td>@item.NomePagador</td>
+                                        <td>
+                                            <ul>
+                                                @foreach (var mensagem in item.ObterMensagens())
+                                                {
+                                                    <li>@mensagem.Texto</li>
+                                                }
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

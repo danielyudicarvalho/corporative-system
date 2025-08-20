@@ -1,0 +1,96 @@
+﻿@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Ouvidoria.Manifesto.ManifestoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Manifesto</h3>
+    </div>
+</div>
+
+@using (Html.BeginForm("OuvidoriaInserir", "Manifesto"))
+{
+    @Html.Action("ApresentarMensagem", "Home")
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.Partial("~/Views/Ouvidoria/Manifesto/Inserir/_Manifesto.cshtml", Model)
+
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.OrigemManifestoValorID, model => model.OrigemManifestoValorID, new { @class = "control-label", @for = "OrigemManifestoValorID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.OrigemManifestoValorID, model => model.EOrigemManifesto, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control select2" })
+                @Html.ValidationMessageFor(x => x.OrigemManifestoValorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group" id="divNumeroProtocoloInformado" style="@(Model.OrigemManifestoValorID == (int)EOrigemManifesto.Protocolo ? "" : "display:none;")">
+            @Html.LabelFor(model => model.NumeroProtocoloInformado, model => model.NumeroProtocoloInformado, new { @class = "control-label", @for = "NumeroProtocoloInformado" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.NumeroProtocoloInformado, new { @class = "form-control inteiro", maxlength = "17" })
+                @Html.ValidationMessageFor(x => x.NumeroProtocoloInformado, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group" id="divManifestoTipoID" style="@(Model.ManifestoTipos.Any() ? string.Empty : "display:none;" )">
+            @Html.LabelFor(model => model.ManifestoTipoID, model => model.ManifestoTipoID, new { @class = "control-label", @for = "ManifestoTipoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.ManifestoTipoID, Model.ManifestoTipos, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.ManifestoTipoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="controls">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Manifesto", false, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+@Html.Partial("~/Views/Cadastro/Componentes/Telefone/_CadastrarTelefone.cshtml", Model.TelefoneViewModel)
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/componentes")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Html.Partial("~/Views/Ouvidoria/Manifesto/Inserir/_InserirScript.cshtml")
+
+    <script type="text/javascript">
+        $(document).on("change", "#OrigemManifestoValorID", function () {
+
+            var selected = $(this).val();
+
+            if (selected == null || selected == '') {
+                $('#NumeroProtocoloInformado').val('');
+                $('#divNumeroProtocoloInformado').hide();
+                return;
+            }
+
+            if (selected == '@((int)EOrigemManifesto.Protocolo)') {
+                $('#divNumeroProtocoloInformado').show();
+            }
+            else {
+                $('#NumeroProtocoloInformado').val('');
+                $('#divNumeroProtocoloInformado').hide();
+            }
+        });
+        $(document).on("change", "#ServicoIDAssunto", function () {
+            var selected = $(this).val();
+
+            $('#ManifestoTipoID').select2("val", "");
+            $('#ManifestoTipoID').empty();
+            $('#ManifestoTipoID').append($('<option/>', { value: '', text: 'SELECIONE' }));
+            $('#divManifestoTipoID').hide();
+
+            if (selected == null || selected == '' || selected == 0) {
+                return;
+            }
+
+            $.getJSON('@Url.Action("ObterManifestoTipos", "Manifesto")', { servicoID: selected }, function (data) {
+                $.each(data, function (indice, obj) {
+                    $('#ManifestoTipoID').append($('<option/>', { value: obj.Value, text: obj.Text }));
+                    $('#divManifestoTipoID').show();
+                });
+            });
+        });
+    </script>
+}

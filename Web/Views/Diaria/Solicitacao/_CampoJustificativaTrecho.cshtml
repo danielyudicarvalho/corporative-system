@@ -1,0 +1,98 @@
+@model string
+
+<div class="form-group campos-trecho-especifico" style="display: none;">
+    <label for="Justificativa" class="control-label">
+        Justificativa para Trecho Específico
+        <span class="text-danger">*</span>
+    </label>
+    
+    <div class="input-group">
+        @Html.TextArea("Justificativa", Model, new { 
+            @class = "form-control", 
+            rows = "3", 
+            placeholder = "Informe a justificativa para solicitar apenas um trecho da passagem aérea...",
+            maxlength = "500"
+        })
+        <div class="input-group-btn">
+            <button type="button" class="btn btn-info" id="btnSugestoesJustificativa" title="Ver sugestões de justificativa">
+                <i class="fa fa-lightbulb-o"></i>
+                Sugestões
+            </button>
+        </div>
+    </div>
+    
+    <div class="help-block">
+        <small class="text-muted">
+            <i class="fa fa-info-circle"></i>
+            Explique o motivo pelo qual o CREA-MS deve custear apenas um trecho da passagem aérea.
+            <span class="pull-right">
+                <span id="contadorCaracteres">0</span>/500 caracteres
+            </span>
+        </small>
+    </div>
+    
+    @Html.ValidationMessage("Justificativa", "", new { @class = "text-danger" })
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        // Contador de caracteres
+        $('#Justificativa').on('input', function () {
+            var length = $(this).val().length;
+            $('#contadorCaracteres').text(length);
+            
+            // Mudar cor conforme se aproxima do limite
+            if (length > 450) {
+                $('#contadorCaracteres').removeClass('text-muted text-warning').addClass('text-danger');
+            } else if (length > 400) {
+                $('#contadorCaracteres').removeClass('text-muted text-danger').addClass('text-warning');
+            } else {
+                $('#contadorCaracteres').removeClass('text-warning text-danger').addClass('text-muted');
+            }
+        });
+        
+        // Atualizar contador inicial
+        $('#Justificativa').trigger('input');
+        
+        // Expandir textarea conforme o conteúdo
+        $('#Justificativa').on('input', function () {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+    });
+</script>
+
+<style>
+    .input-group .form-control {
+        resize: vertical;
+        min-height: 75px;
+    }
+    
+    .input-group-btn .btn {
+        height: auto;
+        min-height: 75px;
+        border-left: 0;
+    }
+    
+    .help-block {
+        margin-top: 5px;
+        margin-bottom: 0;
+    }
+    
+    #contadorCaracteres {
+        font-weight: bold;
+    }
+    
+    .campos-trecho-especifico {
+        border-left: 3px solid #5bc0de;
+        padding-left: 15px;
+        margin-left: 10px;
+        background-color: #f9f9f9;
+        border-radius: 0 4px 4px 0;
+    }
+    
+    .campos-trecho-especifico .control-label {
+        color: #31708f;
+        font-weight: 600;
+    }
+</style>

@@ -1,0 +1,64 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Fiscalizacao;
+@model Application.ViewModel.Fiscalizacao.Auto.Visualizar.VisualizarHistoricoAutoInfracaoViewModel
+
+<div class="row">
+    @if (Model.AcaoHistoricoValorID == EAcaoAutoInfracao.DEFESA_APRESENTADA)
+    {
+        <div class="col-md-12 form-group">
+            <label></label>
+            <div class="controls">Visualizar na Aba de Defesa</div>
+        </div>
+    }
+    else
+    {
+        if (Model.Usuario != null)
+        {
+            var col = !new[] { EAcaoAutoInfracao.ARQUIVADO, EAcaoAutoInfracao.BOLETO_GERADO }.Contains(Model.AcaoHistoricoValorID) ? "12" : "4";
+
+            <div class="col-md-@col form-group">
+                @Html.Label("Usuário:")
+                <div class="controls">
+                    @Model.Usuario
+                </div>
+            </div>
+        }
+
+        if (EAcaoAutoInfracao.ARQUIVADO == Model.AcaoHistoricoValorID)
+        {
+            <div class="col-md-4 form-group">
+                @Html.Label("Motivo:")
+                <div class="controls">
+                    @string.Format("{0}", Model.MotivoFiscalizacao == null ? string.Empty : Model.MotivoFiscalizacao)
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                @Html.Label("Justificativa:")
+                <div class="controls">
+                    @Html.TextArea("JustificativaArquivamento", Model.JustificativaArquivamento, new { @class = "form-control JustificativaTextArea", @readonly = "readonly", rows = 6, cols = 4 })
+                </div>
+            </div>
+        }
+        else if (EAcaoAutoInfracao.BOLETO_GERADO == Model.AcaoHistoricoValorID)
+        {
+           
+
+            if (Model.SituacaoBletoValorID.HasValue)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.Label("Nosso Número:")
+                    <div class="controls">
+                        @Model.NossoNumeroImpressao
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.Label("Situação Boleto:")
+                    <div class="controls">
+                        @Model.SituacaoBletoValorID.Descricao()
+                    </div>
+                </div>
+            }
+        }
+    }
+</div>

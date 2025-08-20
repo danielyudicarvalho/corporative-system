@@ -1,0 +1,71 @@
+﻿@using System.Linq;
+@using Commons.Util;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.SolicitacoesBaixaAnuidade.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Protoloco</th>
+                        <th>Total de Parcelas</th>
+                        <th>Total de Parcelas Pag.</th>
+                        <th>CREA</th>
+                        <th>Anos</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var solicitacaoBaixaAnuidade in Model.SolicitacoesBaixaAnuidade)
+                    {
+                        <tr>
+                            <td class="text-center">@solicitacaoBaixaAnuidade.NumeroProtocoloFormatado</td>
+                            <td class="text-center">@solicitacaoBaixaAnuidade.TotalParcelas</td>
+                            <td class="text-center">@solicitacaoBaixaAnuidade.TotalParcelasPagas</td>
+                            <td class="text-center">@solicitacaoBaixaAnuidade.ConselhoRegionalID.Descricao()</td>
+                            <td class="text-center">@string.Join("/", solicitacaoBaixaAnuidade.Anos.Select(a => a))</td>
+                            <td class="text-center">
+                                <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trParcelas{0}", solicitacaoBaixaAnuidade.SolicitacaoBaixaAnuidadeID)" title="Exibir Histórico" aria-expanded="false" aria-controls="@string.Format("trParcelas{0}", solicitacaoBaixaAnuidade.SolicitacaoBaixaAnuidadeID)">
+                                    <i class="glyphicon glyphicon-th-list"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr class="collapse" id="@string.Format("trParcelas{0}", solicitacaoBaixaAnuidade.SolicitacaoBaixaAnuidadeID)">
+                            <td colspan="6">
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Nº Parcela</th>
+                                            <th>Data do Vencimento</th>
+                                            <th>Data do Pagamento</th>
+                                            <th>Situação Aprovação</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var parcela in solicitacaoBaixaAnuidade.ParcelasValidas.OrderBy(p => p.NumeroParcela))
+                                        {
+                                            <tr>
+                                                <td class="text-center">@parcela.NumeroParcela</td>
+                                                <td class="text-center">@parcela.DataVencimento.ToShortDateString()</td>
+                                                <td class="text-center">@parcela.DataPagamento.DateToStr()</td>
+                                                <td>@parcela.SituacaoAprovacaoValorID.Descricao()</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <strong>Não existe solicitação deferida no sistema e-Crea!</strong>
+        }
+    </div>
+</div>

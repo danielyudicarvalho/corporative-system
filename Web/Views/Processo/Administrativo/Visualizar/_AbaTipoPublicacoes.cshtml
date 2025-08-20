@@ -1,0 +1,120 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Application.ViewModel.Processo.Administrativo.Visualizar;
+@model VisualizarProcessoAdministrativoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<br />
+@if (Model.PodeAssociarTipoPublicacao && Model.TemPermissao("AssociarTipoPublicacao"))
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <button type="button" class="btn btn-info btnTooltip" data-toggle="modal" data-target="#modalAssociarTipoPublicacao" title="Associar Tipo de Publicação">Associar</button>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#dvTipoPublicacoesPendentes" aria-controls="dvTipoPublicacoesPendentes" role="tab" data-toggle="tab">Pendentes</a></li>
+            <li role="presentation"><a href="#dvTipoPublicaoesAtivas" aria-controls="dvTipoPublicacoesAtivas" role="tab" data-toggle="tab">Ativas</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="dvTipoPublicacoesPendentes">
+                <br />
+
+                @if (Model.TipoPublicacoesComSituacao(ESituacaoProcessoAdmTipoPublicacao.PENDENTE).Any())
+                {
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Tipo Publicação</th>
+                                        <th>Área Cadastro</th>
+                                        <th>Data Cadastro</th>
+                                        <th>Usuário Cadastro</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var tipoPublicacao in Model.TipoPublicacoesComSituacao(ESituacaoProcessoAdmTipoPublicacao.PENDENTE).OrderBy(x => x.TipoPublicacaoProcessoAdm.Descricao))
+                                    {
+                                        <tr>
+                                            <td>@tipoPublicacao.TipoPublicacaoProcessoAdm.Descricao</td>
+                                            <td>@tipoPublicacao.AreaCadastro.Descricao</td>
+                                            <td class="text-center">@tipoPublicacao.DataCadastro</td>
+                                            <td>@tipoPublicacao.UsuarioCadastro</td>
+                                            <td class="text-center">
+                                                @if (Model.TemPermissao("AtivarTipoPublicacao") && Model.PodeAssociarTipoPublicacao && tipoPublicacao.AreaCadastroID == Model.AreaAtualID)
+                                                {
+                                                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_OK_CIRCLE.MontarIcone(), Model.PermissoesPagina, "AtivarTipoPublicacao", new { tipoPublicacao.TipoPublicacaoProcessoAdmID, tipoPublicacao.ProcessoAdministrativoID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarDocumentoProcessoAdm", UpdateTargetId = "dvTipoPublicacoes", OnFailure = "error", Confirm = string.Format("Deseja ativar o tipo de publicação {0}?", tipoPublicacao.TipoPublicacaoProcessoAdm.Descricao) }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Ativar Tipo de Publicação" })
+                                                }
+                                                @if (Model.TemPermissao("ExcluirTipoPublicacao") && Model.PodeExcluirAssociacaoTipoPublicacao && tipoPublicacao.AreaCadastroID == Model.AreaAtualID)
+                                                {
+                                                    @Html.Raw(" ")
+                                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirTipoPublicacao", "ProcessoAdministrativo", new { tipoPublicacao.TipoPublicacaoProcessoAdmID, tipoPublicacao.ProcessoAdministrativoID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarDocumentoProcessoAdm", UpdateTargetId = "dvTipoPublicacoes", OnFailure = "error", Confirm = string.Format("Deseja excluir o tipo de publicação {0}?", tipoPublicacao.TipoPublicacaoProcessoAdm.Descricao) }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Excluir Tipo de Publicação" })
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Nenhum tipo de publicação pendente!</strong></p>
+                }
+            </div>
+            <div role="tabpanel" class="tab-pane" id="dvTipoPublicaoesAtivas">
+                <br />
+
+                @if (Model.TipoPublicacoesComSituacao(ESituacaoProcessoAdmTipoPublicacao.ATIVO).Any())
+                {
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Tipo Publicação</th>
+                                        <th>Área Cadastro</th>
+                                        <th>Data Atualização</th>
+                                        <th>Usuário Atualização</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var tipoPublicacao in Model.TipoPublicacoesComSituacao(ESituacaoProcessoAdmTipoPublicacao.ATIVO).OrderBy(x => x.TipoPublicacaoProcessoAdm.Descricao))
+                                    {
+                                        <tr>
+                                            <td>@tipoPublicacao.TipoPublicacaoProcessoAdm.Descricao</td>
+                                            <td>@tipoPublicacao.AreaCadastro.Descricao</td>
+                                            <td class="text-center">@tipoPublicacao.DataAtualizacao</td>
+                                            <td>@tipoPublicacao.UsuarioAtualizacao</td>
+                                            <td class="text-center">
+                                                @if (Model.TemPermissao("ExcluirTipoPublicacao") && Model.PodeExcluirAssociacaoTipoPublicacao && tipoPublicacao.AreaCadastroID == Model.AreaAtualID)
+                                                {
+                                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirTipoPublicacao", "ProcessoAdministrativo", new { tipoPublicacao.TipoPublicacaoProcessoAdmID, tipoPublicacao.ProcessoAdministrativoID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarDocumentoProcessoAdm", UpdateTargetId = "dvTipoPublicacoes", OnFailure = "error", Confirm = string.Format("Deseja excluir o tipo de publicação {0}?", tipoPublicacao.TipoPublicacaoProcessoAdm.Descricao) }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Excluir Tipo de Publicação" })
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p>
+                        <strong>Nenhum tipo de publicação ativa!</strong>
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

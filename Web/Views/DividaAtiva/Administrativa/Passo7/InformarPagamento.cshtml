@@ -1,0 +1,95 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers
+@model Application.ViewModel.DividaAtiva.Administrativa.DividaAtivaFisicaPasso7ViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID, passo = EPassoDividaAtiva.Passo_7________Informações_de_Pagamento })
+        <div class="col-lg-9">
+            @Html.Action("ApresentarMensagem", "Home")
+
+            @using (Html.BeginForm("Passo7", "DividaAtivaAdministrativa", FormMethod.Post, new { id = "formPagamento" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.DividaAtivaID)
+                
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/_CabecalhoPassos.cshtml", Model)
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @Html.LabelFor(model => model.EstaEmPagamento, model => model.EstaEmPagamento, new { @for = "EstaEmPagamento" })
+                            <div class="controls">
+                                @Html.CheckBoxFor(model => model.EstaEmPagamento, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.EstaEmPagamento, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div id="dvPagamento" @string.Format("{0}", Model.EstaEmPagamento ? string.Empty : "style=display:none")>
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.FoiGeradoTermoConfissao, model => model.FoiGeradoTermoConfissao, new { @for = "FoiGeradoTermoConfissao" })
+                                <div class="controls">
+                                    @Html.CheckBoxFor(model => model.FoiGeradoTermoConfissao, new { @class = "form-control" })
+                                </div>
+                            </div>
+                            <div id="dvInfo" @string.Format("{0}", Model.FoiGeradoTermoConfissao ? string.Empty : "style=display:none") class="col-md-12">
+                                <div class="alert alert-info">
+                                    <p>
+                                        Neste caso você deve finalizar o cadastro da dívida e posteriormente informar o termo com a(s) CDA(s) na funcionalidade (Cadastrar Termo de Confissão)!
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.TipoCobranca, model => model.TipoCobranca, new {@for = "DataEnvio"})
+                                <div class="controls">
+                                    @Html.DropDownListFor(model => model.TipoCobranca, Model.Tipos ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new {@class = "form-control"})
+                                    @Html.ValidationMessageFor(model => model.TipoCobranca, "", new {@class = "text-danger"})
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.NossoNumero, model => model.NossoNumero, new {@for = "NossoNumero" })
+                                @*<div class="controls">
+                                    @Html.TextBoxFor(model => model.NossoNumero, new {@class = "form-control"})
+                                    @Html.ValidationMessageFor(model => model.NossoNumero, "", new {@class = "text-danger"})
+                                </div>*@
+                                <div class="controls form-inline">
+                                    @Html.TextBoxFor(model => model.NossoNumero, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.NossoNumero, "", new { @class = "text-danger" })
+                                    <input id="btnPesquisarBoleto" type="button"  value="Pesquisar" class="btn btn-info" />
+                                    <button id="btnLiberarBoleto" type="button" class="btn hide">Liberar pesquisa</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" id="dvBoleto">
+                            @if (Model.Boleto != null)
+                            {
+                                Html.RenderPartial("~/Views/DividaAtiva/Administrativa/Passo7/_Boleto.cshtml", Model);
+                            }
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <div class="controls">
+                                @Html.ActionLink("Cancelar", "Index", "DividaAtivaAdministrativa", false, new { @class = "btn btn-default" })
+                                <a href="@Url.Action("Passo6", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID })" class="btn btn-default">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_LEFT.MontarIcone()) Anterior</a>
+                                <button type="submit" id="btnSalvarAvancar" class="btn btn-primary">Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/DividaAtiva/Administrativa/Passo7/InformarPagamento.js"))
+    
+}

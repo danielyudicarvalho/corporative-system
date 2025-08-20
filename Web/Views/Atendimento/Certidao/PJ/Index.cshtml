@@ -1,0 +1,132 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Atendimento.Certidao.PJ.ConsultaCertidaoPJViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Certidão Pessoa Jurídica</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("PesquisarCertidao", "CertidaoPJ", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "Post",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            @Html.HiddenFor(x => x.EmpresaPessoaID)
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, new { @for = "CpfCnpj" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpj, string.IsNullOrWhiteSpace(Model.CpfCnpj) ? (object)new { @class = "form-control", maxlength = 18 } : new { @class = "form-control", disabled = "disabled" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpj)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.RazaoSocial, model => model.RazaoSocial, new { @for = "Nome" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.RazaoSocial, string.IsNullOrWhiteSpace(Model.RazaoSocial) ? (object)new { @class = "form-control", maxlength = 200 } : new { @class = "form-control", disabled = "disabled" })
+                        @Html.ValidationMessageFor(model => model.RazaoSocial)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoCertidaoPJValorID, model => model.TipoCertidaoPJValorID, new { @for = "TipoCertidaoPJValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoCertidaoPJValorID, model => model.TipoCertidaoPJValorID, "SELECIONE", new { @class = "form-control select" })
+                        @Html.ValidationMessageFor(model => model.TipoCertidaoPJValorID)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo, model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                    <div class="controls input-group">
+                        <span class="input-group-addon">J</span>
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo)
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicio, model => model.DataInicio, new { @for = "DataInicio" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicio)
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFinal, model => model.DataFinal, new { @for = "DataFinal" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFinal)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CertidaoPessoaJuridicaID, model => model.CertidaoPessoaJuridicaID, new { @for = "CertidaoPessoaJuridicaID" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CertidaoPessoaJuridicaID, new { @class = "form-control inteiro", maxlength = 10 })
+                        @Html.ValidationMessageFor(model => model.CertidaoPessoaJuridicaID)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control select" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID)
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar">Pesquisar</button>
+        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+    }
+}
+<div class="form-group">
+    <div class="btn-toolbar">
+        @Html.PermissaoActionLink("Nova Certidão", Model.PermissoesPagina, EOperacao.INCLUIR, null, new { @class = "btn btn-info" })
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+        </div>
+    </div>
+</div>
+<div id="gerarRelatorio"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicio", Url)
+    @Content.Calendario("DataFinal", Url)
+
+    <script type="text/javascript">
+        $(document).ready(function() {
+            $('#CpfCnpj').mask("99.999.999/9999-99");
+            $("#NumeroProtocolo").mask("9999/999999-9");
+            var numero = '@(TempData["NumeroCertidaoPessoaJuridica"] ?? "")';
+            var tipo = @(TempData["TipoCertidaoPJ"] ?? 0);
+
+            if (verificaValor(numero) && tipo !== 0) {
+                $("#gerarRelatorio").load('@Url.Action("Imprimir", "CertidaoPJ")', { numero: numero, tipo: tipo }, function ()
+                {
+                    id = 0;
+                    tipo = 0;
+                });
+            }
+        });
+
+        $(document).on("focus", ".inteiro", function() {
+            $(this).keypress(somenteNumeros);
+        });
+    </script>
+}

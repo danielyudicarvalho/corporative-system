@@ -1,0 +1,31 @@
+﻿@using Application.ViewModel.GestaoPessoal.Colaborador;
+@using MVC.Helpers;
+@model  Application.ViewModel.GestaoPessoal.Colaborador.EditarOuInserirColaboradorViewModel
+
+<div class="page-header">
+    <h3>Editar Colaborador</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Editar", "Colaborador", FormMethod.Post, new { id = "formEditarColaborador" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ColaboradorID)
+    @Html.HiddenFor(model => model.ColaboradorEnquadramentoFuncionalID)
+
+    @Html.Partial("~/Views/GestaoPessoal/Colaborador/EditarOuInserir/_Editar.cshtml", Model)
+}
+@Html.Partial("~/Views/GestaoPessoal/Colaborador/EditarOuInserir/_ModalInserirLotacao.cshtml", new InserirColaboradorAreaLotacaoViewModel { EhEdicao = true })
+@Html.Partial("~/Views/GestaoPessoal/Colaborador/EditarOuInserir/_ModalInserirRamalLotacao.cshtml", new InserirColaboradorAreaLotacaoViewModel { EhEdicao = true })
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Scripts.Render("~/bundles/datepicker")
+    @Content.CalendarioComLimiteDataInicial("DataValidade", DateTime.Today, Url)
+    @Content.CalendarioComLimiteDataFinal("DataInicioLotacao", DateTime.Today, Url)
+    @Content.CalendarioComLimiteDataInicial("DataPrevisaoTermino", DateTime.Today.AddDays(1), Url)
+    <script type="text/javascript">var metodoEditarOuInserir = "Editar";</script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/GestaoPessoal/Colaborador/EditarOuInserir.js"))
+}

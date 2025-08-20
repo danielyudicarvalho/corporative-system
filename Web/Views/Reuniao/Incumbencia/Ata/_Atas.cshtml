@@ -1,0 +1,47 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Reuniao.Incubencia.GerenciarIncumbenciaViewModel
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.Atas.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Situação</th>
+                        <th>Data Cadastro</th>
+                        <th>Usuário Cadastro</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ata in Model.Atas.OrderByDescending(c => c.DataCadastro))
+                        {
+                            <tr>
+                                <td>@ata.Titulo</td>
+                                <td>@ata.SituacaoValorID.Descricao()</td>
+                                <td class="text-center">@ata.DataCadastro</td>
+                                <td>@ata.UsuarioCadastro</td>
+                                <td>
+                                    @if (ata.SituacaoValorID == ESituacaoReuniaoAta.ATIVO)
+                                    {
+                                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_CLOUD_DOWNLOAD.MontarIcone(),Model.PermissoesPagina, "DownloadAta", "Reuniao", new {id = ata.ReuniaoAtaID}, new {@class = "btn btn-default", title = "Download", data_toggle = "tooltip", data_placement = "top"})
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <strong>Nenhuma ata foi gerada!</strong>
+        }
+    </div>
+</div>

@@ -1,0 +1,36 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Reuniao.Votacao.Visualizar.VisualizarReuniaoViewModel
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.Situacoes.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Situação</th>
+                            <th>Data Cadastro</th>
+                            <th>Usuário Cadastro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var situacao in Model.Situacoes.OrderByDescending(c => c.DataCadastro))
+                        {
+                            <tr>
+                                <td>@situacao.SituacaoValorID.Descricao()</td>
+                                <td class="text-center">@situacao.DataCadastro</td>
+                                <td>@situacao.UsuarioCadastro</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <strong>Nenhuma situação cadastrada!</strong>
+        }
+    </div>
+</div>

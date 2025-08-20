@@ -1,0 +1,118 @@
+﻿<link href="@Url.Content("~/Content/bootstrap-fileinput/css/fileinput.css")" rel="stylesheet" />
+<div class="page-header">
+    <h3>Assinar Com Token</h3>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <label class="control-label">Selecione o Arquivo:</label>
+            <div class="controls">
+                <input id="fileinput" name="fileinput" type="file" class="file-loading">
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <button class="btn btn-success" onclick="connectToserver();">Conectar</button>
+            <button class="btn btn-primary" onclick="assinarDocumento();">Assinar documento</button>
+        </div>
+    </div>
+</div>
+<div id="divdocumentoassinado"></div>
+
+@using (Ajax.BeginForm("ImprimirDocumentoAssinadoComToken", "Home", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    UpdateTargetId = "divdocumentoassinado"
+}, new { id = "frmImprimirDocumentoAssinadoComToken" }))
+{
+    <input type="hidden" id="documentoBase64" name="documentoBase64" />
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+
+    <script>
+        var wss;
+        var $urlWebsocket = "ws://localhost:80/ObterToken";
+        var $documentoBase64;
+
+        //conecta ao websocket
+        function connectToserver() {
+            wss = new WebSocket($urlWebsocket);
+            wss.onopen = onOpen;
+            wss.onmessage = onMessageReceived;
+            wss.onerror = onError;
+            wss.onclose = onClose;
+        }
+        //fecha conexão do websocket
+        function disconnectServer() {
+            wss.close();
+        }
+        function onOpen(evt) {
+            error({ responseText: "<div class=\"alert alert-success\" role=\"alert\">Conexão estabelecida com o websocket</div>" });
+        }
+        function onClose(evt) {
+            disconnectServer();
+
+            //loga no console o codigo de fechamento da conexÃ£o com o websocket
+            console.log("Onclose called " + evt);
+            console.log("code is " + evt.code);
+            console.log("reason is " + evt.reason);
+            console.log("wasClean  is " + evt.wasClean);
+
+            //caso ocorrer perda de conexao, exibe code do evento na tela
+            //1000 CLOSE_NORMAL
+            if (evt.code !== 1000)
+                console.log("Conexão encerrada! Código de Erro: " + evt.code);
+        }
+        function onError(evt) {
+            //em caso de erro no websocket, exibe mensagem erro na tela
+            disconnectServer();
+            error({ responseText: "<div class=\"alert alert-danger\" role=\"alert\">ERRO! Assinador Digital não está aberto</div>" });
+        }
+        //recebe mensagem da aplicaÃ§Ã£o do assinador atravÃ©s do websocket
+        function onMessageReceived(evt) {
+            var retorno = JSON.parse(evt.data);
+
+            if (retorno.EhValido) {
+                $("#documentoBase64").val(retorno.Documento);
+                $("#frmImprimirDocumentoAssinadoComToken").submit();
+            }
+            else
+                error({ responseText: "<div class=\"alert alert-info\" role=\"alert\">" + retorno.Mensagem + "</div>" });
+        }
+        //envia mensagem para a aplicaÃ§Ã£o atravÃ©s do websocket
+        function assinarDocumento() {
+            if (!$documentoBase64) {
+                error({ responseText: "<div class=\"alert alert-info\" role=\"alert\">Selecione um documento</div>" });
+                return;
+            }
+
+            wss.send(JSON.stringify({ Versao: "1.0", Documento: $documentoBase64 }));
+        }
+        //converter byte array em string base 64
+        function _arrayBufferToBase64(buffer) {
+            var binary = '';
+            var bytes = new Uint8Array(buffer);
+            var len = bytes.byteLength;
+            for (var i = 0; i < len; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return window.btoa(binary);
+        }
+
+        $("#fileinput").fileinput({ language: "pt-BR", maxFileSize: 5120, maxFileCount: 1 }).on('fileloaded', function (event, file, previewId, index, reader) {
+            var fr = new FileReader();
+            fr.onload = function () {
+                $documentoBase64 = _arrayBufferToBase64(fr.result);
+            };
+            fr.readAsArrayBuffer(file);
+        });
+    </script>
+}

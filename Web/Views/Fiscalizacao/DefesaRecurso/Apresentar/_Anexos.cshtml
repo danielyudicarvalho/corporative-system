@@ -1,0 +1,49 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model List<Domain.Logic.Entities.Cadastro.Arquivo.Anexo>
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.Any())
+{
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            <h3 class="panel-title">Anexos</h3>
+        </div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <div class="col-lg-12 table-responsive" style="padding-left: 0">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Arquivo</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var anexo in Model)
+                                {
+                                    <tr>
+                                        <td>@anexo.NomeArquivo</td>
+                                        <td class="text-center" width="10%">
+                                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverAnexo", "DefesaRecurso", new { id = anexo.AnexoID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divAnexosApresentarDefesaRecurso", OnFailure = "error", Confirm = string.Format("Deseja realmente remover o anexo {0}", anexo.NomeAnexo) }, new { @class = "btn btn-default", title = "Remover" })
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        $("#inputAnexos").fileinput('clear');
+    </script>
+}
+
+

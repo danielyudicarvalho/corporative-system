@@ -1,0 +1,91 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Art;
+@model Application.ViewModel.Art.Emissao.AtividadeTecnica.NovaAtividadeTecnicaArtViewModel
+@Html.HiddenFor(x => x.AtividadeTecnicaArtID)
+
+@if (Model.TipoArtValorID == ETipoArt.CARGO__FUNÇÃO)
+{
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.AtividadeArtID, model => model.AtividadeArtID, new { @class = "control-label", @for = "AtividadeArtID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.AtividadeArtID, Model.AtividadesArt, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.AtividadeArtID, "", new { @class = "text-danger" })
+                <span class="input-group-btn">
+                    <button class="btn btn-default ajudaAtividade" type="button" data-toggle="tooltip" data-placement="top" title="Ajuda">@Html.Raw(EIcone.fa__fa_question_circle.MontarIcone())</button>
+                </span>
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.Quantidade, model => model.Quantidade, new { @class = "control-label", @for = "Quantidade" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.Quantidade, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Quantidade, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.UnidadeMedidaAtividadeArtID, model => model.UnidadeMedidaAtividadeArtID, new { @class = "control-label", @for = "UnidadeMedidaAtividadeArtID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.UnidadeMedidaAtividadeArtID, Model.UnidadesMedidasAtividadeArt, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.UnidadeMedidaAtividadeArtID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.NivelOperacaoArtID, model => model.NivelOperacaoArtID, new { @class = "control-label", @for = "NivelOperacaoArtID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.NivelOperacaoArtID, Model.Niveis, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.NivelOperacaoArtID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.AtividadeArtID, model => model.AtividadeArtID, new { @class = "control-label", @for = "AtividadeArtID" })
+            <div class="controls input-group">
+                @Html.DropDownListFor(model => model.AtividadeArtID, Model.AtividadesArt, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.AtividadeArtID, "", new { @class = "text-danger" })
+                <span class="input-group-btn">
+                    <button class="btn btn-default ajudaAtividade" type="button" data-toggle="tooltip" data-placement="top" title="Ajuda">@Html.Raw(EIcone.fa__fa_question_circle.MontarIcone())</button>
+                </span>
+               
+            </div>
+        </div>
+        <div class="form-group col-md-12">
+            @Html.LabelFor(model => model.TipoObraServicoArtID, model => model.TipoObraServicoArtID, new { @class = "control-label", @for = "TipoObraServicoArtID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.TipoObraServicoArtID, Model.TiposObraServico ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.TipoObraServicoArtID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        @if (Model.TipoArtValorID == ETipoArt.OBRA_SERVIÇO)
+        {
+            <div class="form-group col-md-4">
+                @Html.LabelFor(model => model.Quantidade, model => model.Quantidade, new { @class = "control-label", @for = "Quantidade" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Quantidade, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Quantidade, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        }
+
+        <div class="form-group col-md-4">
+            @Html.LabelFor(model => model.UnidadeMedidaAtividadeArtID, model => model.UnidadeMedidaAtividadeArtID, new { @class = "control-label", @for = "UnidadeMedidaAtividadeArtID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.UnidadeMedidaAtividadeArtID, Model.UnidadesMedidasAtividadeArt, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.UnidadeMedidaAtividadeArtID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="form-group col-md-12">
+        <button type="submit" class="btn btn-info btnTooltip">Salvar Atividade</button>
+    </div>
+</div>

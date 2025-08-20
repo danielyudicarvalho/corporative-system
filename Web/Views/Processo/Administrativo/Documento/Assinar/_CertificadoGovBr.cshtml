@@ -1,0 +1,144 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Processo.Administrativo;
+@using MVC.Helpers;
+@using MVC.Architecture;
+@model Application.ViewModel.Processo.Administrativo.Documento.Assinatura.ConsultaAssinarDocumentoProcessoAdmViewModel
+@{
+
+    var sessao = Context.Session[Context.Session.SessionID] as SessaoWeb;
+
+}
+<br />
+<div class=" row">
+
+    @using (Ajax.BeginForm("AssinarGovBr", "ProcessoAdministrativo", null, new AjaxOptions
+    {
+        InsertionMode = InsertionMode.Replace,
+        HttpMethod = "POST",
+        OnComplete = "finalizarRequisicaoAjax",
+        OnFailure = "error",
+        OnSuccess = "solicitarAutorizacaoGovBr"
+    }, new { id = "frmAssinarCertificadoGovBr" }))
+
+    {
+    var checadoTodasSolicitacoesCertificadoGovBr = string.Empty;
+    var activeTodasSolicitacoesCertificadoGovBr = string.Empty;
+
+    if (Model.SolicitacoesLogin.Any() && Model.SolicitacoesLogin.All(s => s.Selecionado))
+    {
+    checadoTodasSolicitacoesCertificadoGovBr = "checked";
+    activeTodasSolicitacoesCertificadoGovBr = "active";
+    }
+
+    @Html.Partial("~/Views/Processo/Administrativo/Documento/Assinar/_MsgAssinaturaCertificadoGovBr.cshtml")
+
+    <div class="form-group col-md-12 table-responsive">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th class="text-center">
+                        Marcar todos?
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-default btn-xs @activeTodasSolicitacoesCertificadoGovBr">
+                                <input type="checkbox" name="todasSolicitacoesCertificadoGovBr" @checadoTodasSolicitacoesCertificadoGovBr>
+                                <span class="glyphicon glyphicon-ok"></span>
+                            </label>
+                        </div>
+                    </th>
+                    <th>Protocolo</th>
+                    <th>Documento</th>
+                    <th>Interessados</th>
+                    <th>Solicitante</th>
+                    <th>Data Solicitação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var solicitacao in Model.SolicitacoesGovBr)
+                {
+                    var index = Model.SolicitacoesGovBr.FindIndex(s => s.ProcessoAdmDocumentoID == solicitacao.ProcessoAdmDocumentoID);
+
+                    <tr>
+                        <td width="8%" class="text-center">
+                            <div class="btn-group" data-toggle="buttons">
+                                <label class="btn btn-default btn-xs">
+                                    @Html.CheckBoxFor(x => x.SolicitacoesGovBr[index].Selecionado, new { @class = "cbSolicitacaoAssinaturaCertificadoGovBr" })
+                                    <span class="glyphicon glyphicon-ok"></span>
+                                </label>
+                            </div>
+                        </td>
+                        <td class="text-center">@solicitacao.NumeroProtocoloFormatado</td>
+                        <td>
+                            @solicitacao.Titulo (<b>ID:</b>@solicitacao.ProcessoAdmDocumentoID)
+
+                            @Html.HiddenFor(x => x.SolicitacoesGovBr[index].TipoAssinaturaValorID)
+                            @Html.HiddenFor(x => x.SolicitacoesGovBr[index].ProcessoAdmDocumentoID)
+                            @Html.HiddenFor(x => x.SolicitacoesGovBr[index].ProcessoAdministrativoID)
+                        </td>
+                        <td>
+                            <ul>
+                                @foreach (var interessado in solicitacao.Interessados)
+                                {
+                                    <li>@interessado.InteressadoFormatado</li>
+                                }
+                            </ul>
+                        </td>
+                        <td>@solicitacao.NomeUsuarioCadastro</td>
+                        <td class="text-center">@solicitacao.DataCadastro</td>
+                        <td class="text-center">
+                            @if (Model.TemPermissao("Visualizar"))
+                            {
+                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = solicitacao.ProcessoAdministrativoID }, new { @class = "btn btn-default", title = "Visualizar Processo", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                            }
+
+                            @if (solicitacao.ArquivoID.HasValue)
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = solicitacao.ArquivoID }, new AjaxOptions
+                                {
+                                    HttpMethod = "GET",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnBegin = "iniciarRequisicaoAjax",
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    UpdateTargetId = "dvDocumentos"
+                                }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Documento" })
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-default visualizarDocumento" data-toggle="tooltip" data-placement="top" data-documento-titulo="@solicitacao.Titulo" data-documento-texto="@solicitacao.Texto" title="Visualizar documento">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone())</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    if (Model.Cargos.Any())
+    {
+    <div class="form-group col-md-4">
+        @Html.LabelFor(model => model.CargoGovBrID, model => model.CargoGovBrID)
+        <div class="controls">
+            @if (Model.Cargos.Count > 1)
+            {
+                @Html.DropDownListFor(model => model.CargoGovBrID, Model.Cargos, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.CargoGovBrID, string.Empty, new { @class = "text-danger" })
+
+            }
+            else
+            {
+                @Model.Cargos.First().Text
+                @Html.Hidden("CargoGovBrID", @Model.Cargos.First().Value)
+            }
+        </div>
+    </div>
+    }
+
+    <div class="form-group col-md-12">
+        <input id="btnAssinarGovBr" type="submit" value="Assinar com Gov.Br" class="btn btn-primary" />
+        @Html.ActionLink("Cancelar", "Index", "Home", null, new { @class = "btn btn-default" })
+    </div>
+    }
+</div>
+
+<div id="dvDocumentoCertificadoGovBr"></div>

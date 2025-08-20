@@ -1,0 +1,221 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@{
+    ViewBag.Title = "Consulta pública";
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+}
+<div class="page-header">
+    <h3>Consulta Pública</h3>
+    <div class="pull-right">
+        @Html.RawActionLink(EIcone.fa__fa_bank.MontarIcone() + " " + "Portal de Serviços", "Index", "Home", null, null)
+        <a href="https://www.creams.org.br"><i class="glyphicon glyphicon-home"></i> Site do Crea-MS</a>
+    </div>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    ART
+                </div>
+                <div class="panel-footer">
+                    <ul class="nav nav-pills nav-stacked">
+                        <li role="presentation">
+                            @Html.ActionLink("ART", "Art", "ConsultaPublica")
+                        </li>
+                        <li role="presentation">
+                            @Html.ActionLink("ART's Emitidas até 27/07/2016", "ArtSistemaLegado", "ConsultaPublica")
+                        </li>
+                        <li role="presentation">
+                            @Html.ActionLink("Tabela de equivalência da TOS CREA-MS/Nacional", "DeParaTos", "ConsultaPublica")
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    Boletos
+                </div>
+                <div class="panel-footer">
+                    <ul class="nav nav-pills nav-stacked">
+                        <li role="presentation">
+                            @Html.ActionLink("Boletos", "Boleto", "ConsultaPublica")
+                        </li>
+                        @*<li role="presentation">
+                                <a href="http://extranet.creams.org.br/gap_b.php" target="_blank" title="Boletos emitidos no sistema legado">Boletos Antigos</a>
+                            </li>*@
+                    </ul>
+                </div>
+            </div>
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    Certidões
+                </div>
+                <div class="panel-footer">
+                    <ul class="nav nav-pills nav-stacked">
+                        <li role="presentation">
+                            @Html.ActionLink("Certidão", "Certidao", "ConsultaPublica")
+                        </li>
+                        @*<li role="presentation">
+                            <a href="http://extranet.creams.org.br/gap_c.php" target="_blank">Certidões emitidas anterior a 07/2016</a>
+                        </li>*@
+                    </ul>
+                </div>
+            </div>
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    Cadastro
+                </div>
+                <div class="panel-footer">
+                    <ul class="nav nav-pills nav-stacked">
+                        <li role="presentation">
+                            @Html.ActionLink("Banco de Currículos", "Index", "BancoDeCurriculo")
+                        </li>
+                        <li role="presentation">
+                            @Html.ActionLink("Empresas do Sistema", "EmpresaSistema", "ConsultaPublica")
+                        </li>
+                        <li role="presentation">
+                            @Html.ActionLink("Profissionais do Sistema", "ProfissionalSistema", "ConsultaPublica")
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            @*<div class="panel panel-primary">
+                    <div class="panel-body">
+                        Dívida Ativa
+                    </div>
+                    <div class="panel-footer">
+                        <ul class="nav nav-pills nav-stacked">
+                            <li role="presentation">
+                                @Html.ActionLink("Consulta - Fase Administrativa", "ConsultaDividaAtivaAdministrativa", "ConsultaPublica")
+                            </li>
+                            <li role="presentation">
+                                @Html.ActionLink("Consulta Detalhada - Fase Administrativa", "ConsultaDetalhadaDividaAtivaAdministrativa", "ConsultaPublica")
+                            </li>
+                        </ul>
+                    </div>
+                </div>*@
+
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    Eleição
+                </div>
+                <div class="panel-footer">
+                    <ul class="nav nav-pills nav-stacked">
+                        <li role="presentation">
+                            @Html.ActionLink("Local de Votação", "LocalVotacao", "ConsultaPublica")
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+        <div class="col-lg-6">
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    Fiscalização
+                </div>
+                <div class="panel-footer">
+                    <ul class="nav nav-pills nav-stacked">
+                        <li role="presentation">
+                            @Html.ActionLink("Consulta/Apresentar Defesa", "InformarNumero", "DefesaRecurso")
+                        </li>
+                        <li role="presentation">
+                            @Html.ActionLink("Consulta Auto Infração", "ConsultaAutoInfracao", "ConsultaPublica")
+                        </li>
+                        @*<li role="presentation">
+                            @Html.ActionLink("Consulta Auto Infração Detalhada", "ConsultaDetalhadaAutoInfracao", "ConsultaPublica")
+                        </li>*@
+                        @*<li role="presentation">
+                                @Html.ActionLink("Consulta Comunicado Fiscalização", "ComunicadoFiscalizacao", "ConsultaPublica")
+                            </li>*@
+                        <li role="presentation">
+                            @Html.ActionLink("Consulta Denúncia Fiscalização", "DenunciaFiscalizacao", "ConsultaPublica")
+                        </li>
+                        @*<li role="presentation">
+                            @Html.ActionLink("Consulta Denúncia Fiscalização Detalhada", "DenunciaFiscalizacaoDetalhada", "ConsultaPublica")
+                        </li>*@
+                        <li role="presentation">
+                            @Html.ActionLink("Denúncia Fiscalização", "Inserir", "DenunciaFiscalizacao")
+                        </li>
+                        <li role="presentation">
+                            @Html.ActionLink("Mapa da Fiscalização", "Index", "MapaFiscalizacao")
+                        </li>
+                        <li role="presentation">
+                            @Html.ActionLink("Apresentar Recurso Processo de Auto de Infração", "InformarNumeroProtocoloAI", "ConsultaPublica")
+                        </li>
+                        <li role="presentation">
+                            @Html.ActionLink("Consulta Processo de Auto de Infração", "ConsultaProcessoAI", "ConsultaPublica")
+                        </li>
+                        @*<li role="presentation">
+                            @Html.ActionLink("Consulta Detalhada Processo de Auto de Infração", "ConsultaDetalhadaProcessoAI", "ConsultaPublica")
+                        </li>*@
+                    </ul>
+                </div>
+            </div>
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    Ouvidoria
+                </div>
+                <div class="panel-footer">
+                    <ul class="nav nav-pills nav-stacked">
+                        <li role="presentation">
+                            @Html.ActionLink("Ouvidoria", "Manifesto", "ConsultaPublica")
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    Procedimentos e Manuais
+                </div>
+                <div class="panel-footer">
+                    <ul class="nav nav-pills nav-stacked">
+                        <li role="presentation">
+                            @Html.ActionLink("Procedimentos/Manuais", "ProcedimentoManuais", "ConsultaPublica")
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    Processo Administrativo
+                </div>
+                <div class="panel-footer">
+                    <ul class="nav nav-pills nav-stacked">
+                        <li role="presentation">
+                            @Html.ActionLink("Consulta Processo Público Externo", "ProcessoPublicoExterno", "ConsultaPublica")
+                        </li>
+                        @*<li role="presentation">
+                                @Html.ActionLink("Consulta Processo Público Interno", "ProcessoPublicoInterno", "ConsultaPublica")
+                            </li>*@
+                        <li role="presentation">
+                            @Html.ActionLink("Consulta Processo Tipo Publicação", "ProcessoTipoPublicacao", "ConsultaPublica")
+                        </li>
+                        <li role="presentation">
+                            @Html.ActionLink("Validar Documento", "ValidarDocumentoProcessoAdministrativo", "ConsultaPublica")
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    Receita Agronômica
+                </div>
+                <div class="panel-footer">
+                    <ul class="nav nav-pills nav-stacked">
+                        <li role="presentation">
+                            @Html.ActionLink("Receita Agronômica", "ReceitaAgronomica", "ConsultaPublica")
+                        </li>
+                        <li role="presentation">
+                            @Html.ActionLink("Número de Bloco de Receita", "NumeroBlocoReceitaAgronomica", "ConsultaPublica")
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

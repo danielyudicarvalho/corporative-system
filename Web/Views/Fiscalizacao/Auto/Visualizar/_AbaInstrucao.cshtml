@@ -1,0 +1,206 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Anexo
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Fiscalizacao.Auto.Visualizar.VisualizarAutoInfracaoViewModel
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="form-group col-md-12">
+        
+    @if (Model.Instrucoes.Any(x => x.SituacaoValorID == ESituacaoInstrucaoAI.ATIVO) && Model.TemPermissao("ComplementarInstrucao"))
+    {
+        <button id="btnComplementarInstrucao" type="button" class="btn btn-info btnTooltip" title="Complementar Instrução Auto de Infração" data-placement="top" data-toggle="modal" data-target="#complementacao-instrucao-modal">
+            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone())
+        </button>
+    }
+        <ul class="nav nav-tabs" role="tablist" id="myTabs">
+            <li role="presentation" class="active"><a href="#instrucaoAtiva" aria-controls="instrucaoAtiva" role="tab" data-toggle="tab">Ativa</a></li>
+            <li role="presentation"><a href="#instrucaoCacelada" aria-controls="instrucaoCacelada" role="tab" data-toggle="tab">Cancelada</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="instrucaoAtiva">
+                <br/>
+                @if (Model.Instrucoes.Any(x => x.SituacaoValorID == ESituacaoInstrucaoAI.ATIVO))
+                {
+                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                        <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Data</th>
+                            <th>Usuário</th>
+                            <th> </th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var instrucao in Model.Instrucoes.Where(x => x.SituacaoValorID == ESituacaoInstrucaoAI.ATIVO).OrderByDescending(x => x.AutoInfracaoInstrucaoID))
+                        {
+                            <tr>
+                                <td width="60%">@Html.Raw(instrucao.Descricao)</td>
+                                <td>@instrucao.DataCadastro.DateTimeToStr()</td>
+                                <td>
+                                    @instrucao.UsuarioCadastro
+                                </td>
+                                <td>
+
+                                    @if (Model.PodeInstruir)
+                                    {
+                                        @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "CancelarInstrucao", new {id = Model.AutoInfracaoID, autoInfracaoInstrucaoID = instrucao.AutoInfracaoInstrucaoID}, new AjaxOptions {HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvGridInstrucao", Confirm = "Deseja cancelar esta instruçao?"})
+
+                                    }
+
+                                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), Model.PermissoesPagina, "ImprimirInstrucao", new {id = instrucao.AutoInfracaoInstrucaoID}, new AjaxOptions {HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error"}, new {@class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Instrução"})
+
+                                    @if (instrucao.Anexos.Any())
+                                    {
+                                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", instrucao.AutoInfracaoInstrucaoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", instrucao.AutoInfracaoInstrucaoID)">
+                                            <i class="glyphicon glyphicon-th-list"></i>
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                            <tr class="collapse" id="@string.Format("trInformacao{0}", instrucao.AutoInfracaoInstrucaoID)">
+                                <td colspan="12">
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                        <tr>
+                                            <th>Anexos</th>
+
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr>
+                                            <td>
+                                                @Html.Partial("~/Views/Cadastro/Componentes/Anexo/Visualizar/_Anexos.cshtml", new VisualizarAnexoViewModel {Anexos = instrucao.Anexos, ExibirDivTituloAnexo = false})
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+
+                        }
+                        </tbody>
+                    </table>
+
+
+                    if (Model.Instrucoes.Any(c => c.SituacaoValorID == ESituacaoInstrucaoAI.ATIVO && c.Complementacao != null && c.Complementacao.SituacaoValorID == ESituacaoAIComplementacaoDefesaInstrucao.ATIVO))
+                    {
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var instrucao in Model.Instrucoes.Where(c => c.SituacaoValorID == ESituacaoInstrucaoAI.ATIVO && c.Complementacao != null && c.Complementacao.SituacaoValorID == ESituacaoAIComplementacaoDefesaInstrucao.ATIVO).OrderByDescending(x => x.Complementacao.DataCadastro))
+                            {
+                                <tr>
+                                    <td class="text-center" width="15%">@instrucao.Complementacao.DataCadastro</td>
+                                    <td>
+                                        @using (Html.BeginFiltro("Detalhar Complementação", "primary", false, true))
+                                        {
+
+                                            <div class="row">
+                                                <div class="form-group col-md-12">
+                                                    <div class="panel panel-primary">
+                                                        <div class="panel-heading">
+                                                            <h3 class="panel-title">Responsável</h3>
+                                                        </div>
+                                                        <div class="panel-body">
+                                                            <div class="row">
+                                                                <div class="col-md-6 form-group">
+                                                                    @(instrucao.Complementacao.Profissional ?? instrucao.Complementacao.Empresa)
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12 form-group">
+                                                    @Html.Label("ART:")
+                                                    <div class="controls">
+                                                        @instrucao.Complementacao.Art
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-12 form-group">
+                                                    @Html.Label("Observação:")
+                                                    <div class="controls">
+                                                        @instrucao.Complementacao.Observacao
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="form-group col-md-12">
+                                                    <div class="panel panel-primary">
+                                                        <div class="panel-heading">
+                                                            <h3 class="panel-title">Cadastro</h3>
+                                                        </div>
+                                                        <div class="panel-body">
+                                                            <div class="row">
+                                                                <div class="col-md-6 form-group">
+                                                                    @instrucao.Complementacao.UsuarioCadastro
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        }
+                                    </td>
+                                    <td>
+                                         @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "CancelarComplementacaoInstrucao", new {id = Model.AutoInfracaoID, autoInfracaoComplementacaoID = instrucao.Complementacao.AutoInfracaoComplementacaoID}, new AjaxOptions {HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvGridInstrucao", Confirm = "Deseja cancelar esta complementação?"})
+                                    </td>
+                                </tr>
+
+                            }
+                            </tbody>
+                        </table>
+
+                    }
+
+                }
+                else
+                {
+                    <b>Nenhuma instrução cadastrada!</b>
+                }
+            </div>
+            <div role="tabpanel" class="tab-pane" id="instrucaoCacelada">
+                @if (Model.Instrucoes.Any(x => x.SituacaoValorID == ESituacaoInstrucaoAI.CANCELADO))
+                {
+                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                        <thead>
+                        <tr>
+
+                            <th>Descrição</th>
+                            <th>Data</th>
+                            <th>Usuário</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var instrucao in Model.Instrucoes.Where(x => x.SituacaoValorID == ESituacaoInstrucaoAI.CANCELADO).OrderByDescending(x => x.AutoInfracaoInstrucaoID))
+                        {
+                            <tr>
+                                <td>@Html.Raw(instrucao.Descricao)</td>
+                                <td>@instrucao.DataCadastro.DateTimeToStr()</td>
+                                <td>
+                                    @instrucao.UsuarioCadastro
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <b>Nenhuma instrução cancelada!</b>
+                }
+            </div>
+        </div>
+    </div>
+</div>

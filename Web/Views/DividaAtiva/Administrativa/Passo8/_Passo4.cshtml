@@ -1,0 +1,38 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+@if (Model.CobrancasAtivas.Any(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.CDA))
+{
+    var cda = Model.CobrancasAtivas.First(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.CDA);
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro(EPassoDividaAtiva.Passo_4________Informações_da_CDA_____Certidão_de_Dívida_Ativa_________.Descricao(), "primary", false, true))
+            {
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Número:")
+                            <div class="controls">
+                                @cda.CertidaoDividaAtiva.Numero
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Data da Emissão")
+                            <div class="controls">
+                                @cda.CertidaoDividaAtiva.DataEmissao.ToShortDateString()
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Valor:")
+                            <div class="controls">
+                                @cda.CertidaoDividaAtiva.Valor.ToString("C")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

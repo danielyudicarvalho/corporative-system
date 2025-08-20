@@ -1,0 +1,133 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.DeslocamentoTerrestre.Visualizar.VisualizarDiariaDeslocamentoTerrestreViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+@Html.HiddenFor(model => model.DiariaDeslocamentoTerrestreID)
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.TemPermissao("Cancelar", "DiariaDeslocamentoTerrestre"))
+        {
+            var iconeCancelar = EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone();
+            if (Model.PodeSerCancelado)
+            {
+                <button type="button" id="btnCancelar" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Cancelar" data-mensagemconfirmacao="Deseja realmente cancelar o deslocamento terrestre?" data-idbtnsubmit="btnSubmitCancelar">
+                    @Html.Raw(iconeCancelar)
+                </button>
+                @Ajax.RawAjaxActionLink(iconeCancelar, "Cancelar", "DiariaDeslocamentoTerrestre", new { id = Model.DiariaDeslocamentoTerrestreID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDeslocamentoTerrestre", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar", id = "btnSubmitCancelar" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeCancelar)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("Ativar", "DiariaDeslocamentoTerrestre"))
+        {
+            var iconeAtivar = EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone();
+            if (Model.PodeSerAtivado)
+            {
+                <button type="button" id="btnAtivar" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Ativar" data-mensagemconfirmacao="Deseja realmente ativar o deslocamento terrestre?" data-idbtnsubmit="btnSubmitAtivar">
+                    @Html.Raw(iconeAtivar)
+                </button>
+                @Ajax.RawAjaxActionLink(iconeAtivar, "Ativar", "DiariaDeslocamentoTerrestre", new { id = Model.DiariaDeslocamentoTerrestreID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDeslocamentoTerrestre", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Ativar", id = "btnSubmitAtivar" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Ativar" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeAtivar)
+                </button>
+            }
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.MunicipioOrigem)
+        <div class="controls">
+            @Model.MunicipioOrigem
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.MunicipioDestino)
+        <div class="controls">
+            @Model.MunicipioDestino
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Quilometro)
+        <div class="controls">
+            @Model.Quilometro KM
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.SituacaoValorID)
+        <div class="controls">
+            @Model.SituacaoValorID.Descricao()
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastro)
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacao)
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

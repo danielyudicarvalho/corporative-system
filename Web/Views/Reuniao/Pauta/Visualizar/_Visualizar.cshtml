@@ -1,0 +1,166 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Pauta.Visualizar.VisualizarReuniaoPautaViewModel
+
+@Html.HiddenFor(model => model.ReuniaoPautaID)
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.TemPermissao("ImprimirPauta", "ReuniaoPauta"))
+        {
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "ReuniaoPauta", new { id = Model.ReuniaoPautaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Pauta" })
+        }
+
+        @if (Model.TemPermissao("Cancelar", "ReuniaoPauta"))
+        {
+            var iconeCancelarPauta = EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone();
+
+            if (Model.EstaAtivo)
+            {
+                @Ajax.RawAjaxActionLink(iconeCancelarPauta, "Cancelar", "ReuniaoPauta", new { id = Model.ReuniaoPautaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvInfoPauta", Confirm = "Deseja cancelar a pauta?" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Cancelar" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeCancelarPauta)
+                </button>
+            }
+        }
+    </div>
+</div>
+
+@using (Html.BeginFiltro("Agenda", "primary", false, true))
+{
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.FinalidadeValorID)
+            <div class="controls">
+                @Model.Agenda.FinalidadeValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.TipoReuniaoValorID)
+            <div class="controls">
+                @Model.Agenda.TipoReuniaoValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.Numero)
+            <div class="controls">
+                @Model.Agenda.Numero
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.Exercicio)
+            <div class="controls">
+                @Model.Agenda.Exercicio
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.DataHoraInicio)
+            <div class="controls">
+                @Model.Agenda.DataHoraInicio.DateTimeToStr()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.Agenda.DataHoraPrevisaoFim)
+            <div class="controls">
+                @Model.Agenda.DataHoraPrevisaoFim.DateTimeToStr()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        @if (Model.Agenda.AreaID.HasValue)
+        {
+            <div class="form-group col-md-8">
+                @Html.LabelFor(x => x.Agenda.Area)
+                <div class="controls">
+                    @Model.Agenda.Area
+                </div>
+            </div>
+        }
+
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.SituacaoValorID)
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#ativo" aria-controls="ativo" role="tab" data-toggle="tab">Itens Ativos</a></li>
+            <li role="presentation"><a href="#convocacao" aria-controls="convocacao" role="tab" data-toggle="tab">Convocação</a></li>
+            <li role="presentation"><a href="#reuniao" aria-controls="reuniao" role="tab" data-toggle="tab">Reunião</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="ativo">
+                <div id="dvItensAtivos">
+                    @Html.Partial("~/Views/Reuniao/Pauta/Visualizar/_ItensAtivos.cshtml", Model)
+                </div>
+            </div>
+            <div role="tabpanel" class="tab-pane" id="convocacao">
+                <br />
+                @Html.Partial("~/Views/Reuniao/Pauta/Visualizar/Convocacao/_Convocacoes.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="reuniao">
+                <br />
+                @Html.Partial("~/Views/Reuniao/Pauta/Visualizar/_Reunioes.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="form-group col-md-6">
+                    @Html.Label("Usuário:")
+                    <div class="controls">
+                        @Model.UsuarioCadastro
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    @Html.Label("Data:")
+                    <div class="controls">
+                        @Model.DataCadastro
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    @if (Model.UsuarioAtualizacaoID.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-6">
+                        @Html.Label("Usuário:")
+                        <div class="controls">
+                            @Model.UsuarioAtualizacao
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.Label("Data:")
+                        <div class="controls">
+                            @Model.DataAtualizacao
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

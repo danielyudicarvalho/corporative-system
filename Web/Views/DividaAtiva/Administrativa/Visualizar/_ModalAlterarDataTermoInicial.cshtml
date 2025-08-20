@@ -1,0 +1,55 @@
+﻿@model Application.ViewModel.DividaAtiva.Administrativa.AlterarDataTermoInicialViewModel
+@using (Ajax.BeginForm("AlterarDataTermoInicial", "DividaAtivaAdministrativa", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "finalizarFechandoModal('modalAlterarDataTermoInicial')",
+    UpdateTargetId = "dvDadosDividaAtivaAdm"
+}, new { id = "formModalAlterarDataTermoInicial" }))
+{
+    @Html.HiddenFor(model => model.DividaAtivaID)
+
+    <div class="modal fade" id="modalAlterarDataTermoInicial" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Alterar Data do Termo Inícial</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.DataTermoInicial, model => model.DataTermoInicial, new { @class = "control-label", @for = "DataTermoInicial" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.DataTermoInicial, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(x => x.DataTermoInicial, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.DataInicioJuros, model => model.DataInicioJuros, new { @class = "control-label", @for = "DataInicioJuros" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.DataInicioJuros, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(x => x.DataInicioJuros, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @class = "control-label", @for = "Descricao" })
+                            <div class="controls">
+                                @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control", rows = 4, cols = 4 })
+                                @Html.ValidationMessageFor(x => x.Descricao, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

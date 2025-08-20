@@ -1,0 +1,41 @@
+﻿@using Commons.Util;
+@model List<Application.ViewModel.Financeiro.ContaBancaria.ResultadoConsultaContaBancariaViewModel>
+
+@if (Model.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Banco</th>
+                <th>Tipo Conta</th>
+                <th>Agência</th>
+                <th>Conta</th>
+
+                @if (Model.Any(c => c.CodigoOperacao.HasValue))
+                {
+                    <th>Operação</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var contaBancaria in Model.OrderBy(x => x.NomeBanco).ThenBy(x => x.ContaBancariaValorID).ThenBy(x => x.AgenciaNumero).ThenBy(x => x.ContaNumero))
+            {
+                <tr>
+                    <td>@contaBancaria.NomeBanco</td>
+                    <td>@contaBancaria.ContaBancariaValorID.Descricao()</td>
+                    <td class="text-center">@contaBancaria.AgenciaNumeroDigito</td>
+                    <td class="text-center">@contaBancaria.ContaNumeroDigito</td>
+
+                    @if (Model.Any(c => c.CodigoOperacao.HasValue))
+                    {
+                        <td class="text-center">@contaBancaria.CodigoOperacao</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhuma conta bancária cadastrada!</strong></p>
+}

@@ -1,0 +1,45 @@
+﻿@using MVC.Helpers;
+@model Application.ViewModel.Home.HomeViewModel
+
+@if (Model.UsuarioLogado != null && Model.UsuarioLogado.TemPermissao("Index", "ProcedimentoOuManual"))
+{
+    <div class="col-md-4">
+        @using (Html.BeginFiltro("Procedimentos e Manuais", "primary", false, true))
+        {
+            @Html.RawActionLink("Consulta de Procedimentos e Manuais", "Index", "ProcedimentoOuManual", null, new { @class = "btn btn-link" })
+
+            if (!Model.ProcedimentosOuManuais.Any())
+            {
+                <div class="list-group-item">
+                    <strong>Nenhum procedimento ou manual para o acesso rápido!</strong>
+                </div>
+            }
+            else
+            {
+                <div style="max-height: 450px; overflow: auto;">
+                    <div class="list-group">
+                        @foreach (var procedimentoOuManual in Model.ProcedimentosOuManuais)
+                        {
+                            if (!procedimentoOuManual.SumarioAnexoVisualizacaoEhPdf)
+                            {
+                                @Html.RawActionLink(procedimentoOuManual.Descricao, "DownloadArquivo", "Anexo", new { arquivoID = procedimentoOuManual.SumarioAnexoVisualizacaoArquivoID }, new { data_toggle = "tooltip", data_placement = "left", title = "Download Documento", @class = "list-group-item", target = "_blank" })
+                            }
+                            else
+                            {
+                                @Ajax.RawAjaxActionLink(procedimentoOuManual.Descricao, "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = procedimentoOuManual.SumarioAnexoVisualizacaoArquivoID }, new AjaxOptions
+                                {
+                                    HttpMethod = "GET",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnBegin = "iniciarRequisicaoAjax",
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    UpdateTargetId = "divRelatorioProcedimentoOuManual"
+                                }, new { @class = "list-group-item", title = "Visualizar Documento", data_toggle = "tooltip", data_placement = "left" })
+                            }
+                        }
+                    </div>
+                    <div id="divRelatorioProcedimentoOuManual"></div>
+                </div>
+            }
+        }
+    </div>
+}

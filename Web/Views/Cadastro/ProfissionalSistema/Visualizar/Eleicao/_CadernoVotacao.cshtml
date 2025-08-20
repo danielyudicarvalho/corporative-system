@@ -1,0 +1,40 @@
+﻿@using Commons.Util
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+@{
+    Layout = null;
+}
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.CadernosVotacao.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Município Endereço</th>
+                        <th>Local Votação</th>
+                        <th>Mesa</th>
+                        <th>Exercício</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var opcao in Model.CadernosVotacao.OrderByDescending(x => x.CadernoVotacaoID))
+                    {
+                        <tr>
+                            <td>@opcao.TipoVotacaoValorID.Descricao()</td>
+                            <td>@opcao.MunicipioEndereco</td>
+                            <td>@opcao.MunicipioVotacao</td>
+                            <td>@opcao.Urna</td>
+                            <td class="text-center">@opcao.Ano</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <strong>Não existe caderno de votação cadastrada!</strong>
+        }
+    </div>
+</div>

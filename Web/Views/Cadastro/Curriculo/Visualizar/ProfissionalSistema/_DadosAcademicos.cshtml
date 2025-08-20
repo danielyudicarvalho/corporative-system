@@ -1,0 +1,42 @@
+﻿@model Domain.Logic.Entities.Cadastro.PF.Profissional.ProfissionalSistema
+
+<br />
+<fieldset>
+    <legend>Dados Acadêmicos:</legend>
+
+    <div class="row">
+        <div class="col-md-12 ">
+            <div class="table-responsive">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Título Profissional</th>
+                            <th>Data da Colação/Formação</th>
+                            <th>Instituição/Campus</th>
+                            <th>Atribuição</th>
+                            <th>Restrição</th>
+                            <th>Pode Realizar Georeferenciamento</th>
+                            <th>Tipo do Título</th>
+                            <th>Validade dos Títulos Provisórios</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.TitulosValidos)
+                        {
+                            <tr>
+                                <td>@item.TituloProfissional.TituloMasculino</td>
+                                <td>@item.DataColacaoConclusaoCurso.ToShortDateString()</td>
+                                <td>@(item.InstituicaoCursoID.HasValue ? item.InstituicaoCurso.InstituicaoCampus.Nome : string.Empty)</td>
+                                <td>@Html.Raw(item.Atribuicao)</td>
+                                <td>@Html.Raw(item.Restricao)</td>
+                                <td>@(item.PossuiGeorreferenciamento ? "Sim" : "Não")</td>
+                                <td>@(item.DataFim == null ? "Definitivo" : "Provisório")</td>
+                                <td>@(item.DataFim == null ? string.Empty : item.DataFim.Value.ToShortDateString())</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</fieldset>

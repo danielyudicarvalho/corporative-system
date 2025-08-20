@@ -1,0 +1,110 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Tarefa.Manutencao.ConsultaTarefaViewModel
+
+<div class="page-header">
+    <h3>Consultar Tarefas Abertas pela Área</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaPaginacao", "ConsultaOrigemTarefa", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }, new { id = "formPesquisaTarefa" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AreaOrigemID, new { @for = "AreaOrigemID"})
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.AreaOrigemID, Model.AreasOrigem ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control"})
+                        @Html.ValidationMessageFor(model => model.AreaOrigemID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AreaDestinoID, new { @for = "AreaDestinoID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.AreaDestinoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control"})
+                        @Html.ValidationMessageFor(model => model.AreaDestinoID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TarefaID, model => model.TarefaID, new { @for = "TarefaID" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.TarefaID, new { @class = "form-control inteiro", type = "number" })
+                        @Html.ValidationMessageFor(model => model.TarefaID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicial, model => model.DataInicial, new { @for = "DataInicial" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataInicial, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicial, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFinal, model => model.DataFinal, new { @for = "DataFinal" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFinal, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "descricao" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control", maxlength = 200 })
+                        @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input class="btn" type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+    }
+}
+<div id="gerarRelatorio"></div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+</div>
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicial", Url)
+    @Content.CalendarioComLimiteDataFinal("DataFinal", DateTime.Today, Url)
+
+    <script type="text/javascript">
+        $(function () {
+            $("#AreaDestinoID").select2({
+                placeholder: "Selecione uma Área de destino informando a sigla ou a descrição",
+                allowClear: true,
+                minimumInputLength: 3,
+                language: "pt-BR",
+                ajax: {
+                    url: window.contentRoot + "ConsultaOrigemTarefa/Select2QueryObterDestino",
+                    dataType: "json",
+                    delay: 1500,
+                    data: function (params) { return { q: params.term, page: params.page } },
+                    processResults: function (data) { return { results: data }; },
+                    cache: true
+                }
+            });
+        });
+    </script>
+}

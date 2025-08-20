@@ -1,0 +1,43 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.AutoInfracao.Julgamento.AlterarSituacaoRelatoJulgamentoProcessoAIViewModel
+
+@Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+@Html.Hidden("SituacaoAtualRelatoValorID", (int?)Model.SituacaoAtualValorID)
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Situação Atual:")
+            <div class="controls">
+                @Model.SituacaoAtualValorID.Descricao()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.SituacaoRelatoValorID, model => model.SituacaoRelatoValorID, new { @for = "SituacaoRelatoValorID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.SituacaoRelatoValorID, model => model.SituacaoRelatoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.SituacaoRelatoValorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.ProcessoMotivoAlterarSituacaoID, model => model.ProcessoMotivoAlterarSituacaoID, new { @for = "ProcessoMotivoSituacaoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.ProcessoMotivoAlterarSituacaoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.ProcessoMotivoAlterarSituacaoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.JustificativaAlterarSituacao, model => model.JustificativaAlterarSituacao, new { @for = "JustificativaSituacao" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.JustificativaAlterarSituacao, new { @class = "form-control", rows = 4, cols = 4 })
+                @Html.ValidationMessageFor(model => model.JustificativaAlterarSituacao, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+</div>

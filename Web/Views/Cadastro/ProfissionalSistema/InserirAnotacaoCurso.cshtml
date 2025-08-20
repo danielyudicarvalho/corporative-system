@@ -1,0 +1,85 @@
+﻿@using Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.ProfissionalSistema.NovaAnotacaoCursoProfissionalSistemaViewModel
+
+<div class="page-header">
+    <h3>Nova Anotação de Curso para o profissional <strong>@Model.NomeProfissional</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("AnotacaoCurso", "ProfissionalSistema", FormMethod.Post, new { id = "frmAnotacaoCurso" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ProfissionalSistemaID)
+    @Html.HiddenFor(model => model.NomeProfissional)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoValorID, model => model.TipoValorID, new { @for = "TipoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoValorID, model => model.TipoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.DataInicio, model => model.DataInicio, new { @for = "DataInicio" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataInicio, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.DataConclusao, model => model.DataConclusao, new { @for = "DataConclusao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataConclusao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataConclusao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.InstituicaoEnsino, model => model.InstituicaoEnsino, new { @for = "InstituicaoEnsino" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.InstituicaoEnsino, new { @class = "form-control", maxlength = 200 })
+                    @Html.ValidationMessageFor(model => model.InstituicaoEnsino, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.NomeCurso, model => model.NomeCurso, new { @for = "NomeCurso" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.NomeCurso, new { @class = "form-control", maxlength = 200 })
+                    @Html.ValidationMessageFor(model => model.NomeCurso, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control", maxlength = 500, rows = 5 })
+                    @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <input id="btnSalvar" type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Visualizar", "ProfissionalSistema", new { id = Model.ProfissionalSistemaID, aba = EAbaVisualizarProfissionalSistema.AnotacaoCurso }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Scripts.Render("~/bundles/datepicker")
+    @Content.CalendarioComLimiteDataFinal("DataInicio", DateTime.Today, Url)
+    @Content.CalendarioComLimiteDataFinal("DataConclusao", DateTime.Today, Url)
+}

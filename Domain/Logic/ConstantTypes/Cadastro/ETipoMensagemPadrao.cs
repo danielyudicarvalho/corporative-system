@@ -1,0 +1,40 @@
+﻿namespace Domain.Logic.ConstantTypes.Cadastro
+{
+    public enum ETipoMensagemPadrao
+    {
+        Email_Comunicado = 474,
+        Email_Comunicado_Aviso_Defesa_Analisada = 305,
+        Email_Comunicado_Aviso_Arquivado = 313,
+        Email_Denúncia_Fiscalização = 475,
+        Email_Denúncia_AnalisarDenúncia = 479,
+        Email_Auto_de_Infração = 511,
+        Notificação_Fiscalização_Auto_de_Infração_Gerado = 512,
+        Defesa_Recepcionada_Fiscalização = 516,
+        Troca_De_E___mail = 543,
+        Email_Processo_Administrativo = 552,
+        Relato_com_Defesa = 553,
+        Relato_com_Revelia = 609,
+        Ofício_Defesa = 612,
+        Ofício_Arquivamento = 613,
+        Ofício_Confea = 621,
+        Email_Novo_Usuário = 623,
+        Desvincular_Profissional_Transmitir_RA = 624,
+        Vincular_Profissional_Transmitir_RA = 625,
+        Email_Processos_de_Auto_de_Infração = 651,
+        Notificação_de_Lançamento_de_Cobrança_de_Anuidade = 697,
+        Despacho_de_Cancelamento_de_Cobrança_de_Anuidade = 698,
+        Ofício_Revel = 767,
+        Email_Solicitação = 825,
+        Email_Processo_Atendimento = 826,
+        Email_Solicitação_Diária = 876,
+        Email_Recuperação_de_Senha = 946,
+        Autorização_para_pagamento = 956,
+        Texto_Padrão_Irregularidade_Fiscalizada = 980,
+        Convocação_Reunião_de_Câmara = 1013,
+        Convocação_Reunião_Sessão_Plenária = 1018,
+        Ofício_Nulidade = 1019,
+        Decisão_de_Câmara = 1071,
+        Declaracao_Autenticidade_Documentos = 1086,
+        Email_CAT = 1087
+    }
+}

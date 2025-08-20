@@ -1,0 +1,37 @@
+﻿@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+@{
+    Layout = null;
+}
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.OpcoesAtivasLocalVotacao.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Protocolo</th>
+                        <th>Calendário</th>
+                        <th>Opção</th>
+                        <th>Dt Cadastro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var opcao in Model.OpcoesAtivasLocalVotacao.OrderByDescending(x => x.OpcaoLocalVotacaoID))
+                    {
+                        <tr>
+                            <td class="text-center">@opcao.Protocolo</td>
+                            <td>@opcao.ObterCalendarioFormatado()</td>
+                            <td>@opcao.NomeLocal</td>
+                            <td class="text-center">@opcao.DataCadastro</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <strong>Não existe opção de local de votação cadastrada!</strong>
+        }
+    </div>
+</div>

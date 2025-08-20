@@ -1,0 +1,135 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Diaria;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Solicitacao.Passo.Passo2TipoParticipacaoViewModel
+
+<link href="~/Content/bootstrap-timepicker.css" rel="stylesheet" />
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "DiariaSolicitacao", new { id = Model.DiariaSolicitacaoID, passo = EPassoDiariaSolicitacao.Passo_2________Tipo_da_Participação })
+        <div class="col-lg-9">
+            @using (Html.BeginForm("Passo2", "DiariaSolicitacao", FormMethod.Post, new { id = "formTipo" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.DiariaSolicitacaoID)
+                @Html.HiddenFor(x => x.TipoParticipacaoValorID)
+
+                @Html.Partial("~/Views/Diaria/Solicitacao/Passo/_CabecalhoPassos.cshtml", Model)
+                switch (Model.TipoParticipacaoValorID)
+                {
+                    case ETipoParticipacao.Evento:
+                        <div class="row">
+                            <div class="col-md-2 form-group">
+                                @Html.LabelFor(model => model.DataInicio, model => model.DataInicio, new { @for = "DataInicio" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataInicio, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-2 form-group">
+                                @Html.LabelFor(model => model.HoraInicio, model => model.HoraInicio, new { @for = "HoraInicio" })
+
+                                <div class="controls">
+                                    <div class="input-group bootstrap-timepicker timepicker">
+                                        @Html.TextBoxFor(model => model.HoraInicio, new { @class = "form-control" })
+                                        <span class="input-group-addon"><i class="glyphicon glyphicon-time"></i></span>
+                                    </div>
+                                    @Html.ValidationMessageFor(model => model.HoraInicio, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+
+                            <div class="col-md-2 form-group">
+                                @Html.LabelFor(model => model.DataFim, model => model.DataFim, new { @for = "DataFim" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataFim, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataFim, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-2 form-group">
+                                @Html.LabelFor(model => model.HoraFim, model => model.HoraFim, new { @for = "HoraFim" })
+
+                                <div class="controls">
+                                    <div class="input-group bootstrap-timepicker timepicker">
+                                        @Html.TextBoxFor(model => model.HoraFim, new { @class = "form-control" })
+                                        <span class="input-group-addon"><i class="glyphicon glyphicon-time"></i></span>
+                                    </div>
+                                    @Html.ValidationMessageFor(model => model.HoraFim, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.ValorEventoPagoCrea, model => model.ValorEventoPagoCrea, new { @for = "ValorEventoPagoCrea" })
+                                <div class="controls">
+                                    @Html.CheckBoxFor(model => model.ValorEventoPagoCrea, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.ValorEventoPagoCrea, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.ValorEvento, model => model.ValorEvento, new { @for = "ValorEvento" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.ValorEvento, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.ValorEvento, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        break;
+                    case ETipoParticipacao.Serviços_de_interesse_do_Sistema_CONFEA__CREA:
+                        break;
+                    case ETipoParticipacao.Sessão_plenária:
+                    case ETipoParticipacao.Câmara_especializada:
+                    case ETipoParticipacao.Comissões:
+                    case ETipoParticipacao.Diretoria:
+                        <div class="row">
+                            @if (Model.Agendas.Any())
+                            {
+                                <div class="col-md-12 form-group">
+                                    @Html.LabelFor(model => model.AgendaReuniaoID, model => model.AgendaReuniaoID, new { @for = "AgendaReuniaoID" })
+                                    <div class="controls">
+                                        @Html.DropDownListFor(model => model.AgendaReuniaoID, Model.Agendas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.AgendaReuniaoID, string.Empty, new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning" role="alert">
+                                    <p>Não foi encontrada agenda para o tipo de participação <b> @Model.TipoParticipacaoValorID.Descricao()</b>!</p>
+                                </div>
+
+                            }
+                        </div>
+                        break;
+
+                }
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <div class="controls">
+                            @Html.RawActionLink("Cancelar", Model.IndexRetorno, "DiariaSolicitacao", false, new { @class = "btn btn-default" })
+                            <button type="submit" class="btn btn-primary">
+                                Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/bootstrap-timepicker.js")" type="text/javascript"></script>
+    @Content.Calendario("DataInicio", Url)
+    @Content.Calendario("DataFim", Url)
+    <script src="@Url.Content("~/Scripts/Diaria/Solicitacao/Passo/Passo2.js")" type="text/javascript"></script>
+}

@@ -1,0 +1,62 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Cadastro
+@using MVC.Helpers;
+@model Application.ViewModel.Financeiro.Pix.NovaChavePixViewModel
+
+@using (Ajax.BeginForm("AdicionarChavePix", "ContaBancaria", null, new AjaxOptions
+{
+    HttpMethod = "POST",
+    InsertionMode = InsertionMode.Replace,
+    OnBegin = "iniciarRequisicaoAjax",
+    OnComplete = "finalizarRequisicaoAjax",
+    UpdateTargetId = "divChavesPix",
+    OnFailure = "error",
+    OnSuccess = "fecharModalChavePix"
+}, new { id = "formAdicionarChavePixModal" }))
+{
+    @Html.HiddenFor(model => model.PessoaID)
+
+    <div class="modal fade" id="modalChavePix" role="dialog" aria-labelledby="myModalLabel" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="myModalLabel">Adicionar Chave Pix</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.TipoValorID, model => model.TipoValorID, new { @for = "TipoValorID" })
+                                <div class="controls">
+                                    @if (Model.TipoPessoa == ETipoPessoa.FÍSICA)
+                                    {
+                                        @Html.EnumDropDownListFor(model => model.TipoValorID, model => model.PessoaFisicaTipoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                    }
+                                    else
+                                    {
+                                        @Html.EnumDropDownListFor(model => model.TipoValorID, model => model.PessoaJuridicaTipoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                    }
+
+                                    @Html.ValidationMessageFor(model => model.TipoValorID, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.Chave, model => model.Chave, new { @for = "Chave" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.Chave, new { @class = "form-control", maxlength = 36 })
+                                    @Html.ValidationMessageFor(model => model.Chave, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button class="btn" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

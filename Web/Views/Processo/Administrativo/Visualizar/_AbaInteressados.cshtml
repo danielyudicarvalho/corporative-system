@@ -1,0 +1,112 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Application.ViewModel.Processo.Administrativo.Visualizar;
+@model VisualizarProcessoAdministrativoViewModel
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#dvInteressadosAtivos" aria-controls="dvInteressadosAtivos" role="tab" data-toggle="tab">Ativos</a></li>
+            <li role="presentation"><a href="#dvInteressadosExcluidos" aria-controls="dvInteressadosExcluidos" role="tab" data-toggle="tab">Excluídos</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="dvInteressadosAtivos">
+                <br />
+
+                @if (Model.InteressadosComSituacao(ESituacao.ATIVO).Any())
+                {
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>CPF/CNPJ</th>
+                                        <th>Nome</th>
+
+                                        @if (Model.UsuarioEstaLogado)
+                                        {
+                                            <th>E-mail</th>
+                                        }
+
+                                        <th>Data Cadastro</th>
+                                        <th>Usuário Cadastro</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var interessado in Model.InteressadosComSituacao(ESituacao.ATIVO).OrderBy(x => x.Nome))
+                                    {
+                                        <tr>
+                                            <td width="15%" class="text-center">@interessado.CpfCnpj.FormatarIeCpfCnpj()</td>
+                                            <td>@interessado.Nome</td>
+
+                                            @if (Model.UsuarioEstaLogado)
+                                            {
+                                                <td>@interessado.Email</td>
+                                            }
+
+                                            <td class="text-center">@interessado.DataCadastro</td>
+                                            <td>@interessado.UsuarioCadastro</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Nenhum interessado cadastrado!</strong></p>
+                }
+            </div>
+            <div role="tabpanel" class="tab-pane" id="dvInteressadosExcluidos">
+                <br />
+
+                @if (Model.InteressadosComSituacao(ESituacao.EXCLUÍDO).Any())
+                {
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>CPF/CNPJ</th>
+                                        <th>Nome</th>
+
+                                        @if (Model.UsuarioEstaLogado)
+                                        {
+                                            <th>E-mail</th>
+                                        }
+
+                                        <th>Data Atualização</th>
+                                        <th>Usuário Atualização</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var interessado in Model.InteressadosComSituacao(ESituacao.EXCLUÍDO).OrderBy(x => x.Nome))
+                                    {
+                                        <tr>
+                                            <td width="15%" class="text-center">@interessado.CpfCnpj.FormatarIeCpfCnpj()</td>
+                                            <td>@interessado.Nome</td>
+
+                                            @if (Model.UsuarioEstaLogado)
+                                            {
+                                                <td>@interessado.Email</td>
+                                            }
+
+                                            <td class="text-center">@interessado.DataAtualizacao</td>
+                                            <td>@interessado.UsuarioAtualizacao</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Nenhum interessado excluído!</strong></p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,45 @@
+﻿@model Application.ViewModel.Reuniao.Convocacao.Convocado.JustificarAusenciaReuniaoConvocacaoViewModel
+
+@using (Ajax.BeginForm("JustificarAusenciaExterno", "ReuniaoConvocado", null,
+    new AjaxOptions { InsertionMode = InsertionMode.Replace,
+        HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax",
+        OnFailure = "error", OnSuccess = "finalizarJustificativaAusencia",
+        UpdateTargetId = "dvResultado"
+    }, new { id = "formJustificarAusencia" }))
+{
+    <div class="modal fade" id="justificar-ausencia-modal" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Justificar Ausência</h4>
+                </div>
+                <div class="modal-body">
+                    @Html.HiddenFor(model => model.Id)
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Justificativa" })
+                                <div class="controls">
+                                    @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = "8"})
+                                    @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <input id="Arquivo" name="Arquivo" type="file" class="file-loading fileinputuploadautomatico" accept="image/*,application/pdf">
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

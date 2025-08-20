@@ -1,0 +1,56 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using MVC.Helpers;
+@model Application.ViewModel.Financeiro.Remessa.ConsultaRemessaViewModel
+
+@if (Model.QtdItens != 0 && Model.Remessas != null)
+{
+    var nome = typeof(Domain.Logic.Entities.Financeiro.Remessa).FullName;
+
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº Remessa</th>
+                <th>Particionamento</th>
+                <th>Cedente</th>
+                <th>Qtd boletos</th>
+                <th>Data Cadastro</th>
+                <th>Usuário Cadastro</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Remessas)
+            {
+                <tr>
+                    <td>@item.NumeroRemessa</td>
+                    <td>@item.GrupoParticionamento.Nome</td>
+                    <td>@item.GrupoParticionamento.CodigoCedente</td>
+                    <td>@item.QuantidadeBoleto</td>
+                    <td>@item.DataCadastro.ToShortDateString()</td>
+                    <td>@(item.Usuario != null ? item.Usuario.PessoaFisica.Nome : "")</td>
+                    <td>
+                        @Html.RawActionLink("<i class=\"glyphicon glyphicon-download\"></i>", "Download", "Anexo", new { chavePrimaria = item.RemessaID, nomeClass = nome }, new { @class = "btn btn-default", title = "Download" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisaRemessa", "Remessa", new { Model.NumeroRemessa, Model.DataCadastro, Model.DataFim, Model.BoletosParaImpressaoCaixa, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $(".btn").tooltip();
+    });
+</script>

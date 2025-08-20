@@ -1,0 +1,41 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers
+@model  Application.ViewModel.Art.TOS.DeParaTipoObraServicoViewModelcs
+
+<div class="page-header">
+    <h3>De X Para</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@Html.AntiForgeryToken()
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.GrupoCreaID, model => model.GrupoCreaID, new { @for = "GrupoCreaID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.GrupoCreaID, Model.GruposCrea ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.GrupoCreaID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-6 form-group">
+            @Html.LabelFor(model => model.UtilizadoEmART, model => model.UtilizadoEmART, new { @for = "UtilizadoEmART" })
+            <div class="controls">
+                @Html.CheckBoxFor(model => model.UtilizadoEmART)
+            </div>
+        </div>
+    </div>
+    <div class="row" id="dvDePara">
+
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.ActionLink("Cancelar", "IndexDePara", "TipoObraServicoArt", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Art/TOS/DePara/DePara.js"))
+}

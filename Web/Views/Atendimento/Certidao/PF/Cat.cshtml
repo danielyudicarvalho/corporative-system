@@ -1,0 +1,219 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Atendimento.Certidao.PF.NovaCertidaoPFViewModel
+<div class="page-header">
+    <h3>Nova Certidão Pessoa Física - CAT ART(s)</h3>
+</div>
+<style>
+    .btn-group > .btn span.glyphicon {
+        opacity: 0 !important;
+    }
+
+    .btn-group > .btn.active span.glyphicon {
+        opacity: 1 !important;
+    }
+
+    .fixTableHead {
+        overflow-y: auto;
+        height: 400px;
+    }
+
+    .fixTableHead thead th {
+        position: sticky;
+        top: 0;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    th,
+    td {
+        padding: 8px 15px;
+        border: 2px solid #337ab7;
+    }
+
+    th {
+        background: #337ab7;
+    }
+</style>
+@using (Html.BeginForm("Cat", "CertidaoPF", FormMethod.Post, new { id = "frmCat" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="row-fluid">
+        @{ Html.RenderPartial("~/Views/Atendimento/Certidao/PF/_Solicitante.cshtml", Model);}
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group form-group-lg">
+                    @Html.LabelFor(model => model.TipoCertidaoPFValorID, model => model.TipoCertidaoPFValorID, new { @for = "TipoCertidaoPFValorID" })
+                    <div class="controls">
+                        @Model.TipoCertidaoPFValorID.ToString().FormatarNomeEnum()
+                        @Html.HiddenFor(x => x.TipoCertidaoPFValorID)
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active"><a href="#art" aria-controls="art" role="tab" data-toggle="tab">e-Crea</a></li>
+                    <li role="presentation"><a href="#legado" aria-controls="legado" role="tab" data-toggle="tab">Legado</a></li>
+                </ul>
+
+            </div>
+
+            @if (Model.Arts.Any() || Model.ArtsLegado.Any())
+            {
+
+                <div class="col-md-12">
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-addon" id="sizing-addon1">
+                            <i class="glyphicon glyphicon-search"></i>
+                        </span>
+                        <input type="text" class="form-control" id="txtPesquisa" placeholder="Pesquise por número da ART, contratante ou endereço da obra" aria-describedby="sizing-addon1">
+                    </div>
+                </div>
+
+            }
+
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane fade in active" id="art">
+                    <div class="col-md-12 fixTableHead">
+                        @if (Model.Arts.Any())
+                        {
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            @*<div class="btn-group" data-toggle="buttons">
+                                                <label class="btn btn-default btn-xs">
+                                                    <input type="checkbox" class="ckbTodas">
+                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                </label>
+                                            </div>*@
+                                        </th>
+                                        <th>Número</th>
+                                        <th>Tipo</th>
+                                        <th>Contratante</th>
+                                        <th>Endereço</th>
+                                        <th>Situação</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                    @foreach (var art in Model.Arts.OrderBy(a => a.TipoArtValorID).ThenBy(x => x.Contratante).ThenBy(x => x.Numero))
+                                    {
+                                        <tr>
+                                            <td width="2%;" align="center">
+                                                <div class="btn-group" data-toggle="buttons">
+                                                    <label class="btn btn-default btn-xs">
+                                                        <input class="cat" type="checkbox" value="@art.ArtID" name="SelecionadasEcrea" data-artid="@art.ArtID">
+                                                        <span class="glyphicon glyphicon-ok"></span>
+                                                    </label>
+                                                </div>
+                                            </td>
+                                            <td width="10%" align="center">@art.Numero</td>
+                                            <td>@art.TipoArtValorID.Descricao()</td>
+                                            <td>@art.Contratante</td>
+                                            <td>@art.Endereco</td>
+                                            <td>@art.SituacaoValorID.Descricao()</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <p>
+                                <strong>Nenhum registro encontrado!</strong>
+                            </p>
+                        }
+                    </div>
+                </div>
+                <div role="tabpanel" class="tab-pane fade" id="legado">
+                    <div class="col-md-12 fixTableHead">
+                        @if (Model.ArtsLegado.Any())
+                        {
+                            <table id="tbLegado" class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            @*<div class="btn-group" data-toggle="buttons">
+                                                <label class="btn btn-default btn-xs">
+                                                    <input type="checkbox" class="ckbTodas">
+                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                </label>
+                                            </div>*@
+                                        </th>
+                                        <th>Número</th>
+                                        <th>Tipo</th>
+                                        <th>Contratante</th>
+                                        <th>Endereço</th>
+                                        <th>Situação</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var art in Model.ArtsLegado.OrderBy(a => a.TipoArtValorID).ThenBy(x => x.Contratante).ThenBy(x => x.Numero))
+                                    {
+                                        <tr>
+                                            <td width="2%;" align="center">
+                                                <div class="btn-group" data-toggle="buttons">
+                                                    <label class="btn btn-default btn-xs">
+                                                        <input class="cat" type="checkbox" value="@art.ArtID" name="SelecionadasLegado" data-artid="@art.ArtID">
+                                                        <span class="glyphicon glyphicon-ok"></span>
+                                                    </label>
+                                                </div>
+                                            </td>
+                                            <td width="10%" align="center">@art.Numero</td>
+                                            <td>@art.TipoArtValorID.Descricao()</td>
+                                            <td>@art.Contratante</td>
+                                            <td>@art.Endereco</td>
+                                            <td>@art.SituacaoValorID.Descricao()</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <p>
+                                <strong>Nenhum registro encontrado!</strong>
+                            </p>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "CertidaoPF", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        $(".ckbTodas").change(function () {
+            $('.cat').attr('checked', this.checked);
+
+            if (this.checked)
+                $('.btn-xs').addClass('active');
+            else
+                $('.btn-xs').removeClass('active');
+        });
+
+        $(document).ready(function () {
+            $("#txtPesquisa").on("keyup", function () {
+                var value = $(this).val().toLowerCase();
+                $(".table tr").filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+        });
+
+    </script>
+}

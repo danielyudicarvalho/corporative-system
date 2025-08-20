@@ -1,0 +1,145 @@
+@model Web.Models.Diaria.Solicitacao.DiariaSolicitacaoRoteiroTrechoViewModel
+@using Domain.Logic.ConstantTypes.Diaria
+
+<div class="form-group" id="divTipoTrechoPassagem">
+    <label class="control-label">
+        @Html.DisplayNameFor(m => m.TipoTrechoPassagemValorID)
+        <span class="text-danger">*</span>
+    </label>
+    
+    <div class="radio-group">
+        @foreach (ETipoTrechoPassagem tipoTrecho in Enum.GetValues(typeof(ETipoTrechoPassagem)))
+        {
+            <div class="radio">
+                <label>
+                    @Html.RadioButtonFor(m => m.TipoTrechoPassagemValorID, (int)tipoTrecho, new { @class = "tipo-trecho-radio", data_tipo = tipoTrecho.ToString() })
+                    <span class="radio-label">
+                        @switch (tipoTrecho)
+                        {
+                            case ETipoTrechoPassagem.Ida_e_Volta:
+                                <strong>Ida e Volta</strong>
+                                <small class="text-muted d-block">CREA-MS custeia ambos os trechos (padrão)</small>
+                                break;
+                            case ETipoTrechoPassagem.Apenas_Ida:
+                                <strong>Apenas Ida</strong>
+                                <small class="text-muted d-block">CREA-MS custeia somente o trecho de ida</small>
+                                break;
+                            case ETipoTrechoPassagem.Apenas_Volta:
+                                <strong>Apenas Volta</strong>
+                                <small class="text-muted d-block">CREA-MS custeia somente o trecho de volta</small>
+                                break;
+                        }
+                    </span>
+                </label>
+            </div>
+        }
+    </div>
+    
+    @Html.ValidationMessageFor(m => m.TipoTrechoPassagemValorID, "", new { @class = "text-danger" })
+</div>
+
+<div class="alert alert-info" id="alertTipoTrecho" style="display: none;">
+    <i class="fa fa-info-circle"></i>
+    <span id="textoAlertaTipoTrecho"></span>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        // Função para atualizar o alerta baseado no tipo selecionado
+        function atualizarAlertaTipoTrecho() {
+            var tipoSelecionado = $('input[name="TipoTrechoPassagemValorID"]:checked').data('tipo');
+            var alertDiv = $('#alertTipoTrecho');
+            var textoAlert = $('#textoAlertaTipoTrecho');
+            
+            switch (tipoSelecionado) {
+                case 'Apenas_Ida':
+                    textoAlert.text('Será solicitada cotação apenas para o trecho de ida. O beneficiário deve providenciar o trecho de volta por conta própria.');
+                    alertDiv.removeClass('alert-info alert-warning').addClass('alert-info').show();
+                    break;
+                case 'Apenas_Volta':
+                    textoAlert.text('Será solicitada cotação apenas para o trecho de volta. O beneficiário deve providenciar o trecho de ida por conta própria.');
+                    alertDiv.removeClass('alert-info alert-warning').addClass('alert-warning').show();
+                    break;
+                case 'Ida_e_Volta':
+                    alertDiv.hide();
+                    break;
+                default:
+                    alertDiv.hide();
+                    break;
+            }
+        }
+        
+        // Evento para mudança na seleção do tipo de trecho
+        $('.tipo-trecho-radio').on('change', function () {
+            atualizarAlertaTipoTrecho();
+            
+            // Validar compatibilidade com campo "Retorno"
+            var tipoSelecionado = $(this).data('tipo');
+            var isRetorno = $('#Retorno').is(':checked');
+            
+            if (tipoSelecionado === 'Apenas_Ida' && isRetorno) {
+                alert('Roteiro configurado como "Apenas Ida" não pode ser marcado como retorno!');
+                $(this).prop('checked', false);
+                return false;
+            }
+            
+            if (tipoSelecionado === 'Apenas_Volta' && !isRetorno) {
+                alert('Roteiro configurado como "Apenas Volta" deve ser marcado como retorno!');
+                $('#Retorno').prop('checked', true);
+            }
+        });
+        
+        // Validação inicial
+        atualizarAlertaTipoTrecho();
+        
+        // Evento para mudança no campo Retorno
+        $('#Retorno').on('change', function () {
+            var tipoSelecionado = $('input[name="TipoTrechoPassagemValorID"]:checked').data('tipo');
+            var isRetorno = $(this).is(':checked');
+            
+            if (tipoSelecionado === 'Apenas_Ida' && isRetorno) {
+                alert('Roteiro configurado como "Apenas Ida" não pode ser marcado como retorno!');
+                $(this).prop('checked', false);
+                return false;
+            }
+            
+            if (tipoSelecionado === 'Apenas_Volta' && !isRetorno) {
+                alert('Roteiro configurado como "Apenas Volta" deve ser marcado como retorno!');
+                $(this).prop('checked', true);
+                return false;
+            }
+        });
+    });
+</script>
+
+<style>
+    .radio-group .radio {
+        margin-bottom: 10px;
+    }
+    
+    .radio-group .radio label {
+        font-weight: normal;
+        cursor: pointer;
+        padding-left: 25px;
+    }
+    
+    .radio-group .radio input[type="radio"] {
+        margin-left: -25px;
+        margin-top: 4px;
+    }
+    
+    .radio-label strong {
+        display: block;
+        color: #333;
+    }
+    
+    .radio-label small {
+        font-size: 0.85em;
+        margin-top: 2px;
+    }
+    
+    #alertTipoTrecho {
+        margin-top: 15px;
+        border-radius: 4px;
+    }
+</style>

@@ -1,0 +1,30 @@
+﻿@using MVC.Helpers;
+@using Application.ViewModel.Administracao.Area;
+@model  EditarOuInserirAreaViewModel
+
+<div class="page-header">
+    <h3>Inserir Área</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Inserir", "Area", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        @Html.Partial("~/Views/Administracao/Area/EditarOuInserir/_EditarOuInserir.cshtml", Model)
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Area", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+@Html.Partial("~/Views/Administracao/Area/EditarOuInserir/_ModalInserirRamal.cshtml", new InserirAreaRamalViewModel())
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Administracao/Area/EditarOuInserir.js"))
+}

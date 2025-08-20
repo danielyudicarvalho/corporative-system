@@ -1,0 +1,89 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Application.ViewModel.Processo.Administrativo.ConsultaPublica.Documento;
+@model  ConsultaPublicaValidarDocumentoProcessoAdmViewModel
+<div class="page-header">
+    <h3>Consulta Pública - Processo Administrativo - Validar Documento</h3>
+</div>
+@{
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+}
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaValidarDocumentoProcessoAdministrativo", "ConsultaPublica", new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        OnFailure = "error",
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CodigoVerificador, model => model.CodigoVerificador, new { @for = "CodigoVerificador" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CodigoVerificador, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CodigoVerificador, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-3 form-group">
+                    <label class="label-form"></label>
+                    <div class="controls">
+                        <img id="imgCaptcha" class="img-responsive img-rounded" src="@Url.Action("ObterCaptcha", "Shared")" alt=""/>
+                    </div>
+                </div>
+                <div class="col-md-1 form-group">
+                    <label class="label-form"></label>
+                    <div class="controls">
+                        <button type="button" id="btnNovaCaptcha" class="btn btn-default">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone())
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ValorCaptcha, model => model.ValorCaptcha, new {@for = "CpfCnpjContratante"})
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.ValorCaptcha, new {@class = "form-control inteiro"})
+                        @Html.ValidationMessageFor(model => model.ValorCaptcha, "", new {@class = "text-danger"})
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                    <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                </div>
+            </div>
+        </div>
+    }
+}
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+    <div class="col-md-12 form-group">
+        @Html.ActionLink("Voltar", "Index", "ConsultaPublica", false, new { @class = "btn btn-default" })
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $("#btnNovaCaptcha").on("click", function () {
+            var src = '@Url.Action("ObterCaptcha", "Shared")';
+            d = new Date();
+            $('#imgCaptcha').attr('src', src + "?" + d.getTime());
+        });
+
+        function error(erro) {
+            bootbox.alert(erro.responseText);
+            $("#btnNovaCaptcha").click();
+        }
+    </script>
+}

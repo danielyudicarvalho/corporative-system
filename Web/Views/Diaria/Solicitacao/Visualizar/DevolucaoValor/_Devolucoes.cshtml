@@ -1,0 +1,122 @@
+﻿@using Application.ViewModel.Diaria.Solicitacao.Visualizar
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaSolicitacaoViewModel
+
+@if (Model.AbaAtivaPainelVisualizacao == EAbaPainelVisualizacaoDiaria.Devolução_De_Valor)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.PodeSolicitarDevolucaoValores)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "SolicitarDevolucaoValor", "DiariaSolicitacao", new { id = Model.Id }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Solicitar Devolução de Valores" })
+        }
+        else if (Model.TemPermissao("SolicitarDevolucaoValor", "DiariaSolicitacao"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Solicitar Devolução de Valores" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+            </button>
+        }
+
+        @if (Model.PodeCancelarDevolucaoValores)
+        {
+            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "CancelarSolicitacaoDevolucaoValor", "DiariaSolicitacao", new { id = Model.Id }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnSuccess = "inicializarComponentes", UpdateTargetId = "divDadosSolicitacaoDiaria", Confirm = "Deseja realmente cancelar a devolução de valores?" }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Cancelar Solicitação de Devolução de Valores" })
+        }
+        else if (Model.TemPermissao("CancelarSolicitacaoDevolucaoValor", "DiariaSolicitacao"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar Solicitação de Devolução de Valores" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+            </button>
+        }
+
+        @if (Model.PodeRealizarDevolucaoValores)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "RealizarDevolucaoValor", "DiariaSolicitacao", new { id = Model.Id }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Realizar Devolução de Valores" })
+        }
+        else if (Model.TemPermissao("RealizarDevolucaoValor", "DiariaSolicitacao"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Realizar Devolução de Valores" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+            </button>
+        }
+
+
+        @{
+            if (Model.TemPermissao("AnalisarDevolucaoValor", "DiariaSolicitacao"))
+            {
+                if (Model.DeveAnalisarDevolucaoDeValores)
+                {
+                    <button type="button" id="btnRejeitarDevolucaoValor" class="btn btn-info btnTooltip" title="Rejeitar Devolução de Valores" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REMOVE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                    </button>
+
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_OK.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), "DeferirDevolucaoValor", "DiariaSolicitacao", new { id = Model.Id }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnSuccess = "inicializarComponentes", UpdateTargetId = "divDadosSolicitacaoDiaria", Confirm = "Deseja realmente deferir a devolução de valores?" }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Deferir Solicitação de Devolução de Valores" })
+
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Rejeitar Devolução de Valores" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REMOVE.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                    </button>
+
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Deferir Solicitação de Devolução de Valores" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_OK.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                    </button>
+                }
+            }
+        }
+    </div>
+
+    @if (Model.DevolucaoDeValores.Any())
+    {
+        <div class="col-md-12 form-group">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Responsável Cadastro</th>
+                        <th>Data Cadastro</th>
+                        <th>Situação</th>
+                        <th>Responsável Atualização</th>
+                        <th>Data Atualização</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var devolucaoValor in Model.DevolucaoDeValores.OrderByDescending(p => p.DataCadastro))
+                    {
+                        <tr>
+                            <td>@devolucaoValor.UsuarioCadastro</td>
+                            <td class="text-center">@devolucaoValor.DataCadastro</td>
+                            <td>@devolucaoValor.SituacaoValorID.Descricao()</td>
+                            <td>@devolucaoValor.UsuarioAtualizacao</td>
+                            <td class="text-center">@devolucaoValor.DataAtualizacao</td>
+                            <td>
+                                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/DevolucaoValor/_DetalharDevolucao.cshtml", devolucaoValor)
+                            </td>
+                        </tr>
+
+                        if (devolucaoValor.Itens.Any())
+                        {
+                            <tr>
+                                <td colspan="6">
+                                    @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/DevolucaoValor/_Itens.cshtml", devolucaoValor)
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-12 form-group">
+            <p><strong> Não existe solicitação de devolução de valor cadastrada!</strong></p>
+        </div>
+    }
+</div>

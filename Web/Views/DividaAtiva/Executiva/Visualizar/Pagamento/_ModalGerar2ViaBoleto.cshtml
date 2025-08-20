@@ -1,0 +1,42 @@
+﻿@model Application.ViewModel.DividaAtiva.Executiva.Gerar2ViaBoletoDividaExecutivaViewModel
+
+@using (Ajax.BeginForm("Gerar2ViaBoletoCobranca", "DividaAtivaExecutiva", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "finalizarGerar2ViaBoleto",
+    UpdateTargetId = "pagamento"
+}, new { id = "form2ViaBoleto" }))
+{
+    <div class="modal fade" id="gerar2viaboletomodal" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Gerar 2ª Via do Boleto</h4>
+                </div>
+                <div class="modal-body">
+                    @Html.HiddenFor(model => model.DividaAtivaCobrancaExecucaoFiscalID)
+                    @Html.HiddenFor(model => model.BoletoID)
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.DataVencimento, model => model.DataVencimento, new { @class = "control-label", @for = "DataVencimento" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataVencimento, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(x => x.DataVencimento, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

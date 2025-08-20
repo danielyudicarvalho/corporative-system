@@ -1,0 +1,39 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.Livro.NovoLivroDividaAtivaViewModel
+
+<div class="page-header">
+    <h3>Novo Livro</h3>
+</div>
+@using (Html.BeginForm("Novo", "DividaAtivaLivro", FormMethod.Post, new { role = "form" }))
+{
+    @Html.Action("ApresentarMensagem", "Home")
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Exercicio, model => model.Exercicio, new { @class = "control-label", @for = "Assunto" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Exercicio, new { @class = "form-control", type ="numeber"})
+                    @Html.ValidationMessageFor(x => x.Exercicio, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+       
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Index", "DividaAtivaLivro", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
+

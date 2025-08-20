@@ -1,0 +1,88 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Administrativa.DividaAtivaFisicaPasso1ViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID, passo = EPassoDividaAtiva.Passo_1________Dados_Cadastrais })
+        <div class="col-lg-9">
+            @using (Html.BeginForm("AlterarPasso1", "DividaAtivaAdministrativa", FormMethod.Post, new { id = "formDadosCadastrais" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(x => x.DividaAtivaID)
+                @Html.HiddenFor(x => x.ProcessoAdministrativoID)
+                @Html.HiddenFor(x => x.Interessado)
+                @Html.HiddenFor(x => x.NumeroProcesso)
+
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Dados Processo</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="form-group col-md-4">
+                                    @Html.LabelFor(model => model.NumeroProcesso, model => model.NumeroProcesso, new { @class = "control-label" })
+                                    <div class="controls">
+                                        @Model.NumeroProcesso
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Interessado/Autuado:", new { @class = "control-label" })
+                                    <div class="controls">
+                                        @Model.Interessado
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        <div class="alert alert-warning" role="alert">
+                            <p>
+                                Para alterar o número do processo e/ou interessado/autuado, você de alterar o processo administrativo!
+                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-default", title = "Visualizar/Alterar Processo", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(x => x.TipoProcessoValorID, x => x.TipoProcessoValorID, new { @class = "control-label", @for = "TipoProcessoValorID" })
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(x => x.TipoProcessoValorID, x => x.TipoProcessoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(x => x.TipoProcessoValorID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(x => x.DataRecebimento, x => x.DataRecebimento, new { @class = "control-label", @for = "DataRecebimento" })
+                        <div class="controls">
+                            @Html.TextBoxFor(x => x.DataRecebimento, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(x => x.DataRecebimento, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        <div class="controls">
+                            @Html.ActionLink("Cancelar", "Index", "DividaAtivaAdministrativa", false, new { @class = "btn btn-default" })
+                            <button type="submit" class="btn btn-primary">Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Scripts.Render("~/bundles/datepicker")
+    @Content.Calendario("DataRecebimento", Url)
+}

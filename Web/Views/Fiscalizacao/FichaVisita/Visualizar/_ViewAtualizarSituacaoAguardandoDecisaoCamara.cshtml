@@ -1,0 +1,29 @@
+﻿@model Application.ViewModel.Fiscalizacao.FichaVisita.AtualizarSituacaoFichaVisitaViewModel
+
+@Html.HiddenFor(model => model.ProcessoAdministrativoID)
+
+@if (!Model.ProcessoAdministrativoID.HasValue)
+{
+    <div class="col-md-6 form-group">
+        @Html.LabelFor(model => model.NumeroProcessoAdministrativo, model => model.NumeroProcessoAdministrativo, new { @for = "NumeroProcessoAdministrativo" })
+        <div class="controls">
+            @Html.TextBoxFor(model => model.NumeroProcessoAdministrativo, new { @class = "form-control" })
+            @Html.ValidationMessageFor(x => x.NumeroProcessoAdministrativo, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+}
+
+<div class="col-md-6 form-group">
+    @Html.LabelFor(model => model.IncluirPdfFichaVisita, model => model.IncluirPdfFichaVisita, new { @for = "IncluirPdfFichaVisita" })
+    <div class="controls">
+        @Html.CheckBoxFor(model => model.IncluirPdfFichaVisita, new { @class = "form-control" })
+        @Html.ValidationMessageFor(x => x.IncluirPdfFichaVisita, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>
+<div class="col-md-6 form-group">
+    @Html.LabelFor(model => model.IncluirAnexosFichaVisita, model => model.IncluirAnexosFichaVisita, new { @for = "IncluirAnexosFichaVisita" })
+    <div class="controls">
+        @Html.CheckBoxFor(model => model.IncluirAnexosFichaVisita, new { @class = "form-control" })
+        @Html.ValidationMessageFor(x => x.IncluirAnexosFichaVisita, string.Empty, new { @class = "text-danger" })
+    </div>
+</div>

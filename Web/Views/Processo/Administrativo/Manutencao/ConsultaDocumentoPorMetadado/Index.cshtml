@@ -1,0 +1,103 @@
+﻿@model  Application.ViewModel.Processo.Administrativo.Manutencao.Documento.ConsultaConsultaDocumentoPorMetadadoViewModel
+
+<div class="page-header">
+    <h3>Pesquisa de Documentos por Metadado</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaDocumentoPorMetadadoPaginacao", "ProcessoAdministrativo", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }, new { id = "formPesquisaDocumentoPorMetadado" }))
+    {
+        <div class="row-fluid" id="divDocumento">
+            @Html.Partial("~/Views/Processo/Administrativo/Manutencao/ConsultaDocumentoPorMetadado/_Index.cshtml", Model)
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+<div id="dvDocumentos"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $.validator.methods.number = function (value, element) {
+            return this.optional(element) ||
+                !isNaN(Globalize.parseFloat(value));
+        };
+        $.extend(jQuery.validator.methods, {
+            range: function (value, element, param) {
+                //Use the Globalization plugin to parse the value
+                var val = $.global.parseFloat(value);
+                return this.optional(element) || (val >= param[0] && val <= param[1]);
+            }
+        });
+
+        (function ($, window, document) {
+            $(function () {
+                configurarSelect2Documento();
+            });
+
+            $(document).on("change", "#DocumentoID", function () {
+                $("#divDocumento").load(contentRoot + "ProcessoAdministrativo/CarregarDocumento", { id: this.value }, function () {
+                    configurarCampos();
+                });
+            });
+        }(window.jQuery, window, document));
+
+        function configurarCampos() {
+            configurarSelect2Documento();
+            if (verificaValor($("#DocumentoID").select2("val")))
+                $("#ServicoID").select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true }).select2("val", "");
+
+            $(".cpf").mask("999.999.999-99");
+            $(".cnpj").mask("99.999.999/9999-99");
+
+            if ($(".calendario").length > 0)
+                configurarCalendarioComLimiteDataFinal($(".calendario"), new Date());
+
+            if ($(".decimal").length > 0)
+                $(".decimal").priceFormat({ allowNegative: false, prefix: "", suffix: "", limit: 14, centsLimit: 2, thousandsSeparator: "", centsSeparator: "," });
+
+            rebindForm($("#formPesquisaDocumentoPorMetadado"));
+        }
+        function configurarSelect2Documento() {
+            $("#DocumentoID").select2({
+                language: "pt-BR",
+                placeholder: "Pesquise por descrição do documento",
+                allowClear: true,
+                minimumInputLength: 3,
+                ajax: {
+                    url: contentRoot + "ProcessoAdministrativo/Select2QueryDocumentoMetadado",
+                    dataType: "json",
+                    delay: 500,
+                    data: function (params) {
+                        return { q: params.term, page: params.page };
+                    },
+                    processResults: function (data, page) {
+                        return { results: data };
+                    },
+                    cache: true
+                }
+            });
+        }
+    </script>
+}

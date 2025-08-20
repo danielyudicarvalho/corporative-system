@@ -1,0 +1,81 @@
+﻿@model List<Domain.Logic.Entities.Autenticacao.Metodo>
+@{
+    Layout = null;
+}
+
+<style>
+    .nav-menu-funcionario {
+        display: none;
+        border-bottom: 1px solid #f1f1f1;
+        padding: 40px 0;
+        left: 0;
+        right: 0;
+        z-index: 3;
+        box-shadow: 0 8px 6px -6px #ccc;
+        width: 100% !important;
+        margin: 0 auto;
+        position: relative;
+        list-style: none;
+    }
+
+    .main-navigation .list-navigation {
+        flex-wrap: wrap;
+        max-width: 100%;
+    }
+
+    .main-navigation, .main-navigation .list-navigation {
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+    }
+
+        .main-navigation a:hover, .main-navigation a:link, .main-navigation a:visited {
+            color: #c19e00 !important;
+        }
+
+    ul.submenu {
+        display: block;
+        padding-top: 10%;
+        padding-left: 0;
+    }
+
+    .main-navigation .submenu li {
+        font-weight: 400;
+        margin-right: 0;
+        font-size: .9em;
+        border: none;
+    }
+
+        .main-navigation .submenu li a {
+            font-weight: 500;
+            color: #337ab7 !important;
+            text-decoration: none !important;
+        }
+</style>
+
+<nav class="main-navigation navigation-cell nav-menu-funcionario">
+    <ul class="list-navigation">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var modulo in Model.Where(x => x.Visivel).Select(x => x.Modulo).Distinct().OrderBy(j => j.Descricao))
+            {
+                var idli = string.Format("menulista-{0}", modulo.ModuloID);
+                var metodos = Model.Where(x => x.ModuloID == modulo.ModuloID && x.Visivel);
+
+                <li id="@idli"  class="li-menu" style="list-style: none; font-weight: 900; margin-right: 2%; text-decoration: none !important ">
+                    <a href="javascript:void(0)">@modulo.Descricao</a>
+
+                    @if (metodos.Any())
+                    {
+                        <ul class="submenu" style="list-style: none;">
+                            @foreach (var metodo in metodos.OrderBy(_ => _.NomeApresentacao))
+                            {
+                                <li class="li-submenu" style="list-style: none; font-weight: 900; text-decoration: none !important">@Html.ActionLink(metodo.NomeApresentacao, metodo.Acao, metodo.Controle)</li>
+                            }
+                        </ul>
+                    }
+                </li>
+            }
+        }
+    </ul>
+</nav>

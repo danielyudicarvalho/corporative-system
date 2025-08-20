@@ -1,0 +1,74 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Fiscalizacao.Denuncia.VisualizarDenunciaFiscalizacaoViewModel
+
+<br />
+<table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+    <thead>
+        <tr>
+            <th>Data</th>
+
+            @if (Model.HistoricoTemFiscal)
+            {
+                <th>Fiscal</th>
+            }
+
+            <th>Situação</th>
+
+            @if (Model.HistoricoTemSituacaoArquivado)
+            {
+                <th></th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model.Denuncia.Historico.OrderByDescending(x => x.DataCadastro))
+        {
+            <tr>
+                <td width="15%" class="text-center">@h.DataCadastro</td>
+
+                @if (Model.HistoricoTemFiscal)
+                {
+                    if (h.FiscalPessoaID.HasValue)
+                    {
+                        <td>@string.Format("{0}", Model.UsuarioLogado.EhFuncionarioDoCrea ? h.Fiscal.Nome + " (" + h.Fiscal.NomeAbreviado + ")" : h.Fiscal.NomeAbreviado)</td>
+                    }
+                    else
+                    {
+                        <td></td>
+                    }
+                }
+
+                <td>@h.SituacaoValorID.Descricao()</td>
+
+                @if (Model.HistoricoTemSituacaoArquivado)
+                {
+                    <td>
+                        @if (h.SituacaoValorID == ESituacaoDenuncia.ARQUIVADO)
+                        {
+                            using (Html.BeginFiltro("Detalhes", "primary", false, true))
+                            {
+                                <div class="row">
+                                    <div class="col-md-12 form-group">
+                                        @Html.Label("Motivo:")
+                                        <div class="controls">
+                                            @string.Format("{0}", Model.Denuncia.MotivoFiscalizacaoIndeferimentoID.HasValue ? Model.Denuncia.MotivoFiscalizacaoIndeferimento.Descricao : string.Empty)
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12 form-group">
+                                        @Html.Label("Justificativa:")
+                                        <div class="controls">
+                                            @Html.TextAreaFor(x => x.Denuncia.JustificativaIndeferimento, new { @class = "form-control DescricaoApontamentoTextArea", rows = 4 })
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>

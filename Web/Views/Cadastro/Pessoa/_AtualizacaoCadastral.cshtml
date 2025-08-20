@@ -1,0 +1,64 @@
+﻿@model List<Application.ViewModel.Cadastro.Pessoa.VisualizarPessoaAtualizacaoCadastralViewModel>
+@{
+    Layout = null;
+}
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model != null && Model.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Calendário</th>
+                        <th>Data Iníco</th>
+                        <th>Data Final</th>
+                        <th>Data Cadastro</th>
+                        <th>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var atualizacao in Model)
+                    {
+                        <tr>
+                            <td>@atualizacao.Descricao</td>
+                            <td>@atualizacao.DataInicio.ToShortDateString()</td>
+                            <td>@atualizacao.DataFim.ToShortDateString()</td>
+                            <td>@atualizacao.DataCadastro.ToShortDateString()</td>
+                            <td>
+                                <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", atualizacao.PessoaAtualizacaoCadastralID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", atualizacao.PessoaAtualizacaoCadastralID)">
+                                    <i class="glyphicon glyphicon-th-list"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr class="collapse" id="@string.Format("trInformacao{0}", atualizacao.PessoaAtualizacaoCadastralID)">
+                            <td colspan="3">
+                                Endereços confirmados
+                                <ul>
+                                    @foreach (var endereco in atualizacao.Enderecos)
+                                    {
+                                        <li>@endereco</li>
+                                    }
+                                </ul>
+                            </td>
+                            <td colspan="2">
+                                Telfones confirmados
+                                <ul>
+                                    @foreach (var tel in atualizacao.Telefones)
+                                    {
+                                        <li>@tel</li>
+                                    }
+                                </ul>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p><strong>Não foi feita nenhuma atualização cadastral!</strong></p>
+        }
+    </div>
+</div>

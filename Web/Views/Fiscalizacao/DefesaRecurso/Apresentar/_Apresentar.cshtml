@@ -1,0 +1,149 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.DefesaRecurso.ApresentarDefesaRecursoViewModel
+@{
+    Layout = null;
+}
+
+<div class="row-fluid">
+    @Html.Partial("~/Views/Fiscalizacao/DefesaRecurso/_ResponsavelNotificado.cshtml", Model)
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Responsável Por Apresentar a Defesa</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj, new { @for = "CpfCnpj" })
+                        <div class="controls">
+                            @if (Model.BloquearCampoCpfNome)
+                            {
+                                @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control", @readonly = "readonly" })
+                            }
+                            else
+                            {
+                                @Html.TextBoxFor(model => model.CpfCnpj, new { @class = "form-control" })
+                            }
+                            @Html.ValidationMessageFor(model => model.CpfCnpj, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-8 form-group">
+                        @Html.LabelFor(model => model.Nome, model => model.Nome, new { @for = "Nome" })
+                        <div class="controls">
+                            @if (Model.BloquearCampoCpfNome)
+                            {
+                                @Html.TextBoxFor(model => model.Nome, new { @class = "form-control", maxlength = 200, @readonly = "readonly" })
+                            }
+                            else
+                            {
+                                @Html.TextBoxFor(model => model.Nome, new { @class = "form-control", maxlength = 200 })
+                            }
+                            @Html.ValidationMessageFor(model => model.Nome, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Email, model => model.Email, new { @for = "Email" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.Email, new { @class = "form-control", maxlength = 156 })
+                @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        @if (Model.EhDefesaExterna)
+        {
+            <div class="col-md-4 form-group">
+                <div class="col-md-10">
+                    <label class="label-form"></label>
+                    <div class="controls">
+                        <img id="imgCaptcha" class="img-responsive img-rounded" src="@Url.Action("ObterCaptcha", "Shared")" />
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    <label class="label-form"></label>
+                    <div class="controls">
+                        <button type="button" id="btnNovaCaptcha" class="btn btn-default"><span class="glyphicon glyphicon-refresh"></span></button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ValorCaptcha, model => model.ValorCaptcha, new { @for = "ValorCaptcha" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.ValorCaptcha, new { @class = "form-control inteiro" })
+                    @Html.ValidationMessageFor(model => model.ValorCaptcha, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        }
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Justificativa" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = 6 })
+                @Html.ValidationMessageFor(model => model.Justificativa, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.TipoRegistroValorID, model => model.TipoRegistroValorID, new { @for = "TipoRegistroValorID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.TipoRegistroValorID, model => model.TipoRegistroValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.TipoRegistroValorID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-8 form-group" id="divProfissionalPessoa" @Model.StyleDivProfissional>
+            @Html.LabelFor(model => model.ProfissionalPessoaID, model => model.ProfissionalPessoaID, new { @for = "ProfissionalPessoaID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.ProfissionalPessoaID, new SelectList(Model.Profissionais, "PessoaID", "Nome"), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.ProfissionalPessoaID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-8 form-group" id="divEmpresaPessoa" @Model.StyleDivEmpresa>
+            @Html.LabelFor(model => model.EmpresaPessoaID, model => model.EmpresaPessoaID, new { @for = "EmpresaPessoaID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.EmpresaPessoaID, new SelectList(Model.Empresas, "PessoaID", "Nome"), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.EmpresaPessoaID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group divNumeroRegistroUFRegistro" @Model.StyleDivNumeroRegistroUFRegistro>
+            @Html.LabelFor(model => model.NumeroRegistro, model => model.NumeroRegistro, new { @for = "NumeroRegistro" })
+            <div class="controls">
+                @Html.TextBoxFor(model => model.NumeroRegistro, new { @class = "form-control", maxlength = 20 })
+                @Html.ValidationMessageFor(model => model.NumeroRegistro, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group divNumeroRegistroUFRegistro" @Model.StyleDivNumeroRegistroUFRegistro>
+            @Html.LabelFor(model => model.UFRegistroID, model => model.UFRegistroID, new { @for = "UFRegistroID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.UFRegistroID, model => model.UFRegistroID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.UFRegistroID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row" id="divArtsRrts" @Model.StyleDivArtRrt>
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title" id="labelArtRrt">@Model.LabelDivArtRrt</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            <button id="btnCarregarModalAdicionarArtRrt" type="button" class="btn btn-info" title="Adicionar Art/Rrt">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone())</button>
+                        </div>
+                        <div class="form-group col-md-12 table-responsive" id="artsrrts">
+                            @if (Model.ArtsRrts.Any())
+                            {
+                                @Html.Partial("~/Views/Fiscalizacao/DefesaRecurso/Apresentar/_ArtsRrts.cshtml", Model.ArtsRrts)
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

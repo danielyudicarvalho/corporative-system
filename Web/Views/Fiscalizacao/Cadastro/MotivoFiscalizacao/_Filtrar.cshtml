@@ -1,0 +1,138 @@
+﻿@using Commons.Util
+@using Domain.Architecture
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using Domain.Logic.ConstantTypes.Fiscalizacao
+@using MVC.Helpers
+@model Application.ViewModel.Fiscalizacao.Cadastro.MotivoFiscalizacao.PesquisaMotivoFiscalizacaoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (Model.Motivos != null && Model.Motivos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Motivo</th>
+                <th>Tipo</th>
+                <th>Tipo restrição</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (var item in Model.Motivos)
+            {
+                <tr>
+                    <td>@item.Descricao</td>
+                    <td>
+                        @item.TipoMotivoFiscalizacaoValorID.Descricao()
+                        @if (item.TipoMotivoFiscalizacaoValorID == ETipoMotivoFiscalizacao.Local_Obra_Serviço_Fiscalização)
+                        {
+                            <br />
+                            <label>Apresenta no Mapa? @item.PermiteVisualizarMapa.SimNao() </label>
+                        }
+                    </td>
+                    <td>@(item.TipoRestricaoValorID.HasValue ? item.TipoRestricao.Descricao :"")</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>
+                        @if (item.SituacaoValorID != ESituacaoMotivoFiscalizacao.ATIVO)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone(),
+                                Model.PermissoesPagina, EOperacao.ATIVAR,
+                                new
+                                {
+                                    id = item.MotivoFiscalizacaoID,
+                                    Model.TipoMotivoFiscalizacaoValorID,
+                                    Model.Descricao,
+                                    Model.SituacaoValorID,
+                                    Model.PaginaAtual
+                                },
+                                new AjaxOptions
+                                {
+                                    HttpMethod = "GET",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    UpdateTargetId = "resultadoPesquisa",
+                                    Confirm = "Deseja ativar o Motivo " + item.Descricao + "?"
+                                },
+                                new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Ativar" })
+                        }
+
+                        @if (item.SituacaoValorID != ESituacaoMotivoFiscalizacao.CANCELADO)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(),
+                                Model.PermissoesPagina, EOperacao.CANCELAR,
+                                new
+                                {
+                                    id = item.MotivoFiscalizacaoID,
+                                    Model.TipoMotivoFiscalizacaoValorID,
+                                    Model.Descricao,
+                                    Model.SituacaoValorID,
+                                    Model.PaginaAtual
+                                },
+                                new AjaxOptions
+                                {
+                                    HttpMethod = "GET",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    UpdateTargetId = "resultadoPesquisa",
+                                    Confirm = "Deseja cancelar o motivo " + item.Descricao + "?"
+                                },
+                                new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Cancelar" })
+                        }
+
+                        @if (item.SituacaoValorID == ESituacaoMotivoFiscalizacao.PENDENTE)
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.MotivoFiscalizacaoID })
+                        }
+
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", item.MotivoFiscalizacaoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}",item.MotivoFiscalizacaoID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInformacao{0}", item.MotivoFiscalizacaoID)">
+                    <td colspan="12">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                            <tr>
+                                <th>Data Cadastro</th>
+                                <th>Usuário Cadastro</th>
+                                <th>Data Atualização</th>
+                                <th>Usuário Atualização</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td>@item.DataCadastro.ToShortDateString()</td>
+                                <td>@item.UsuarioCadastro.PessoaFisica.Nome</td>
+                                <td>@(item.DataAtualizacao.HasValue ? item.DataAtualizacao.Value.ToShortDateString() : string.Empty)</td>
+                                <td>@(item.UsuarioAtualizacaoID.HasValue ? item.UsuarioAtualizacao.PessoaFisica.Nome : string.Empty)</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("Filtrar", "MotivoFiscalizacao", new { Model.Descricao, Model.TipoMotivoFiscalizacaoValorID, Model.SituacaoValorID, paginaAtual = _ }), "", "GET")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

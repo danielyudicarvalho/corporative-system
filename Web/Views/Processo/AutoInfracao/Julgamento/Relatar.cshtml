@@ -1,0 +1,138 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao.Julgamento;
+@using Application.ViewModel.Processo.AutoInfracao.Visualizar
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model RelatarJulgamentoProcessoAIViewModel
+
+<div class="page-header">
+    <h3>Relatar - Processo de Auto de Infração Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Relatar", "ProcessoAutoInfracao", FormMethod.Post, new { id = "formRelatarJulgamento" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+    @Html.HiddenFor(model => model.NumeroProtocoloFormatado)
+    @Html.HiddenFor(model => model.SituacaoPenalidadeInstrucaoTecnicaValorID)
+    @Html.HiddenFor(model => model.MotivoPenalidadeInstrucaoTecnica)
+    @Html.HiddenFor(model => model.MotivoPenalidadeInstrucaoTecnicaID)
+    @Html.HiddenFor(model => model.FundamentacaoInstrucaoTecnica)
+    @Html.HiddenFor(model => model.SugestaoVotoInstrucaoTecnica)
+    @Html.HiddenFor(model => model.JustificativaPenalidadeInstrucaoTecnica)
+    @Html.HiddenFor(model => model.EnviandoParaJulgamento)
+
+    <div class="row-fluid">
+        @if (Model.SituacaoPenalidadeInstrucaoTecnicaValorID.HasValue)
+        {
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Instrução Técnica</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-md-6 form-group">
+                                    @Html.LabelFor(x => x.SituacaoPenalidadeInstrucaoTecnicaValorID)
+                                    <div class="controls">
+                                        @Model.SituacaoPenalidadeInstrucaoTecnicaValorID.Descricao()
+                                        
+                                        @if (Model.MotivoPenalidadeInstrucaoTecnicaID.HasValue)
+                                        {
+                                            @Html.Raw(string.Format(" - <strong>Motivo: </strong>{0}", Model.MotivoPenalidadeInstrucaoTecnica))
+                                        }
+                                    </div>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(Model.FundamentacaoInstrucaoTecnica) || !string.IsNullOrWhiteSpace(Model.SugestaoVotoInstrucaoTecnica))
+                                {
+                                    <div class="col-md-6 form-group">
+                                        @Html.LabelFor(x => x.FundamentacaoInstrucaoTecnica)
+                                        <div class="controls">
+                                            @Html.Raw(Model.FundamentacaoInstrucaoTecnica)
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        @Html.LabelFor(x => x.SugestaoVotoInstrucaoTecnica)
+                                        <div class="controls">
+                                            @Html.Raw(Model.SugestaoVotoInstrucaoTecnica)
+                                        </div>
+                                    </div>
+                                }
+                                else if (!string.IsNullOrWhiteSpace(Model.JustificativaPenalidadeInstrucaoTecnica))
+                                {
+                                    <div class="col-md-6 form-group">
+                                        @Html.LabelFor(x => x.JustificativaPenalidadeInstrucaoTecnica)
+                                        <div class="controls">
+                                            @Html.Raw(Model.JustificativaPenalidadeInstrucaoTecnica)
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(x => x.SituacaoPenalidadeValorID, x => x.SituacaoPenalidadeValorID, new { @for = "SituacaoPenalidadeValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.SituacaoPenalidadeValorID, model => Model.SituacaoPenalidadeValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.SituacaoPenalidadeValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group" @Model.StyleDivProcessoMotivo id="divProcessoMotivo">
+                @Html.LabelFor(x => x.ProcessoMotivoID, x => x.ProcessoMotivoID, new { @for = "ProcessoMotivoID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.ProcessoMotivoID, new SelectList(Model.Motivos, "ProcessoMotivoID", "Descricao"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.ProcessoMotivoID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div id="divVoto" @Model.StyleDivVoto>
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(model => model.Fundamentacao, model => model.Fundamentacao, new { @for = "Fundamentacao" })
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.Fundamentacao, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Fundamentacao, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(model => model.Voto, model => model.Voto, new { @for = "Voto" })
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.Voto, new { @class = "form-control", rows = 14 })
+                        @Html.ValidationMessageFor(model => model.Voto, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 form-group" @Model.StyleDivJustificativa id="divJustificativa">
+                @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Justificativa" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <button type="submit" class="btn btn-primary">Salvar Como Rascunho</button>
+                    <button type="button" id="btnSalvarRelatoEnviarParaJulgamento" class="btn btn-primary">Salvar e Finalizar</button>
+                    @Html.ActionLink("Cancelar", "Visualizar", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID, abaAtiva = EAbaVisualizarProcessoAutoInfracao.Julgamento }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/ckeditor.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/adapters/jquery.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/configuracao.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Processo/AutoInfracao/Relatar.js"))
+}

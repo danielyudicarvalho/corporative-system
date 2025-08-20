@@ -1,0 +1,65 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Application.ViewModel.GestaoPessoal.Colaborador.InserirColaboradorAreaLotacaoViewModel
+
+<div class="modal fade" id="modalInserirLotacao" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Inserir Lotação</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row-fluid">
+                    @using (Ajax.BeginForm(!Model.EhEdicao ? "InserirLotacaoInserir" : "InserirLotacaoEditar", "Colaborador", null, new AjaxOptions
+                    {
+                        InsertionMode = InsertionMode.Replace,
+                        HttpMethod = "POST",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        OnFailure = "error",
+                        OnSuccess = "inserirFechandoModal('modalInserirLotacao')",
+                        UpdateTargetId = "divLotacoes"
+                    }, new { id = "formModalInserirLotacao" }))
+                    {
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.AreaID, model => model.AreaID, new { @for = "AreaID" })
+                                <div class="controls">
+                                    @Html.DropDownListFor(model => model.AreaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.AreaID, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.CargoLotacaoID, model => model.CargoLotacaoID, new { @for = "CargoLotacaoID" })
+                                <div class="controls">
+                                    @Html.DropDownListFor(model => model.CargoLotacaoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control"})
+                                    @Html.ValidationMessageFor(model => model.CargoLotacaoID, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.DataInicioLotacao, model => model.DataInicioLotacao, new { @for = "DataInicioLotacao" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataInicioLotacao, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataInicioLotacao, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.DataPrevisaoTermino, model => model.DataPrevisaoTermino, new { @for = "DataPrevisaoTermino" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataPrevisaoTermino, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataPrevisaoTermino, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="$('#formModalInserirLotacao').submit();">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>

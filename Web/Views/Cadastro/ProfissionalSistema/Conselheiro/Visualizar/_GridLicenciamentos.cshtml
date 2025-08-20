@@ -1,0 +1,172 @@
+﻿@using Application.ViewModel.Cadastro.ProfissionalSistema.Conselheiro.Visualizar;
+@using Commons.Util;
+@using MVC.Helpers;
+@model List<VisualizarProfissionalSistemaConselheiroLicenciamentoViewModel>
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model != null && Model.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Data de Início</th>
+                        <th>Data de Término</th>
+                        <th>Data de Retorno</th>
+                        <th>Data Cadastro</th>
+                        <th>Usuário Cadastro</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var licenciamento in Model.OrderByDescending(s => s.DataCadastro))
+                    {
+                        if (licenciamento.ProfissionalSistemaConselheiroLicenciamentoPaiID.HasValue || !Model.Any(l => l.ProfissionalSistemaConselheiroLicenciamentoPaiID == licenciamento.ProfissionalSistemaConselheiroLicenciamentoID))
+                        {
+                            <tr>
+                                <td>@string.Format("{0}", licenciamento.ProfissionalSistemaConselheiroLicenciamentoPaiID.HasValue ? "Prorrogação" : "Licenciamento")</td>
+                                <td class="text-center">@licenciamento.DataInicio.DateToStr()</td>
+                                <td class="text-center">@licenciamento.DataFinal.DateToStr()</td>
+                                <td class="text-center">@licenciamento.DataRetorno.DateToStr()</td>
+                                <td>@licenciamento.DataCadastro</td>
+                                <td>@licenciamento.UsuarioCadastro</td>
+                                <td>
+                                    @using (Html.BeginFiltro("Detalhar", "primary", false, false))
+                                    {
+                                        <div class="row">
+                                            @if (licenciamento.LicenciamentoPai != null)
+                                            {
+                                                <div class="form-group col-md-12">
+                                                    @using (Html.BeginFiltro(string.Format("{0}", licenciamento.LicenciamentoPai.ProfissionalSistemaConselheiroLicenciamentoPaiID.HasValue ? "Prorrogação" : "Licenciamento"), "primary", false, false))
+                                                    {
+                                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Data de Início</th>
+                                                                    <th>Data de Término</th>
+                                                                    <th>Data de Retorno</th>
+                                                                    <th>Data Cadastro</th>
+                                                                    <th>Usuário Cadastro</th>
+                                                                    <th></th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td class="text-center">@licenciamento.LicenciamentoPai.DataInicio.DateToStr()</td>
+                                                                    <td class="text-center">@licenciamento.LicenciamentoPai.DataFinal.DateToStr()</td>
+                                                                    <td class="text-center">@licenciamento.LicenciamentoPai.DataRetorno.DateToStr()</td>
+                                                                    <td>@licenciamento.LicenciamentoPai.DataCadastro</td>
+                                                                    <td>@licenciamento.LicenciamentoPai.UsuarioCadastro</td>
+                                                                    <td>
+                                                                        @using (Html.BeginFiltro("Detalhar", "primary", false, false))
+                                                                        {
+                                                                            <div class="row">
+                                                                                <div class="form-group col-md-12">
+                                                                                    @Html.Label("Motivo:")
+                                                                                    <div class="controls">
+                                                                                        @licenciamento.LicenciamentoPai.Motivo
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="form-group col-md-12">
+                                                                                    @Html.Label("Justificativa:")
+                                                                                    <div class="controls">
+                                                                                        @Html.Raw(licenciamento.LicenciamentoPai.Justificativa)
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+
+                                                                            if (licenciamento.LicenciamentoPai.DataAtualizacao.HasValue)
+                                                                            {
+                                                                                <div class="row">
+                                                                                    <div class="form-group col-md-6">
+                                                                                        <div class="panel panel-primary">
+                                                                                            <div class="panel-heading">
+                                                                                                <h3 class="panel-title">Atualização</h3>
+                                                                                            </div>
+                                                                                            <div class="panel-body">
+                                                                                                <div class="row">
+                                                                                                    <div class="form-group col-md-6">
+                                                                                                        @Html.Label("Usuário:")
+                                                                                                        <div class="controls">
+                                                                                                            @licenciamento.LicenciamentoPai.UsuarioAtualizacao
+                                                                                                        </div>
+                                                                                                    </div>
+                                                                                                    <div class="form-group col-md-6">
+                                                                                                        @Html.Label("Data:")
+                                                                                                        <div class="controls">
+                                                                                                            @licenciamento.LicenciamentoPai.DataAtualizacao
+                                                                                                        </div>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            }
+                                                                        }
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    }
+                                                </div>
+                                            }
+
+                                            <div class="form-group col-md-12">
+                                                @Html.Label("Motivo:")
+                                                <div class="controls">
+                                                    @licenciamento.Motivo
+                                                </div>
+                                            </div>
+                                            <div class="form-group col-md-12">
+                                                @Html.Label("Justificativa:")
+                                                <div class="controls">
+                                                    @Html.Raw(licenciamento.Justificativa)
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        if (licenciamento.DataAtualizacao.HasValue)
+                                        {
+                                            <div class="row">
+                                                <div class="form-group col-md-6">
+                                                    <div class="panel panel-primary">
+                                                        <div class="panel-heading">
+                                                            <h3 class="panel-title">Atualização</h3>
+                                                        </div>
+                                                        <div class="panel-body">
+                                                            <div class="row">
+                                                                <div class="form-group col-md-6">
+                                                                    @Html.Label("Usuário:")
+                                                                    <div class="controls">
+                                                                        @licenciamento.UsuarioAtualizacao
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group col-md-6">
+                                                                    @Html.Label("Data:")
+                                                                    <div class="controls">
+                                                                        @licenciamento.DataAtualizacao
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <strong>Nenhum licenciamento informado!</strong>
+        }
+    </div>
+</div>

@@ -1,0 +1,229 @@
+﻿@*@using Commons.Util;
+    @using Domain.Logic.Entities.Cadastro;
+    @using Domain.Logic.ConstantTypes;
+    @using Domain.Logic.ConstantTypes.Administracao
+    @using Domain.Logic.Entities.Cadastro.PJ.Empresa
+    @using MVC.Helpers;
+    @model Application.ViewModel.Atendimento.Solicitacao.PJ.AnexoSolicitacaoViewModel
+    @{
+        Layout = null;
+        string updateTargetId = Model.Servico == null ? "divResponsaveisTecnicos" : "divResponsaveisTecnicosExclusao";
+        string onSuccess = Model.Servico == null ? "$('#responsaveltecnico-dialog-modal').modal('hide');" : "$('#responsaveltecnicoexclusao-dialog-modal').modal('hide');";
+    }
+
+    @Html.Action("ApresentarMensagem", "Home")
+
+    @using (Ajax.BeginForm("AnexoProfissionalRegularizacao", "SolicitacaoServicoPJ", null, new AjaxOptions
+    {
+        InsertionMode = InsertionMode.Replace,
+        HttpMethod = "POST",
+        OnComplete = "finalizarRequisicaoAjax",
+        OnSuccess = onSuccess,
+        UpdateTargetId = updateTargetId
+    }, new { id = "formIncluirAnexoResponsavelTecnico" }))
+    {
+        @Html.HiddenFor(model => model.SolicitacaoID)
+        @Html.HiddenFor(model => model.ActionRetorno)
+        @Html.Hidden("SolicitacaoPessoaJuridicaItemID", Model.SolicitacaoPessoaJuridicaItemID)
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="alert alert-warning" role="alert">
+                        <h4>Anexos</h4>
+                        <h5>Para anexar uma imagem:</h5>
+                        <ol>
+                            <li>Clique no botão procurar;</li>
+                            <li>Selecione a imagem no computador;</li>
+                            <li>Clique no botão enviar.</li>
+                        </ol>
+                        <h5>Formatos permitidos (PNG, JPG ou JPEG)</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        if (Model.Servico == null)
+        {
+            string classPagina = string.Format("col-md-12 form-group divAnexosPagina{0}", ETipoAnexoServico.Prova_de_Vínculo_Empregatício);
+            Model.UpdateTargetId = "divanexospagina";
+
+            <div class="row-fluid">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="panel panel-info">
+                            <div class="panel-heading">
+                                <strong>@ETipoAnexoServico.Prova_de_Vínculo_Empregatício.Descricao()</strong>
+                            </div>
+                            <div class="panel-body">
+                                <div class="col-md-12 form-group">
+                                    @Ajax.RawAjaxActionLink("Adicionar Página " + EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone(), "MontarAnexoPaginaProfissionalRegularizacao", "SolicitacaoServicoPJ", new { solicitacaoPessoaJuridicaItemID = Model.SolicitacaoPessoaJuridicaItemID, tipoAnexoID = ETipoAnexoServico.Prova_de_Vínculo_Empregatício, updateTargetId = Model.UpdateTargetId }, new AjaxOptions
+                                    {
+                                        HttpMethod = "GET",
+                                        InsertionMode = InsertionMode.Replace,
+                                        OnBegin = "iniciarRequisicaoAjax",
+                                        OnComplete = "finalizarRequisicaoAjax",
+                                        UpdateTargetId = Model.UpdateTargetId,
+                                    }, new { @class = "btn btn-primary", title = "Adicionar Página" })
+                                </div>
+                                <div id="divanexospagina" class="@classPagina" style="overflow: scroll; max-height: 500px; padding-left: 0;">
+                                    @Html.Partial("~/Views/Atendimento/Solicitacao/PJ/Regularizacao/_AnexoPagina.cshtml", Model)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            if (new[] { ETipoEmpresaSistema.VISTO_OBRA__SERVIÇO, ETipoEmpresaSistema.VISTO_LICITAÇÃO }.Contains((Model.SolicitacaoPessoaJuridicaItem.SolicitacaoPessoaJuridica.Solicitacao.Pessoa as EmpresaSistema).TipoEmpresaSistemaValorID))
+            {
+                int? idImg = Model.Solicitacao.Itens.Where(x => x.TipoAnexoValorID == ETipoAnexoServico.Declaração_de_Residência_Profissional_em_Mato_Grosso_do_Sul && x.SituacaoValorID == ESituacao.ATIVO && x.SolicitacaoPessoaJuridicaItemID == Model.SolicitacaoPessoaJuridicaItemID).Select(si => si.SolicitacaoItemID).FirstOrDefault();
+                idImg = idImg == 0 ? null : idImg;
+
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            <div class="panel panel-info">
+                                <div class="panel-heading">
+                                    <strong>Declaração de residência profissional em Mato Grosso do Sul:*</strong>
+                                </div>
+                                <div class="panel-body">
+                                    <input data-idThumbs="@idImg" name="@ETipoAnexoServico.Declaração_de_Residência_Profissional_em_Mato_Grosso_do_Sul" id="@ETipoAnexoServico.Declaração_de_Residência_Profissional_em_Mato_Grosso_do_Sul" type="file" class="file-loading fileinputuploadautomatico" accept="image/*, application/pdf"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <script type="text/javascript">
+                    var fileinput = $("input[data-idThumbs='@idImg']");
+                    var idImg = $(fileinput).attr("data-idThumbs");
+                    var urlDelete = '@Url.Action("RemoverAnexoProfissional", "SolicitacaoServicoPJ", new { id = Model.SolicitacaoPessoaJuridicaItemID, tipoAnexo = "_id_" })';
+                    urlDelete = urlDelete.replace('_id_', $(fileinput).attr('id'));
+
+                    $(fileinput).fileinput({
+                        language: "pt-BR",
+                        uploadUrl: '@Url.Action("UploadAnexoProfissional", "SolicitacaoServicoPJ")',
+                        maxFileSize: 1024,
+                        showCaption: false,
+                        showClose: false,
+                        uploadAsync: true,
+                        maxFileCount: 1,
+                        allowedFileExtensions: ["jpg", "jpeg", "png"],
+                        initialPreview: verificaValor(idImg) && idImg != 0 ? '<img class="img-responsive" src="/SolicitacaoServicoPJ/Imagem/' + idImg + '" alt="' + this.id + '" width="240" height="240">' : "",
+                        initialPreviewConfig: [{ caption: " ", width: "160px", url: urlDelete }],
+                        uploadExtraData: function () {
+                            var tipo = this.$element.attr("id");
+                            return { id: '@Model.SolicitacaoPessoaJuridicaItemID', tipoAnexo: tipo }
+                        }
+                    }).on("filesuccessremove", function () {
+                        var tipoAnexo = $(this).attr('id');
+                        remover(tipoAnexo, '@Model.SolicitacaoPessoaJuridicaItemID');
+                    });
+                </script>
+            }
+        }
+        else
+        {
+            foreach (var responsavel in Model.Solicitacao.SolicitacaoPessoaJuridica.ResponsaveisTecnicos.Where(x => x.ProfisionalParaExclusao))
+            {
+                Model.SolicitacaoPessoaJuridicaItemID = responsavel.SolicitacaoPessoaJuridicaItemID;
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">@responsavel.ResponsavelTecnico.Nome</h3>
+                    </div>
+                    <div class="panel-body">
+                        @foreach (var item in Model.Solicitacao.Servico.ServicoAnexosPaginas)
+                        {
+                            string classPagina = string.Format("col-md-12 form-group divAnexosPagina{0}", (int)item.TipoAnexoValorID);
+                            string classPaginaAnexos = string.Format("divanexospagina{0}{1}", (int)item.TipoAnexoValorID, responsavel.SolicitacaoPessoaJuridicaItemID);
+                            Model.UpdateTargetId = classPaginaAnexos;
+                            Model.TipoAnexoValorID = item.TipoAnexoValorID;
+
+                            <div class="col-md-12">
+                                <div class="panel panel-info">
+                                    <div class="panel-heading"><strong>@string.Format("{0}{1}", item.TipoAnexoValorID.Descricao(), item.Opcional ? " (opcional)" : string.Empty)</strong></div>
+                                    <div class="panel-body">
+                                        <div class="col-md-12 form-group">
+                                            @Ajax.RawAjaxActionLink("Adicionar Página " + EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone(), "MontarAnexoPaginaProfissionalRegularizacao", "SolicitacaoServicoPJ", new { solicitacaoPessoaJuridicaItemID = responsavel.SolicitacaoPessoaJuridicaItemID, tipoAnexoID = item.TipoAnexoValorID, updateTargetId = Model.UpdateTargetId }, new AjaxOptions
+                                       {
+                                           HttpMethod = "GET",
+                                           InsertionMode = InsertionMode.Replace,
+                                           OnBegin = "iniciarRequisicaoAjax",
+                                           OnComplete = "finalizarRequisicaoAjax",
+                                           UpdateTargetId = classPaginaAnexos
+                                       }, new { @class = "btn btn-primary", title = "Adicionar Página" })
+                                        </div>
+                                        <div id="@classPaginaAnexos" class="@classPagina" style="overflow: scroll; max-height: 500px; padding-left: 0;">
+                                            @Html.Partial("~/Views/Atendimento/Solicitacao/PJ/Regularizacao/_AnexoPagina.cshtml", Model)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        @foreach (var item in Model.Servico.AnexosAtivos.Except(Model.Solicitacao.Servico.ServicoAnexosPaginas))
+                        {
+                            string idImg = string.Join(",", Model.Solicitacao.Itens.Where(x => x.SolicitacaoPessoaJuridicaItemID == responsavel.SolicitacaoPessoaJuridicaItemID && x.TipoAnexoValorID == item.TipoAnexoValorID && x.SituacaoValorID == ESituacao.ATIVO).Select(u => u.SolicitacaoItemID.ToString()));
+                            string multiple = item.EhMultiplo ? "multiple" : string.Empty;
+                            string class_multipo = item.EhMultiplo ? "multiplo" : string.Empty;
+
+                            <div class="col-md-12 form-group">
+                                <div class="panel panel-info">
+                                    <div class="panel-heading">
+                                        <strong>@string.Format("{0}{1}", item.TipoAnexoValorID.Descricao(), item.Opcional ? " (opcional)" : string.Empty)</strong>
+                                        @if (item.EhMultiplo)
+                                        {
+                                            <strong>@Html.Raw("(Multiplos arquivos)")</strong>
+                                        }
+                                    </div>
+                                    <div class="panel-body">
+                                        <label class="control-label">Selecione a imagem</label>
+                                        <input id="@item.TipoAnexoValorID" type="file" class="file-loading fileinputuploadautomatico @class_multipo" @multiple data-idThumbs="@idImg" accept="image/jpg, image/jpeg, image/png">
+                                    </div>
+                                </div>
+                            </div>
+                            <script type="text/javascript">
+                                var fileinput = $("input[data-idThumbs='@idImg']");
+                                var idImg = $(fileinput).attr("data-idThumbs");
+                                var urlDelete = '@Url.Action("RemoverAnexoProfissional", "SolicitacaoServicoPJ", new {id = responsavel.SolicitacaoPessoaJuridicaItemID, tipoAnexo = "_id_"})';
+                                urlDelete = urlDelete.replace('_id_', $(fileinput).attr('id'));
+
+                                var arr = idImg.split(',');
+                                var previw = [];
+                                var previewConfig = [];
+
+                                $.each(arr, function (index, value) {
+                                    previw.push('<img class="img-responsive" src="/SolicitacaoServicoPJ/Imagem/' + value + '" alt="' + this.id + '" width="240" height="240">');
+                                    urlDelete = urlDelete.replace('_rg_', value);
+                                    previewConfig.push(new Object({ caption: " ", width: "160px", url: urlDelete, key: value }));
+                                });
+
+                                $(fileinput).fileinput({
+                                    language: "pt-BR",
+                                    uploadUrl: '@Url.Action("UploadAnexoProfissional", "SolicitacaoServicoPJ")',
+                                    maxFileSize: 1024,
+                                    showCaption: false,
+                                    showClose: false,
+                                    uploadAsync: true,
+                                    maxFileCount: $(fileinput).hasClass("multiplo") ? 100 : 1,
+                                    allowedFileExtensions: ["jpg", "jpeg", "png"],
+                                    initialPreview: verificaValor(idImg) ? previw : "",
+                                    initialPreviewConfig: verificaValor(idImg) ? previewConfig : [{ caption: " ", width: "160px", url: urlDelete, key: '' }],
+                                    uploadExtraData: function () {
+                                        var tipo = this.$element.attr("id");
+                                        return { id: '@responsavel.SolicitacaoPessoaJuridicaItemID', tipoAnexo: tipo }
+                                    }
+                                }).on("filesuccessremove", function () {
+                                    var tipoAnexo = $(this).attr('id');
+                                    remover(tipoAnexo, '@responsavel.SolicitacaoPessoaJuridicaItemID');
+                                });
+                            </script>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    }
+    <script>
+        function remover(tipoAnexo, id) {
+            $.get('@Url.Action("RemoverAnexoProfissional", "SolicitacaoServicoPJ")', { id: id, tipoAnexo: tipoAnexo }, function (data) {
+                if (data.status === "OK") return;
+            });
+        };
+    </script>*@

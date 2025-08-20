@@ -1,0 +1,78 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@model Application.ViewModel.Receituario.BlocoReceitaAgronomica.ConsultaBlocoReceitaAgronomicaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <div class="form-group">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                    {
+                        <th>Profissional</th>
+                        <th>N° Registro/Visto</th>
+                    }
+
+                    <th>ART</th>
+                    <th>Período de Emissão</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var bloco in Model.Blocos)
+                {
+                    <tr>
+                        @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                        {
+                            <td>@string.Format("{0} - {1}", bloco.CpfProfissional.FormatarCPF(), bloco.NomeProfissional)</td>
+                            <td class="text-center">@bloco.NumeroRegistroVisto</td>
+                        }
+
+                        <td class="text-center">
+                            @bloco.NumeroArt
+                            <text>&nbsp;</text>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = bloco.ArtID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-default btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                        </td>
+                        <td class="text-center">@bloco.PeriodoEmissao.ToShortDateString()</td>
+                        <td>@bloco.SituacaoValorID.Descricao()</td>
+                        <td class="text-center">
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = bloco.BlocoReceitaAgronomicaID })
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "BlocoReceitaAgronomica", new { id = bloco.BlocoReceitaAgronomicaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Bloco de Receita" })
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoBlocoReceita{0}", bloco.BlocoReceitaAgronomicaID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacaoBlocoReceita{0}", bloco.BlocoReceitaAgronomicaID)">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                            </button>
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="@string.Format("trInformacaoBlocoReceita{0}", bloco.BlocoReceitaAgronomicaID)">
+                        <td colspan="@string.Format("{0}", Model.UsuarioLogado.EhFuncionarioDoCrea ? 6 : 4)">
+                            @using (Html.BeginFiltro("Números de Receita", "info", false, true))
+                            {
+                                foreach (var numero in bloco.Numeros)
+                                {
+                                    var ordem = bloco.Numeros.FindIndex(x => x == numero) + 1;
+                                    <div class="col-md-2 form-group"><strong>@ordem°</strong> @numero</div>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @Html.HiddenFor(x => x.PaginaAtual)
+        @Html.Raw(Model.MensagemQuantidadeRegistro)
+        <nav>
+            <ul class="pagination">
+                @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaBlocoReceitaAgronomicaPaginacao", "BlocoReceitaAgronomica", new { Model.CpfProfissional, Model.NomeProfissional, Model.NumeroRegistroVisto, Model.NumeroArt, Model.NumeroReceita, Model.PeriodoEmissaoInicial, Model.PeriodoEmissaoFinal, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "Post")
+            </ul>
+        </nav>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

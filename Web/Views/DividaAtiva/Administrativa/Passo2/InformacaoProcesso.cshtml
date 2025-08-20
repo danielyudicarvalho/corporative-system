@@ -1,0 +1,68 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Administrativa.Passo2.DividaAtivaFisicaPasso2ViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID, passo = EPassoDividaAtiva.Passo_2________Informações_sobre_o_Processo })
+        <div class="col-lg-9">
+            @Html.Action("ApresentarMensagem", "Home")
+
+            @using (Html.BeginForm("Passo2", "DividaAtivaAdministrativa", FormMethod.Post, new { id = "formInformacaoProcesso" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.DividaAtivaID)
+
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/_CabecalhoPassos.cshtml", Model)
+                if (Model.TipoProcessoValorID == ETipoProcessoDividaAtiva.Auto_de_infração)
+                {
+                    @Html.Partial("~/Views/DividaAtiva/Administrativa/Passo2/_AutoInfracao.cshtml", Model)
+                }
+            }
+
+            @if (Model.TipoProcessoValorID == ETipoProcessoDividaAtiva.Anuidade)
+            {
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/Passo2/_Anuidade.cshtml", Model)
+                <div id="divAnuidadesAdicionadas">
+                    @Html.Partial("~/Views/DividaAtiva/Administrativa/Passo2/_Anuidades.cshtml", Model)
+                </div>
+            }
+
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="controls">
+                        @Html.ActionLink("Cancelar", "Index", "DividaAtivaAdministrativa", false, new { @class = "btn btn-default" })
+                        <a href="@Url.Action("Passo1", "DividaAtivaAdministrativa", new {id = Model.DividaAtivaID})" class="btn btn-default">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_LEFT.MontarIcone()) Anterior</a>
+                        <button id="btnSalvarAvancar" type="button" class="btn btn-primary">Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+
+    @if (Model.TipoProcessoValorID == ETipoProcessoDividaAtiva.Auto_de_infração)
+    {
+        @Content.Calendario("DataAutuacao", Url)
+        @Content.Calendario("DataRecebimentoAR", Url)
+        @Content.Calendario("DataPublicacaoDiarioOficial", Url)
+        @Content.Calendario("DataTermoInicial", Url)
+        @Content.Calendario("DataInicioJuros", Url)
+        @Html.IncludeVersionedJs(Url.Content("~/Scripts/DividaAtiva/Administrativa/Passo2/AutoInfracao.js"))
+    }
+    else if (Model.TipoProcessoValorID == ETipoProcessoDividaAtiva.Anuidade)
+    {
+        @Html.IncludeVersionedJs(Url.Content("~/Scripts/DividaAtiva/Administrativa/Passo2/Anuidade.js"))
+    }
+}

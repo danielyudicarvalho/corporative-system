@@ -1,0 +1,63 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Reuniao.Agenda.Manutencao.ConsultaAgendaReuniaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Agendas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Finalidade</th>
+                <th>Dt Início</th>
+                <th>Dt Previsão Término</th>
+                <th>Número</th>
+                <th>Exercício</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var agendaReuniao in Model.Agendas)
+            {
+                <tr>
+                    <td>@agendaReuniao.FinalidadeValorID.Descricao() @agendaReuniao.Area</td>
+                    <td class="text-center">@agendaReuniao.DataHoraInicio.DateTimeToStr()</td>
+                    <td class="text-center">@agendaReuniao.DataHoraPrevisaoFim.DateTimeToStr()</td>
+                    <td class="text-center">@agendaReuniao.Numero</td>
+                    <td class="text-center">@agendaReuniao.Exercicio</td>
+                    <td>@agendaReuniao.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @if (agendaReuniao.SituacaoValorID != ESituacaoAgendaReuniao.CANCELADA)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, EOperacao.CANCELAR, new { id = agendaReuniao.AgendaReuniaoID, Model.FinalidadeValorID, Model.Numero, Model.DataFim, Model.DataInicio, Model.Exercicio, Model.SituacaoValorID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "Post", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar a reunião " + agendaReuniao.FinalidadeValorID.Descricao() + "?" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Cancelar" })
+                        }
+
+                        @if (agendaReuniao.SituacaoValorID == ESituacaoAgendaReuniao.ATIVO)
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = agendaReuniao.AgendaReuniaoID })
+                        }
+
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = agendaReuniao.AgendaReuniaoID })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaPaginacao", "AgendaReuniao", new { Model.FinalidadeValorID, Model.DataInicio, Model.DataFim, Model.Numero, Model.Exercicio, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existe reunião para esta consulta!</strong>
+    <br />
+}

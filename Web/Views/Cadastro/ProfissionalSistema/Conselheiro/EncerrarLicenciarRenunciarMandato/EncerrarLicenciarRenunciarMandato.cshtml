@@ -1,0 +1,86 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Conselheiro.EncerrarLicenciarRenunciarMandatoConselheiroViewModel
+
+<div class="page-header">
+    <h3>Encerrar/Licenciar/Renunciar Mandato</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("EncerrarLicenciarRenunciarMandato", "Conselheiro", FormMethod.Post, new { id = "formEncerrarLicenciarRenunciarMandatoConselheiro" }))
+{
+    @Html.HiddenFor(model => model.ProfissionalSistemaConselheiroID)
+    @Html.HiddenFor(model => model.ProfissionalSistemaConselheiroEfetivoID)
+    @Html.HiddenFor(model => model.CpfConselheiro)
+    @Html.HiddenFor(model => model.NomeConselheiro)
+    @Html.HiddenFor(model => model.DataInicioMandatoCalendario)
+    @Html.HiddenFor(model => model.DataFinalMandatoCalendario)
+    @Html.HiddenFor(model => model.DeveInformarMotivoParaEncerrar)
+
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @using (Html.BeginFiltro("Conselheiro", "primary", false, true))
+                {
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.CpfConselheiro)
+                            <div class="controls">
+                                @Model.CpfConselheiro.FormatarCPF()
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.NomeConselheiro)
+                            <div class="controls">
+                                @Model.NomeConselheiro
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.DataInicioMandatoCalendario)
+                            <div class="controls">
+                                @Model.DataInicioMandatoCalendario.DateToStr()
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.DataFinalMandatoCalendario)
+                            <div class="controls">
+                                @Model.DataFinalMandatoCalendario.DateToStr()
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div id="divFormSituacao">
+                @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Conselheiro/EncerrarLicenciarRenunciarMandato/_EncerrarLicenciarRenunciarMandato.cshtml", Model)
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <input id="btnSalvar" type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Visualizar", "Conselheiro", new { id = Model.ObterIDConselheiroParaVisualizar() }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Cadastro/ProfissionalSistema/Conselheiro/EncerrarLicenciarRenunciarMandato.js"))
+}

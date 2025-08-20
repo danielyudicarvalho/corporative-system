@@ -1,0 +1,55 @@
+﻿@model Application.ViewModel.DividaAtiva.Administrativa.DividaAtivaFisicaPasso4ViewModel
+
+<div class="modal fade" role="dialog" aria-labelledby="labelModalPesquisaCDA" id="modalPesquisaCDA" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="labelModalPesquisaCDA">Pesquisa CDA</h4>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginFiltro())
+                {
+                    using (Ajax.BeginForm("ObterCDASistemaLegado", "DividaAtivaAdministrativa", new { paginaAtual = 1 }, new AjaxOptions
+                    {
+                        HttpMethod = "GET",
+                        InsertionMode = InsertionMode.Replace,
+                        LoadingElementId = "progress",
+                        UpdateTargetId = "resultadoPesquisa",
+                        OnComplete = "finalizarRequisicaoAjax"
+                    }))
+                    {
+                        @Html.HiddenFor(model => model.CpfCnpj)
+                        @Html.Hidden("NumeroProcesso", Model.NumeroProtocoloFormatado)
+
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Número CDA:", new { @for = "Numero" })
+                                    <div class="controls">
+                                        @Html.TextBox("NumeroCertidao", string.Empty, new { @class = "form-control" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 form-group">
+                                    <div class="form-group">
+                                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                                        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+
+                <div class="row">
+                    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>

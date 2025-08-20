@@ -1,0 +1,100 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.RecuperacaoCredito.Passo4.RecuperacaoCreditoPasso4ViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        @Html.Partial("~/Views/RecuperacaoCredito/_MenuPassos.cshtml", Model)
+        <div class="col-lg-9">
+            @Html.Action("ApresentarMensagem", "Home")
+
+            @using (Html.BeginForm("Passo4", "RecuperacaoCredito", FormMethod.Post, new { id = "formPasso4" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(x => x.RecuperacaoCreditoID)
+                @Html.HiddenFor(x => x.PessoaID)
+                @Html.HiddenFor(x => x.CpfCnpj)
+                @Html.HiddenFor(x => x.Nome)
+
+                @Html.Partial("~/Views/RecuperacaoCredito/_CabecalhoPassos.cshtml", Model)
+
+                <div class="row">
+                    @if (Model.CpfCnpj.ValidarCPF())
+                    {
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.UsuarioPFRepresentanteLegalID, model => model.UsuarioPFRepresentanteLegalID, new { @for = "UsuarioPFRepresentanteLegalID" })
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.UsuarioPFRepresentanteLegalID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.UsuarioPFRepresentanteLegalID, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.UsuarioPJRepresentanteLegalID, model => model.UsuarioPJRepresentanteLegalID, new { @for = "UsuarioPJRepresentanteLegalID" })
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.UsuarioPJRepresentanteLegalID, Model.SelectListUsuariosEmpresa, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.UsuarioPJRepresentanteLegalID, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.IdentificacaoRepresentanteLegal, model => model.IdentificacaoRepresentanteLegal, new { @for = "IdentificacaoRepresentanteLegal" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.IdentificacaoRepresentanteLegal, new { @class = "form-control", maxlength = 50 })
+                            @Html.ValidationMessageFor(model => model.IdentificacaoRepresentanteLegal, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.UsuarioColaboradorCREAID, model => model.UsuarioColaboradorCREAID, new { @for = "UsuarioColaboradorCREAID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.UsuarioColaboradorCREAID, Model.SelectListUsuariosColaboradores, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.UsuarioColaboradorCREAID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        @Html.LabelFor(model => model.UsuarioPrimeiraTestemunhaID, model => model.UsuarioPrimeiraTestemunhaID, new { @for = "UsuarioPrimeiraTestemunhaID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.UsuarioPrimeiraTestemunhaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control testemunha" })
+                            @Html.ValidationMessageFor(model => model.UsuarioPrimeiraTestemunhaID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        @Html.LabelFor(model => model.UsuarioSegundaTestemunhaID, model => model.UsuarioSegundaTestemunhaID, new { @for = "UsuarioSegundaTestemunhaID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.UsuarioSegundaTestemunhaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control testemunha" })
+                            @Html.ValidationMessageFor(model => model.UsuarioSegundaTestemunhaID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <div class="controls">
+                            @Html.ActionLink("Cancelar", "Index", "RecuperacaoCredito", false, new { @class = "btn btn-default" })
+                            <button id="btnSalvarAvancar" type="submit" class="btn btn-primary">Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    @if (Model.CpfCnpj.ValidarCPF())
+    {
+        @Html.IncludeVersionedJs(Url.Content("~/Scripts/RecuperacaoCredito/Passo4PF.js"))
+    }
+    else
+    {
+        @Html.IncludeVersionedJs(Url.Content("~/Scripts/RecuperacaoCredito/Passo4PJ.js"))
+    }
+}

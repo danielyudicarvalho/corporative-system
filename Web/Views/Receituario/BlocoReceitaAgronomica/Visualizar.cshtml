@@ -1,0 +1,156 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Receituario.BlocoReceitaAgronomica.VisualizarBlocoReceitaAgronomicaViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+<div class="page-header">
+    <h3>Visualizar Bloco de Receita</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "BlocoReceitaAgronomica", new { id = Model.BlocoReceitaAgronomicaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Bloco de Receita" })
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            @using (Html.BeginFiltro("Bloco de Receita", "primary", false, true))
+            {
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.NumeroArt)
+                        <div class="controls">
+                            @Model.NumeroArt
+                            <text>&nbsp;</text>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = Model.ArtID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-info btn-sm", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.PeriodoEmissao)
+                        <div class="controls">
+                            @Model.PeriodoEmissao
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.SituacaoValorID)
+                        <div class="controls">
+                            @Model.SituacaoValorID.Descricao()
+                        </div>
+                    </div>
+                </div>
+
+                if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                {
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            @using (Html.BeginFiltro("Profissional Sistema", "primary", false, true))
+                            {
+                                <div class="col-md-4 form-group">
+                                    @Html.LabelFor(model => model.CpfProfissional)
+                                    <div class="controls">
+                                        @Model.CpfProfissional.FormatarCPF()
+                                    </div>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    @Html.LabelFor(model => model.NomeProfissional)
+                                    <div class="controls">
+                                        @Model.NomeProfissional
+                                    </div>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    @Html.LabelFor(model => model.NumeroRegistroVisto)
+                                    <div class="controls">
+                                        @Model.NumeroRegistroVisto
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @using (Html.BeginFiltro("Números de Receita", "primary", false, false))
+                        {
+                            foreach (var numero in Model.Numeros)
+                            {
+                                var ordem = Model.Numeros.FindIndex(x => x == numero) + 1;
+                                <div class="col-md-2 form-group"><strong>@ordem°</strong> @numero</div>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioCadastro)
+                            <div class="controls">
+                                @Model.UsuarioCadastro
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataCadastro)
+                            <div class="controls">
+                                @Model.DataCadastro
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.DataAtualizacao.HasValue)
+        {
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.UsuarioAtualizacao)
+                                <div class="controls">
+                                    @Model.UsuarioAtualizacao
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.DataAtualizacao)
+                                <div class="controls">
+                                    @Model.DataAtualizacao
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.ActionLink("Voltar", "Index", "BlocoReceitaAgronomica", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+
+</div>
+<div id="gerarRelatorio"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,66 @@
+﻿@using Application.ViewModel.Art.ArtSubstituicao;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Art;
+@using MVC.Helpers;
+@model  AnaliseArtSubstituicaoViewModel
+
+<div class="page-header">
+    <h3>Análise de Substituição da ART @Model.Art.TipoArtValorID.Descricao() Nº <strong>@Model.Art.ArtSubstituida.NumeroArtFormatado</strong></h3>
+</div>
+
+@using (Html.BeginForm("AnalisarSubstituicao", "ArtSubstituicao", FormMethod.Post, new { role = "form" }))
+{
+    @Html.Action("ApresentarMensagem", "Home")
+    @Html.HiddenFor(model => model.ArtSubstituicaoID)
+
+    <div class="row-fluid">
+        @Html.Partial("~/Views/Art/ArtSubstituicao/_VisualizarSubstituicao.cshtml", Model.Art)
+        <div class="row">
+
+            @if (!Model.Motivos.Any())
+            {
+                <div class="form-group col-md-12">
+                    <div class="alert alert-info" role="alert">
+                        <h4><strong>Atenção!</strong> Não existem motivos cadastrados na base de dados do e-Crea, caso queira <strong>indeferir</strong> está substituição favor entrar em contato com o <strong>Setor de Desenvolvimento</strong> para realizar o cadastro.</h4>
+                    </div>
+                </div>
+            }
+
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.SituacaoAnaliseValorID, model => model.SituacaoAnaliseValorID, new { @class = "control-label", @for = "SituacaoAnaliseValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.SituacaoAnaliseValorID, model => model.SituacaoAnaliseValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.SituacaoAnaliseValorID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div id="DivMotivosIndeferimentos" style="@string.Format("{0}", Model.SituacaoAnaliseValorID == ESituacaoAnaliseSubstituicaoART.INDEFERIDO ? string.Empty : "display:none")">
+                @{Html.RenderPartial("~/Views/Art/ArtSubstituicao/_MotivosIndeferimentoSubstituicao.cshtml", Model);}
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                @Html.ActionLink("Cancelar", "Index", "ArtSubstituicao", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $(document).on("change", "#SituacaoAnaliseValorID", function () {
+                $("input[name='MotivosIndeferimento']").prop('checked', false);
+                $("input[name='MotivosIndeferimento']").parent().removeClass("active");
+
+                if (Number(this.value) === Number('@ESituacaoAnaliseSubstituicaoART.INDEFERIDO.ToInt32()'))
+                    $("#DivMotivosIndeferimentos").show("slow");
+                else
+                    $("#DivMotivosIndeferimentos").hide("slow");
+            });
+        });
+    </script>
+}

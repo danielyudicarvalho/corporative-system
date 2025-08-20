@@ -1,0 +1,129 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Convocacao.VisualizarReuniaoConvocadoViewModel
+
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.Label("E-mail:")
+        <div class="controls">
+            @Model.Email
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Usuário Cadastro:")
+        <div class="controls">
+            @Model.UsuarioCadastro
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Data Cadastro:")
+        <div class="controls">
+            @Model.DataCadastro
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.Label("Justificativa:")
+        <div class="controls">
+            @Html.Raw(Model.Justificativa)
+        </div>
+    </div>
+
+    @if (Model.SumarioAnexoArquivoID.HasValue)
+    {
+        <div class="col-md-4 form-group">
+            @Html.Label("Anexo:")
+            <div class="controls">
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = Model.SumarioAnexoArquivoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { @class = "btn btn-info", title = "Visualizar Anexo", data_toggle = "tooltip", data_placement = "top" })
+            </div>
+        </div>
+    }
+
+    <div class="col-md-4 form-group">
+        @Html.Label("Usuário Atualização:")
+        <div class="controls">
+            @Model.UsuarioAtualizacao
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Data Atualização:")
+        <div class="controls">
+            @Model.DataAtualizacao
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">Histórico</div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-12 form-group table-responsive">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Ação</th>
+                                    <th>Usuário</th>
+                                    <th>E-mail</th>
+                                    <th>Data Envio</th>
+                                    <th>Usuário Envio</th>
+                                    @if (Model.Historicos.Any(x => x.Texto != null))
+                                    {
+                                        <th>Texto</th>
+                                    }
+                                    <th>Justificativa</th>
+                                    <th>Tipo Confirmação</th>
+                                    <th>Anexo</th>
+                                    <th>Data Cadastro</th>
+                                    <th>Usuário Cadastro</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var historico in Model.Historicos.OrderByDescending(c => c.DataCadastro))
+                                {
+                                    <tr>
+                                        <td>@historico.AcaoValorID.Descricao()</td>
+                                        <td>@historico.Usuario</td>
+                                        <td>@historico.Email</td>
+                                        <td class="text-center">
+                                            @historico.DataEnvio
+
+
+                                        </td>
+                                        <td>@historico.UsuarioEnvio</td>
+
+                                        @if (Model.Historicos.Any(x => x.Texto != null))
+                                        {
+                                            <td>
+
+                                                @if (!string.IsNullOrEmpty(historico.Texto))
+                                                {
+
+                                                    <button type="button" class="btn btn-info visualizarTextoConvocacao" data-toggle="tooltip" data-placement="top" data-texto="@historico.Texto" title="Visualizar Texto">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone())</button>
+
+                                                }
+                                            </td>
+
+                                        }
+                                        <td>@historico.Justificativa</td>
+                                        <td>@historico.TipoConfirmacaoValorID.Descricao()</td>
+                                        <td class="text-center">
+                                            @if (historico.SumarioAnexoArquivoID.HasValue)
+                                            {
+                                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = historico.SumarioAnexoArquivoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { @class = "btn btn-info", title = "Visualizar Anexo", data_toggle = "tooltip", data_placement = "top" })
+                                            }
+                                        </td>
+                                        <td class="text-center">@historico.DataCadastro</td>
+                                        <td>@historico.UsuarioCadastro</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

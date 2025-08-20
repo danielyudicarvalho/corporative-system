@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://ws.confea.org.br/sic/anuidade" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" targetNamespace="http://ws.confea.org.br/sic/anuidade" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Atualizar Anuidades do SIC</wsdl:documentation>
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://ws.confea.org.br/sic/anuidade">
+      <s:element name="atualizaAnuidade">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="rnp" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="sto" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="ano" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="login" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="crea" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="atualizaAnuidadeResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="atualizaAnuidadeResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="retAnuidade">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="RNP" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="retAnuidadeResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="retAnuidadeResult" type="tns:ArrayOfAnuidadeBLL" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfAnuidadeBLL">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="anuidadeBLL" nillable="true" type="tns:anuidadeBLL" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="anuidadeBLL">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="RNP" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="STO" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="ANO" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="CREA" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="LOGIN" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="retAnuidadePorAno">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="RNP" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="ano" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="retAnuidadePorAnoResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="retAnuidadePorAnoResult" type="tns:ArrayOfAnuidadeBLL" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="insereParcelaAnuidade">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="RNP" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="anoPago" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="CREA" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="usuario" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="nroParcela" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="nroBoleto" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="valorPago" type="s:decimal" />
+            <s:element minOccurs="0" maxOccurs="1" name="dataPgto" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="insereParcelaAnuidadeResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="insereParcelaAnuidadeResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="atualizaAnuidadeSoapIn">
+    <wsdl:part name="parameters" element="tns:atualizaAnuidade" />
+  </wsdl:message>
+  <wsdl:message name="atualizaAnuidadeSoapOut">
+    <wsdl:part name="parameters" element="tns:atualizaAnuidadeResponse" />
+  </wsdl:message>
+  <wsdl:message name="retAnuidadeSoapIn">
+    <wsdl:part name="parameters" element="tns:retAnuidade" />
+  </wsdl:message>
+  <wsdl:message name="retAnuidadeSoapOut">
+    <wsdl:part name="parameters" element="tns:retAnuidadeResponse" />
+  </wsdl:message>
+  <wsdl:message name="retAnuidadePorAnoSoapIn">
+    <wsdl:part name="parameters" element="tns:retAnuidadePorAno" />
+  </wsdl:message>
+  <wsdl:message name="retAnuidadePorAnoSoapOut">
+    <wsdl:part name="parameters" element="tns:retAnuidadePorAnoResponse" />
+  </wsdl:message>
+  <wsdl:message name="insereParcelaAnuidadeSoapIn">
+    <wsdl:part name="parameters" element="tns:insereParcelaAnuidade" />
+  </wsdl:message>
+  <wsdl:message name="insereParcelaAnuidadeSoapOut">
+    <wsdl:part name="parameters" element="tns:insereParcelaAnuidadeResponse" />
+  </wsdl:message>
+  <wsdl:portType name="ServiceSoap">
+    <wsdl:operation name="atualizaAnuidade">
+      <wsdl:input message="tns:atualizaAnuidadeSoapIn" />
+      <wsdl:output message="tns:atualizaAnuidadeSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="retAnuidade">
+      <wsdl:input message="tns:retAnuidadeSoapIn" />
+      <wsdl:output message="tns:retAnuidadeSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="retAnuidadePorAno">
+      <wsdl:input message="tns:retAnuidadePorAnoSoapIn" />
+      <wsdl:output message="tns:retAnuidadePorAnoSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="insereParcelaAnuidade">
+      <wsdl:input message="tns:insereParcelaAnuidadeSoapIn" />
+      <wsdl:output message="tns:insereParcelaAnuidadeSoapOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="ServiceSoap" type="tns:ServiceSoap">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="atualizaAnuidade">
+      <soap:operation soapAction="http://ws.confea.org.br/sic/anuidade/atualizaAnuidade" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="retAnuidade">
+      <soap:operation soapAction="http://ws.confea.org.br/sic/anuidade/retAnuidade" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="retAnuidadePorAno">
+      <soap:operation soapAction="http://ws.confea.org.br/sic/anuidade/retAnuidadePorAno" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="insereParcelaAnuidade">
+      <soap:operation soapAction="http://ws.confea.org.br/sic/anuidade/insereParcelaAnuidade" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="ServiceSoap12" type="tns:ServiceSoap">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="atualizaAnuidade">
+      <soap12:operation soapAction="http://ws.confea.org.br/sic/anuidade/atualizaAnuidade" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="retAnuidade">
+      <soap12:operation soapAction="http://ws.confea.org.br/sic/anuidade/retAnuidade" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="retAnuidadePorAno">
+      <soap12:operation soapAction="http://ws.confea.org.br/sic/anuidade/retAnuidadePorAno" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="insereParcelaAnuidade">
+      <soap12:operation soapAction="http://ws.confea.org.br/sic/anuidade/insereParcelaAnuidade" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="Service">
+    <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Atualizar Anuidades do SIC</wsdl:documentation>
+    <wsdl:port name="ServiceSoap" binding="tns:ServiceSoap">
+      <soap:address location="http://ws.confea.org.br/anuidadesic/anuidade.asmx" />
+    </wsdl:port>
+    <wsdl:port name="ServiceSoap12" binding="tns:ServiceSoap12">
+      <soap12:address location="http://ws.confea.org.br/anuidadesic/anuidade.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

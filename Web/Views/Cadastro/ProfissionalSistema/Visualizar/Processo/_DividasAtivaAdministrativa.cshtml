@@ -1,0 +1,46 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.DividasAtiva.Any(d => d.FaseValorID == EFaseDividaAtiva.Administrativa))
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Protocolo</th>
+                        <th>Tipo Processo</th>
+                        <th>Situação Pagamento</th>
+                        <th>Situação</th>
+                        <th>Data da Prescrição</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var processo in Model.DividasAtiva.Where(d => d.FaseValorID == EFaseDividaAtiva.Administrativa).OrderByDescending(x => x.DividaAtivaID))
+                    {
+                        <tr>
+                            <td class="text-center">@processo.NumeroProtocoloFormatado</td>
+                            <td>@processo.TipoProcessoValorID.Descricao()</td>
+                            <td>@processo.SituacaoPagamentoValorID.Descricao()</td>
+                            <td>@processo.SituacaoValorID.Descricao()</td>
+                            <td class="text-center">@Html.Raw(processo.DatasPrescricaoAnuidade)</td>
+                            <td class="text-center">
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN, Model.PermissoesPagina, EOperacao.VISUALIZAR, "DividaAtivaAdministrativa", new { id = processo.DividaAtivaID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Dívida Ativa", target = "_blank" })
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <strong>Não existe Dívida Ativa cadastrada em fase administrativa!</strong>
+        }
+    </div>
+</div>

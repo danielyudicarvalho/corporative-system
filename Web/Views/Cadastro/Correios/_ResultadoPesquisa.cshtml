@@ -1,0 +1,105 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using Domain.Architecture
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@using Commons.Util
+@using Domain.Logic.ConstantTypes.Autenticacao
+
+@model Application.ViewModel.Cadastro.Correios.ConsultaConvenioCorreiosViewModel
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>
+                    Nº do contrato;
+                </th>
+                <th>
+                    Código Administrativo
+                </th>
+                <th>
+                    Nº do cartão de postagem
+                </th>
+                <th>
+                    Unidade
+                </th>
+                <th>
+                    Dt Cadastro
+                </th>
+                <th>
+                   Dt Atualizção
+                </th>
+                <th>
+                    Situação
+                </th>
+                <th>
+                    Ações
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Convenios)
+            {
+                <tr>
+                    <td>
+                        @item.NumeroContrato
+                    </td>
+                    <td>
+                        @item.CodigoAdministrativo
+                    </td>
+                    <td>
+                        @item.CartaoPostagem
+                    </td>
+                    <td>
+                        @item.UnidadePostagem
+                    </td>
+                    <td>
+                        @item.DataCadastro.ToShortDateString()
+                    </td>
+                    <td>
+                        @item.DataAtualizacao
+                    </td>
+                    <td>
+                        @item.SituacaoValorID
+                    </td>
+                    <td>
+
+                        @if (item.SituacaoValorID == ESituacao.ATIVO)
+                    {
+                        
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new
+                       {
+                           item.ConvenioCorreiosID,
+                           Model.NumeroContrato,
+                           Model.CartaoPostagem,
+                           Model.CodigoAdministrativo,
+                           Model.SituacaoValorID,
+                           Model.PaginaAtual
+                       }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar o convênio de nº " + item.NumeroContrato + "?" })
+
+
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisaMnt", "ConvenioCorreios", new
+       {
+           Model.NumeroContrato,
+           Model.CartaoPostagem,
+           Model.CodigoAdministrativo,
+           Model.SituacaoValorID, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

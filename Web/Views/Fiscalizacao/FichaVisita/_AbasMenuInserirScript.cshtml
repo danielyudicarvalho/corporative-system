@@ -1,0 +1,66 @@
+﻿@using Application.ViewModel.Fiscalizacao.FichaVisita;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.AbasMenuInserirViewModel
+
+<script type="text/javascript">
+    $(document).on("click", ".Aba", function () {
+
+        var abaDestino = $(this).find('a').attr("itemid");
+        var abaAtual = '@((int)Model.EAbasFichaVisitaAtual)';
+        var fichaVisitaID = $('#FichaVisitaID').val();
+
+        if (fichaVisitaID == null || fichaVisitaID === '' || fichaVisitaID === 0) {
+            bootbox.alert("Erro na configuração! Erro ao mudar de aba!");
+            return;
+        }
+
+        switch (abaAtual) {
+            case '@((int)EAbasFichaVisita.DadosProprietario)':
+            case '@((int)EAbasFichaVisita.DadosObraServico)':
+            case '@((int)EAbasFichaVisita.DadosContratante)':
+            case '@((int)EAbasFichaVisita.Fiscal)':
+                if (abaDestino !== abaAtual)
+                    SalvarEMudarAba(abaDestino);
+                break;
+            case '@((int)EAbasFichaVisita.Anexos)':
+            case '@((int)EAbasFichaVisita.Responsavel)':
+                MudarAba(fichaVisitaID, abaAtual, abaDestino);
+                break;
+            default:
+                break;
+        }
+    });
+
+    function MudarAba(fichaVisitaID, abaAtual, abaDestino) // para abas que não precisam salvar
+    {
+        if (abaDestino === abaAtual) return;
+
+        iniciarRequisicaoAjax();
+        switch (abaDestino) {
+            case '@((int)EAbasFichaVisita.DadosProprietario)':
+                $(window).attr("location", "@Url.Action("Proprietario", "FichaVisita")/" + fichaVisitaID);
+                break;
+            case '@((int)EAbasFichaVisita.DadosContratante)':
+                $(window).attr("location", "@Url.Action("Contratante", "FichaVisita")/" + fichaVisitaID);
+                break;
+            case '@((int)EAbasFichaVisita.DadosObraServico)':
+                $(window).attr("location", "@Url.Action("DadosObraServico", "FichaVisita")/" + fichaVisitaID);
+                break;
+            case '@((int)EAbasFichaVisita.Anexos)':
+                $(window).attr("location", "@Url.Action("Anexo", "FichaVisita")/" + fichaVisitaID);
+                break;
+            case '@((int)EAbasFichaVisita.Responsavel)':
+                $(window).attr("location", "@Url.Action("Responsavel", "FichaVisita")/" + fichaVisitaID);
+                break;
+            case '@((int)EAbasFichaVisita.Fiscal)':
+                $(window).attr("location", "@Url.Action("Fiscal", "FichaVisita")/" + fichaVisitaID);
+                break;
+            default:
+        }
+    }
+
+    function SalvarEMudarAba(abaDestino) // adiciona o id da aba de destino para ser redirecionado ao salvar com sucesso
+    {
+        $("#formSalvar").prepend("<input id='AbasMenuInserirViewModel_EAbasFichaVisitaDestino' name='AbasMenuInserirViewModel.EAbasFichaVisitaDestino' type='hidden' value='" + abaDestino + "' />");
+        $("#formSalvar").submit();
+    }
+</script>

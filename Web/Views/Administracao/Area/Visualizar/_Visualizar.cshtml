@@ -1,0 +1,121 @@
+﻿@using Commons.Util
+@model Application.ViewModel.Administracao.Area.Visualizar.VisualizarAreaViewModel
+<div class="row">
+    <div class="col-md-12 form-group">
+        @*@if (Model.SituacaoValorID == ESituacaoEstruturaBasica.ATIVO)
+        {
+            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, EOperacao.CANCELAR, new
+            {
+                id = Model.EstruturaBasicaID,
+
+            }, new AjaxOptions {HttpMethod = "Post", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvVisualizarEstrutura", Confirm = "Deseja cancelar a estrutura " + Model.Area + ", " + Model.Calendario + "?"}, new {@class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Cancelar"})
+        }*@
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Área", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao)
+                    <div class="controls">
+                        @Model.Sigla - @Model.Descricao
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Email, model => model.Email)
+                    <div class="controls">
+                        @Model.Email
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID)
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                @if (Model.AreaPaiID.HasValue)
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.AreaPai, model => model.AreaPai)
+                        <div class="controls">
+                            @Model.AreaPai
+                        </div>
+                    </div>
+                }
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Municipio, model => model.Municipio)
+                    <div class="controls">
+                        @Model.Municipio
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.PermiteTarefaExterna, model => model.PermiteTarefaExterna)
+                    <div class="controls">
+                        @Model.PermiteTarefaExterna.SimNao()
+                    </div>
+                </div>
+
+            </div>
+        }
+    </div>
+</div>
+<div class="row" id="dvCargos">
+    @Html.Partial("~/Views/Administracao/Area/Visualizar/_Cargos.cshtml", Model)
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastro)
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacao)
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,127 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.Administrativo.Documento.Ciencia.CienciaDocumentoProcessoAdmViewModel
+@{
+    var cienciasPorAreas = Model.Ciencias.Where(c => c.AreaNotificadaID.HasValue).ToList();
+}
+
+<br />
+@if (!cienciasPorAreas.Any())
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body">
+                    Atenção
+                </div>
+                <div class="panel-footer">Nenhum documento pendente de ciência para a sua área!</div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    using (Html.BeginForm("DarCiencia", "ProcessoAdministrativo", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+        var checadoPorAreas = string.Empty;
+        var activePorAreas = string.Empty;
+        if (cienciasPorAreas.Any() && cienciasPorAreas.All(c => Model.CienciasPorAreas.Any(processoAdmDocumentoCienciaID => c.ProcessoAdmDocumentoCienciaID == processoAdmDocumentoCienciaID)))
+        {
+            checadoPorAreas = "checked";
+            activePorAreas = "active";
+        }
+
+        <div class="row">
+            <div class="col-lg-12 table-responsive">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th class="text-center">
+                                Marcar todos?
+                                <div class="btn-group" data-toggle="buttons">
+                                    <label class="btn btn-default btn-xs @activePorAreas">
+                                        <input type="checkbox" name="TodosOsDocumentosPorAreas" @checadoPorAreas>
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    </label>
+                                </div>
+                            </th>
+                            <th>Protocolo</th>
+                            <th>Documento</th>
+                            <th>Área</th>
+                            <th>Solicitante</th>
+                            <th>Data Solicitação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ciencia in cienciasPorAreas)
+                        {
+                            var checado = string.Empty;
+                            var active = string.Empty;
+                            if (Model.CienciasPorAreas.Any(processoAdmDocumentoCienciaID => ciencia.ProcessoAdmDocumentoCienciaID == processoAdmDocumentoCienciaID))
+                            {
+                                checado = "checked";
+                                active = "active";
+                            }
+
+                            <tr>
+                                <td width="8%" class="text-center">
+                                    <div class="btn-group" data-toggle="buttons">
+                                        <label class="btn btn-default btn-xs @active">
+                                            <input type="checkbox" name="CienciasPorAreas" value="@ciencia.ProcessoAdmDocumentoCienciaID" @checado>
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td class="text-center">@ciencia.ProcessoAdmDocumento.NumeroProtocoloFormatado</td>
+                                <td>@ciencia.ProcessoAdmDocumento.Titulo (Id: <strong>@ciencia.ProcessoAdmDocumentoID</strong>)</td>
+                                <td>@ciencia.AreaNotificada.Descricao</td>
+                                <td>@ciencia.UsuarioCadastro.Nome</td>
+                                <td class="text-center">@ciencia.DataCadastro</td>
+                                <td class="text-center">
+                                    @if (Model.TemPermissao("Visualizar"))
+                                    {
+                                        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = ciencia.ProcessoAdmDocumento.ProcessoAdministrativoID }, new { @class = "btn btn-default", title = "Visualizar o Processo", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                                    }
+
+                                    @if (ciencia.ProcessoAdmDocumento.SumarioAnexoID.HasValue)
+                                    {
+                                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new {arquivoID = ciencia.ProcessoAdmDocumento.SumarioAnexo.ArquivoID}, new AjaxOptions
+                                        {
+                                            HttpMethod = "GET",
+                                            InsertionMode = InsertionMode.Replace,
+                                            OnBegin = "iniciarRequisicaoAjax",
+                                            OnComplete = "finalizarRequisicaoAjax",
+                                            UpdateTargetId = "dvDocumentos"
+                                        }, new {@class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar documento"})
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-default visualizarDocumento" data-toggle="tooltip" data-placement="top" data-documento-titulo="@ciencia.ProcessoAdmDocumento.Titulo" data-documento-texto="@ciencia.ProcessoAdmDocumento.Texto" title="Visualizar documento">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone())</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Senha, model => model.Senha, new { @for = "Senha" })
+                <div class="controls">
+                    @Html.PasswordFor(model => model.Senha, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Senha, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Ciente" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Home", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    }
+}

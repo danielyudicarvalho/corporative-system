@@ -1,0 +1,109 @@
+﻿@model  Application.ViewModel.Art.Visualizar.VisualizarArtViewModel
+@{
+    if (Model.ArtSubstituida != null && Model.ArtSubstituida.ArtSubstituida != null)
+    {
+        Model.ArtSubstituida.ArtSubstituida = null;
+    }
+}
+
+<style>
+    .table > tbody > tr.danger > td {
+        background-color: #d9534f !important;
+        color: #fff;
+    }
+
+    .labelDiferencaCampos {
+        background-color: #d9534f;
+        white-space: initial;
+        font-size: 90%;
+        display: inline;
+        padding: .2em .6em .3em;
+        font-weight: 700;
+        line-height: 1;
+        color: #fff;
+        text-align: center;
+        vertical-align: baseline;
+        border-radius: .25em;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Profissional</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row-fluid">
+                                <div class="row">
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Nome:")
+                                        <div class="controls">
+                                            @Model.ArtSubstituida.NomeProfissional
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("RNP (Registro Nacional do Profissional):")
+                                        <div class="controls">
+                                            @Model.ArtSubstituida.RnpProfissional
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Número do Registro:")
+                                        <div class="controls">
+                                            @Model.ArtSubstituida.NumeroRegistroProfissional
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Número do Visto:")
+                                        <div class="controls">
+                                            @Model.ArtSubstituida.NumeroVistoProfissional
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Títulos:")
+                                        <div class="controls">
+                                            <ul>
+                                                @foreach (var t in Model.ArtSubstituida.Titulos)
+                                                {
+                                                    <li>@t.DescricaoTitulo</li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title center">ART Origem Nº @Model.ArtSubstituida.Numero</h3>
+                        </div>
+                        <div class="panel-body">
+                            @Html.Partial("~/Views/Art/ArtSubstituicao/_VisualizarArtSubstituicaoAnalise.cshtml", Model.ArtSubstituida)
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title center">ART Substítuta Nº @Model.NumeroArtFormatado</h3>
+                        </div>
+                        <div class="panel-body">
+                            @Html.Partial("~/Views/Art/ArtSubstituicao/_VisualizarArtSubstituicaoAnalise.cshtml", Model)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

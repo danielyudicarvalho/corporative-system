@@ -1,0 +1,166 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.DividaAtiva.TermoConfissao.Novo.DividaAtivaTermoConfissaoNovoViewModel
+
+@Html.HiddenFor(model => model.NumeroProtocolo)
+@Html.HiddenFor(model => model.CpfCnpjInteressado)
+@Html.HiddenFor(model => model.NomeInteressado)
+
+@if (Model.Processos.Any())
+{
+    <style>
+        .panel-group {
+            margin-bottom: 0;
+        }
+    </style>
+
+    var processosAdm = Model.Processos.Where(p => !p.DividaAtivaCobrancaExecucaoFiscalID.HasValue).ToList();
+    var processosExecutivos = Model.Processos.Where(p => p.DividaAtivaCobrancaExecucaoFiscalID.HasValue).ToList();
+
+    <br />
+    <div class="row">
+        <div class="form-group col-md-12">
+            <ul class="nav nav-tabs" role="tablist">
+                @if (processosAdm.Any())
+                {
+                    <li role="presentation" class="active"><a href="#processosadm" aria-controls="processosadm" role="tab" data-toggle="tab">Administrativo</a></li>
+                }
+
+                @if (processosExecutivos.Any())
+                {
+                    <li role="presentation" class="@string.Format("{0}", !processosAdm.Any() ? "active" : string.Empty)"><a href="#processosexecutivos" aria-controls="processosexecutivos" role="tab" data-toggle="tab">Executivo</a></li>
+                }
+            </ul>
+            <div class="tab-content">
+                @if (processosAdm.Any())
+                {
+
+
+                    var checadoTodos = string.Empty;
+                    var activeTodos = string.Empty;
+                    if (processosAdm.All(x => Model.IdsProcessos.Any(i => i == x.DividaAtivaID)))
+                    {
+                        checadoTodos = "checked";
+                        activeTodos = "active";
+                    }
+
+                    <div role="tabpanel" class="tab-pane active" id="processosadm">
+                        <br />
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                            <tr>
+                                <th class="text-center">
+                                    Marcar todos?
+                                    <div class="btn-group" data-toggle="buttons">
+                                        <label class="btn btn-default btn-xs @activeTodos">
+                                            <input type="checkbox" name="TodosProcessos" @checadoTodos>
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        </label>
+                                    </div>
+                                </th>
+                                <th>Número</th>
+                                <th>CPF/CNPJ Interessado</th>
+                                <th>Nome Interessado</th>
+                                <th>Tipo</th>
+                                <th>Situação</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var processo in processosAdm.OrderBy(x => x.CpfCnpjInteressado).ThenBy(x => x.DataCadastro))
+                                {
+                                    var checado = Model.IdsProcessos.All(id => id != processo.DividaAtivaID) ? string.Empty : "checked";
+                                    var active = Model.IdsProcessos.All(id => id != processo.DividaAtivaID) ? string.Empty : "active";
+
+                                    <tr>
+                                        <td width="2%;" class="text-center">
+                                            <div class="btn-group" data-toggle="buttons">
+                                                <label class="btn btn-default btn-xs @active">
+                                                    <input type="checkbox" name="IdsProcessos" value="@processo.DividaAtivaID" @checado>
+                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">@processo.NumeroProtocoloFormatado</td>
+                                        <td class="text-center">@processo.CpfCnpjInteressado.FormatarIeCpfCnpj()</td>
+                                        <td>@processo.NomeInteressado</td>
+                                        <td class="text-center">@processo.TipoProcessoValorID.Descricao()</td>
+                                        <td class="text-center">@processo.SituacaoValorID.Descricao()</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (processosExecutivos.Any())
+                {
+
+                    <div role="tabpanel" class="tab-pane @string.Format("{0}", !processosAdm.Any() ? "active" : string.Empty)" id="processosexecutivos">
+                        <br />
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>Número Processo Judicial</th>
+                                    <th>CPF/CNPJ Interessado</th>
+                                    <th>Nome Interessado</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var execucaoFiscal in processosExecutivos.OrderBy(x => x.CpfCnpjInteressado).ThenBy(x => x.DataCadastro).GroupBy(p => p.DividaAtivaCobrancaExecucaoFiscalID))
+                                {
+                                    var checado = Model.IdsProcessos.All(id => id != execucaoFiscal.First().DividaAtivaID) ? string.Empty : "checked";
+                                    var active = Model.IdsProcessos.All(id => id != execucaoFiscal.First().DividaAtivaID) ? string.Empty : "active";
+
+                                    <tr>
+                                        <td width="2%;" class="text-center">
+                                            <div class="btn-group" data-toggle="buttons">
+                                                <label class="btn btn-default btn-xs @active">
+                                                    <input type="checkbox" name="IdsProcessos" value="@execucaoFiscal.First().DividaAtivaID" @checado>
+                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">@execucaoFiscal.First().NumeroProcessoJudicial</td>
+                                        <td class="text-center">@execucaoFiscal.First().CpfCnpjInteressado.FormatarIeCpfCnpj()</td>
+                                        <td>@execucaoFiscal.First().NomeInteressado</td>
+                                        <td>
+                                            @using (Html.BeginFiltro("Processos", "primary", false, false))
+                                            {
+                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Número</th>
+                                                            <th>Tipo</th>
+                                                            <th>Situação</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var processo in execucaoFiscal)
+                                                        {
+                                                            <tr>
+                                                                <td class="text-center">@processo.NumeroProtocoloFormatado</td>
+                                                                <td class="text-center">@processo.TipoProcessoValorID.Descricao()</td>
+                                                                <td class="text-center">@processo.SituacaoValorID.Descricao()</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    @Html.Action("ApresentarMensagem", "Home")
+
+    <p><strong>Nenhum processo encontrado!</strong></p>
+}

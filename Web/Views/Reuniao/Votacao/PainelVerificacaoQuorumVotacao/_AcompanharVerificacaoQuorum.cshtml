@@ -1,0 +1,57 @@
+﻿@using Commons.Util;
+@using Application.ViewModel.Reuniao.Votacao.Visualizar;
+@model  Application.ViewModel.Reuniao.Votacao.PainelVerificacaoQuorumVotacaoViewModel
+
+@using (Html.BeginFiltro("Verificação de Quórum", "primary", false, true))
+{
+    <div class="row">
+        <div class="form-group col-md-3">
+            @Html.LabelFor(x => x.QuantidadeQuorum)
+            <div class="controls">
+                @Model.QuantidadeQuorum
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="form-group col-md-6 text-right">
+        <span class="label label-success display-3">Presentes:</span> <span class="label label-success display-3" id="spantotapresente" data-total="@Model.Participantes.Count(p => p.DataConfirmacaoPresenca.HasValue)">@Model.Participantes.Count(p => p.DataConfirmacaoPresenca.HasValue)</span>
+    </div>
+    <div class="form-group col-md-6 text-left">
+        <span class="label label-danger display-3">Aguardando Presença:</span> <span class="label label-danger display-3" id="spantotalaguardandopresenca" data-total="@Model.Participantes.Count(p => !p.DataConfirmacaoPresenca.HasValue)">@Model.Participantes.Count(p => !p.DataConfirmacaoPresenca.HasValue)</span>
+    </div>
+</div>
+
+@while (Model.Participantes.Any())
+{
+    var total = 1;
+
+    <div class="row">
+        @foreach (var participante in new List<VisualizarReuniaoParticipanteViewModel>(Model.Participantes.OrderBy(p => p.Usuario)))
+        {
+            var corLabel = participante.DataConfirmacaoPresenca.HasValue ? "success" : "danger";
+            var mensagemLabel = !participante.DataConfirmacaoPresenca.HasValue ? "Aguardando Presença" : "Presente";
+
+            <div class="col-md-3">
+                <div class="row">
+                    <div class="col-md-2">
+                        <img src="@string.Format("{0}", participante.AvatarArquivoID.HasValue ? Url.Action("Imagem", "Anexo", new { id = participante.AvatarArquivoID }) : Url.Content("~/Content/images/default_profile.png"))" alt="foto" width="60" class="img-circle" />
+                    </div>
+                    <div class="col-md-10">
+                        <h5 style="margin-top: 1%; margin-bottom: 1%; font-size: 2rem;"><strong>@participante.Usuario</strong></h5>
+                        <p class="text-muted">@participante.Cargo</p>
+                        <p><span class="display-4 label label-@corLabel" data-labelpresencaparticipante="@participante.Codigo.ToString()">@mensagemLabel</span></p>
+                    </div>
+                </div>
+            </div>
+
+            total++;
+            Model.Participantes.Remove(participante);
+
+            if (total == 5) { break; }
+        }
+    </div>
+
+    total = 1;
+}

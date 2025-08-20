@@ -1,0 +1,121 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using Application.ViewModel.Reuniao.Votacao.Visualizar;
+@using Domain.Logic.ConstantTypes.Reuniao;
+@model  Application.ViewModel.Reuniao.Votacao.PainelVerificacaoQuorumVotacaoViewModel
+
+@if (Model.Votacao != null)
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(x => x.Votacao.TipoVotacaoValorID, new { @class = "display-1" })
+                            <div class="display-3">
+                                @Model.Votacao.TipoVotacaoValorID.Descricao()
+                            </div>
+                        </div>
+                        <div class="form-group col-md-8">
+                            @Html.Label("Em Votação:", new { @class = "display-1" })
+                            <div class="display-3">
+
+
+                                @if (!Model.ItensVotacao.Any())
+                                {
+                                    @Html.Raw("Bloco")
+                                }
+                                else
+                                {
+                                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                                        <div class="panel panel-default">
+                                            <div class="panel-heading" role="tab" id="headingOne">
+                                                <h4 class="panel-title">
+                                                    <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                                        <b> @Model.ItensVotacao.First().Item.OrdemCompleta</b>
+                                                    </a>
+                                                </h4>
+                                            </div>
+                                            <div id="collapseOne" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
+                                                <div class="panel-body">
+                                                    @*@Html.Raw(WebUtility.HtmlDecode(Model.ItensVotacao.First().Item.Resumo).RemoveTagHtml()))*@
+                                                    
+                                                      @Html.Raw(Model.ItensVotacao.First().Item.Resumo)
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+
+                                @*@Html.Raw(string.Format("{0}", Model.ItensVotacao.Count > 1 ? "Bloco" : string.Format("<strong>{0}</strong> - {1}", Model.ItensVotacao.First().Item.OrdemCompleta, WebUtility.HtmlDecode(Model.ItensVotacao.First().Item.Resumo).RemoveTagHtml())))*@
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    if (new[] { ESituacaoReuniaoVotacao.AGUARDANDO_VOTAÇÃO, ESituacaoReuniaoVotacao.CANCELADA }.Contains(Model.Votacao.SituacaoValorID))
+    {
+        <div class="row text-center">
+            <h1>
+                <strong>Votação @string.Format("{0}", Model.Votacao.SituacaoValorID == ESituacaoReuniaoVotacao.CANCELADA ? "cancelada" : "não iniciada")!</strong>
+            </h1>
+        </div>
+    }
+    else
+    {
+        <div id="status">
+            @if (Model.Votacao.SituacaoValorID == ESituacaoReuniaoVotacao.ENCERRADA)
+            {
+                @Html.Partial("~/Views/Reuniao/Votacao/PainelVerificacaoQuorumVotacao/_VotacaoEncerrada.cshtml", Model)
+            }
+            else
+            {
+                Model.ParticipantesVotacao.Add(Model.Presidente);
+
+                while (Model.ParticipantesVotacao.Any())
+                {
+                    var total = 1;
+
+                    <div class="row">
+                        @foreach (var participante in new List<VisualizarReuniaoVotacaoParticipanteViewModel>(Model.ParticipantesVotacao.OrderBy(p => p.Participante.Usuario)))
+                        {
+                            var corLabel = participante.AcaoValorID == EAcaoParticipanteReuniao.Preside ? "info" : participante.DataVoto.HasValue ? "success" : "danger";
+                            var mensagemLabel = participante.AcaoValorID == EAcaoParticipanteReuniao.Preside ? "Preside" : !participante.DataVoto.HasValue ? "Aguardando Votar" : "Votou";
+
+                            <div class="col-md-3">
+                                <div class="row">
+                                    <div class="col-md-2">
+                                        <img src="@string.Format("{0}", participante.AvatarArquivoID.HasValue ? Url.Action("Imagem", "Anexo", new { id = participante.AvatarArquivoID }) : Url.Content("~/Content/images/default_profile.png"))" alt="foto" width="60" class="img-circle" />
+                                    </div>
+                                    <div class="col-md-10">
+                                        <h5 style="margin-top: 1%; margin-bottom: 1%; font-size: 2rem;"><strong>@participante.Participante.Usuario</strong></h5>
+                                        <p class="text-muted">@participante.Participante.Cargo</p>
+                                        <p><span class="display-4 label label-@corLabel" data-labelvotacaoparticipante="@participante.Participante.Codigo.ToString()">@mensagemLabel</span></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            total++;
+                            Model.ParticipantesVotacao.Remove(participante);
+
+                            if (total == 5) { break; }
+                        }
+                    </div>
+
+                    total = 1;
+                }
+            }
+        </div>
+    }
+}
+else
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            <strong>Não existe votação a ser acompanhada!</strong>
+        </div>
+    </div>
+}

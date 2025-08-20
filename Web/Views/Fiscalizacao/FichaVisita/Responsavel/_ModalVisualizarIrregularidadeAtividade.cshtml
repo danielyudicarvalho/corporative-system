@@ -1,0 +1,80 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model Domain.Logic.Entities.Fiscalizacao.FichaVisita.AtividadeResponsavelFichaVisita
+@{
+    Layout = null;
+}
+
+@if (Model != null)
+{
+    <div class="modal fade" id="modal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Visualizar Irregularidades</h4>
+                </div>
+                <div class="modal-body">
+                    @if (Model.IrregularidadesFiscalizadas.Any())
+                    {
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>Infração</th>
+                                    <th>Penalidade</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var irregularidade in Model.IrregularidadesFiscalizadas.OrderBy(i => i.IrregularidadeFiscalizadaID))
+                                {
+                                    <tr>
+                                        <td class="text-center">@irregularidade.IrregularidadeFiscalizadaID</td>
+                                        <td>@irregularidade.IrregularidadeFiscalizada.Nome</td>
+                                        <td>@irregularidade.IrregularidadeFiscalizada.Infracao.Nome</td>
+                                        <td>@irregularidade.IrregularidadeFiscalizada.Penalidade.Nome</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoIrregularidadeFiscalizada{0}", irregularidade.IrregularidadeFiscalizadaID)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trInformacaoIrregularidadeFiscalizada{0}", irregularidade.IrregularidadeFiscalizadaID)">
+                                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone())
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr class="collapse" id="@string.Format("trInformacaoIrregularidadeFiscalizada{0}", irregularidade.IrregularidadeFiscalizadaID)">
+                                        <td colspan="5">
+                                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Descrição</th>
+                                                        <th>Observação Auto Infração</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td width="50%">@irregularidade.IrregularidadeFiscalizada.Descricao</td>
+                                                        <td width="50%">@Html.Raw(irregularidade.ObservacaoAutoInfracao)</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <strong>Nenhuma irregularidade cadastrada!</strong>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript">
+        $("#modal").modal("show");
+    </script>
+}

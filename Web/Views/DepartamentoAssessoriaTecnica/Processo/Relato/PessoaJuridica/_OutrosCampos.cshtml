@@ -1,0 +1,121 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@using Domain.Logic.Entities.Cadastro.PJ.Empresa;
+@using MVC.Helpers;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.RelatoViewModel
+@{
+    Layout = null;
+    var empresaSistema = Model.Processo.Solicitacao.Solicitacao.Pessoa as EmpresaSistema;
+}
+
+@if (new[]
+{
+EServicoPessoaJuridica.Alteração_Contratual,
+EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico,
+EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica,
+EServicoPessoaJuridica.Inclusão_de_Responsável_Técnico,
+EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial,
+EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial,
+EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços,
+EServicoPessoaJuridica.Reabilitação_de_Registro_de_Pessoa_Jurídica
+}.Contains((EServicoPessoaJuridica)Model.ServicoID))
+{
+    <div class="row-fluid">
+        @if (!new[]
+        {
+EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico,
+EServicoPessoaJuridica.Inclusão_de_Responsável_Técnico,
+EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica
+}.Contains((EServicoPessoaJuridica)Model.ServicoID) && new[]
+        {
+EServicoPessoaJuridica.Visto_para_Execução_de_Obras_ou_Serviços
+//EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial,
+//EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial
+}.Contains((EServicoPessoaJuridica)Model.ServicoID)
+        /*|| Model.Processo.Solicitacao.SolicitantePJ.TipoEmpresaValorID == ETipoEmpresa.Empresa_Especial_no_Sistema_CREA__CONFEA*/
+        )
+        {
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.RelatoPessoaJuridica.DataValidade, model => model.RelatoPessoaJuridica.DataValidade, new { @class = "control-label", @for = "RelatoPessoaJuridica_DataValidade" })
+                    <div class="controls">
+                        <div class="col-md-6" style="padding-left: 0;">
+                            @Html.TextBoxFor(model => model.RelatoPessoaJuridica.DataValidade, new { @class = "form-control" })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.RelatoPessoaJuridica.DataValidade, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            @Content.Calendario("RelatoPessoaJuridica_DataValidade", Url)
+        }
+
+        @if (!new[]
+        {
+EServicoPessoaJuridica.Exclusão_de_Responsável_Técnico,
+EServicoPessoaJuridica.Inclusão_de_Responsável_Técnico,
+EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica
+}.Contains((EServicoPessoaJuridica)Model.ServicoID)
+        && (new[]
+        {
+EServicoPessoaJuridica.Renovação_de_Registro_Empresa_Especial,
+EServicoPessoaJuridica.Registro_de_Pessoa_Jurídica_em_Regime_de_Empresa_Especial
+        }.Contains((EServicoPessoaJuridica)Model.ServicoID)
+        || Model.Processo.Solicitacao.SolicitantePJ.TipoEmpresaValorID == ETipoEmpresa.Empresa_Especial_no_Sistema_CREA__CONFEA
+        || empresaSistema != null && Model.Processo.Solicitacao.SolicitantePJ.TipoEmpresaValorID == ETipoEmpresa.Empresa_Especial_no_Sistema_CREA__CONFEA && empresaSistema.TipoEmpresaSistemaValorID == ETipoEmpresaSistema.REGISTRO_NORMAL))
+        {
+            <div class="row">
+                <div class="form-group col-md-12">
+                    @Html.LabelFor(model => model.RelatoPessoaJuridica.GrauRiscoValorID, model => model.RelatoPessoaJuridica.GrauRiscoValorID, new { @class = "control-label", @for = "RelatoPessoaJuridica_GrauRiscoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.RelatoPessoaJuridica.GrauRiscoValorID, model => model.RelatoPessoaJuridica.GrauRiscoValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.RelatoPessoaJuridica.GrauRiscoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.RelatoPessoaJuridica.PontuacaoCapitalSocial, model => model.RelatoPessoaJuridica.PontuacaoCapitalSocial, new { @class = "control-label", @for = "RelatoPessoaJuridica_PontuacaoCapitalSocial" })
+                    <div class="controls">
+                        Capital Social: <span class="badge">@Model.RelatoPessoaJuridica.CapitalSocial.ToString("C")</span>
+                        <br />
+                        Pontuação: <span class="badge">@Model.RelatoPessoaJuridica.PontuacaoCapitalSocial</span>
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.RelatoPessoaJuridica.PontuacaoNumeroEmpregados, model => model.RelatoPessoaJuridica.PontuacaoNumeroEmpregados, new { @class = "control-label", @for = "RelatoPessoaJuridica_PontuacaoNumeroEmpregados" })
+                    <div class="controls">
+                        Nº de Empregados: <span class="badge">@Model.RelatoPessoaJuridica.NumeroDeEmpregados</span>
+                        <br />
+                        Pontuação: <span class="badge">@Model.RelatoPessoaJuridica.PontuacaoNumeroEmpregados</span>
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.RelatoPessoaJuridica.Pontuacao, model => model.RelatoPessoaJuridica.Pontuacao, new { @class = "control-label", @for = "RelatoPessoaJuridica_Pontuacao" })
+                    <div class="controls">
+                        <span class="badge" id="badgePontuacao"></span>
+                        @Html.HiddenFor(model => model.RelatoPessoaJuridica.Pontuacao)
+                        @Html.ValidationMessageFor(model => model.RelatoPessoaJuridica.Pontuacao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <script type="text/javascript">
+                $(document).on("change", "#RelatoPessoaJuridica_GrauRiscoValorID", function () {
+                    if (verificaValor(this.value)) {
+                        $.get(contentRoot + "Processo/CalculaPontuacaoEmpresa", { grauRisco: this.value, solicitacaoID: $("#ProcessoID").val() }).success(function (data) {
+                            if (data.EhValido) {
+                                $("#RelatoPessoaJuridica_Pontuacao").val(data.Pontuacao);
+                                $("#badgePontuacao").text(data.Pontuacao);
+                            }
+                            else
+                                Mensagem({ texto: data.Mensagem, dialog: false, okbutton: false, tipo: "erro" });
+                        });
+                    } else {
+                        $("#RelatoPessoaJuridica_Pontuacao").val("");
+                        $("#badgePontuacao").text("");
+                    }
+                });
+            </script>
+        }
+    </div>
+}

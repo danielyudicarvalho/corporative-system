@@ -1,0 +1,72 @@
+﻿@using Application.ViewModel.Fiscalizacao.FichaVisita;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.ResponsavelViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Ficha de Visita Nº <strong>@Model.FichaVisitaID</strong></h3>
+    </div>
+</div>
+
+@Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+@Html.AntiForgeryToken()
+@Html.HiddenFor(x => x.FichaVisitaID)
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Html.Partial("~/Views/Fiscalizacao/FichaVisita/_AbasMenuInserir.cshtml", Model.AbasMenuInserirViewModel)
+        </div>
+        <div class="form-group col-md-12">
+            @Html.Action("ApresentarMensagem", "Home")
+            @foreach (var responsavel in Model.Responsaveis.Where(r => r.MensagemValidacao.Any()))
+            {
+                foreach (var mensagemValidacao in responsavel.MensagemValidacao)
+                {
+                    @Html.Raw(string.Format("<div class=\"alert alert-danger alert-dismissible\" role=\"alert\"><button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-label=\"Close\"><span aria-hidden=\"true\">&times;</span></button>{0}</div>", mensagemValidacao));
+                }
+            }
+
+            <div id="divBotoesResponsavel" style="display: @string.Format("{0}", Model.Responsaveis.Any() ? "none" : "block");">
+                @Ajax.ActionLink("Novo Responsável", "SalvarResponsavel", new { fichaVisitaID = Model.FichaVisitaID, responsavelFichaVisitaID = 0 }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnSuccess = "carregaModal", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-primary", title = "Novo Responsável" })
+                <text></text>
+                @Ajax.ActionLink("Pesquisar ART", "PesquisarModalART", new { fichaVisitaID = Model.FichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnSuccess = "carregaModalPesquisaArt", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-primary", title = "Pesquisar ART" })
+                <text></text>
+                @Ajax.ActionLink("Pesquisar Profissional", "PesquisarModalProfissionalSistema", new { fichaVisitaID = Model.FichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnSuccess = "carregaModal", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-primary", title = "Pesquisar Profissional" })
+                <text></text>
+                @Ajax.ActionLink("Pesquisar Empresa", "PesquisarModalEmpresaSistema", new { fichaVisitaID = Model.FichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnSuccess = "carregaModal", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-primary", title = "Pesquisar Empresa" })
+                <text></text>
+                @Ajax.ActionLink("Adicionar Contratante Como Responsável", "AdicionarContratanteComoResponsavel", new { fichaVisitaID = Model.FichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "onCompleteFinalizarAcao", OnFailure = "error", UpdateTargetId = "conteudo" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-primary", title = "Adicionar Contratante Como Responsável" })
+            </div>
+            <div role="presentation" id="conteudo">
+                @if (Model.Responsaveis.Count > 1)
+                {
+                    @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Responsavel/_Responsaveis.cshtml", Model)
+                }
+                else
+                {
+                    @Html.Partial("~/Views/Fiscalizacao/FichaVisita/Responsavel/_Responsavel.cshtml", Model)
+                }
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Html.ActionLink("Concluir FV", "ConcluirAbaResponsavel", "FichaVisita", new { id = Model.FichaVisitaID, eAbasFichaVisitaAtual = (int)EAbasFichaVisita.Responsavel }, new { @class = "btn btn-primary" })
+            @Html.ActionLink("Cancelar", "Index", "FichaVisita", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+<div id="divModal"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.price_format.2.0.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/globalize.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.globalize/cultures/globalize.culture.pt-BR.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    @Html.Partial("~/Views/Fiscalizacao/FichaVisita/_AbasMenuInserirScript.cshtml", Model.AbasMenuInserirViewModel)
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Fiscalizacao/Ficha/Responsavel.js"))
+}

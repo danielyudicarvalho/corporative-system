@@ -1,0 +1,218 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using Domain.Logic.ConstantTypes.Diaria;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.Solicitacao.Aprovacao.Manutencao.ConsultaDiariaAprovacaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Solicitacoes.Any())
+{
+    <style>
+        .btn-xs, .btn-group-xs > .btn {
+            padding: 0.5px 2px !important;
+            font-size: 8px !important;
+        }
+    </style>
+
+    using (Ajax.BeginForm("Aprovar", "DiariaSolicitacao", new { Model.NumeroProtocolo, Model.CPFBeneficiario, Model.NomeBeneficiario, Model.TipoBeneficiarioValorID, Model.TipoParticipacaoValorID }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "inicializarComponentes"
+    }, new { id = "formAprovarSolicitacaoDiaria" }))
+    {
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th class="text-center">
+                        Marcar todas?
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-default btn-xs">
+                                <input type="checkbox" name="AprovarTodas" id="AprovarTodas">
+                                <span class="glyphicon glyphicon-ok"></span>
+                            </label>
+                        </div>
+                    </th>
+                    <th>Protocolo</th>
+                    <th>Beneficiário</th>
+                    <th>Tipo Beneficiário</th>
+                    <th>Tipo Participação</th>
+                    <th>Ordem Aprovador</th>
+                    <th>Cargo Aprovador</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var solicitacao in Model.Solicitacoes.OrderBy(s => s.DataConclusao))
+                {
+                    var checado = string.Empty;
+                    var active = string.Empty;
+                    if (Model.SolicitacoesAprovacao.Any(numeroProtocolo => solicitacao.NumeroProtocoloFormatado == numeroProtocolo))
+                    {
+                        checado = "checked";
+                        active = "active";
+                    }
+
+                    <tr>
+                        <td width="8%" class="text-center">
+                            <div class="btn-group" data-toggle="buttons">
+                                <label class="btn btn-default btn-xs @active">
+                                    <input type="checkbox" name="SolicitacoesAprovacao" value="@solicitacao.NumeroProtocoloFormatado" @checado>
+                                    <span class="glyphicon glyphicon-ok"></span>
+                                </label>
+                            </div>
+                        </td>
+                        <td class="text-center">@solicitacao.NumeroProtocoloFormatado</td>
+                        <td>@solicitacao.PessoaFisica</td>
+                        <td>@solicitacao.TipoBeneficiarioValorID.Descricao()</td>
+                        <td>@solicitacao.TipoParticipacaoValorID.Descricao()</td>
+                        <td class="text-center">@solicitacao.OrdemAprovadorAtual º</td>
+                        <td>@solicitacao.Cargo</td>
+                        <td class="text-center">
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = solicitacao.Id, urlRetorno= "AguardandoAprovacao" }, new { @class = "btn btn-default", title = "Visualizar Solicitação", data_toggle = "tooltip", data_placement = "top" })
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", solicitacao.DiariaSolicitacaoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", solicitacao.DiariaSolicitacaoID)">
+                                <i class="glyphicon glyphicon-th-list"></i>
+                            </button>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), "CarregarModalRejeitarOuSolicitarCorrecao", "DiariaSolicitacao", new { solicitacao.DiariaSolicitacaoID, Rejeitar = true, Model.NumeroProtocolo, Model.CPFBeneficiario, Model.NomeBeneficiario, Model.TipoBeneficiarioValorID, Model.TipoParticipacaoValorID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, UpdateTargetId = "divModal", OnComplete = "onCompleteCarregarModalRejeitarOuSolicitarCorrecao('Rejeitar')" }, new { @class = "btn btn-default", title = "Rejeitar", data_toggle = "tooltip", data_placement = "top" })
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), "CarregarModalRejeitarOuSolicitarCorrecao", "DiariaSolicitacao", new { solicitacao.DiariaSolicitacaoID, Rejeitar = false, Model.NumeroProtocolo, Model.CPFBeneficiario, Model.NomeBeneficiario, Model.TipoBeneficiarioValorID, Model.TipoParticipacaoValorID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, UpdateTargetId = "divModal", OnComplete = "onCompleteCarregarModalRejeitarOuSolicitarCorrecao('SolicitarCorrecao')" }, new { @class = "btn btn-default", title = "Solicitar Correção", data_toggle = "tooltip", data_placement = "top" })
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="@string.Format("trInformacao{0}", solicitacao.DiariaSolicitacaoID)">
+                        <td colspan="12">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Objetivo</th>
+                                        <th>Justificativa</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>@solicitacao.Objetivo</td>
+                                        <td>@solicitacao.Justificativa</td>
+
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            @if (solicitacao.RoteirosAtivos.Any())
+                            {
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th>Início Permanência</th>
+                                            <th>Local Origem</th>
+                                            <th>Final Permanência</th>
+                                            <th>Local Destino</th>
+                                            <th>Meio Transporte</th>
+                                            <th>Retorno?</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var roteiro in solicitacao.RoteirosAtivos.OrderBy(a => a.Numero))
+                                        {
+                                            var detalharRoteiro = new[] { EMeioTransporte.Aéreo, EMeioTransporte.Veículo_Próprio }.Contains(roteiro.MeioTransporteValorID) || roteiro.Retorno && !string.IsNullOrWhiteSpace(roteiro.Justificativa);
+
+                                            <tr>
+                                                <td class="text-center">@roteiro.Numero º</td>
+                                                <td class="text-center">@roteiro.DataHoraInicio.DateTimeToStr()</td>
+                                                <td>@roteiro.MunicipioOrigem</td>
+                                                <td class="text-center">@roteiro.DataHoraFim.DateTimeToStr()</td>
+                                                <td>@roteiro.MunicipioDestino</td>
+                                                <td>@roteiro.MeioTransporteValorID.Descricao()</td>
+                                                <td>@roteiro.Retorno.SimNao()</td>
+                                                <td class="text-center">
+
+                                                    @if (detalharRoteiro)
+                                                    {
+                                                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoRoteiro{0}", roteiro.Numero)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacaoRoteiro{0}", roteiro.Numero)">
+                                                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone())
+                                                        </button>
+                                                    }
+                                                </td>
+                                            </tr>
+
+                                            if (detalharRoteiro)
+                                            {
+                                                <tr class="collapse" id="@string.Format("trInformacaoRoteiro{0}", roteiro.Numero)">
+                                                    <td colspan="8">
+                                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                            <thead>
+                                                                <tr>
+                                                                    @if (roteiro.MeioTransporteValorID == EMeioTransporte.Veículo_Próprio)
+                                                                    {
+                                                                        <th>Deslocamento Terrestre?</th>
+                                                                        <th>Distância</th>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <th>Auxílio traslado?</th>
+                                                                        <th>Data Previsão Voo</th>
+                                                                    }
+
+                                                                    @if (!string.IsNullOrWhiteSpace(roteiro.Justificativa))
+                                                                    {
+                                                                        <th>Justificativa</th>
+                                                                    }
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    @if (roteiro.MeioTransporteValorID == EMeioTransporte.Veículo_Próprio)
+                                                                    {
+                                                                        <td>@roteiro.ComDeslocamentoTerrestre.SimNao()</td>
+                                                                        <td>@roteiro</td>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <td>@roteiro.AuxilioTraslado.SimNao()</td>
+                                                                        <td>@roteiro.DataPrevisaoVoo.DateTimeToStr()</td>
+                                                                    }
+
+                                                                    @if (!string.IsNullOrWhiteSpace(roteiro.Justificativa))
+                                                                    {
+                                                                        <td>@roteiro.Justificativa</td>
+                                                                    }
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </td>
+
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-primary" id="btnAprovar">Aprovar</button>
+                    </td>
+                    <td colspan="7"></td>
+                </tr>
+            </tfoot>
+        </table>
+    }
+}
+else
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body">
+                    Atenção
+                </div>
+                <div class="panel-footer">Nenhuma solicitação de diária pendente de aprovação para você!</div>
+            </div>
+        </div>
+    </div>
+}

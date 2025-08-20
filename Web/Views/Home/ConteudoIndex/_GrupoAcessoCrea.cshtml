@@ -1,0 +1,32 @@
+﻿@model Application.ViewModel.Home.HomeViewModel
+
+<div class="row">
+    <div class="form-group col-md-4">
+        @if (Model.Aniversariantes != null && Model.Aniversariantes.Any())
+        {
+            var aniversariantesDoDia = Model.Aniversariantes.Where(x => x.DataNascimento.Value.Day == DateTime.Today.Day).ToList();
+            if (aniversariantesDoDia.Any())
+            {
+                using (Html.BeginFiltro("Aniversariantes do dia", "primary", false, true))
+                {
+                    <div style="max-height: 200px; overflow: auto;">
+                        @Html.Partial("~/Views/Home/ConteudoIndex/_Aniversariantes.cshtml", aniversariantesDoDia)
+                    </div>
+                }
+            }
+
+            using (Html.BeginFiltro(string.Format("Aniversariantes de {0:MMMM}", DateTime.Today), "primary", false, true))
+            {
+                var height = aniversariantesDoDia.Any() ? "300px" : "500px";
+
+                <div class="list-group" style="max-height: @height; overflow: auto;">
+                    @Html.Partial("~/Views/Home/ConteudoIndex/_Aniversariantes.cshtml", Model.Aniversariantes.ToList())
+                </div>
+            }
+        }
+    </div>
+
+    @Html.Partial("~/Views/Home/ConteudoIndex/_MuralNoticias.cshtml", Model.NoticiaViewModel)
+    @Html.Partial("~/Views/Home/ConteudoIndex/_Manuais.cshtml")
+    @Html.Action("DiariaPrestacaoContas")
+</div>

@@ -1,0 +1,105 @@
+﻿@using Commons.Util
+@model Application.ViewModel.Home.HomeViewModel
+
+<div class="row">
+    <div class="col-md-12">
+        @using (Html.BeginFiltro("Profissional", "primary", false, true))
+        {
+            <div class="row-fluid">
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.Profissional.Nome)
+                        <div class="controls">
+                            @Model.Profissional.Nome
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        @Html.LabelFor(model => model.Profissional.RegistroNacionalProfissional)
+                        <div class="controls">
+                            @Model.Profissional.RegistroNacionalProfissional
+                        </div>
+                    </div>
+                    <div class="form-group col-md-2">
+                        @Html.LabelFor(model => model.Profissional.NumeroRegistro)
+                        <div class="controls">
+                            @Model.Profissional.NumeroRegistro - @Model.Profissional.UFRegistroID.Descricao()
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Profissional.NumeroVisto))
+                    {
+                        <div class="form-group col-md-2">
+                            @Html.LabelFor(model => model.Profissional.NumeroVisto)
+                            <div class="controls">
+                                @Model.Profissional.NumeroVisto
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.Label("Título:")
+                        <div class="controls">
+                            <ul>
+                                @foreach (var titulo in Model.Profissional.TitulosValidos)
+                                {
+                                    <li> @titulo.DescricaoTitulo</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+
+                    @if (Model.Profissional.DataInicioDesconto.HasValue)
+                    {
+                        <div class="form-group col-md-3">
+                            @Html.LabelFor(model => model.Profissional.DataInicioDesconto)
+                            <div class="controls">
+                                @Model.Profissional.DataInicioDesconto.DateToStr() ( @Model.Profissional.TipoDataDeDescontoValorID.Descricao())
+                            </div>
+                        </div>
+                    }
+                    <div class="form-group col-md-2">
+                        @Html.LabelFor(model => model.Profissional.SituacaoProfissionalValorID)
+                        <div class="controls">
+                            @Model.Profissional.SituacaoProfissionalValorID.Descricao()
+                            @Html.Raw(string.Format("{0}", Model.Profissional.MotivoSituacaoValorID.HasValue ? "(Motivo: <b>" + Model.Profissional.MotivoSituacaoValorID.Value.Descricao() + "</b>)" : string.Empty))
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+    <div class="col-md-4">
+        @using (Html.BeginFiltro("Acesso Rápido", "primary", false, true))
+        {
+            <div class="panel-body list-group">
+                @Html.ActionLink("Emitir/Consultar Certidão/Acervo Técnico Sem Registro", "Index", "CertidaoPF", null, new { @class = "list-group-item" })
+                @Html.ActionLink("Emitir/Consultar ART", "Index", "Art", null, new { @class = "list-group-item" })
+                @Html.ActionLink("Tabela de equivalência da TOS CREA-MS/Nacional", "DeParaTos", "ConsultaPublica", null, new { @class = "list-group-item" })
+
+                @if (Model.PodeRealizarOpcaoRenovacaoTerco)
+                {
+                    @Html.ActionLink("Visualizar Opções da Renovação do Terço", "Visualizar", "OpcaoProfissionalRenovacaoTerco", null, new { @class = "list-group-item" })
+                }
+                @if (Model.PodeRealizarOpcaoLocalVotacao)
+                {
+                    @Html.ActionLink("Opção do Local de Votação", "Index", "OpcaoLocalVotacao", null, new { @class = "list-group-item list-group-item-info" })
+                }
+
+                @*@if (Model.UsuarioLogado.PossuiUsuarioPortalLegado)
+                {
+                    @Html.ActionLink("Acesso ao Sistema Legado", "Index", "UsuarioPortalLegado", null, new { @class = "list-group-item" })
+                }*@
+
+                @Html.ActionLink("Atualizar Meu Cadastro", "AtualizarMeusDados", "PessoaFisica", null, new { @class = "list-group-item" })
+                @Html.ActionLink("Atualizar Meu Currículo", "Inserir", "CurriculoProfissional", null, new { @class = "list-group-item" })
+                @Html.ActionLink("Visualizar Anuidades", "Visualizar", "Anuidade", null, new { @class = "list-group-item" })
+            </div>
+        }
+    </div>
+
+    @Html.Partial("~/Views/Home/ConteudoIndex/_MuralNoticias.cshtml", Model.NoticiaViewModel)
+    @Html.Partial("~/Views/Home/ConteudoIndex/_Manuais.cshtml", Model)
+    @Html.Partial("~/Views/Home/ConteudoIndex/_AnuidadesEmpresaOuProfissional.cshtml")
+    @Html.Action("DiariaPrestacaoContas")
+</div>

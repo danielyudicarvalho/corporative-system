@@ -1,0 +1,91 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Cadastro.EmpresaSistema.Visualizar.VisualizarEmpresaSistemaViewModel
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist" id="tbsAnuidadeSistemaLegado">
+            <li role="presentation" class="active"><a href="#anuidadesintegraissistemalegado" aria-controls="anuidadesintegraissistemalegado" role="tab" data-toggle="tab">Integrais</a></li>
+            <li role="presentation"><a href="#anuidadesparceladassistemalegado" aria-controls="anuidadesparceladassistemalegado" role="tab" data-toggle="tab">Parceladas</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="anuidadesintegraissistemalegado">
+                <br />
+                @if (Model.AnuidadesSistemaLegado.Any())
+                {
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Exercicio</th>
+                                        <th>Data Pagamento</th>
+                                        <th>Valor Pago</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.AnuidadesSistemaLegado.OrderByDescending(x => x.ExercicioAnuidade))
+                                    {
+                                        <tr>
+                                            <td class="text-center">@item.ExercicioAnuidade.ToString()</td>
+                                            <td class="text-center">@string.Format("{0}", item.DataPagamento.HasValue ? item.DataPagamento.Value.ToShortDateString() : string.Empty)</td>
+                                            <td class="text-right">@string.Format("{0}", item.ValorPago != null ? item.ValorPago.Value.ToString("C") : string.Empty)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <strong>Não existe anuidade cadastrada no Sistema Legado!</strong>
+                }
+            </div>
+            <div role="tabpanel" class="tab-pane" id="anuidadesparceladassistemalegado">
+                <br />
+                @if (Model.ParcelamentosSistemaLegado.Any())
+                {
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>N° Parcela</th>
+                                        <th>Número</th>
+                                        <th>Emissão</th>
+                                        <th>Vencimento</th>
+                                        <th>Valor</th>
+                                        <th>Valor Pago</th>
+                                        <th>Baixado</th>
+                                        <th>Anuidade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.ParcelamentosSistemaLegado.OrderBy(p => p.Parcela))
+                                    {
+                                        <tr>
+                                            <td class="text-center">@string.Format("{0}ª", item.Parcela)</td>
+                                            <td class="text-center">@item.Numero</td>
+                                            <td class="text-center">@item.Emissao.DateToStr()</td>
+                                            <td class="text-center">@string.Format("{0}", item.Vencimento.HasValue && item.Vencimento.Value > DateTime.MinValue ? item.Vencimento.Value.ToShortDateString() : string.Empty)</td>
+                                            <td class="text-right">@item.ObterValor.ToString("C")</td>
+                                            <td class="text-right">@string.Format("{0}", item.Retorno != null ? string.Format("{0:C}", item.Retorno.ValorPago) : string.Empty)</td>
+                                            <td class="text-center">@string.Format("{0}", item.Baixado.HasValue && item.Baixado.Value > DateTime.MinValue ? item.Baixado.Value.ToShortDateString() : string.Empty)</td>
+                                            <td class="text-center">@item.Anuidade</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                }
+                else
+                {
+                    <strong>Não existe anuidade parcelada no Sistema Legado!</strong>
+                }
+            </div>
+        </div>
+    </div>
+</div>

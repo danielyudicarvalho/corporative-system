@@ -1,0 +1,96 @@
+﻿@model Application.ViewModel.Home.HomeViewModel
+@{
+    ViewBag.Title = "Home Page";
+}
+<link href="~/Content/css/noticia.css" rel="stylesheet" />
+
+@*<style type="text/css">
+
+        .dnaCreaBackGroundImage {
+                background:url('../../Content/images/DNACrea.jpg') no-repeat center
+            }
+
+        /* Tablet */
+        @@media screen and (min-width: 760px) and (max-width: 980px) {
+            .dnaCreaBackGroundImage {
+                /*background:url('../../Content/images/DNACreaTablet.jpg') no-repeat center*/
+                background:url('../../Content/images/DNACrea.jpg') no-repeat center
+            }
+        }
+
+        /* Mobile HD */
+        @@media screen and (min-width: 350px) and (max-width: 760px) {
+            .dnaCreaBackGroundImage {
+                background:url('../../Content/images/DNACreaMobile.jpg') no-repeat center
+            }
+        }
+
+        /* Mobile LD */
+        @@media screen and (max-width: 350px) {
+            .dnaCreaBackGroundImage {
+                background:url('../../Content/images/DNACreaMobile.jpg') no-repeat center
+            }
+        }
+    </style>*@
+
+@*<div class="jumbotron">
+        <h1>&nbsp;</h1>
+        <p class="lead">&nbsp;</p>
+        <p><a href="http://creams.org.br/wp-content/uploads/2016/08/LIVRETO-DNA.pdf" target="_blank" class="btn btn-primary btn-lg">Mais &raquo;</a></p>
+    </div>*@
+<div class="row-fluid">
+    @Html.Partial("~/Views/Home/ConteudoIndex/_Conteudo.cshtml", Model)
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+<script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+        var exibirPopup = '@ViewBag.ExibirPopupAnuidade'.toLowerCase() === 'true';
+        if (exibirPopup) {
+            bootbox.dialog({
+                title: "📢ATENÇÃO - Notificação de Inadimplência",
+                message: `
+                <p>Identificamos uma <strong>inadimplência em seu registro profissional</strong> junto ao <strong>Crea-MS</strong>.</p>
+
+                <p>Para regularizar sua situação, acesse:<br>
+                🔗 <a href="/Anuidade/Visualizar" target="_blank">clique aqui</a></p>
+
+                <hr>
+
+                <p>
+                <img src="@Url.Content("~/Content/images/WhatsApp/WhatsApp.svg")"
+                        alt="WhatsApp" style="height: 18px; vertical-align: middle; margin-right: 5px;">
+                        <strong>Atendimento via WhatsApp:</strong><br>
+                    (67) 3368-1000<br>
+                    🕒 Segunda a sexta-feira, das 12h às 18h
+                </p>
+
+                <hr>
+
+                <p>📩 <strong>Já regularizou em outro Regional?</strong><br>
+                Envie o comprovante de pagamento para:<br>
+                ✉️ <a href="mailto:atendimento@creams.org.br">atendimento@creams.org.br</a></p>
+            `,
+                buttons: {
+                    confirm: {
+                        label: "Visualizar anuidade",
+                        className: "btn-primary",
+                        callback: function () {
+                            window.open("/Anuidade/Visualizar", "_blank");
+                        }
+                    },
+                    cancel: {
+                        label: "Fechar",
+                        className: "btn-secondary"
+                    }
+                },
+                backdrop: true
+            });
+        }
+        });
+
+</script>
+
+}

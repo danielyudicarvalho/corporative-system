@@ -1,0 +1,41 @@
+﻿@model Application.ViewModel.Cadastro.Pessoa.Juridica.Visualizar.VisualizarPessoaJuridicaViewModel
+
+<br />
+<div class="row">
+    @if (!Model.ContasBancarias.Any() && !Model.ChavesPix.Any())
+    {
+        <div class="col-md-12 form-group">
+            <strong>Nenhuma conta bancária ou chave pix cadastrada!</strong>
+        </div>
+    }
+    else
+    {
+        if (Model.ContasBancarias.Any())
+        {
+            <div class="col-md-@string.Format("{0}", !Model.ChavesPix.Any() ? "12" : "6") form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Conta</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Html.Partial("~/Views/Cadastro/Pessoa/_ContasBancariasVisualizar.cshtml", Model.ContasBancarias)
+                    </div>
+                </div>
+            </div>
+        }
+
+        if (Model.ChavesPix.Any())
+        {
+            <div class="col-md-@string.Format("{0}", !Model.ContasBancarias.Any() ? "12" : "6") form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Pix</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Html.Partial("~/Views/Cadastro/Pessoa/_ChavesPixVisualizar.cshtml", Model.ChavesPix)
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

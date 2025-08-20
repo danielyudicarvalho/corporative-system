@@ -1,0 +1,169 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.GerarPdfProcessoAtendimentoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Gerar PDF do Processo <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+    </div>
+</div>
+<style>
+    .btn-xs, .btn-group-xs > .btn {
+        padding: 0.5px 2px !important;
+        font-size: 8px !important;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Ajax.BeginForm("GerarPDF", "Processo", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    UpdateTargetId = "divPdfProcesso"
+}, new { id = "formGerarPDF" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.ProcessoID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-lg-12 form-group table-responsive">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th class="text-center">
+                                <div class="btn-group" data-toggle="buttons">
+                                    <label class="btn btn-default btn-xs">
+                                        <input type="checkbox" id="btncheckboxtodosdocumentosvalidosparageracao">
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    </label>
+                                </div>
+                            </th>
+                            <th>Documento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var solicitacaoItem in Model.SolicitacaoItemValidasParaGeracaoDePDF)
+                        {
+                            var checado = "";
+                            var active = "";
+                            if (Model.SolicitacoesItensSelecionadas.Any(x => solicitacaoItem.SolicitacaoItemID == x))
+                            {
+                                checado = "checked";
+                                active = "active";
+                            }
+
+                            <tr>
+                                <td class="text-center">
+                                    <div class="btn-group" data-toggle="buttons">
+                                        <label class="btn btn-default btn-xs @active">
+                                            <input type="checkbox" name="SolicitacoesItensSelecionadas" value="@solicitacaoItem.SolicitacaoItemID" @checado class="btncheckboxdocumentovalidoparageracao">
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td>@solicitacaoItem.TipoAnexoValorID.Descricao()</td>
+                            </tr>
+                        }
+                        @foreach (var anexoProcesso in Model.AnexosProcessoValidosParaGeracaoDePDF)
+                        {
+                            var checado = "";
+                            var active = "";
+                            if (Model.AnexosProcessoSelecionados.Any(x => anexoProcesso.AnexoProcessoID == x))
+                            {
+                                checado = "checked";
+                                active = "active";
+                            }
+
+                            <tr>
+                                <td class="text-center">
+                                    <div class="btn-group" data-toggle="buttons">
+                                        <label class="btn btn-default btn-xs @active">
+                                            <input type="checkbox" name="AnexosProcessoSelecionados" value="@anexoProcesso.AnexoProcessoID" @checado class="btncheckboxdocumentovalidoparageracao">
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td>@anexoProcesso.Descricao</td>
+                            </tr>
+                        }
+                        @foreach (var relato in Model.RelatosValidosParaGeracaoDePDF)
+                        {
+                            var checado = "";
+                            var active = "";
+                            if (Model.RelatosSelcionados.Any(x => relato.HistoricoRelatoID == x))
+                            {
+                                checado = "checked";
+                                active = "active";
+                            }
+
+                            <tr>
+                                <td class="text-center">
+                                    <div class="btn-group" data-toggle="buttons">
+                                        <label class="btn btn-default btn-xs @active">
+                                            <input type="checkbox" name="RelatosSelcionados" value="@relato.HistoricoRelatoID" @checado class="btncheckboxdocumentovalidoparageracao">
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td>@Html.Raw(string.Format("{0} - <strong>{1}</strong> - {2} - <strong>{3}</strong>", relato.SituacaoValorID.Descricao(), relato.Relato.SituacaoRelatoValorID.Descricao(), relato.NomeUsuario, relato.DescricaoArea))</td>
+                            </tr>
+                        }
+                        @foreach (var diligencia in Model.DiligenciasValidasParaGeracaoDePDF)
+                        {
+                            var checado = "";
+                            var active = "";
+                            if (Model.DiligenciasSelecionadas.Any(x => diligencia.HistoricoRelatoID == x))
+                            {
+                                checado = "checked";
+                                active = "active";
+                            }
+
+                            <tr>
+                                <td class="text-center">
+                                    <div class="btn-group" data-toggle="buttons">
+                                        <label class="btn btn-default btn-xs @active">
+                                            <input type="checkbox" name="DiligenciasSelecionadas" value="@diligencia.HistoricoRelatoID" @checado class="btncheckboxdocumentovalidoparageracao">
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td>@Html.Raw(string.Format("{0} - <strong>{1}</strong> - {2} - <strong>{3}</strong>", diligencia.SituacaoValorID.Descricao(), diligencia.DiligenciaRelato.AreaDiligencia.Area.Descricao, diligencia.NomeUsuario, diligencia.DescricaoArea))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Gerar" class="btn btn-primary" />
+                @Html.ActionLink("Voltar", "Visualizar", "Processo", new { id = Model.ProcessoID }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+<div id="divPdfProcesso"></div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#ComHistoricoProcesso").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+
+            $(document).on("change", "#btncheckboxtodosdocumentosvalidosparageracao", function () {
+                var estaChecado = $(this).is(":checked");
+
+                if (estaChecado) {
+                    $(".btncheckboxdocumentovalidoparageracao").prop('checked', true);
+                    $(".btncheckboxdocumentovalidoparageracao").parent().addClass("active");
+                } else {
+                    $(".btncheckboxdocumentovalidoparageracao").prop('checked', false);
+                    $(".btncheckboxdocumentovalidoparageracao").parent().removeClass("active");
+                }
+            });
+        });
+    </script>
+}

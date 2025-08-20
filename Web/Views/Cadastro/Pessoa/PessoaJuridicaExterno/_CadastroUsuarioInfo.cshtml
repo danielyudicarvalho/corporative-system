@@ -1,0 +1,47 @@
+﻿@using Application.ViewModel.Cadastro.Pessoa
+@model CadastroUsuarioViewModel
+
+@Html.HiddenFor(x => x.SituacaoViewCadastroUsuario)
+
+@if (Model.SituacaoViewCadastroUsuario != SituacaoViewCadastroUsuario.AguardandoPreenchimentoCPF)
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.Nome, x => x.Nome)
+                    <div class="controls">
+                        @if (Model.SituacaoViewCadastroUsuario == SituacaoViewCadastroUsuario.NaoPossuiCadastro)
+                        {
+                            @Html.TextBoxFor(x => x.Nome, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(x => x.Nome, "", new { @class = "text-danger" })
+                        }
+                        else
+                        {
+                            @Model.Nome
+                            @Html.HiddenFor(x => x.Nome)
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(x => x.Email, x => x.Email)
+                    <div class="controls">
+                        @if (Model.SituacaoViewCadastroUsuario == SituacaoViewCadastroUsuario.NaoPossuiCadastro || Model.SituacaoViewCadastroUsuario == SituacaoViewCadastroUsuario.PossuiPessoaFisica)
+                        {
+                            @Html.TextBoxFor(x => x.Email, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(x => x.Email, "", new { @class = "text-danger" })
+                        }
+                        else
+                        {
+                            @Model.Email
+                            @Html.HiddenFor(x => x.Email)
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+

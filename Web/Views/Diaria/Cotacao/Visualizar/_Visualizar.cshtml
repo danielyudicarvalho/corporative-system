@@ -1,0 +1,234 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Diaria;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Cotacao.VisualizarDiariaCotacaoViewModel
+@{
+    var iconePassagem = string.Format("{0} {1}", EIcone.fa__fa_ticket.MontarIcone(), Model.Roteiros.All(r => r.MeioTransporteValorID == EMeioTransporte.Ônibus) ?
+        EIcone.fa__fa_address_book_o.MontarIcone() : Model.Roteiros.All(r => r.MeioTransporteValorID == EMeioTransporte.Aéreo) ?
+            EIcone.fa__fa_plane.MontarIcone() : string.Format("{0}{1}", EIcone.fa__fa_bus.MontarIcone(), EIcone.fa__fa_plane.MontarIcone()));
+    var iconeAnalisarPassagem = string.Format("{0} {1} {2}", EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone(), EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), EIcone.fa__fa_ticket.MontarIcone());
+}
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+
+@Html.HiddenFor(model => model.Id)
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "DiariaSolicitacao", new { id = Model.Id }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Solicitação Diária" })
+
+        @if (Model.SituacaoValorID == ESituacaoDiariaCotacao.AGUARDANDO_COTAÇÃO)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_SEND, Model.PermissoesPagina, "InserirCotacaoPassagem", "DiariaSolicitacao", new { id = Model.Id }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Nova Cotação de Passagens" })
+        }
+        else if (Model.TemPermissao("InserirCotacaoPassagem"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Nova Cotação de Passagens" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_SEND.MontarIcone())
+            </button>
+        }
+
+        @if (Model.PodeEscolherPassagem)
+        {
+            @Html.PermissaoActionLink(iconePassagem, Model.PermissoesPagina, "EscolherPassagem", "DiariaSolicitacao", new { id = Model.Id }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Escolher Passagem" })
+        }
+        else if (Model.TemPermissao("EscolherPassagem", "DiariaSolicitacao"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Escolher Passagem" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(iconePassagem)
+            </button>
+        }
+
+        @if (Model.PodeAnalisarPassagem)
+        {
+            @Html.PermissaoActionLink(iconeAnalisarPassagem, Model.PermissoesPagina, "AnalisarPassagem", "DiariaSolicitacao", new { id = Model.Id }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Analisar Passagem" })
+        }
+        else if (Model.TemPermissao("AnalisarPassagem", "DiariaSolicitacao"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Analisar Passagem" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(iconeAnalisarPassagem)
+            </button>
+        }
+        @if (Model.PodeAlterarSituacao)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone(), Model.PermissoesPagina, "AlterarSituacaoCotacaoPassagem", "DiariaSolicitacao", new { id = Model.Id }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Alterar Situação" })
+        }
+        else if (Model.TemPermissao("AlterarSituacaoCotacaoPassagem", "DiariaSolicitacao"))
+        {
+            <button type="button" class="btn btn-info disabled btnTooltip" title="Alterar Situação" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone())
+            </button>
+        }
+    </div>
+</div>
+<div class="row">
+
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Beneficiário", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(model => model.PessoaFisica)
+                    <div class="controls">
+                        @Model.PessoaFisica
+                    </div>
+                </div>
+            </div>
+        }
+        <br/>
+        @using (Html.BeginFiltro("Cotação", "primary", false, true))
+        {
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Descricao)
+                    <div class="controls">
+                        @Html.Raw(Model.Descricao)
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID)
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Motivo)
+                    <div class="controls">
+                        @Model.Motivo
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(model => model.Opcao)
+                    <div class="controls">
+                        @Html.Raw(Model.Opcao)
+                    </div>
+                </div>
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(model => model.Justificativa)
+                    <div class="controls">
+                        @Html.Raw(Model.Justificativa)
+                    </div>
+                </div>
+
+                @if (Model.DiariaCotacaoAnteriorID.HasValue)
+                {
+                    <div class="col-md-6 form-group">
+                        @Html.Label("Cotação Anterior:")
+                        <div class="controls">
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "VisualizarCotacao", "DiariaSolicitacao", new { id = Model.Id, urlRetorno = "VisualizarCotacao", diariaCotacaoID = Model.DiariaCotacaoAnteriorID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Cotação" })
+                        </div>
+                    </div>
+                }
+            </div>
+
+            using (Html.BeginFiltro("Roteiros", "primary", false, false))
+            {
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Número</th>
+                                    <th>Início Permanência</th>
+                                    <th>Local Origem</th>
+                                    <th>Final Permanência</th>
+                                    <th>Local Destino</th>
+                                    <th>Meio Transporte</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var roteiro in Model.Roteiros.OrderBy(a => a.Numero))
+                                {
+                                    <tr>
+                                        <td class="text-center">@roteiro.Numero º</td>
+                                        <td class="text-center">@roteiro.DataHoraInicio.DateTimeToStr() @Html.Raw(string.Format("{0}", roteiro.DataPrevisaoVoo.HasValue ? string.Format("(previsão voo <b>{0}</b>)", roteiro.DataPrevisaoVoo.DateTimeToStr()) : string.Empty))</td>
+                                        <td>@roteiro.MunicipioOrigem</td>
+                                        <td class="text-center">@roteiro.DataHoraFim.DateTimeToStr()</td>
+                                        <td>@roteiro.MunicipioDestino</td>
+                                        <td>@roteiro.MeioTransporteValorID.Descricao()</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+    <div class="col-md-12 form-group">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#historico" aria-controls="historico" role="tab" data-toggle="tab">Histórico</a></li>
+            <li role="presentation"><a href="#anexo" aria-controls="anexo" role="tab" data-toggle="tab">Anexo</a></li>
+            <li role="presentation"><a href="#passagens" aria-controls="passagens" role="tab" data-toggle="tab">Passagem</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="historico">
+                @Html.Partial("~/Views/Diaria/Cotacao/Visualizar/Historico/_Historicos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="anexo">
+                @Html.Partial("~/Views/Diaria/Cotacao/Visualizar/_Anexo.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="passagens">
+                @Html.Partial("~/Views/Diaria/Cotacao/Visualizar/_Passagens.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastro, new { @class = "control-label" })
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro, new { @class = "control-label" })
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacao, new { @class = "control-label" })
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao, new { @class = "control-label" })
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

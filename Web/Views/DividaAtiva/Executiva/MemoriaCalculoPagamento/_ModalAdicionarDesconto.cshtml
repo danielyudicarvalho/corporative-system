@@ -1,0 +1,60 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.DividaAtiva.Executiva.MemoriaCalculoPagamento.DescontoGerarMemoriaCalculoPagamentoDividaAtivaExecutivaViewModel
+
+@using (Ajax.BeginForm("AdicionarDescontoGerarMemoriaCalculoPagamento", "DividaAtivaExecutiva", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "adicionarDescontoFechandoModal",
+    UpdateTargetId = "divListaDescontos"
+}, new { id = "formModalAdicionarDesconto" }))
+{
+    @Html.HiddenFor(model => model.DividaAtivaCobrancaExecucaoFiscalID)
+
+    <div class="modal fade" id="modalAdicionarDesconto" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Adicionar Desconto</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.ProcessoMotivoID, model => model.ProcessoMotivoID, new { @class = "control-label", @for = "ProcessoMotivoID" })
+                                <div class="controls">
+                                    @Html.DropDownListFor(model => model.ProcessoMotivoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.ProcessoMotivoID, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.ValorDesconto, model => model.ValorDesconto, new { @class = "control-label", @for = "ValorDesconto" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.ValorDesconto, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.ValorDesconto, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @class = "control-label", @for = "Justificativa" })
+                                <div class="controls">
+                                    @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = 5 })
+                                    @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

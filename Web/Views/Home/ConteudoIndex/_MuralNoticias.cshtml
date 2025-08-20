@@ -1,0 +1,49 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.Noticia.ConsultaNoticiaViewModel
+
+@if (Model.Noticias != null && Model.Noticias.Any())
+{
+    <div id="resultadoPesquisa">
+        <div class="col-md-4">
+            @using (Html.BeginFiltro("Mural de Notícias", "primary", false, true))
+            {
+                <div style="max-height: 450px; overflow: auto;">
+                    @foreach (var noticia in Model.Noticias.OrderByDescending(x => x.DataAtivacao))
+                    {
+                        <div class="list-group">
+                            <a href="@Url.Action("Leitura", "Noticia", new {id = noticia.NoticiaID})" class="list-group-item">
+                                <div class="media">
+                                    <div class="media-left">
+                                        @if (noticia.PossuiImagem)
+                                        {
+                                            <img class="img-noticia-miniatura img-thumbnail" src="@Url.Action("ImagemMiniatura", "Anexo", new {arquivoID = noticia.Anexo.ArquivoID})" alt="@noticia.Titulo.RemoveTagHtml()" />
+                                        }
+                                        else
+                                        {
+                                            <img class="img-noticia-miniatura img-thumbnail" src="~/Content/images/logo_crea.jpg" alt="Crea" />
+                                        }
+                                    </div>
+                                    <div class="media-body">
+                                        <h4 class="list-group-item-heading">@Html.Raw(noticia.Titulo.RemoveTagHtml())</h4>
+                                        <h6><i> @noticia.DataAtivacao</i></h6>
+                                        <p class="list-group-item-text">@Html.Raw(noticia.Resumo)</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+
+                if (Model.QtdPaginas > 1)
+                {
+                    <nav>
+                        <ul class="pagination">
+                            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaNoticiaPaginacao", "Home", new { paginaAtual = _ }), "", "GET", "finalizarRequisicaoAjax")
+                        </ul>
+                    </nav>
+                }
+            }
+        </div>
+    </div>
+}

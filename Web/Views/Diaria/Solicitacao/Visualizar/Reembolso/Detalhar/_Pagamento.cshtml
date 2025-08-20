@@ -1,0 +1,38 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaReembolsoViewModel
+
+@if (Model.SumarioAnexoPagamentoArquivoID.HasValue)
+{
+    using (Html.BeginFiltro("Pagamento", "primary", false, false))
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Data:")
+                <div class="controls">
+                    @Model.DataInformouPagamento
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Usuário:")
+                <div class="controls">
+                    @Model.UsuarioInformouPagamento
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Comprovante:")
+                <div class="controls">
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = Model.SumarioAnexoPagamentoArquivoID }, new AjaxOptions
+                    {
+                        HttpMethod = "GET",
+                        InsertionMode = InsertionMode.Replace,
+                        OnBegin = "iniciarRequisicaoAjax",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        UpdateTargetId = "divModal"
+                    }, new { @class = "btn btn-info btn-sm", title = "Visualizar Anexo", data_toggle = "tooltip", data_placement = "top" })
+                </div>
+            </div>
+        </div>
+    }
+}

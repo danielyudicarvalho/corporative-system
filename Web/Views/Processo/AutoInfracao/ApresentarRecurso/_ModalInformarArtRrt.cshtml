@@ -1,0 +1,113 @@
+﻿@model Application.ViewModel.Fiscalizacao.DefesaRecurso.ArtRrtDefesaRecursoViewModel
+@{
+    Layout = null;
+}
+
+<div class="modal fade" role="dialog" aria-labelledby="labelModalAdicionarArtRrt" id="modalAdicionarArtRrt">
+    <div class="modal-dialog @Model.ModalLarga" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="labelModalAdicionarArtRrt">Adicionar @string.Format("{0}", Model.EhAdicionarArt ? "ART" : "RRT")</h4>
+            </div>
+            <div class="modal-body" id="modalBodyAdicionarArtRrt">
+                @if (Model.EhProfissionalDoSistema)
+                {
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @using (Html.BeginFiltro())
+                            {
+                                using (Ajax.BeginForm("PesquisarART", "ProcessoAutoInfracao", null, new AjaxOptions
+                                {
+                                    HttpMethod = "Post",
+                                    InsertionMode = InsertionMode.Replace,
+                                    LoadingElementId = "progress",
+                                    UpdateTargetId = "resultadoPesquisa",
+                                    OnFailure = "error",
+                                    OnComplete = "finalizarRequisicaoAjax"
+                                }, new { id = "formPesquisaArt" }))
+                                {
+                                    @Html.HiddenFor(model => model.ProfissionalPessoaID)
+
+                                    <div class="row">
+                                        <div class="form-group col-md-4">
+                                            @Html.LabelFor(x => x.Numero, x => x.Numero, new { @for = "Numero" })
+                                            <div class="controls">
+                                                @Html.TextBoxFor(x => x.Numero, new { @class = "form-control", maxlength = 13, style = "text-transform:uppercase;" })
+                                                @Html.ValidationMessageFor(x => x.Numero, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12 form-group">
+                                            <div class="form-group">
+                                                <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                                                <input class="btn btn-default" type="reset" value="Limpar Pesquisa" id="btnLimparPesquisaART" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    using (Ajax.BeginForm("AdicionarArtRrtProfissionalSistema", "ProcessoAutoInfracao", null, new AjaxOptions
+                    {
+                        HttpMethod = "POST",
+                        InsertionMode = InsertionMode.Replace,
+                        LoadingElementId = "progress",
+                        OnBegin = "iniciarRequisicaoAjax",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        UpdateTargetId = "artsrrts",
+                        OnFailure = "error",
+                        OnSuccess = "fecharModalAdicionarArtRrt"
+                    }, new { id = "formAdicionarArtRrt" }))
+                    {
+                        @Html.HiddenFor(model => model.TipoRegistroDefesaComunicadoFiscalizacaoValorID)
+
+                        <div class="row">
+                            <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    using (Ajax.BeginForm("AdicionarArtRrt", "ProcessoAutoInfracao", null, new AjaxOptions
+                    {
+                        HttpMethod = "POST",
+                        InsertionMode = InsertionMode.Replace,
+                        LoadingElementId = "progress",
+                        OnBegin = "iniciarRequisicaoAjax",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        UpdateTargetId = "artsrrts",
+                        OnFailure = "error",
+                        OnSuccess = "fecharModalAdicionarArtRrt"
+                    }, new { id = "formAdicionarArtRrt" }))
+                    {
+                        @Html.HiddenFor(model => model.TipoRegistroDefesaComunicadoFiscalizacaoValorID)
+                        @Html.HiddenFor(model => model.ProfissionalPessoaID)
+
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="col-md-12 form-group">
+                                    @Html.LabelFor(model => model.Numero, model => model.Numero, new { @for = "Numero" })
+                                    <div class="controls">
+                                        @Html.TextBoxFor(model => model.Numero, new { @class = "form-control", maxlength = 20 })
+                                        @Html.ValidationMessageFor(model => model.Numero, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="$('#formAdicionarArtRrt').submit();">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $("#modalAdicionarArtRrt").modal("show");
+</script>

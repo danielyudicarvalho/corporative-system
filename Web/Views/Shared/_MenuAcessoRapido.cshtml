@@ -1,0 +1,16 @@
+﻿@using Domain.Logic.Entities.Autenticacao;
+@using System.Web.Mvc.Html;
+
+@model UsuarioLogado
+@if (Model != null && (Model.ModulosAcessoRapido.Any() || Model.MenuAcessoRapido.Any()))
+{
+    if (Model.ModulosAcessoRapido.Any())
+    {
+        @Html.Partial("~/Views/Shared/_Menu.cshtml", Model.ModulosAcessoRapido)
+    }
+
+    foreach (var metodo in Model.MenuAcessoRapido.OrderBy(_ => _.NomeApresentacao))
+    {
+        <li>@Html.ActionLink(metodo.Alias ?? metodo.NomeApresentacao, metodo.Acao, metodo.Controle)</li>
+    }
+}

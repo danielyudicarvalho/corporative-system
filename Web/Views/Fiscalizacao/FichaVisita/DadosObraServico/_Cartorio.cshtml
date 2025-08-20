@@ -1,0 +1,119 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.DadosObraServicoViewModel
+@{
+    Layout = null;
+}
+<div class="row">
+    <div class="form-group col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cédula Rural</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-3">
+                        @Html.LabelFor(model => model.CartorioNumeroCedulaRural, model => model.CartorioNumeroCedulaRural, new { calss = "control-label", @for = "CartorioNumeroCedulaRural" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CartorioNumeroCedulaRural, new { @class = "form-control", maxlength = 50 })
+                            @Html.ValidationMessageFor(model => model.CartorioNumeroCedulaRural, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        @Html.LabelFor(model => model.CartorioValorCedulaRural, model => model.CartorioValorCedulaRural, new { calss = "control-label", @for = "CartorioValorCedulaRural" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CartorioValorCedulaRural, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.CartorioValorCedulaRural, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        @Html.LabelFor(model => model.CartorioNomeLocal, model => model.CartorioNomeLocal, new { calss = "control-label", @for = "CartorioNomeLocal" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CartorioNomeLocal, new { @class = "form-control", maxlength = 200 })
+                            @Html.ValidationMessageFor(model => model.CartorioNomeLocal, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        @Html.LabelFor(model => model.CartorioNumeroRegistroCedula, model => model.CartorioNumeroRegistroCedula, new { calss = "control-label", @for = "CartorioNumeroRegistroCedula" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CartorioNumeroRegistroCedula, new { @class = "form-control", maxlength = 30 })
+                            @Html.ValidationMessageFor(model => model.CartorioNumeroRegistroCedula, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-3">
+                        @Html.LabelFor(model => model.CartorioNomeCartorio, model => model.CartorioNomeCartorio, new { calss = "control-label", @for = "CartorioNomeCartorio" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CartorioNomeCartorio, new { @class = "form-control", maxlength = 200 })
+                            @Html.ValidationMessageFor(model => model.CartorioNomeCartorio, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        @Html.LabelFor(model => model.CartorioMunicipioID, model => model.CartorioMunicipioID, new { calss = "control-label", @for = "CartorioMunicipioID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.CartorioMunicipioID, Model.MunicipiosMs, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.CartorioMunicipioID, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        @Html.LabelFor(model => model.CartorioDataEmissao, model => model.CartorioDataEmissao, new { calss = "control-label", @for = "CartorioDataEmissao" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CartorioDataEmissao, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.CartorioDataEmissao, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        @Html.LabelFor(model => model.CartorioDataValidade, model => model.CartorioDataValidade, new { calss = "control-label", @for = "CartorioDataValidade" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CartorioDataValidade, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.CartorioDataValidade, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-3">
+                        @Html.LabelFor(model => model.CartorioInstituicaoFinanceiraID, model => model.CartorioInstituicaoFinanceiraID, new { calss = "control-label", @for = "CartorioInstituicaoFinanceira" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.CartorioInstituicaoFinanceiraID, new SelectList(Model.InstituicoesFinanceiras, "BancoID", "CodigoNome", Model.InstituicoesFinanceiras), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.CartorioInstituicaoFinanceiraID, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">
+                                <h3 class="panel-title">Itens Cédula Rural</h3>
+                            </div>
+                            <div class="panel-body">
+                                <p>
+                                    @foreach (var item in Model.TiposCedulaRural)
+                                    {
+                                        @Ajax.RawAjaxActionLink(string.Format("<i class='fa fa-plus' aria-hidden='true'> {0}</i>", item.Descricao), "CarregarModalItemCedulaRural", "FichaVisita", new { id = Model.FichaVisitaID, tipoFinalidadeID = item.TipoFinalidadeID },
+                                        new AjaxOptions
+                                        {
+                                            HttpMethod = "GET",
+                                            InsertionMode = InsertionMode.Replace,
+                                            OnSuccess = "carregaModalItemCedulaRural",
+                                            OnComplete = "finalizarRequisicaoAjax",
+                                            UpdateTargetId = "modal"
+                                        },
+                                        new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-info", title = string.Format("Adicionar Item {0}", item.Descricao) })
+                                        <span>&nbsp;</span>
+                                    }
+                                </p>
+                                <div id="divItensCedulaRural">
+                                    @if (Model.ItensCedulaRural.Any())
+                                    {
+                                        Html.RenderPartial("~/Views/Fiscalizacao/FichaVisita/DadosObraServico/_ItensCedulaRural.cshtml", Model.ItensCedulaRural);
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

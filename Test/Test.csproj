@@ -1,0 +1,1402 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\NUnit3TestAdapter.4.0.0\build\net35\NUnit3TestAdapter.props" Condition="Exists('..\packages\NUnit3TestAdapter.4.0.0\build\net35\NUnit3TestAdapter.props')" />
+  <Import Project="..\packages\NUnit.3.13.2\build\NUnit.props" Condition="Exists('..\packages\NUnit.3.13.2\build\NUnit.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{8F1DAF42-B93E-44D6-8D77-59089FB49732}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Test</RootNamespace>
+    <AssemblyName>Test</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{3AC096D0-A1C2-E12C-1390-A8335801FDAB};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+    <ReferencePath>$(ProgramFiles)\Common Files\microsoft shared\VSTT\$(VisualStudioVersion)\UITestExtensionPackages</ReferencePath>
+    <IsCodedUITest>False</IsCodedUITest>
+    <TestProjectType>UnitTest</TestProjectType>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'HomologacaoReceita|AnyCPU'">
+    <OutputPath>bin\HomologacaoReceita\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Validacao|AnyCPU'">
+    <OutputPath>bin\Validacao\</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'prd 03|AnyCPU'">
+    <OutputPath>bin\prd 03\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BouncyCastle.Crypto, Version=1.8.9.0, Culture=neutral, PublicKeyToken=0e99375e54769942">
+      <HintPath>..\packages\BouncyCastle.1.8.9\lib\BouncyCastle.Crypto.dll</HintPath>
+    </Reference>
+    <Reference Include="BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938, processorArchitecture=MSIL">
+      <HintPath>..\packages\BouncyCastle.Cryptography.2.4.0\lib\net461\BouncyCastle.Cryptography.dll</HintPath>
+    </Reference>
+    <Reference Include="Castle.Core, Version=4.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc, processorArchitecture=MSIL">
+      <HintPath>..\packages\Castle.Core.4.4.0\lib\net45\Castle.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="FluentDateTime, Version=2.0.0.0, Culture=neutral, PublicKeyToken=6ccbc613702e6c71, processorArchitecture=MSIL">
+      <HintPath>..\packages\FluentDateTime.2.0.0\lib\netstandard2.0\FluentDateTime.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.bouncy-castle-adapter, Version=9.2.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.bouncy-castle-adapter.9.2.0\lib\net461\itext.bouncy-castle-adapter.dll</HintPath>
+    </Reference>
+    <Reference Include="itext.commons, Version=9.2.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\itext.commons.9.2.0\lib\net461\itext.commons.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=5.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.5.0.0\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.5.0.0\lib\net461\Microsoft.Extensions.DependencyInjection.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.5.0.0\lib\net461\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.5.0.0\lib\net461\Microsoft.Extensions.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.5.0.0\lib\net461\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Options, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Options.5.0.0\lib\net461\Microsoft.Extensions.Options.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Primitives, Version=5.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Primitives.5.0.0\lib\net461\Microsoft.Extensions.Primitives.dll</HintPath>
+    </Reference>
+    <Reference Include="Moq, Version=4.16.0.0, Culture=neutral, PublicKeyToken=69f491c39445e920, processorArchitecture=MSIL">
+      <HintPath>..\packages\Moq.4.16.1\lib\net45\Moq.dll</HintPath>
+    </Reference>
+    <Reference Include="nunit.framework, Version=3.13.2.0, Culture=neutral, PublicKeyToken=2638cd05610744eb, processorArchitecture=MSIL">
+      <HintPath>..\packages\NUnit.3.13.2\lib\net45\nunit.framework.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Diagnostics.DiagnosticSource, Version=5.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Diagnostics.DiagnosticSource.5.0.0\lib\net46\System.Diagnostics.DiagnosticSource.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Memory, Version=4.0.1.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.5.4\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=5.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.5.0.0\lib\net45\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\portable-net45+win8+wp8+wpa81\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ValueTuple.4.5.0\lib\netstandard1.0\System.ValueTuple.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <Choose>
+    <When Condition="('$(VisualStudioVersion)' == '10.0' or '$(VisualStudioVersion)' == '') and '$(TargetFrameworkVersion)' == 'v3.5'">
+      <ItemGroup>
+        <Reference Include="Microsoft.VisualStudio.QualityTools.UnitTestFramework, Version=10.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL" />
+      </ItemGroup>
+    </When>
+    <Otherwise>
+      <ItemGroup>
+        <Reference Include="Microsoft.VisualStudio.QualityTools.UnitTestFramework">
+          <Private>False</Private>
+        </Reference>
+      </ItemGroup>
+    </Otherwise>
+  </Choose>
+  <ItemGroup>
+    <Compile Include="Logic\Builders\Administracao\AreaBuilder.cs" />
+    <Compile Include="Logic\Builders\Administracao\AreaCargoBuilder.cs" />
+    <Compile Include="Logic\Builders\Administracao\AreaRamalBuilder.cs" />
+    <Compile Include="Logic\Builders\Administracao\CargoBuilder.cs" />
+    <Compile Include="Logic\Builders\Administracao\ConfiguracaoModuloBuilder.cs" />
+    <Compile Include="Logic\Builders\Administracao\ConfiguracaoSistemaBuilder.cs" />
+    <Compile Include="Logic\Builders\Administracao\ExpedienteBuilder.cs" />
+    <Compile Include="Logic\Builders\Administracao\PessoaAreaBuilder.cs" />
+    <Compile Include="Logic\Builders\Administracao\ServicoBuilder.cs" />
+    <Compile Include="Logic\Builders\Administracao\VersaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Anuidade\Cobranca\AnuidadeCobrancaBuilder.cs" />
+    <Compile Include="Logic\Builders\Anuidade\Cobranca\AnuidadeCobrancaDocumentoBuilder.cs" />
+    <Compile Include="Logic\Builders\Anuidade\Cobranca\AnuidadeCobrancaExercicioBuilder.cs" />
+    <Compile Include="Logic\Builders\Anuidade\Cobranca\GerarDocumentoAnuidadeCobrancaBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\ArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\ArtMotivoIndeferimentoSubstituicaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\ArtQuantidadeAtividadeContratanteBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\ArtSubstituicaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\AtividadeArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\AtividadeTecnicaArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\ContratanteArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\Cub\CubAtividadeTipoObraServicoArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\Cub\ReferenciaCalculoCubBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\EnderecoArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\FinalidadeArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\GrupoArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\NivelOperacaoArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\ObraServicoArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\ObraServicoArtMultiplaMensalBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\TipoObraServicoArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\TituloProfissionalArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\UnidadeAtividadeArtBuilder.cs" />
+    <Compile Include="Logic\Builders\Art\VinculoContratualBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Certidao\PF\CertidaoAcervoTecnicoBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Certidao\PF\CertidaoAcervoTecnicoContratanteAtividadeBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Certidao\PF\CertidaoAcervoTecnicoContratanteBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Certidao\PF\CertidaoPessoaFisicaAnotacaoCursoBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Certidao\PF\CertidaoPessoaFisicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Certidao\PF\TituloCertidaoPessoaFisicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Certidao\PJ\CertidaoPessoaJuridicaAtividadeEconomicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Certidao\PJ\CertidaoPessoaJuridicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Certidao\PJ\CertidaoPessoaJuridicaComponenteEmpresaBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Certidao\PJ\CertidaoPessoaJuridicaResponsavelTecnicoBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Certidao\PJ\CertidaoPessoaJuridicaResponsavelTecnicoEmOutraEmpresaBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Processo\ProcessoBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Solicitacao\SolicitacaoItemBuilder.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Solicitacao\SolicitacaoSituacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Autenticacao\GrupoAcessoBuilder.cs" />
+    <Compile Include="Logic\Builders\Autenticacao\GrupoAcessoPerfilBuilder.cs" />
+    <Compile Include="Logic\Builders\Autenticacao\MetodoBuilder.cs" />
+    <Compile Include="Logic\Builders\Autenticacao\PerfilBuilder.cs" />
+    <Compile Include="Logic\Builders\Autenticacao\Usuario\UsuarioBuilder.cs" />
+    <Compile Include="Logic\Builders\Autenticacao\Usuario\UsuarioConfiguracaoNotificacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Autenticacao\Usuario\UsuarioGrupoAcessoPerfilBuilder.cs" />
+    <Compile Include="Logic\Builders\Autenticacao\Usuario\UsuarioHistoricoLoginBuilder.cs" />
+    <Compile Include="Logic\Builders\Autenticacao\Usuario\UsuarioHistoricoRedefinirSenhaBuilder.cs" />
+    <Compile Include="Logic\Builders\Autenticacao\Wbs\WbsLogAcessoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\Arquivo\AnexoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\Arquivo\Documento\DocumentoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\Arquivo\Documento\DocumentoServicoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\Arquivo\Documento\MetadadoBuilder.cs" />
+    <Compile Include="Logic\Builders\Autenticacao\Usuario\UsuarioWbsBuilder.cs" />
+    <Compile Include="Logic\Builders\Autenticacao\Usuario\UsuarioWbsUrlBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\Arquivo\SumarioAnexoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\CalendarioBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\ConvenioBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\Estrutura\EstruturaBasicaPessoaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\MotivoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\Endereco\CoordenadaGeograficaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\Endereco\EnderecoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\EntidadeClasseBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\FeriadoAnoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\FeriadoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\MensagemPadraoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\MensagemValidacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\MunicipioBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaFisica\PessoaFisicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaFisica\ProfissionalSistema\ProfissionalSistemaAnalistaTecnicoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaFisica\ProfissionalSistema\ProfissionalSistemaAnotacaoCursoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaFisica\ProfissionalSistema\ProfissionalSistemaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaFisica\ProfissionalSistema\ProfissionalSistemaConselheiroLicenciamentoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaFisica\ProfissionalSistema\ProfissionalSistemaConselheiroBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaFisica\ProfissionalSistema\ProfissionalSistemaMovimentoRABuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaFisica\ProfissionalSistema\ProfissionalSistemaSituacaoConfeaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaFisica\ProfissionalSistema\ProfissionalSistemaSituacaoConfeaLogTransmissaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaFisica\ProfissionalSistema\ProfissionalTituloBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaFisica\ProfissionalSistema\TituloProfissionalBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaJuridica\AtividadeEconomicaPessoaJuridicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaJuridica\ComponenteEmpresaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaJuridica\EmpresaSistema\EmpresaSistemaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaJuridica\EmpresaSistema\QuadroTecnicoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaJuridica\EntidadeClasseModalidadeBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaJuridica\NaturezaJuridicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaJuridica\PessoaJuridicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\PessoaLogEmailBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\Postagem\ControlePostagemBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\Postagem\MotivoDevolucaoARBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\ProtocoloBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\RenovacaoTerco\CalendarioRenovacaoTercoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\RenovacaoTerco\EntidadeClasseCalendarioRenovacaoTercoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\RenovacaoTerco\OpcaoProfissionalRenovacaoTercoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\RenovacaoTerco\ProfissionalTituloRenovacaoTercoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaCADINHistoricoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\RestricaoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaHistoricoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaLivroBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaNotificacaoInscricaoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaTermoInscricaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Boleto\BancoBrasil\BaixaBoletoBBBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Boleto\BancoBrasil\BoletoBancoBrasilConsultaListaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Boleto\BancoBrasil\BoletoBancoBrasilDetalheBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Boleto\BancoBrasil\BoletoBancoBrasilListaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Boleto\BancoBrasil\BoletoBancoBrasilLogApiBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Boleto\BancoBrasil\RetornoRegistroBoletoBBBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\ContaBancariaConvenioBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\ChavePixBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\Auto\AutoInfracaoComplementacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\Auto\AutoInfracaoInstrucaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\MotivoFiscalizacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoDocumento\GeDocAcessoRapidoBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoPessoal\Colaborador\ColaboradorAcessoForaExpedienteBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoPessoal\Colaborador\ColaboradorAfastamentoBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoPessoal\Colaborador\TipoAfastamentoColaboradorBuilder.cs" />
+    <Compile Include="Logic\Builders\Legado\Art\ArtLegadoBuilder.cs" />
+    <Compile Include="Logic\Builders\Postagem\DiarioOficial\PublicacaoDiarioOficialBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdmVolumeBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Atendimento\AprovacaoAdReferendumBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Atendimento\AreaResponsavelProcessoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Atendimento\HistoricoRelatoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Atendimento\ProcessoAtendimentoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Atendimento\RelatoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\ProcessoAIJulgamentoInstrucaoTecnicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Receituario\BlocoReceitaAgronomicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\Estrutura\EstruturaBasicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Ata\ReuniaoAtaBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Incumbencia\ReuniaoDecisaoItemBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Pauta\ReuniaoConfiguradorPautaBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Pauta\ReuniaoPautaBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Convocacao\ReuniaoConvocacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Convocacao\ReuniaoConvocadoBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Pauta\ReuniaoPautaItemBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Votacao\ReuniaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Votacao\ReuniaoItemBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Votacao\ReuniaoSituacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Votacao\ReuniaoVotacaoItemBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Votacao\ReuniaoParticipanteBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Votacao\ReuniaoVotacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Votacao\ReuniaoVotacaoOpcaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Votacao\ReuniaoVotacaoParticipanteBuilder.cs" />
+    <Compile Include="Logic\Builders\SistemaLegado\Art\ArtAtividadeSistemaLegadoBuilder.cs" />
+    <Compile Include="Logic\Builders\SistemaLegado\Art\ArtSistemaLegadoBuilder.cs" />
+    <Compile Include="Logic\Builders\SistemaLegado\Art\ArtSistemaLegadoLogBuilder.cs" />
+    <Compile Include="Logic\Builders\SistemaLegado\Empresa\EmpresaSistemaLegadoBuilder.cs" />
+    <Compile Include="Logic\Builders\SistemaLegado\Profissional\ProfissionalSistemaLegadoBuilder.cs" />
+    <Compile Include="Logic\Builders\Tarefa\ApontamentoBuilder.cs" />
+    <Compile Include="Logic\Builders\Tarefa\TarefaAnotacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Tarefa\TarefaBuilder.cs" />
+    <Compile Include="Logic\Builders\Tarefa\TarefaClassificacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\TelefoneBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\TipoBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\UnidadeFederativaBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\ValorBuilder.cs" />
+    <Compile Include="Logic\Builders\Cadastro\VersaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\AlcadaAprovacao\DiariaAlcadaAprovacaoAprovadorBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\AlcadaAprovacao\DiariaAlcadaAprovacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Cotacao\DiariaCotacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Cotacao\DiariaCotacaoHistoricoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Cotacao\DiariaCotacaoPassagemBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\DevolucaoValor\DiariaDevolucaoSolicitacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\DevolucaoValor\DiariaDevolucaoSolicitacaoItemBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\DiariaDeslocamentoTerrestreBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\DiariaAutorizadorBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\DiariaEspeciePagamentoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\DiariaMotivoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Reembolso\DiariaReembolsoHistoricoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Reembolso\DiariaReembolsoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Prestacao\DiariaPrestacaoContaBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Prestacao\DiariaPrestacaoContaAnaliseBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Prestacao\DiariaPrestacaoContaItemBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Solicitacao\DiariaSolicitacaoBloqueioBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Solicitacao\DiariaSolicitacaoDisponibilidadeOrcamentariaBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Solicitacao\DiariaSolicitacaoAprovacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Solicitacao\DiariaSolicitacaoHistoricoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Solicitacao\DiariaSolicitacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Solicitacao\DiariaSolicitacaoRoteiroBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Solicitacao\DiariaSolicitacaoRoteiroCalculoBuilder.cs" />
+    <Compile Include="Logic\Builders\Diaria\Solicitacao\DiariaSolicitacaoAnexoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\CertidaoDividaAtivaBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaAIBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaAnuidadeBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaAtualizacaoPassoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaCADINBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaCartaCobrancaBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaCobrancaBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaCobrancaExecucaoFiscalBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaCobrancaExecucaoFiscalMemoriaCalculoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaCobrancaPagamentoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaCobrancaControlePagamentoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaMemoriaCalculoAcrescimoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaMemoriaCalculoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaTCRescindidoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaParcelaRescindidaBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaTermoConfissaoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaTermoConfissaoHistoricoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\DividaAtivaTermoConfissaoParcelaBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\Executiva\Acompanhamento\DividaAtivaExecucaoFiscalAcompanhamentoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\Executiva\Acompanhamento\DividaAtivaExecucaoFiscalAcompanhamentoItemBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\Executiva\Acompanhamento\ExecucaoFiscalAcompanhamentoTipoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\Executiva\DividaAtivaCobrancaExecFiscMemoriaPagBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\Executiva\DividaAtivaCobrancaExecFiscMemoriaPagItemBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\GerarDividaAtivaTermoConfissaoParcelaPocoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\GerarDividaAtivaTermoConfissaoPocoBuilder.cs" />
+    <Compile Include="Logic\Builders\DividaAtiva\SolicitarAssinaturaDividaAtivaTermoConfissaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Eleicao\CalendarioEleitoralBuilder.cs" />
+    <Compile Include="Logic\Builders\Eleicao\LocalVotacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Eleicao\OpcaoLocalVotacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Anuidade\Empresa\AnuidadeEmpresaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Anuidade\Empresa\AnuidadeEmpresaParcelaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Anuidade\ParcelarAnuidadeBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Anuidade\Profissional\AnuidadeProfissional\AnuidadeProfissionalBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Anuidade\Profissional\AnuidadeProfissional\AnuidadeProfissionalParcelaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Anuidade\Profissional\BaixaAnuidadeOutroCrea\SolicitacaoBaixaAnuidadeAnoBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Anuidade\Profissional\BaixaAnuidadeOutroCrea\SolicitacaoBaixaAnuidadeBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Anuidade\Profissional\BaixaAnuidadeOutroCrea\SolicitacaoBaixaAnuidadeParcelaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\ArquivoRetornoCaixaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\BancoBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Boleto\BoletoBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\Boleto\BoletoRetornoCaixaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\CaixaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\ContaBancariaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\FaixaCriterioCobrancaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\GrupoParticionamentoBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\GuiaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\INPCBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\ItemGrupoParticionamentoBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\NaturezaFinanceiraBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\PlanoContasContabilBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\TipoCriterioCobrancaBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\TituloBuilder.cs" />
+    <Compile Include="Logic\Builders\Financeiro\TituloMovimentoBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\ArtRrtDefesaRecursoBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\Auto\AutoInfracaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\DefesaRecursoBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\EnderecoFiscalizacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\Ficha\FichaVisitaBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\Ficha\FichaVisitaMobileLogTransmissaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\Ficha\InfracaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\Ficha\IrregularidadeAtividadeResponsavelFichaVisitaBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\Ficha\IrregularidadeFiscalizadaBuilder.cs" />
+    <Compile Include="Logic\Builders\Fiscalizacao\Ficha\PenalidadeBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoDocumento\GeDocHistoricoBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoDocumento\GeDocBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoDocumento\GeDocNivelAcessoBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoDocumento\GeDocPalavraBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoDocumento\GeDocPalavraChaveBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoPessoal\Colaborador\ColaboradorAreaLotacaoRamalBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoPessoal\Colaborador\ColaboradorHistoricoBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoPessoal\Colaborador\ColaboradorEnquadramentoFuncionalBuilder.cs" />
+    <Compile Include="Logic\Builders\GestaoPessoal\Colaborador\ColaboradorBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\Classificacao\ClassificacaoProcessoAdmBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdmControleAssinaturaBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdmDocumentoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdmDocumentoCienciaBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdmDocumentoMetadadoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdmMonitorBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdmHistoricoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdministrativoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdmInteressadoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdmPostagemBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\Distribuir\ProcessoAIDistribuicaoLoteBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\Distribuir\ProcessoAIDistribuicaoLoteProfissionalBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\Distribuir\ProcessoAIDistribuicaoLoteProcessoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\ProcessoAIConfissaoDividaParcelaBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\ProcessoAIHistoricoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\ProcessoAIConfissaoDividaBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\ProcessoAIJulgamentoOficioBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\ProcessoAIJulgamentoRelatorBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\ProcessoMotivoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdmNivelAcessoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdmRelacionadoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\ProcessoAdmTipoPublicacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\Administrativo\TipoPublicacaoProcessoAdmBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\ProcessoAutoInfracaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\ProcessoAIJulgamentoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\ProcessoAIRecursoBuilder.cs" />
+    <Compile Include="Logic\Builders\Processo\AutoInfracao\ProcessoAIInstanciaJulgadoraBuilder.cs" />
+    <Compile Include="Logic\Builders\Receituario\Credenciamento\ReceitaAgroCredenciamentoBuilder.cs" />
+    <Compile Include="Logic\Builders\Receituario\Credenciamento\ReceitaAgroCredenciamentoProfissionalBuilder.cs" />
+    <Compile Include="Logic\Builders\Receituario\Externa\ReceitaAgroExternaRecomendacaoTecnicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Receituario\Externa\ReceitaAgroExternaBuilder.cs" />
+    <Compile Include="Logic\Builders\Receituario\Externa\ReceitaAgroExternaSituacaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Receituario\Externa\ReceitaAgroExternaSituacaoMensagemBuilder.cs" />
+    <Compile Include="Logic\Builders\Receituario\ReceitaAgronomica\ReceitaAgronomicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Receituario\ReceitaAgronomica\ReceitaAgronomicaProdutorBuilder.cs" />
+    <Compile Include="Logic\Builders\Receituario\ReceitaAgronomica\ReceitaAgronomicaRecomendacaoTecnicaBuilder.cs" />
+    <Compile Include="Logic\Builders\Receituario\UnidadeMedidaAgrotoxicoBuilder.cs" />
+    <Compile Include="Logic\Builders\RecuperacaoCredito\RecuperacaoCreditoAnuidadeBuilder.cs" />
+    <Compile Include="Logic\Builders\RecuperacaoCredito\RecuperacaoCreditoBuilder.cs" />
+    <Compile Include="Logic\Builders\RecuperacaoCredito\RecuperacaoCreditoCalendarioBuilder.cs" />
+    <Compile Include="Logic\Builders\RecuperacaoCredito\RecuperacaoCreditoDividaAtivaBuilder.cs" />
+    <Compile Include="Logic\Builders\RecuperacaoCredito\RecuperacaoCreditoParcelaBuilder.cs" />
+    <Compile Include="Logic\Builders\RecuperacaoCredito\RecuperacaoCreditoParcelaTermoBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Agenda\AgendaReuniaoBuilder.cs" />
+    <Compile Include="Logic\Builders\Reuniao\Agenda\AgendaReuniaoHistoricoBuilder.cs" />
+    <Compile Include="Logic\Modules\Domain\Anuidade\AnuidadeEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\ConfirmacaoCargoFuncaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\ConfirmacaoMultiplaMensalTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\SubstituiARTComplementarTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\ConfirmacaoObraServicoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\ConfirmacaoOuRascunhoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\CloneArtTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\AtivarArtTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\ExcluirArtTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\ArtTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Atividade\AtividadeTecnicaArtTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\ContratanteArtTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\ContratanteMultiplaMensalTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\EnderecoArtTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\VinculoContratualCargoFuncaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\DeclaracaoSubEmpreitadaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\EmissaoArtTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\DadosContratanteTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\DadosObraServicoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\DeclaracoesEntidadeClasseLeiTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Emissao\TipoParticipacaoTecnicaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\ObraServicoArtMultiplaMensalTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\VinculoContratualTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Autenticacao\Usuario\AdicionarConfiguracaoNotificacaoUsuarioTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Autenticacao\Usuario\AdicionarHistoricoLoginUsuarioTest.cs" />
+    <Compile Include="Logic\Modules\Domain\BaseDomainTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PF\ProfSistema\AdicionarLogTransmissaoVistoProfissionalAoConfeaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PF\ProfSistema\AtualizarProfissionalVistoTransmitidoAoConfeaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PF\ProfSistema\CancelarAnotacaoCursoProfissionalSistemaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PF\ProfSistema\AdicionarAnotacaoCursoProfissionalSistemaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PF\ProfSistema\ProfissionalSistemaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PF\ProfSistema\RealizarOpcaoLocalVotacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PJ\EmpSistema\EstaComAnuidadeEmDiaEmpresaSistemaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PF\ProfSistema\EstaComAnuidadeEmDiaAnuidadeProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Anuidade\Cobranca\AnuidadeCobrancaEstadoValidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Anuidade\Cobranca\AnuidadeCobrancaExercicioEstadoValidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Anuidade\Cobranca\AnuidadeCobrancaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\ArtCargoFuncaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\ObraServicoArtTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\ArtMultiplaMensalTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Art\Cub\ArtValidarValorDoContratoCubTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Autenticacao\Usuario\UsuarioTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Autenticacao\WBS\UsuarioWbsAdicionarUrlTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Autenticacao\WBS\UsuarioWbsEstadoValidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Autenticacao\WBS\UsuarioWbsUrlEstadoValidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\Endereco\EnderecoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PessoaSimplificadaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PessoaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PF\PessoaFisicaSimplificadaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PF\ProfSistema\CancelarAnuidadeProfissionalParaInterrupcaoRegistroTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PF\ProfSistema\VerificaSePodeEmitirCertidaoProfissionalSistemaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PJ\EmpSistema\CancelarAnuidadeEmpresaParaCancelamentoRegistroTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PJ\EmpSistema\EmpresaSistemaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PJ\EmpSistema\InativarCancelandoQuadrosAnuidadesPosterioresCobrancaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PJ\EmpSistema\ObterDataValidadeCertidaoEmpresaSistemaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\PJ\EmpSistema\VerificaSePodeEmitirCertidaoEmpresaSistemaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\Postagem\ControlePostagemInformarDevolucaoARRecebidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\Postagem\ControlePostagemValidarNumeroARTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\Postagem\ControlePostagemValidarEnderecoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\Postagem\ControlePostagemEstadoValidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\Postagem\ControlePostagemTest.cs" />
+    <Compile Include="Logic\Modules\Domain\GestaoDocumento\AlterarNivelAcessoGeDocTest.cs" />
+    <Compile Include="Logic\Modules\Domain\GestaoDocumento\AlterarPalavraChaveGeDocTest.cs" />
+    <Compile Include="Logic\Modules\Domain\GestaoDocumento\AcessoRapidoGeDocTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Processo\AutoInfracao\AlterarSituacaoDoProcessoAposAssinaturaDaInstrucaoTecnicaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Tarefa\AnotarTarefaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Tarefa\Apontamento\InteirarApontamentoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Tarefa\ClassificarTarefaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Tarefa\AlterarServicoTarefaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Tarefa\Apontamento\ApontamentoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Tarefa\TarefaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Cadastro\Telefone\TelefoneTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Anuidade\AnuidadeProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\BloqueioBeneficiario\DesbloquearBeneficiarioDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\BloqueioBeneficiario\BloquearBeneficiarioDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Cotacao\RejeitarEmissaoPassagemDiariaCotacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Cotacao\AutorizarEmissaoPassagemDiariaCotacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Cotacao\AnalisarPassagemDiariaCotacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Cotacao\EscolherPassagemDiariaCotacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Cotacao\DiariaCotacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\DeslocamentoTerrestre\AtivarCancelarDiariaDeslocamentoTerrestreTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\DeslocamentoTerrestre\DiariaDeslocamentoTerrestreTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\AlcadaAprovacao\AtivarCancelarDiariaAlcadaAprovacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\AlcadaAprovacao\EditarDiariaAlcadaAprovacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\AlcadaAprovacao\DiariaAlcadaAprovacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Autorizador\CancelarDiariaAutorizadorTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Autorizador\DiariaAutorizadorTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\DevolucaoValor\CancelarSolicitacaoDevolucaoDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\DevolucaoValor\DiariaDevolucaoSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\DevolucaoValor\RealizarDevolucaoDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\DevolucaoValor\SolicitarDevolucaoDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Especie\DiariaEspeciePagamentoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\PrestacaoConta\AnalisarPrestacaoContaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\PrestacaoConta\DiariaPrestacaoContaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Reembolso\IndeferirReembolsoDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Reembolso\AutorizarReembolsoDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Reembolso\DiariaReembolsoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Reembolso\AnalisarReembolsoDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Reembolso\InformarPagamentoReembolsoDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Reembolso\SolicitarReembolsoDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\AlterarSituacao\AlterarSituacaoParaDocumentacaoRecebidaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\AlterarSituacao\AlterarSituacaoParaAguardandoDocumentacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\AlterarSituacao\AlterarSituacaoParaAutorizadoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\AlterarSituacao\AlterarSituacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Aprovacao\RejeitarDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Aprovacao\SolicitarCorrecaoDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Aprovacao\AprovarDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\DiariaSolicitacaoSumarioAnexoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\AlterarSituacao\AlterarSituacaoParaReanaliseTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\EnviarDisponibilidadeOrcamentariaDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\InformarPagamentoDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Passo3AdicionarRoteiroTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Passo3AlterarRoteiroTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Passo3MarcarRoteiroParaSerCanceladoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Passo4AdicionarAnexoComplementoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Passo4MarcarAnexoComplementoParaSerCanceladoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\SubstituirParaCorrigirDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Passo1InformarDadosBeneficiarioTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\DiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Passo6DemonstrativoDespesaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Passo5InformarAlcadaAprovacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Passo2InformarTipoParticipacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Passo4InformarComplementoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Passo3InformarRoteiroTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Roteiro\DiariaSolicitacaoRoteiroCalculoDeslocamentoTerrestreTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Roteiro\DiariaSolicitacaoRoteiroCalculoAuxilioTrasladoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Roteiro\DiariaSolicitacaoRoteiroCalculoMeiaDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Roteiro\DiariaSolicitacaoRoteiroCalculoDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Roteiro\DiariaSolicitacaoRoteiroCalculoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\Roteiro\DiariaSolicitacaoRoteiroTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Administrativa\GerarDividaAtivaAdministrativaAnuidadeEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Administrativa\GerarDividaAtivaAdministrativaAnuidadeProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Cobranca\CancelarPagamentoDividaAtivaCobrancaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Cobranca\ExecucaoFiscalAdicionarCobrancaPagamentoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Cobranca\DividaAtivaCobrancaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\DividaAtivaTCRescindidoParcelaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\DividaAtivaTCRescindidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Executiva\Acompanhamento\CancelarDividaAtivaExecucaoFiscalAcompanhamentoItemTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Executiva\CancelarPagamentoDividaAtivaCobrancaExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Executiva\GerarMemoriaCalculoPagamentoDividaAtivaCobrancaExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Executiva\DividaAtivaCobrancaExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Executiva\InformarAnexoPeticionamentoDividaAtivaCobrancaExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Executiva\InformarQuitacaoDividaAtivaCobrancaExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Executiva\Acompanhamento\DividaAtivaExecucaoFiscalAcompanhamentoItemTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\Executiva\Acompanhamento\DividaAtivaExecucaoFiscalAcompanhamentoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\TermoConfissao\AtualizarSituacaoPagamentoParcelasDividaAtivaTermoConfissaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\TermoConfissao\DividaAtivaTermoConfissaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\TermoConfissao\Parcela\AtualizarSituacaoPagamentoDividaAtivaTermoConfissaoParcelaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\DividaAtiva\TermoConfissao\Parcela\DividaAtivaTermoConfissaoParcelaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Financeiro\Boleto\BoletoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Financeiro\Titulo\TituloObterSaldoDevedorPorExercicioParaCobrancaDeAnuidadeTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Financeiro\Titulo\TituloTest.cs" />
+    <Compile Include="Logic\Builders\Financeiro\AcrescimoDecrescimoBuilder.cs" />
+    <Compile Include="Logic\Modules\Domain\Financeiro\Titulo\TituloObterSaldoDevedorTest.cs" />
+    <Compile Include="Logic\Modules\Domain\GestaoDocumento\GeDocPalavraTest.cs" />
+    <Compile Include="Logic\Modules\Domain\GestaoDocumento\GeDocNivelAcessoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\GestaoDocumento\GeDocPalavraChaveTest.cs" />
+    <Compile Include="Logic\Modules\Domain\GestaoDocumento\Novo\Passo3PalavraChaveGeDocTest.cs" />
+    <Compile Include="Logic\Modules\Domain\GestaoDocumento\Novo\Passo2NivelAcessoGeDocTest.cs" />
+    <Compile Include="Logic\Modules\Domain\GestaoDocumento\Novo\Passo1InformarDadosDocumentoGeDocTest.cs" />
+    <Compile Include="Logic\Modules\Domain\GestaoDocumento\GeDocTest.cs" />
+    <Compile Include="Logic\Modules\Domain\GestaoDocumento\AtualizarGeDocTest.cs" />
+    <Compile Include="Logic\Modules\Domain\GestaoDocumento\RevisarGeDocTest.cs" />
+    <Compile Include="Logic\Modules\Domain\INPCTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Processo\Administrativo\Postagem\ProcessoAdmPostagemInformarDevolucaoARRecebidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Processo\Administrativo\Postagem\ProcessoAdmPostagemTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Processo\AutoInfracao\Distribuir\AdicionarProcessoAIDistribuicaoLoteTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Processo\AutoInfracao\Distribuir\AtribuirProcessoProcessoAIDistribuicaoLoteConselheiroTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Processo\AutoInfracao\Distribuir\ProcessoAIDistribuicaoLoteConselheiroTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Processo\AutoInfracao\Distribuir\ProcessoAIDistribuicaoLoteProcessoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Processo\AutoInfracao\Distribuir\AdicionarConselheiroProcessoAIDistribuicaoLoteTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Processo\AutoInfracao\Distribuir\ProcessoAIDistribuicaoLoteTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Processo\AutoInfracao\TransferirJulgamentoProcessoAutoInfracaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Processo\AutoInfracao\ProcessoAutoInfracaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Receituario\Credenciamento\ReceitaAgroCredenciamentoAutorizarTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Receituario\Credenciamento\ReceitaAgroCredenciamentoEstadoValidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Receituario\Credenciamento\ReceitaAgroCredenciamentoProfissionalEstadoValidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Receituario\Externa\ReceitaAgroExternaSituacaoMensagemEstadoValidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Receituario\Externa\ReceitaAgroExternaSituacaoEstadoValidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Receituario\Externa\ReceitaAgroExternaSituacaoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Receituario\ReceitaAgronomicaEstadoValidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Receituario\ReceitaAgronomicaRecomendacaoTecnicaEstadoValidoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Receituario\ReceitaAgronomicaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\Assinadores\RecuperacaoCreditoAssinadoresPFTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\Assinadores\RecuperacaoCreditoAssinadoresPJTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\AtivarAposEncaminharParaDividaAtivaRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\Divida\DividaAtiva\ExcluirDividaAtivaRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\EncaminharParaDividaAtivaRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\BoletoResidualRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\Divida\DividaProcessoAIRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\Divida\DividaAtiva\CancelarDividaAtivaRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\Divida\DividaAtiva\AdicionarDividaAtivaRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\Divida\DividaAnuidadeRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\Divida\DividaTermoConfissaoRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\Divida\DividaRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\InserirAnuidadeAposQuitacaoRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\Parcelamento\GerarBoletoPorParcelaRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\Assinadores\RecuperacaoCreditoAssinadoresTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\AtualizarSituacaoRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\RecuperacaoCreditoBaixaAutomaticaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\RecuperacaoCreditoDividaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\RecuperacaoCreditoDevedorTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\Parcelamento\ParcelamentoRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\CancelarRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\RecuperacaoCreditoParcelaTest.cs" />
+    <Compile Include="Logic\Modules\Domain\RecuperacaoCredito\RecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Reuniao\AgendaReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Administracao\Area\BaseAreaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Administracao\Area\AreaCargoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Administracao\Area\EditarAreaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Administracao\Area\InserirAreaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Administracao\Area\CancelarAreaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Administracao\VersaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Cobranca\BaseAnuidadeCobrancaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Cobranca\ArquivarAnuidadeCobrancaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Cobranca\AtualizarAndamentoAnuidadeCobrancaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Cobranca\EncaminharParaDividaAnuidadeCobrancaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Cobranca\GerarCobrancaAnuidadeIndividualProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Cobranca\GerarDespachoCancelamentoAnuidadeCobrancaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Cobranca\GerarNotificacaoLancamentoAnuidadeCobrancaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Cobranca\GerarCobrancaAnuidadeIndividualEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\BaixaAnuidadeAutomaticaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\BaixaAnuidadeManualTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Cancelamento\AtualizarAnuidadeInterrupcaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\AtualizarDividaAnuidadeEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalJaneiroTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalFevereiroTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalMarcoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalAbrilTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalMaioTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalJunhoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalJulhoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalAgostoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalSetembroTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalOutubroTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalNovembroTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalDezembroTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaProporcionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\PrescreverAnuidadeEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Reabilitacao\GerarAnuidadeReabilitacaoRegistro50PorCentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Reabilitacao\GerarAnuidadeReabilitacaoRegistroTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Gerar2ViaBoletoAnuidadeProporcionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\GerarBoletoResidualDeAnuidadeParceladaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\BaixaAnuidadePagaEmOutroCrea\BaixaAnuidadeAutomaticaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\BaixaAnuidadePagaEmOutroCrea\BaixaAnuidadeManualTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\PrescreverAnuidadeProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Individual\Divida\GeraAnuidadeProfissionalDividaProporcionalInterrupcaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Individual\Divida\GeraAnuidadeProfissionalDividaProporcionalSuperiorTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Individual\Divida\GeraAnuidadeProfissionalDividaProporcionalTecnicoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Individual\Divida\AtualizarDividaAnuidadeProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Individual\GeraAnuidadeProfissional90PorcentoEmpresarioIndividualTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Individual\GeraAnuidadeProfissional90PorCentoEmpresarioIndividualExercicioAnteriorTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Individual\Divida\GeraAnuidadeProfissionalDividaProporcionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Interrupcao\GerarAnuidadeInterrupcao90PorCentoEmpresarioIndividualTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Interrupcao\AtualizarAnuidadeInterrupcaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Reabilitacao\GerarAnuidadeReabilitacao90PorCentoEmpresarioIndividualTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Reabilitacao\GerarAnuidadeReabilitacao90PorCentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Reabilitacao\GerarAnuidadeReabilitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Registro\GerarAnuidadeRegistro90PorCentoEmpresarioIndividualTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Profssional\RenegociarAnuidadeProfissional90PorCentoEmpresarioIndivualTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\AlterarSituacaoArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\ArtSubstituicao\ArtSubstituicaoTeste.cs" />
+    <Compile Include="Logic\Modules\Service\Art\ArtSubstituicao\DeferirOuIndeferirSubstituicaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\ArtSubstituicao\GerarAnaliseDeSubstituicaoMultiplaMensalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\ArtSubstituicao\GerarAnaliseDeSubstituicaoCargoFuncaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\ArtSubstituicao\GerarAnaliseDeSubstituicaoObraServicoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\BaixarPorSaldoRaArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\ArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\ComplementarArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\ConfirmacaoOuRascunhoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\SubstituiARTComplementarTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\DeferirIndeferirSubstituirArtLegadoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\SubstituirArtLegadoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\CopiarArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\SubstituirArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\ExclusaoArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\CancelamentoArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Cub\CubAtividadeTipoObraServicoArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\ContratanteMultiplaMensalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\VinculoContratualCargoFuncaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\DeclaracaoSubEmpreitadaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\EmissaoArtAtividadeTecnicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\DadosContratanteTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\DadosObraServicoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\EmpresaContratadaArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\EmissaoArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\DeclaracoesEntidadeClasseLeiTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Emissao\TipoParticipacaoTecnicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Tos\BaseDeParaTipoObraServicoArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Tos\CancelarDeParaTipoObraServicoArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Art\Tos\DeParaTipoObraServicoArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PF\Digital\InformarIntervaloSelosDigitalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PF\Digital\SalvarPdfCatDigitalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PF\Digital\EnviarEmailNotificadorCatDigitalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PF\Digital\SubstituirCatDigitalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PF\InformarSelosCertidaoPessoaFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PF\NovaCatCargoFuncaoPessoaFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PF\NovaCatMultiplaMensalPessoaFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PF\NovaCatPessoaFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PF\NovaCatObraServicoPessoaFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PF\ValidarImpressaoCertidaoRegistroDesatualizadaPessoaFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PF\ValidarImpressaoCertidaoRegistroPessoaFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PF\NovaCertidaoPessoaFisicaTest.cs" />
+    <Compile Include="Logic\Builders\Atendimento\Solicitacao\SolicitacaoBuilder.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PJ\BaseCertidaoPessoaJuridicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PJ\Imprimir\ImprimirAtividadeEconomicaCertidaoPessoaJuridicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PJ\Imprimir\ImprimirCertidaoPessoaJuridicaDesatualizadaOuVencidaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PJ\Imprimir\ImprimirQuadroTecnicoCertidaoPessoaJuridicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PJ\Imprimir\ImprimirComponenteCertidaoPessoaJuridicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PJ\Imprimir\ImprimirCertidaoPessoaJuridicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Certidao\PJ\NovaCertidaoPessoaJuridicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Atendimento\Solicitacao\AlterarSituacaoSolicitacaoAposPagamentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Autenticacao\AutenticacaoAppTeste.cs" />
+    <Compile Include="Logic\Modules\Service\Autenticacao\Metodo\AtribuirAliasMetodoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Autenticacao\Usuario\InserirConfiguracaoNotificacaoUsuarioServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Autenticacao\Usuario\NovoUsuarioPorPerfilTest.cs" />
+    <Compile Include="Logic\Modules\Service\Autenticacao\Usuario\NovoUsuarioLeigoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Autenticacao\Usuario\AlterarSenhaUsuarioTest.cs" />
+    <Compile Include="Logic\Modules\Service\Autenticacao\Usuario\SolicitarRedefinicaoSenhaUsuarioTest.cs" />
+    <Compile Include="Logic\Modules\Service\Autenticacao\Usuario\UsuarioServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Autenticacao\Usuario\AdicionarHistoricoLoginUsuarioServiceTeste.cs" />
+    <Compile Include="Logic\Modules\Service\Autenticacao\Usuario\ValidarAcessoUsuarioService.cs" />
+    <Compile Include="Logic\Modules\Service\Autenticacao\Wbs\WbsLogAcessoTest.cs" />
+    <Compile Include="Logic\Modules\Service\BaseServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Arquivo\Documento\AtivarDocumentoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Arquivo\Documento\CancelarDocumentoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Arquivo\Documento\EditarDocumentoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Arquivo\Documento\InserirDocumentoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Arquivo\Documento\DesvincularDocumentoServicoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Arquivo\Documento\VincularDocumentoServicoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Autenticacao\ValidarChaveAcessoEUrlUsuarioWbsTest.cs" />
+    <Compile Include="Logic\Builders\Cadastro\CnaeBuilder.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Estrutura\InserirSuplenteEstruturaBasicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Feriado\InserirFeriadoAnoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Feriado\CancelarFeriadoAnoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Feriado\FeriadoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Calendario\CalendarioTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Calendario\CancelarCalendarioTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Calendario\EditarCalendarioTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Calendario\InserirCalendarioTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\PessoaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Pessoa\PF\EditarPessoaFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Pessoa\Pix\AdicionarChavePixTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Pessoa\Pix\CancelarChavePixTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Pessoa\ContaBancaria\AdicionarContaBancariaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Pessoa\ContaBancaria\CancelarContaBancariaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Pessoa\PF\AtualizacaoCadastralTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Pessoa\Simplificada\EditarPessoaSimplificadaPJServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Pessoa\Simplificada\NovaPessoaSimplificadaPJServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Pessoa\Simplificada\EditarPessoaFisicaSimplificadaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Pessoa\Simplificada\NovaPessoaFisicaSimplificadaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\AdicionarLogTransmissaoVistoProfissionalAoConfeaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\AtualizarProfissionalVistoTransmitidoAoConfeaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\CancelarAnotacaoCursoProfissionalSistemaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\Conselheiro\ProrrogarLicenciamentoMandatoConselheiroProfissionalSistemaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\Conselheiro\LicenciarMandatoConselheiroProfissionalSistemaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\Conselheiro\RetornarLicenciamentoMandatoConselheiroProfissionalSistemaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\Conselheiro\RenunciarMandatoConselheiroProfissionalSistemaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\Conselheiro\EncerrarMandatoConselheiroProfissionalSistemaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\Conselheiro\CancelarConselheiroProfissionalSistemaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\Conselheiro\ConselheiroProfissionalSistemaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\Conselheiro\InserirConselheiroSuplenteProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\Conselheiro\InserirConselheiroProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\ObterProfissionalValidoParaEmissaoDeReceitaPorNumeroDeRegistroTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\ObterProfissionalValidoParaEmissaoDeReceitaPorCpfTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\AdicionarAnotacaoCursoProfissionalSistemaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\ProfissionalSistemaAutorizacaoAnalistaTecnicoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\ProfissionalSistemaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\ProfissionalSistemaSituacaoConfeaLogTransmissaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\ProfissionalSistema\ProfissionalSistemaSituacaoConfeaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\RenovacaoTerco\OptarPeloTituloRenovacaoTercoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\RenovacaoTerco\OptarPelaEntidadeClasseRenovacaoTercoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\RenovacaoTerco\NaoOptarPelaRenovacaoTercoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\RenovacaoTerco\OpcaoRenovacaoTercoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Documento\DiariaDocumentoAutorizacaoParaPagamentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Documento\DiariaDocumentoEmpenhoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Documento\DiariaDocumentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Prestacao\ConferenciaPrestacaoContaDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\CancelarDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\AtualizarSituacao\AtualizarSituacaoAssinaturaDocRecebidoDiariaSolicitacaoTest .cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo2InformarTipoParticipacaoEventoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo6DemonstrativoDespesaDiariaEventoExternoTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\AtualizarSituacaoAutomatica\AtualizarSituacaoAutomaticaDataPrevisaoIncricaoDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Notificacao\GerarNotificacaoInscricaoDividaAtivaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Notificacao\InformarAnexoNotificacaoCobrancaDividaAtivaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Protesto\CancelarProtestoDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Termo\GerarTermoInscricaoDividaAtivaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Termo\CancelarTermoInscricaoDividaAtivaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Termo\InformarAnexoTermoInscricaoDividaAtivaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\RevisaoDecisaoAI\RevisaoDecisaoAIDividaAtivaTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\DividaAtivaMemoriaCalculoExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Livro\FinalizarDividaAtivaLivroTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Livro\DividaAtivaLivroTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\TermoConfissao\DividaAtivaTermoConfissaoRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Anuidade\GerarBoletoAnuidadePJTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Anuidade\GerarBoletoAnuidadePFTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Anuidade\GerarBoletoAnuidadeTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\AlterarDataTermoInicialDividaAtivaAdmTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\GerarProcessoDividaAtivaAnuidadeEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\GerarProcessoDividaAtivaAnuidadeTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Art\Gerar2ViaBoletoTituloFinanceiroArtAposterioreTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Art\GerarTituloFinanceiroArtCargoFuncaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Art\GerarTituloFinanceiroArtMultiplaMensalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Art\GerarTituloFinanceiroArtObraServicoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Art\GerarCalculandoDiferencaValorTituloFinanceiroArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Art\GerarTituloFinanceiroArtTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\BancoBrasil\BaixarBoletoPorRetornoBancarioBancoBrasilTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\BancoBrasil\InserirLogBoletoBancoBrasilTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\BancoBrasil\TransmitirBaixaCancelamentoBoletoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\BancoBrasil\TransmitirBoletoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\CancelarBaixaPorRetornoOnLineBoletoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\ObterParaGerarBoletoNetBoletoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\DividaAtiva\TermoConfissao\GerarBoletoUnificadoDividaAtivaTermoConfissaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\DividaAtiva\TermoConfissao\GerarBoletoIndependenteDaParcelaAnteriorDividaAtivaTermoConfissaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\DividaAtiva\TermoConfissao\GerarBoletoDividaAtivaTermoConfissaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Titulo\InserirTituloFinanceiroMaunalServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Fiscalizacao\Auto\ComplementarDefesAutoInfracaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Fiscalizacao\Auto\CancelarComplementacaoAutoInfracaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Fiscalizacao\Auto\ComplementarInstrucaoAutoInfracaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Fiscalizacao\Auto\InstruirAutoInfracaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Fiscalizacao\Ficha\AnalisarConclusaoFichaVisitaTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoDocumento\AlterarNivelAcessoGeDocServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoDocumento\AlterarPalavraChaveGeDocServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoDocumento\AcessoRapidoGeDocServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoPessoal\Colaborador\CancelarAcessoColaboradorServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoPessoal\Colaborador\FinalizarAfastamentoColaboradorServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoPessoal\Colaborador\CancelarAfastamentoColaboradorServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoPessoal\Colaborador\ConcederAcessoColaboradorServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoPessoal\Colaborador\InserirAfastamentoColaboradorServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Postagem\DiarioOficial\InserirPublicacaoDiarioOficialTest.cs" />
+    <Compile Include="Logic\Modules\Service\Postagem\DiarioOficial\VincularAutoInfracaoPublicacaoDiarioOficialTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\AnexarDocumentoEmDocumentoPendenteProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\Assinatura\SolicitarAssinaturaEmLoteDocumentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\RemoverProcessoAnexoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Atendimento\GearProcessoAdmProcessoAtendimentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Atendimento\ProcessoAtendimentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AlterarSituacaoPenalidadeJulgamentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AlterarSituacaoRelatoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AlterarModalidadeProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\Distribuir\DistribuirInstrucaoTecnicaProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\InstrucaoTecnica\InstruirEnviandoParaRelatoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\InstrucaoTecnica\InstruirProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\InterrupcaoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\VolumeProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Emissao\EmissaoFinalizarTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Emissao\EmissaoRecomendacaoPasso2Test.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Emissao\EmissaoRemoverRecomendacaoPasso2Test.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Emissao\EmissaoAdicionarRecomendacaoPasso2Test.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Emissao\EmissaoDeReceitaAgronomicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Emissao\EmissaoEdicaoReceitaPasso1Test.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Emissao\EmissaoNovaReceitaPasso1Test.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\GerarBlocoReceitaAgronomicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Gerar2ViaBoletoResidualRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Estrutura\CancelarEstruturaBasicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Estrutura\FinalizarIntegranteEstruturaBasicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Estrutura\InserirIntegranteEstruturaBasicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Cadastro\Estrutura\InserirEstruturaBasicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Agenda\CancelarAgendaReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\AlterarConvocacaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\GerarConvocacaoCamaraOuPlenarioServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\GerarConvocacaoComissaoOuDiretoriaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\SolicitarConvocacaoSuplenteServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\ReenviarConvocacaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\EnviarConvocacaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\CancelarConvocadoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\AdicionarConvocadoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\RegistrarAusenciaParticipanteReuniaoConvocacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\RegistrarPresencaParticipanteReuniaoConvocacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\RegistrarLeituraParticipanteReuniaoConvocacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\ParticipanteReuniaoConvocacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\ReuniaoConvocacaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\Decisao\DecisaoReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\Decisao\EditarDecisaoReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\Decisao\FinalizarDecisaoGenericaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\Decisao\FinalizarDecisaoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\Decisao\FinalizarDecisaoProcessoAtendimentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\Decisao\FinalizarDecisaoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\Decisao\GerarDecisaoGenericaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\Decisao\GerarDecisaoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\Decisao\GerarDecisaoProcessoAtendimentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\Decisao\GerarDecisaoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\Decisao\InformarUltimoNumeroDecisaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\GerarAtaReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\GerarProcessoAdmIncumbenciaReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Incumbencia\IncumbenciaReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\CancelarOpcaoVotacaoReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\CancelarItemVotacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\AdicionarOpcaoVotacaoReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\EncerrarVotacaoMaioriaSimplesTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\EncerrarVotacaoDoisTercosTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\EncerrarVotacaoPorOpcaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\EncerrarVotacaoSecretaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\InserirItemSubitemReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\EncerrarReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\EncerrarVotacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\CancelarVotacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\ColocarEmVotacaoReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\ConfirmarPresencaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\EditarItemReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\IniciarReuniao\IniciarReuniaoCamaraEspecializadaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\IniciarReuniao\IniciarReuniaoDiretoriaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\IniciarReuniao\IniciarReuniaoPlenarioTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\IniciarReuniao\IniciarReuniaoComissaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\IniciarReuniao\IniciarReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\CancelarPautaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\EditarItemPautaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\Configurador\CancelarReuniaoConfiguradorPautaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\Configurador\EditarReuniaoConfiguradorPautaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\Configurador\InserirReuniaoConfiguradorPautaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\Configurador\ReuniaoConfiguradorPautaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\CancelarItemPautaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\InserirItensProcessoAIPautaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\InserirItensProcessoAtendimentoPautaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\InserirItemPautaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\InserirPautaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\MoverItemOuSubItemParaBaixoPautaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Convocacao\GerarConvocacaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\MoverItemOuSubItemParaCimaPautaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Pauta\ReuniaoPautaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\EncerrarVerificacaoQuorumReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\VotarPorOpcaoPresidenteReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\VotarPresidenteReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\VotarPorOpcaoReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\VotarReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\IniciarVotacaoReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\MoverItemOuSubItemParaBaixoReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\MoverItemOuSubItemParaCimaReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\ReativarItemSubitemReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\RemoverItemSubitemReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\RemoverPedidoVistasReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\PedirVistasReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\ParticiparVotacaoReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\PresidirReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\IniciarVerificacaoQuorumReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\CancelarReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Votacao\ReuniaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Tarefa\CancelarTarefaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Tarefa\InteirarTarefaServiceTest .cs" />
+    <Compile Include="Logic\Modules\Service\Tarefa\TransferirTarefaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Tarefa\AtribuirTarefaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Tarefa\AutorizarTarefaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Tarefa\InserirTarefaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Tarefa\TarefaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Autorizador\UsuarioLoagadoPodeAutorizarDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\BloqueioBeneficiario\DesbloquearBenficiarioDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\BloqueioBeneficiario\BloquearBenficiarioDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Cotacao\RejeitarEmissaoPassagemDiariaCotarTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Cotacao\AutorizarEmissaoPassagemDiariaCotarTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Cotacao\AnalisarPassagemDiariaCotarTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Cotacao\AlterarSituacaoDiariaCotarPassagemTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Cotacao\EscolherPassagemDiariaCotarTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Cotacao\DiariaCotarPassagemTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\DeslocamentoTerrestre\AtivarCancelarDiariaDeslocamentoTerrestreServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\DeslocamentoTerrestre\DiariaDeslocamentoTerrestreServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\DeslocamentoTerrestre\InserirDiariaDeslocamentoTerrestreServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\AlcadaAprovacao\AtivarCancelarDiariaAlcadaAprovacaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\AlcadaAprovacao\EditarDiariaAlcadaAprovacaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\AlcadaAprovacao\InserirDiariaAlcadaAprovacaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\AlcadaAprovacao\DiariaAlcadaAprovacaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Autorizador\DiariaAutorizadorServiceTest.cs" />
+    <Compile Include="Logic\Modules\Domain\Diaria\Solicitacao\DiariaSolicitacaoDisponibilidadeOrcamentariaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Reembolso\AnalisarReembolsoDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Reembolso\AutorizarDiariaReembolsoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Reembolso\DiariaReembolsoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Reembolso\IndeferirDiariaReembolsoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Reembolso\InformarPagamentoDIariaReembolsoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Reembolso\SolicitarReembolsoDiariaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\DevolucaoValor\AnalisarDevolucaoValoresDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\DevolucaoValor\CancelarSolicitacaoDevolucaoValorDiariaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\DevolucaoValor\RealizarDevolucaoValorDiariaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\DevolucaoValor\SolicitarDevolucaoValorDiariaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\DevolucaoValor\DevolucaoValorDiariaSolicitacaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Especie\InserirDiariaEspeciePagamentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Prestacao\AnalisarPrestacaoContaDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Prestacao\PrestacaoContaDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Prestacao\NovaPrestacaoContaDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Aprovacao\RejeitarDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Aprovacao\SolicitarCorreacaorDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Aprovacao\AprovarDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\AtualizarSituacao\AtualizarSituacaoBloqueioPorFaltaDePrestacaoDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\AtualizarSituacao\AtualizarSituacaoAssinaturaDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\AtualizarSituacao\AtualizarSituacaoAnexarDocReembolsoNoProcessoAdmDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\AtualizarSituacao\AtualizarSituacaoGerarProcessoDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\AlterarSituacaoDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Autorizacao\IndeferirDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Autorizacao\AutorizarDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\InformarPagamentoDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\SubstituirParaCorrigirDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\EnviarDisponibilidadeOrcamentariaDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\CopiarDiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo4AnexoComplementoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo6DemonstrativoDespesaRetornoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo6DemonstrativoDespesaIndenizacaoQuilometroTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo6DemonstrativoDespesaAereoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo6DemonstrativoDespesaDiariaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo6DemonstrativoDespesaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo5InformarAlcadaAprovacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo4InformarComplementoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo3InformarRoteiroTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo1AlterarDadosBeneficiarioServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo1InserirDadosBeneficiarioServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\DiariaSolicitacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Diaria\Solicitacao\Passo2InformarTipoParticipacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\AtualizarSituacaoAutomatica\AtualizarSituacaoAutomaticaAnuidadeEmpresaDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\AtualizarSituacaoAutomatica\AtualizarSituacaoAutomaticaCartaDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\AtualizarSituacaoAutomatica\AtualizarSituacaoAutomaticaCADINDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\AtualizarSituacaoAutomatica\AtualizarSituacaoAutomaticaAnuidadeProfissionalDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\AtualizarSituacaoAutomatica\AtualizarSituacaoAutomaticaDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\AtualizarSituacaoDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\BaseDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\CADIN\BaseCADINDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\CADIN\AtualizarInformacoesCADINDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Carta\CancelarCartaCobrancaDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\CDA\BaseCertidaoDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\CDA\CancelarCDADividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\CDA\InformarAnexoCDADividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\CDA\GerarCDADividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\CADIN\EnviarParaCADINDividaAtivaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Financeiro\BoletoCobrancaDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Financeiro\CancelarPagamentoCobrancaDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Financeiro\Gerar2ViaBoletoDividaAtivaAdmTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Financeiro\GerarBoletoCobrancaDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Protesto\BaseProtestoDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Protesto\InformarDataPagamentoCartorioDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Protesto\EnviarParaProtestoDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Protesto\InformarCartorioEDataProtestoDividaAtivaAdmServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Carta\InformarAnexoCartaCobrancaDividaAtivaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Cobranca\Carta\GerarCartaCobrancaDividaAtivaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\BaseDividaAtivaAdmFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo6\DividaAtivaAdmFisicaPasso6ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo4\DividaAtivaAdmFisicaPasso4ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo2\DividaAtivaAdmFisicaAnuidadePasso2ServiceTest .cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo2\DividaAtivaAdmFisicaAIPasso2ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo2\DividaAtivaAdmFisicaPasso2ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo1\AlterarDadosCadastraisDividaAtivaAdmFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo3\DividaAtivaAdmFisicaPasso3ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo5\InformarCADINDividaAtivaAdmFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo1\NovaDividaAtivaAdmFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo8\DividaAtivaAdmFisicaPasso8Passo7ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo8\DividaAtivaAdmFisicaPasso8Passo5ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo8\DividaAtivaAdmFisicaPasso8Passo3ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo8\DividaAtivaAdmFisicaPasso8Passo6ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo8\DividaAtivaAdmFisicaPasso8Passo4ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo8\DividaAtivaAdmFisicaPasso8Passo2ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo8\DividaAtivaAdmFisicaPasso8Passo1ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo8\DividaAtivaAdmFisicaPasso8ServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\Fisica\Passo7\InformarPagamentoDividaAtivaAdmFisicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\GerarProcessoDividaAtivaAnuidadeProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\GerarProcessoDividaAtivaAutoInfracaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\GerarProcessoDividaAtivaTermoConfissaoRescindidoTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Administrativa\GerarProcessoDividaAtivaRecuperacaoCreditoTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\AtualizarAndamentoDividaAtivaTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\DividaAtivaMemoriaCalculo2ViaTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\DividaAtivaMemoriaCalculoTermoRescindidoTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\DividaAtivaMemoriaCalculoTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Executiva\AlterarSituacaoExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Executiva\CancelarPagamentoExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Executiva\CancelarAcompanharExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Executiva\DividaAtivaCobrancaExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Executiva\Cadastro\EnviarParaExecucaoFiscalDividaAtivaCobrancaExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Executiva\Cadastro\DividaAtivaCobrancaExecucaoFiscalCadastrarPorcessoJudicialTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Executiva\AcompanharExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Executiva\GerarPeticionamentoDividaAtivaExecucaoFiscalServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\Executiva\InformarDadosExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\TermoConfissao\AtualizarSituacao\AtualizarSituacaoParcelasTermoConfissaoDividaAtivaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\TermoConfissao\AtualizarSituacao\AtualizarSituacaoTermoConfissaoDividaAtivaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\TermoConfissao\BaseDividaAtivaTermoConfissaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\TermoConfissao\CancelarDividaAtivaTermoConfissaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\TermoConfissao\DividaAtivaTermoConfissaoFisicoSistemaLegadoNovoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\TermoConfissao\RescindirDividaAtivaTermoConfissaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\TermoConfissao\SolicitarAssinaturaDividaAtivaTermoConfissaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\TermoConfissao\DividaAtivaTermoConfissaoNovoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\DividaAtiva\TermoConfissao\DividaAtivaTermoConfissaoFisicoNovoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\AtualizaAnuidadeTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\AnuidadeEmpresaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\AnuidadeTestBase.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Cancelamento\GeraAnuidadeCancelamentoRegistroEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\GeraAnuidadeEmpresa50PorCentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\GeraAnuidadeEmpresa50PorCentoExercicioAnteriorTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\GeraAnuidadeEmpresaExercicioAnteriorTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\Divida\GeraAnuidadeEmpresaDividaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\GeraAnuidadeEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Registro\GerarAnuidadeRegistro50PorCentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Registro\GerarAnuidadeRegistroTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\Individual\NaoGeraAnuidadeEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Empresa\ValidaAnuidadeEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Gerar2ViaParcelaAnuidadeTest .cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\ParcelarAnuidadeTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\BaixaAnuidadePagaEmOutroCrea\BaixaAnuidadePagaEmOutroCreaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\BaixaAnuidadePagaEmOutroCrea\DeferirIndeferirBaixaParcelaAnuidadePagaEmOutroCreaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\BaixaAnuidadePagaEmOutroCrea\BaixaParcelaAnuidadePagaEmOutroCreaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\CancelarAnuidadeProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\ConversaoProrrogacao\GerarAnuidadeConversaoOuProrrogacaoNivelTecnico90PorCentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\ConversaoProrrogacao\GerarAnuidadeConversaoOuProrrogacaoNivelSuperior90PorCentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\ConversaoProrrogacao\GerarAnuidadeConversaoOuProrrogacaoNivelSuperiorTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\ConversaoProrrogacao\GerarAnuidadeConversaoOuProrrogacaoNivelTecnicoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\ConversaoProrrogacao\BaseGerarAnuidadeConversaoOuProrrogacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\InclusaoTitulo\GerarAnuidade90PorCentoInclusaoTituloTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\InclusaoTitulo\GerarAnuidadeInclusaoTituloTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Interrupcao\GerarAnuidadeInterrupcao90PorCentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Interrupcao\GerarAnuidadeInterrupcaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Registro\GerarAnuidadeRegistro90PorCentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Registro\GerarAnuidadeRegistroRecemFormadoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Registro\GerarAnuidadeRegistroTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Individual\Divida\GeraAnuidadeProfissionalDividaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Individual\GeraAnuidadeProfissional90PorcentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Individual\GeraAnuidadeProfissional90PorCentoExercicioAnteriorTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Individual\GeraAnuidadeProfissionalExercicioAnteriorTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\Individual\GeraAnuidadeProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Profissional\ValidaAnuidadeProfissioanalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Empresa\CancelarRenegociacaoEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Empresa\RenegociarAnuidadeEmpresa50PorCentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Profssional\CancelarRenegociacaoProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Empresa\BaseRenegociacaoEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Empresa\RenegociarAnuidadeEmpresaFaixa7Test.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Empresa\RenegociarAnuidadeEmpresaFaixa6Test.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Empresa\RenegociarAnuidadeEmpresaFaixa5Test.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Empresa\RenegociarAnuidadeEmpresaFaixa4Test.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Empresa\RenegociarAnuidadeEmpresaFaixa3Test.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Empresa\RenegociarAnuidadeEmpresaFaixa2Test.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Profssional\BaseRenegociacaoProfissionalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Empresa\RenegociarAnuidadeEmpresaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Empresa\RenegociarAnuidadeEmpresaFaixa1Test.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Profssional\RenegociarAnuidadeProfissionalNivelSuperiorTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Profssional\RenegociarAnuidadeProfissionalNivelTecnicoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Profssional\RenegociarAnuidadeProfissional90PorCentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Anuidade\Renegociacao\Profssional\RenegociarAnuidadeProfissionalTest.cs" />
+    <Compile Include="Logic\Builders\Financeiro\CriterioCobrancaBuilder.cs" />
+    <Compile Include="Logic\Modules\Service\Eleicao\RealizarOpcaoLocalVotacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\BaixarBoletoPorArquivoRetornoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\GerarSegundaViaBoletoARTServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\GerarSegundaViaBoletoAnuidadeServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\GerarSegundaViaBoletoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\ObterOuGerarBoletoParaImpressaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\WbsCaixa\IncluirTransmitirBoletoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Boleto\WbsCaixa\TransmitirBoletoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\DividaAtiva\Executiva\Gerar2ViaBoletoDividaAtivaCobrancaExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\DividaAtiva\Executiva\GerarBoletoHonorarisoDividaAtivaCobrancaExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\DividaAtiva\Executiva\GerarBoletoDividaAtivaCobrancaExecucaoFiscalTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\DividaAtiva\TermoConfissao\Gerar2ViaBoletoDividaAtivaTermoConfissaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\DividaAtiva\TermoConfissao\GerarTituloDividaAtivaTermoConfissaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Processo\AI\BaseGeraTituloProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Processo\AI\GeraParcelamentoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Processo\AI\GeraTituloPJMaximoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Processo\AI\GeraTituloPFMaximoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Processo\AI\GeraTituloPJMinimoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Processo\AI\GeraTituloPFMinimoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Financeiro\Processo\AI\GeraTituloProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Fiscalizacao\Auto\AutoInfracaoCancelarNumeroARServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Fiscalizacao\Auto\AutoInfracaoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Fiscalizacao\Auto\Postagem\AutoInfracaoInformarDevolucaoARRecebidoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Fiscalizacao\Ficha\FichaVisitaMobileServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Fiscalizacao\Ficha\FichaVisitaMobileLogTransmissaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoDocumento\GeDocPalavraChaveServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoDocumento\GeDocServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoDocumento\Novo\Passo1AlterarDadosDocumentoGeDocServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoDocumento\Novo\Passo3PalavraChaveGeDocServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoDocumento\Novo\Passo2NivelAcessoGeDocServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoDocumento\Novo\Passo1InserirDadosDocumentoGeDocServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoDocumento\AtualizarGeDocServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoDocumento\RevisarGeDocServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoPessoal\Colaborador\BaseColaboradorServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoPessoal\Colaborador\AtivarColaboradorServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoPessoal\Colaborador\InativarColaboradorServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoPessoal\Colaborador\EditarColaboradorServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\GestaoPessoal\Colaborador\InserirColaboradorServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\AndamentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Classificacao\ClassificarProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Classificacao\NovaClassificacaoProcessoAdm.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\AnexarDocumentoExistenteProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\Assinatura\AtribuirInformacaoParaAssinaturaDocumentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\ExcluirRelacionamentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Postagem\BaseProcessoAdmPostagemServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Postagem\ProcessoAdmPostagemGerarRelatorioTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Postagem\ProcessoAdmPostagemCancelarNumeroARTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Postagem\ProcessoAdmPostagemInformarDevolucaoARRecebidoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Postagem\ProcessoAdmPostagemReceberARTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Postagem\ProcessoAdmPostagemInformarNumeroARTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Postagem\ProcessoAdmPostagemInformarPublicacaoDiarioOficialServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Postagem\ProcessoAdmPostagemVincularServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\RelacionarProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\AnexarProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\Assinatura\CancelarSolicitacaoAssinaturaDocumentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\Assinatura\AssinarDocumentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\Ciencia\ExcluirCienciaDocumentoProcessoAdministrativoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\ExcluirDocumentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\FinalizarDocumentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\AlterarDocumentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\ProcessoAdmLogGeracaoPdfServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\NovoDocumentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\AnexarDocumentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\ArquivarDesarquivar\BaseArquivarDesarquivarProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\ArquivarDesarquivar\DesarquivarProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\AtribuirProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\AlterarProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\CredencialAcessoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\BaseDocumentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\Assinatura\SolicitarAssinaturaDocumentoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\Ciencia\DarCienciaDocumentoProcessoAdministrativoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\Documento\Ciencia\SolicitarCienciaDocumentoProcessoAdministrativoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\ExcluirMonitorProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\ArquivarDesarquivar\ArquivarProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\InterromperRemoverImpedimento\BaseInterromperRemoverImpedimentoProcessoAdmTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\InterromperRemoverImpedimento\RemoverImpedimentoProcessoAdiministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\InterromperRemoverImpedimento\InterromperProcessoAdiministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\ReceberProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\InserirMonitorProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\NovoProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\TipoPublicacao\ExcluirTipoPublicaoProcessoAdmTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\TipoPublicacao\AtivarTipoPublicaoProcessoAdmTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\TipoPublicacao\AssociarTipoPublicaoProcessoAdmTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\TipoPublicacao\BaseProcessoAdmTipoPublicacaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\Administrativo\TramitarProcessoAdministrativoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AlterarTipoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AtualizarProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AtualizarSituacao\AtualizarSituacaoProcessoAIDiligenciaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AtualizarSituacao\AtualizarSituacaoProcessoAIApresentarRecursoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AtualizarSituacao\AtualizarSituacaoProcessoAINulidadeTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AtualizarSituacao\AtualizarSituacaoProcessoAIDividaAtivaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AtualizarSituacao\AtualizarSituacaoProcessoAIPrescritoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AtualizarSituacao\AtualizarSituacaoProcessoAIDevolvidoPelaDividaAtivaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AtualizarSituacao\AtualizarSituacaoProcessoAIReanaliseTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AtualizarSituacao\AtualizarSituacaoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\BaseProcessoAIServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\BloqueioCertidao\DesbloquearCertidaoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\BloqueioCertidao\BloquearCertidaoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\Confissao\AlterarNossoNumeroParcelaConfissaoDividaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\Confissao\CancelarConfissaoDividaProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\Confissao\GerarSegundaViaBoletoParcelaConfissaoDividaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\Confissao\InformarQuitacaoParcelaConfissaoDividaTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\Confissao\NovaConfissaoDividaProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\Confissao\GerarTermoConfissaoDividaProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\Confissao\SolicitarAssinaturaConfissaoDividaProcessoAIServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\Distribuir\DistribuirEmLoteProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\Gerar2ViaBoletoJulgamentoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\GerarTituloFinanceiroJulgamentoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\GerarOficioJulgamento\CarregarTextoPadraoGerarOficioJulgamentoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\GerarOficioJulgamento\SalvarEmitindoOficioJulgamentoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\GerarOficioJulgamento\SalvarOficioJulgamentoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\InformarDecisaoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\GerarProcessoAutoInfracaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\EnviarParaJulgamentoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\Distribuir\DistribuirProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\InformarJulgamentoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\AtualizarSituacao\AtualizarSituacaoProcessoAIArquivadoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\NovoProcessoAutoInfracaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\ApresentarRecursoProcessoAIServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\RelatarJulgamento\ObterParaRelatarProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\RelatarJulgamento\RelatarEnviandoParaJulgamentoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Processo\AutoInfracao\RelatarJulgamento\RelatarJulgamentoProcessoAITest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Credenciamento\AtivarReceitaAgroCredenciamentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Credenciamento\BaseReceitaAgroCredenciamentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Credenciamento\VincularProfissionalAgroCredenciamentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Credenciamento\DesvincularProfissionalAgroCredenciamentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Credenciamento\CancelarReceitaAgroCredenciamentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Credenciamento\AutorizarReceitaAgroCredenciamentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Credenciamento\NovoReceitaAgroCredenciamentoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Externa\BaseReceitaAgroExternaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Externa\Processar\ProcessarValidandoWbsIagroReceitaAgroExternaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Externa\Processar\ReprocessarReceitaAgroExternaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Externa\Processar\ProcessarReceitaAgroExternaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\Externa\ReceberReceitaAgroExternaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Receituario\ReceitaAgronomica\CancelarReceitaAgronomicaTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\AlterarSituacaoRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\GerarBoletoResidualRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\GerarBoletoPorParcelaRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\CancelarRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Passo1\RecuperacaoCreditoServicePasso1Test.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Passo2\ExcluirDividaAtivaRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Passo2\AdicionarDividaAtivaRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Passo2\DividaAnuidadeRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Passo2\DividaTermoConfissaoRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Passo2\DividaRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Passo3\ParcelamentoRecuperacaoCreditoProcessoAIServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Passo3\ParcelamentoRecuperacaoCreditoAnuidadeServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Passo3\ParcelamentoRecuperacaoCreditoDividaAtivaServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Passo3\ParcelamentoRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Passo5\RecuperacaoCreditoServicePasso5Test.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\Passo4\RecuperacaoCreditoServicePasso4Test.cs" />
+    <Compile Include="Logic\Modules\Service\RecuperacaoCredito\BaixaParcelaMaualRecuperacaoCreditoServiceTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Agenda\EditarAgendaReuniaoTest.cs" />
+    <Compile Include="Logic\Modules\Service\Reuniao\Agenda\InserirAgendaReuniaoTest.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+    <None Include="packages.config">
+      <SubType>Designer</SubType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Business\Business.csproj">
+      <Project>{3BF6AF37-4EE1-4D6C-A06B-1F66B0F1705A}</Project>
+      <Name>Business</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Commons\Commons.csproj">
+      <Project>{c37263e7-ddcd-49c8-a970-1a3a686eebd0}</Project>
+      <Name>Commons</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Domain\Domain.csproj">
+      <Project>{16B3CE97-F1CF-47AD-9F9C-3DD1571D5535}</Project>
+      <Name>Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Infra\Infra.csproj">
+      <Project>{B51081D1-9DF4-44D9-A7F8-9B3E3457DD4E}</Project>
+      <Name>Infra</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup />
+  <Choose>
+    <When Condition="'$(VisualStudioVersion)' == '10.0' And '$(IsCodedUITest)' == 'True'">
+      <ItemGroup>
+        <Reference Include="Microsoft.VisualStudio.QualityTools.CodedUITestFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+          <Private>False</Private>
+        </Reference>
+        <Reference Include="Microsoft.VisualStudio.TestTools.UITest.Common, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+          <Private>False</Private>
+        </Reference>
+        <Reference Include="Microsoft.VisualStudio.TestTools.UITest.Extension, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+          <Private>False</Private>
+        </Reference>
+        <Reference Include="Microsoft.VisualStudio.TestTools.UITesting, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+          <Private>False</Private>
+        </Reference>
+      </ItemGroup>
+    </When>
+  </Choose>
+  <Import Project="$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets" Condition="Exists('$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets')" />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\NUnit.3.13.2\build\NUnit.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\NUnit.3.13.2\build\NUnit.props'))" />
+    <Error Condition="!Exists('..\packages\NUnit3TestAdapter.4.0.0\build\net35\NUnit3TestAdapter.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\NUnit3TestAdapter.4.0.0\build\net35\NUnit3TestAdapter.props'))" />
+  </Target>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

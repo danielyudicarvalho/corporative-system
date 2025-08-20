@@ -1,0 +1,65 @@
+﻿@using Commons.Util;
+@using Domain.Logic.Entities.Cadastro.PF.Profissional;
+@model Domain.Logic.Entities.Fiscalizacao.FichaVisita.ResponsavelFichaVisita
+@{
+    Layout = null;
+}
+
+@if (Model.MensagemValidacao != null && Model.MensagemValidacao.Any())
+{
+    foreach (var item in Model.MensagemValidacao)
+    {
+        <div class="alert alert-danger alert-dismissible" role="alert">
+            <button type="button" class="close" data-dismiss="alert" aria-label="Fechar"><span aria-hidden="true">×</span></button>
+            <span class="glyphicon glyphicon-warning-sign" aria-hidden="true"></span> @Html.Raw(item)
+        </div>
+    }
+}
+
+@if (Model.EhDoSistema)
+{
+    var labelSituacaoProfissionalEmpresa = string.Empty;
+
+    if (Model.Pessoa is ProfissionalSistema)
+    {
+        labelSituacaoProfissionalEmpresa = "Situação do Profissional";
+    }
+    else
+    {
+        labelSituacaoProfissionalEmpresa = "Situação da Empresa";
+    }
+
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº Registro</th>
+                <th>Nº Visto</th>
+                <th>E-mail</th>
+                <th>@labelSituacaoProfissionalEmpresa</th>
+                <th>Situação Cadastro</th>
+                <th>Possui Endereço Correspondência</th>
+
+                @if (!Model.PossuiEnderecoCorrespondencia && Model.EhDoSistema)
+                {
+                    <th>Observação Endereço (Adicionado pelo Fiscal)</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+
+                <td class="text-center">@string.Format("{0}", !Model.UFRegistroID.HasValue ? Model.NumeroRegistro : string.Format("{0} - {1}", Model.NumeroRegistro, Model.UFRegistroID.Descricao()))</td>
+                <td class="text-center">@Model.NumeroVisto</td>
+                <td>@Model.Email</td>
+                <td>@Model.SituacaoProfissionalEmpresa</td>
+                <td>@Model.Pessoa.SituacaoValorID.Descricao()</td>
+                <td class="text-center">@Model.PossuiEnderecoCorrespondencia.SimNao()</td>
+
+                @if (!Model.PossuiEnderecoCorrespondencia && Model.EhDoSistema)
+                {
+                    <td>@Model.ObservacaoEndereco</td>
+                }
+            </tr>
+        </tbody>
+    </table>
+}

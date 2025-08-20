@@ -1,0 +1,82 @@
+﻿@using MVC.Helpers
+@model  Application.ViewModel.Cadastro.Pergunta.PerguntaViewModel
+
+<div class="page-header">
+    <h3>Resposta(s)</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+    @Html.AntiForgeryToken()
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                    <div class="controls">
+                        @Model.Descricao
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EhObrigatoria, model => model.EhObrigatoria, new {@for = "EhObrigatoria"})
+                    <div class="controls">
+                        @(Model.EhObrigatoria ? "Sim" : "Não")
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.EhMultiplaEscolha, model => model.EhMultiplaEscolha, new {@for = "EhMultiplaEscolha"})
+                    <div class="controls">
+                        @(Model.EhMultiplaEscolha ? "Sim" : "Não")
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+
+            
+            
+                <div class="col-md-12">
+                    <button id="btnAssociar" type="button" class="btn btn-info" data-toggle="modal" data-target="#resposta-modal">
+                        Adicionar nova resposta
+                    </button>
+                </div>
+            
+            <br /><br />
+            <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+                @{ Html.RenderPartial("~/Views/Cadastro/Pergunta/Resposta/_Respostas.cshtml", Model.RespostaViewModel); }
+            </div>
+        </div>
+
+        
+
+
+        <hr />
+        <div class="row">
+            <div class="col-md-12">
+                @Html.ActionLink("Cancelar", "Index", "Pergunta", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+
+@{ Html.RenderPartial("~/Views/Cadastro/Pergunta/Resposta/_RespostaModal.cshtml", Model.RespostaViewModel); }
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+
+    <script type="text/javascript">
+        $(document).ready(function() {
+            $("#EhDiscursiva").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+        });
+
+        function limparCampos() {
+            $('#resposta-modal').modal('hide');
+            $('#Descricao').val("");
+            //$('#EhDiscursiva').bootstrapSwitch("state", state, false);
+        }
+    </script>
+}

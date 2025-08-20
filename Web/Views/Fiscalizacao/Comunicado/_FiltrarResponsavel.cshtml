@@ -1,0 +1,107 @@
+﻿@using Commons.Util;
+@using Domain.Architecture;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.Entities.Fiscalizacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Comunicado.ConsultaComunicadoViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Comunicados != null && Model.Comunicados.Any())
+{
+    <div id="gerarRelatorio">
+    </div>
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº Comunicado</th>
+                <th>Contratante</th>
+                <th>Tipo obra</th>
+                <th>Data Cadastro</th>
+                <th>Situação</th>
+                <th style="width:145px"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Comunicados)
+            {
+                <tr>
+                    <td>@item.Protocolo.NumeroProtocolo.FormatarProtocolo()</td>
+                    <td>
+                        @(item.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.FichaVisita.CpfCnpjContratante.FormatarIeCpfCnpj() +
+                                  (!string.IsNullOrEmpty(item.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.FichaVisita.CpfCnpjContratante) && !string.IsNullOrEmpty(item.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.FichaVisita.NomeContratante) ? " - " : string.Empty) +
+                                  item.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.FichaVisita.NomeContratante)
+                    </td>
+                    <td>@(item.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.FichaVisita.TipoLocalMotivoFiscalizacaoID.HasValue ? item.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.FichaVisita.LocalObraServicoMotivoFiscalizacao.Descricao : "")</td>
+                    <td>@item.DataCadastro.ToShortDateString()</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse"
+                                data-target="@string.Format("#trInforma{0}", item.ComunicadoFiscalizacaoID)" title="Expandir Informações Adicionais"
+                                aria-expanded="false" aria-controls="@string.Format("trInforma{0}", item.ComunicadoFiscalizacaoID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "VisualizarResponsavel", new { id = item.Numero }, null)
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInforma{0}", item.ComunicadoFiscalizacaoID)">
+                    <td colspan="11">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>CPF/CNPJ</th>
+                                    <th>Responsável</th>
+                                    <th>Registro/Visto</th>
+                                    <th>Endereço</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>@item.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.CpfCnpj.FormatarIeCpfCnpj()</td>
+                                    <td>@item.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Nome</td>
+                                    <td>@item.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.NumeroRegistro @item.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.NumeroVisto</td>
+                                    <td>
+                                        @Html.Partial("~/Views/Fiscalizacao/Componente/_VisualizarEnderecoFichaVisita.cshtml", new List<EnderecoFiscalizacao> { item.EnderecoComunicado })
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("FiltrarResponsavel", "ComunicadoFiscalizacao",
+           new
+           {
+               Model.FichaVisitaID,
+               Model.RegistroVistoResponsavel,
+               Model.CpfCnpjResponsavel,
+               Model.NomeResponsavel,
+               Model.CpfCnpjContratante,
+               Model.NomeContratante,
+               Model.SituacaoValorID,
+               Model.TipoLocalMotivoFiscalizacaoID,
+               Model.MunicipioID,
+               Model.SituacaoEnvioValorID,
+               Model.FiscalPessoaID,
+               Model.DataInicio,
+               Model.DataFinal,
+               paginaAtual = _
+           }), "", "POST", "onCompleteFinalizarAcao")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

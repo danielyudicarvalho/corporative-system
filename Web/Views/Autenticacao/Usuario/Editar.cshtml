@@ -1,0 +1,119 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Autenticacao.Usuario.UsuarioViewModel
+
+<style>
+    .btn-xs, .btn-group-xs > .btn {
+        padding: 0.5px 2px !important;
+        font-size: 8px !important;
+    }
+
+    ul, ol, li {
+        list-style: none;
+    }
+</style>
+
+<div class="page-header">
+    <h3 class="page-header">Editar Usuário</h3>
+</div>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.PessoaID)
+    @Html.HiddenFor(model => model.Cpf)
+    @Html.HiddenFor(model => model.Nome)
+    @Html.HiddenFor(model => model.DataNascimento)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Cpf, model => model.Cpf)
+                <div class="controls">
+                    @Model.Cpf.FormatarIeCpfCnpj()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Nome, model => model.Nome)
+                <div class="controls">
+                    @Model.Nome
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.DataNascimento, model => model.DataNascimento)
+                <div class="controls">
+                    @Model.DataNascimento.DateToStr()
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Email, model => model.Email, new { @for = "Email" })
+                <div class="controls">
+                    @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Email, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <ul class="nav nav-tabs" role="tablist">
+                    @foreach (var grupoAcessoPerfil in Model.GrupoAcessoPerfils.GroupBy(gap => gap.GrupoAcessoID))
+                    {
+                        var active = Model.GrupoAcessoPerfils.GroupBy(gap => gap.GrupoAcessoID).ToList().FindIndex(x => x.Key == grupoAcessoPerfil.Key) == 0 ? "active" : string.Empty;
+                        var idGrupoAcessoPerfil = "grupoAcessoPerfil" + grupoAcessoPerfil.Key;
+
+                        <li role="presentation" class="@active"><a href="#@idGrupoAcessoPerfil" aria-controls="@idGrupoAcessoPerfil" role="tab" data-toggle="tab">@grupoAcessoPerfil.First().GrupoAcesso.Nome</a></li>
+                    }
+                </ul>
+                <div class="tab-content">
+                    @foreach (var grupoAcessoPerfil in Model.GrupoAcessoPerfils.GroupBy(gap => gap.GrupoAcessoID))
+                    {
+                        var active = Model.GrupoAcessoPerfils.GroupBy(gap => gap.GrupoAcessoID).ToList().FindIndex(x => x.Key == grupoAcessoPerfil.Key) == 0 ? "active" : string.Empty;
+                        var idGrupoAcessoPerfil = "grupoAcessoPerfil" + grupoAcessoPerfil.Key;
+
+                        <div role="tabpanel" class="tab-pane @active" id="@idGrupoAcessoPerfil">
+                            <br />
+                            <div class="row">
+                                @foreach (var grupo in grupoAcessoPerfil.Select(x => x.Perfil.GrupoPerfilID).Distinct().OrderBy(x => x.Descricao()))
+                                {
+                                    <div class="form-group col-md-4">
+                                        <div class="panel panel-primary">
+                                            <div class="panel-heading">
+                                                <h3 class="panel-title">@grupo.Descricao()</h3>
+                                            </div>
+                                            <div class="panel-body">
+                                                <ul>
+                                                    @foreach (var perfil in grupoAcessoPerfil.Where(x => x.Perfil.GrupoPerfilID == grupo).OrderBy(x => x.Perfil.Nome))
+                                                    {
+                                                        var checado = Model.GrupoAcessoPerfisPermitidos.Contains(perfil.GrupoAcessoPerfilID) ? "checked" : string.Empty;
+
+                                                        <li class="dropdown">
+                                                            <label class="checkbox">
+                                                                <input type="checkbox" name="GrupoAcessoPerfisPermitidos" @checado value="@perfil.GrupoAcessoPerfilID" />@perfil.Perfil.Nome
+                                                            </label>
+                                                        </li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Usuario", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+}

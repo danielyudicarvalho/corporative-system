@@ -1,0 +1,86 @@
+﻿@using Application.ViewModel.Processo.Administrativo.Manutencao.Documento;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Cadastro.Arquivo;
+@using MVC.Helpers;
+@model  ConsultaConsultaDocumentoPorMetadadoViewModel
+
+@if (Model.DocumentoID.HasValue && Model.Documento != null)
+{
+    var documentos = new List<DocumentoPorMetadadoViewModel> { Model.Documento };
+
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.DocumentoID, new { @for = "DocumentoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.DocumentoID, new SelectList(documentos, "DocumentoID", "Descricao", Model.Documento.DocumentoID), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.DocumentoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-8 form-group">
+            @Html.LabelFor(model => model.ServicoID, new { @for = "ServicoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.ServicoID, new SelectList(Model.Documento.Servicos, "ServicoID", "DescricaoAreaComDescricaoServico"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.ServicoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        @foreach (var metadado in Model.Documento.Metadados)
+        {
+            var index = Model.Documento.Metadados.FindIndex(m => m.MetadadoID == metadado.MetadadoID);
+
+            <div class="col-md-4 form-group">
+                @Html.Label(string.Format("{0}:", metadado.Descricao.Trim()))
+                <div class="controls">
+                    @Html.HiddenFor(x => x.Documento.Metadados[index].MetadadoID)
+                    @Html.HiddenFor(x => x.Documento.Metadados[index].TipoMetaDadoValorID)
+
+                    @switch (metadado.TipoMetaDadoValorID)
+                    {
+                        case ETipoMetadado.Texto:
+                            @Html.TextBoxFor(x => x.Documento.Metadados[index].Texto, new { @class = "form-control", maxlength = "200" })
+                            @Html.ValidationMessageFor(x => x.Documento.Metadados[index].Texto, string.Empty, new { @class = "text-danger" })
+                            break;
+                        case ETipoMetadado.CPF:
+                            @Html.TextBoxFor(x => x.Documento.Metadados[index].Texto, new { @class = "form-control cpf" })
+                            @Html.ValidationMessageFor(x => x.Documento.Metadados[index].Texto, string.Empty, new { @class = "text-danger" })
+                            break;
+                        case ETipoMetadado.CNPJ:
+                            @Html.TextBoxFor(x => x.Documento.Metadados[index].Texto, new { @class = "form-control cnpj" })
+                            @Html.ValidationMessageFor(x => x.Documento.Metadados[index].Texto, string.Empty, new { @class = "text-danger" })
+                            break;
+                        case ETipoMetadado.Data:
+                            @Html.TextBoxFor(x => x.Documento.Metadados[index].Data, new { @class = "form-control calendario" })
+                            @Html.ValidationMessageFor(x => x.Documento.Metadados[index].Data, string.Empty, new { @class = "text-danger" })
+                            break;
+                        case ETipoMetadado.Logico:
+                            @Html.EnumDropDownListFor(x => x.Documento.Metadados[index].Logico, x => x.Documento.Metadados[index].Logico, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(x => x.Documento.Metadados[index].Logico, string.Empty, new { @class = "text-danger" })
+                            break;
+                        case ETipoMetadado.Inteiro:
+                            @Html.TextBoxFor(x => x.Documento.Metadados[index].Inteiro, new { @class = "form-control inteiro", maxlength = "9" })
+                            @Html.ValidationMessageFor(x => x.Documento.Metadados[index].Inteiro, string.Empty, new { @class = "text-danger" })
+                            break;
+                        case ETipoMetadado.Decimal:
+                            @Html.TextBoxFor(x => x.Documento.Metadados[index].Decimal, new { @class = "form-control decimal" })
+                            @Html.ValidationMessageFor(x => x.Documento.Metadados[index].Decimal, string.Empty, new { @class = "text-danger" })
+                            break;
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.DocumentoID, new { @for = "DocumentoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.DocumentoID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.DocumentoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+}

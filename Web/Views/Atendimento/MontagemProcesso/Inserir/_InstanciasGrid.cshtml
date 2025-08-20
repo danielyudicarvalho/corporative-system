@@ -1,0 +1,176 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using System.Linq;
+@using Domain.Logic.ConstantTypes.Administracao;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@model Application.ViewModel.Atendimento.MontagemProcesso.MontagemProcessoViewModel
+
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.InstanciasViewModel != null && Model.InstanciasViewModel.AreasResponsaveisProcesso != null && Model.InstanciasViewModel.AreasResponsaveisProcesso.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th width="30%">Instância</th>
+                @if (Model.InstanciasViewModel != null && new[]
+                {
+                    EServicoPF.Prorrogação_da_Validade_de_Registro_Provisório,
+                    EServicoPF.Recadastramento,
+                    EServicoPF.Inclusão_de_Novo_Título,
+                    EServicoPF.Conversão_de_Registro_Provisório_para_Registro_Definitivo,
+                    EServicoPF.Anotação_de_Curso,
+                    EServicoPF.Reabilitação_do_Registro_Definitivo_____validade_________,
+                    EServicoPF.Registro,
+                    EServicoPF.Regularização,
+                    EServicoPF.Regularização_de_Título__________Cadastrado_em_outro_Crea,
+                    EServicoPF.Registro_Definitivo__________Diplomados_no_exterior,
+                    EServicoPF.Alteração_de_Dados_Cadastrais,
+                    EServicoPF.Visto_Profissional_,
+                    EServicoPF.Revisão_de_Atribuição
+                }.Contains((EServicoPF)Model.InstanciasViewModel.ServicoID))
+                {
+                    <th>Título</th>
+                }
+
+                @*servicos que não geram processo para as camaras (com excessao da alteracao cadastral que depende da decisao do atendente)*@
+                @if (new[]
+                {
+                    (int)EServicoPF.Visto_Profissional_,
+                    (int)EServicoPF.Comunicação_de_Falecimento,
+                    (int)EServicoPF.Expedição_2ª_Via_da_Carteira_,
+                    (int)EServicoPF.Expedição_2ª_Via_da_Carteira_____extravio_________,
+                    (int)EServicoPF.Expedição_2ª_Via_da_Carteira_____validade_________,
+                    (int)EServicoPF.Expedição_2ª_Via_da_Carteira_____alteração_de_dados_________,
+                    (int)EServicoPF.Alteração_de_Dados_Cadastrais,
+                    (int)EServicoPF.Regularização,
+                    (int)EServicoPF.Regularização_de_Título__________Cadastrado_em_outro_Crea,
+                    (int)EServicoPessoaJuridica.Visto_para_Licitação,
+                    (int)EServicoPessoaJuridica.Regularização,
+                    (int)EServicoPessoaJuridica.Alteração_Contratual,
+                    (int)EServicoPessoaJuridica.Certidão_de_Acervo_Operacional___CAO
+                }.Contains(Model.InstanciasViewModel.ServicoID))
+                {
+                    <th width="20%">Situação</th>
+                    <th>Relato</th>
+                }
+                else
+                {
+                    <th>Situação</th>
+                }
+                <th width="3%"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @{var indice = 0;}
+            @foreach (var item in Model.InstanciasViewModel.AreasResponsaveisProcesso)
+            {
+                var btnExcluirInstancia = string.Format("btnExcluirInstancia{0}", indice);
+
+                <tr>
+                    <td>
+                        @string.Format("{0}", Model.InstanciasViewModel.AreasResponsaveisProcesso[indice].Area != null ? Model.InstanciasViewModel.AreasResponsaveisProcesso[indice].Area.Descricao : string.Empty)
+                        <input id="InstanciasViewModel_AreasResponsaveisProcesso_@(indice)__AreaID" name="InstanciasViewModel.AreasResponsaveisProcesso[@(indice)].AreaID" type="hidden" value="@Model.InstanciasViewModel.AreasResponsaveisProcesso[indice].AreaID">
+                        <input id="InstanciasViewModel_AreasResponsaveisProcesso_@(indice)__AreaID" name="InstanciasViewModel.AreasResponsaveisProcesso[@(indice)].AreaResponsavelProcessoID" type="hidden" value="@Model.InstanciasViewModel.AreasResponsaveisProcesso[indice].AreaResponsavelProcessoID">
+                    </td>
+
+                    @*Serviços que devem vincular o título com a instancia*@
+                    @if (new[]
+                    {
+                        EServicoPF.Prorrogação_da_Validade_de_Registro_Provisório,
+                        EServicoPF.Recadastramento,
+                        EServicoPF.Inclusão_de_Novo_Título,
+                        EServicoPF.Conversão_de_Registro_Provisório_para_Registro_Definitivo,
+                        EServicoPF.Anotação_de_Curso,
+                        EServicoPF.Reabilitação_do_Registro_Definitivo_____validade_________,
+                        EServicoPF.Registro,
+                        EServicoPF.Regularização,
+                        EServicoPF.Regularização_de_Título__________Cadastrado_em_outro_Crea,
+                        EServicoPF.Registro_Definitivo__________Diplomados_no_exterior,
+                        EServicoPF.Alteração_de_Dados_Cadastrais,
+                        EServicoPF.Visto_Profissional_,
+                        EServicoPF.Revisão_de_Atribuição
+                    }.Contains((EServicoPF)Model.InstanciasViewModel.ServicoID))
+                    {
+                        <td>
+                            <select class="form-control select2" data-val="true" data-val-required="Informe a Situação!" id="InstanciasViewModel_AreasResponsaveisProcesso_@(indice)__TituloProfissionalID" name="InstanciasViewModel.AreasResponsaveisProcesso[@(indice)].TituloProfissionalID">
+                                <option value="">SELECIONE</option>
+                                @if (Model.InstanciasViewModel.Titulos != null && Model.InstanciasViewModel.Titulos.Any())
+                                {
+                                    foreach (var t in Model.InstanciasViewModel.Titulos)
+                                    {
+                                        <option @(Model.InstanciasViewModel.AreasResponsaveisProcesso[indice].TituloProfissionalID == t.TituloProfissionalID || Model.InstanciasViewModel.Titulos.Count == 1 ? " selected='selected' " : string.Empty) value="@(t.TituloProfissionalID)">
+                                            @t.TituloMasculino
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </td>
+                    }
+
+                    @*servicos que não geram processo para as camaras (com excessao da alteracao cadastral que depende da decisao do atendente)*@
+                    @if (new[]
+                    {
+                        (int)EServicoPF.Visto_Profissional_,
+                        (int)EServicoPF.Comunicação_de_Falecimento,
+                        (int)EServicoPF.Expedição_2ª_Via_da_Carteira_,
+                        (int)EServicoPF.Expedição_2ª_Via_da_Carteira_____extravio_________,
+                        (int)EServicoPF.Expedição_2ª_Via_da_Carteira_____validade_________,
+                        (int)EServicoPF.Expedição_2ª_Via_da_Carteira_____alteração_de_dados_________,
+                        (int)EServicoPF.Alteração_de_Dados_Cadastrais,
+                        (int)EServicoPF.Regularização,
+                        (int)EServicoPF.Regularização_de_Título__________Cadastrado_em_outro_Crea,
+                        (int)EServicoPessoaJuridica.Visto_para_Licitação,
+                        (int)EServicoPessoaJuridica.Regularização,
+                        (int)EServicoPessoaJuridica.Alteração_Contratual,
+                        (int)EServicoPessoaJuridica.Certidão_de_Acervo_Operacional___CAO
+                    }.Contains(Model.InstanciasViewModel.ServicoID))
+                    {
+                        <td>
+                            <select class="form-control select2" data-val="true" data-val-required="Informe a Situação!" id="InstanciasViewModel_AreasResponsaveisProcesso_@(indice)__SituacaoValorID" name="InstanciasViewModel.AreasResponsaveisProcesso[@(indice)].SituacaoValorID">
+                                <option value="">SELECIONE</option>
+                                @foreach (var situacaoArea in Enum.GetValues(typeof(ESituacaoAreaResponsavelProcessoAtendimento)).Cast<ESituacaoAreaResponsavelProcessoAtendimento>())
+                                {
+                                    //Para alteracao cadastral, o atendente pode mandar para a camara
+                                    if (situacaoArea != ESituacaoAreaResponsavelProcessoAtendimento.AGUARDANDO_PARECER_DA_INSTÂNCIA || situacaoArea == ESituacaoAreaResponsavelProcessoAtendimento.AGUARDANDO_PARECER_DA_INSTÂNCIA && Model.InstanciasViewModel.ServicoID == (int)EServicoPessoaJuridica.Alteração_Contratual)
+                                    {
+                                        <option @(Model.InstanciasViewModel.AreasResponsaveisProcesso[indice].SituacaoValorID == situacaoArea ? "selected='selected'" : string.Empty) value="@((int)situacaoArea)">
+                                            @situacaoArea.Descricao()
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            <textarea class="form-control" cols="4" maxlength="500" id="InstanciasViewModel_AreasResponsaveisProcesso_@(indice)__Relato" name="InstanciasViewModel.AreasResponsaveisProcesso[@indice].Relato" rows="4">@Model.InstanciasViewModel.AreasResponsaveisProcesso[indice].Relato</textarea>
+                        </td>
+                    }
+                    else
+                    {
+                        <td>
+                            <input id="InstanciasViewModel_AreasResponsaveisProcesso_@(indice)__SituacaoValorID" name="InstanciasViewModel.AreasResponsaveisProcesso[@(indice)].SituacaoValorID" type="hidden" value="@((int)ESituacaoAreaResponsavelProcessoAtendimento.AGUARDANDO_PARECER_DA_INSTÂNCIA)">
+                            @ESituacaoAreaResponsavelProcessoAtendimento.AGUARDANDO_PARECER_DA_INSTÂNCIA.Descricao()
+                        </td>
+                    }
+                    <td>
+                        <button type="button" class="btn btn-default btnExcluirInstancia" id="@btnExcluirInstancia" title="Excluir"><span class="glyphicon glyphicon-trash"></span></button>
+                    </td>
+                </tr>
+                indice++;
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhuma instância cadastrada!</strong> </p>
+    <br />
+}
+
+@section scripts
+{
+    <script type="text/javascript">
+        $(".btn").tooltip();
+        $(".select2").select2();
+    </script>
+}

@@ -1,0 +1,90 @@
+﻿@using Application.ViewModel.Cadastro.Cartorio
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Administrativa.DividaAtivaFisicaPasso6ViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID, passo = EPassoDividaAtiva.Passo_6________Informações_do_Protesto })
+        <div class="col-lg-9">
+            @Html.Action("ApresentarMensagem", "Home")
+
+            @using (Html.BeginForm("Passo6", "DividaAtivaAdministrativa", FormMethod.Post, new { id = "formInformacaoProtesto" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.DividaAtivaID)
+
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/_CabecalhoPassos.cshtml", Model)
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @Html.LabelFor(model => model.FoiEnviadoParaProtesto, model => model.FoiEnviadoParaProtesto, new { @for = "FoiEnviadoParaProtesto" })
+                            <div class="controls">
+                                @Html.CheckBoxFor(model => model.FoiEnviadoParaProtesto, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.FoiEnviadoParaProtesto, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div id="divProtesto" @string.Format("{0}", Model.FoiEnviadoParaProtesto ? string.Empty : "style=display:none")>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.DataEnvio, model => model.DataEnvio, new { @for = "DataEnvio" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataEnvio, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataEnvio, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.DataProtesto, model => model.DataProtesto, new { @for = "DataProtesto" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataProtesto, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataProtesto, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(x => x.CartorioID, x => x.CartorioID, new { @class = "control-label", @for = "CartorioID" })
+                                <div class="controls">
+                                    @Html.DropDownListFor(x => x.CartorioID, Model.Cartorios ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(x => x.CartorioID, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="alert alert-info" id="dvCartorio">
+                                    <p>
+                                        Caso você não tenha encontrado o cartório desejado, você pode cadastra-lo.
+                                        <button id="btnCartorio" type="button" class="btn btn-info" title="Cartório" data-placement="top" data-toggle="tooltip">
+                                            <i class="glyphicon glyphicon-new-window"> </i>
+                                        </button>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <div class="controls">
+                                @Html.ActionLink("Cancelar", "Index", "DividaAtivaAdministrativa", false, new { @class = "btn btn-default" })
+                                <a href="@Url.Action("Passo5", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID })" class="btn btn-default">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_LEFT.MontarIcone()) Anterior</a>
+                                <button type="button" id="btnSalvarAvancar" class="btn btn-primary">Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@{ Html.RenderPartial("~/Views/DividaAtiva/Administrativa/_NovoCartorioModal.cshtml", new CartorioViewModel()); }
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Scripts.Render("~/bundles/datepicker")
+    @Content.Calendario("DataEnvio", Url)
+    @Content.Calendario("DataProtesto", Url)
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/DividaAtiva/Administrativa/Passo6/Protesto.js"))
+}

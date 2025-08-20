@@ -1,0 +1,121 @@
+﻿@using System.Web.Mvc.Html;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Postagem.DiarioOficial.InserirPublicacaoDiarioOficialViewModel
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+<div class="page-header">
+    <h3>Nova Publicação</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-3 form-group">
+                @Html.LabelFor(model => model.TipoDocumentoValorID, new { @for = "TipoDocumentoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoDocumentoValorID, model => model.TipoDocumentoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoDocumentoValorID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-3 form-group">
+                @Html.LabelFor(model => model.TipoPublicacaoDiarioOficialValorID, new { @for = "TipoPublicacaoDiarioOficialValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoPublicacaoDiarioOficialValorID, model => model.TipoPublicacaoDiarioOficialValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoPublicacaoDiarioOficialValorID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-3 form-group">
+                @Html.LabelFor(model => model.DataPublicacao, new { @for = "DataPublicacao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataPublicacao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataPublicacao, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.Secao, new { @for = "Secao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Secao, new { @class = "form-control inteiro" })
+                    @Html.ValidationMessageFor(model => model.Secao, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.Edicao, new { @for = "Edicao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Edicao, new { @class = "form-control inteiro" })
+                    @Html.ValidationMessageFor(model => model.Edicao, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-2 form-group">
+                @Html.LabelFor(model => model.Pagina, new { @for = "Pagina" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Pagina, new { @class = "form-control inteiro" })
+                    @Html.ValidationMessageFor(model => model.Pagina, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-3 form-group">
+                @Html.LabelFor(model => model.Link, new { @for = "Link" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Link, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Link, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Anexo, model => model.Anexo, new { @class = "control-label", @for = "Anexo" })
+                <div class="controls">
+                    <input id="Anexo" name="Anexo" type="file" class="file-loading fileinputuploadautomatico" accept="application/pdf">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "PublicacaoDiarioOficial", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    @Content.Calendario("DataPublicacao", Url)
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    <script type="text/javascript">
+
+
+        (function ($, window, document) {
+            $("#Anexo").fileinput({
+                language: "pt-BR",
+                maxFileCount: 1,
+                uploadUrl: contentRoot + "PublicacaoDiarioOficial/Upload",
+                showUpload: true,
+                showRemove: true,
+                required: true,
+                allowedFileExtensions: ["pdf", "p7s"]
+            }).on("filesuccessremove", function () {
+                $.get(contentRoot + "PublicacaoDiarioOficial/RemoverAnexo");
+            });
+
+             $('.fileinput-remove').on('click',function() {
+                 $.getJSON('@Url.Action("RemoverAnexo", "PublicacaoDiarioOficial")',
+                     { nome: '', tudo: true },
+                     function(data) {
+                         if (data.status === "OK") return;
+                     });
+            });
+
+        }(window.jQuery, window, document));
+    </script>
+}

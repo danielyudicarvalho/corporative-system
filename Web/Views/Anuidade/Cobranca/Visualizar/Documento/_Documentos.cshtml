@@ -1,0 +1,41 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.Anuidade.Cobranca.Visualizar.VisualizarAnuidadeCobrancaViewModel
+
+<br />
+@if (Model != null && Model.Documentos.Any())
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Usuário Cadastro</th>
+                        <th>Data Cadastro</th>
+                        <th>Tipo Documento</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var documento in Model.Documentos.OrderByDescending(x => x.DataCadastro))
+                    {
+                        <tr>
+                            <td>@documento.NomeUsuarioCadastro</td>
+                            <td class="text-center">@documento.DataCadastro</td>
+                            <td>@documento.TipoDocumentoValorID.Descricao()</td>
+                            <td>
+                                @using (Html.BeginFiltro("Detalhar", "primary", false, true))
+                                {
+                                    @Html.Partial("~/Views/Anuidade/Cobranca/Visualizar/Documento/_Detalhar.cshtml", documento)
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum documento cadastrado!</strong></p>
+}

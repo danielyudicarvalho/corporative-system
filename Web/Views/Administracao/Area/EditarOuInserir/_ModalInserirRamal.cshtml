@@ -1,0 +1,40 @@
+﻿@model  Application.ViewModel.Administracao.Area.InserirAreaRamalViewModel
+
+<div class="modal fade" id="modalInserirRamal" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Inserir Ramal</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row-fluid">
+                    @using (Ajax.BeginForm(Model.EhEdicaoArea ? "InserirRamalEditarArea": "InserirRamalNovaArea", "Area", null, new AjaxOptions
+                    {
+                        InsertionMode = InsertionMode.Replace,
+                        HttpMethod = "POST",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        OnFailure = "error",
+                        OnSuccess = "inserirRamalFechandoModal('modalInserirRamal')",
+                        UpdateTargetId = "divRamais"
+                    }, new { id = "formModalInserirRamal" }))
+                    {
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                @Html.LabelFor(model => model.Ramal, model => model.Ramal, new { @for = "Ramal" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.Ramal, new { @class = "form-control inteiro" })
+                                    @Html.ValidationMessageFor(model => model.Ramal, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="$('#formModalInserirRamal').submit();">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>

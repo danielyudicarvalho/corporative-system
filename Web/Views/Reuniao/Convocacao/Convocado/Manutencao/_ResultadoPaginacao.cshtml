@@ -1,0 +1,55 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Convocacao.Convocado.Manutencao.ConsultaConvocacoesConvocadoReuniaoViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Convocacoes.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Finalidade</th>
+                <th>Dt Início</th>
+                <th>Dt Previsão Término</th>
+                <th>Número</th>
+                <th>Exercício</th>
+                <th>Dt Convocaão </th>
+                <th>Presença</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var convocacao in Model.Convocacoes)
+            {
+                <tr>
+                    <td>@convocacao.Agenda.FinalidadeValorID.Descricao() @convocacao.Agenda.Area</td>
+                    <td class="text-center">@convocacao.Agenda.DataHoraInicio.DateTimeToStr()</td>
+                    <td class="text-center">@convocacao.Agenda.DataHoraPrevisaoFim.DateTimeToStr()</td>
+                    <td class="text-center">@convocacao.Agenda.Numero</td>
+                    <td class="text-center">@convocacao.Agenda.Exercicio</td>
+                    <td>@convocacao.DataEnvioConvocacao.DateToStr()</td>
+                    <td>@convocacao.TipoConfirmacaoValorID.Descricao()</td>
+                    <td>@convocacao.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = convocacao.Id })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaPaginacao", "ReuniaoConvocado", new { Model.TipoConfirmacaoValorID, Model.DataInicio, Model.DataFim, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existe convocação para esta consulta!</strong>
+    <br />
+}

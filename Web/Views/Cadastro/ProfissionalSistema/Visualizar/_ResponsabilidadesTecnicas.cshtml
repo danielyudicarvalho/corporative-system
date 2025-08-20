@@ -1,0 +1,131 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+@{
+    Layout = null;
+}
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#responsabilidadestecnicasativas" aria-controls="responsabilidadestecnicasativas" role="tab" data-toggle="tab">Ativas</a></li>
+            <li role="presentation"><a href="#responsabilidadestecnicasinativas" aria-controls="responsabilidadestecnicasinativas" role="tab" data-toggle="tab">Inativas</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="responsabilidadestecnicasativas">
+                <br />
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        @if (Model.EmpresasValidas.Any())
+                        {
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>CNPJ</th>
+                                        <th>Nome</th>
+                                        <th>Data Início</th>
+                                        <th>Data Final</th>
+                                        <th>Nº ART</th>
+                                        <th>Situação</th>
+                                        <th>Pontuação</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.EmpresasValidas.OrderBy(u => u.NomeEmpresaSistema))
+                                    {
+                                        <tr>
+                                            <td class="text-center">@item.CnpjEmpresaSistema.FormatarCNPJ()</td>
+                                            <td>@item.NomeEmpresaSistema</td>
+                                            <td class="text-center">@item.DataInicio.ToShortDateString()</td>
+                                            <td class="text-center">@item.DataFinal.DateToStr()</td>
+                                            <th class="text-center">
+                                                @item.NumeroART
+                                                @if (item.ArtID.HasValue)
+                                                {
+                                                    @Html.RawActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone()).ToString(), "ImpressaoDocumentacao", "Art", new { id = item.ArtID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Impressão de Documentos" })
+                                                }
+                                            </th>
+                                            <td>@item.SituacaoValorID.Descricao()</td>
+                                            <td class="text-center">@item.PontuacaoEmpresaSistema</td>
+                                            <td class="text-center">@Html.RawActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone()).ToString(), "Visualizar", "EmpresaSistema", new { id = item.EmpresaPessoaID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar" })</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="6"><b>Total de Pontos</b></td>
+                                        <td class="text-center"><b>@Model.EmpresasValidas.Where(rt => !rt.ProfissionalSistemaEhSocioDeUmaEmpresaEireli).Sum(rt => rt.PontuacaoEmpresaSistema)</b></td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        }
+                        else
+                        {
+                            <strong>Profissional não pertence a nenhum quadro técnico ativo!</strong>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div role="tabpanel" class="tab-pane" id="responsabilidadestecnicasinativas">
+                <br />
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        @if (Model.EmpresasInativas.Any())
+                        {
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>CNPJ</th>
+                                        <th>Nome</th>
+                                        <th>Data Início</th>
+                                        <th>Data Final</th>
+                                        <th>Nº ART</th>
+                                        <th>Situação</th>
+                                        <th>Pontuação</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.EmpresasInativas.OrderBy(u => u.NomeEmpresaSistema))
+                                    {
+                                        <tr>
+                                            <td class="text-center">@item.CnpjEmpresaSistema.FormatarCNPJ()</td>
+                                            <td>@item.NomeEmpresaSistema</td>
+                                            <td class="text-center">@item.DataInicio.ToShortDateString()</td>
+                                            <td class="text-center">@item.DataFinal.DateToStr()</td>
+                                            <th class="text-center">
+                                                @item.NumeroART
+                                                @if (item.ArtID.HasValue)
+                                                {
+                                                    @Html.RawActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone()).ToString(), "ImpressaoDocumentacao", "Art", new { id = item.ArtID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Impressão de Documentos" })
+                                                }
+                                            </th>
+                                            <td>@item.SituacaoValorID.Descricao()</td>
+                                            <td class="text-center">@item.PontuacaoEmpresaSistema</td>
+                                            <td class="text-center">@Html.RawActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone()).ToString(), "Visualizar", "EmpresaSistema", new { id = item.EmpresaPessoaID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar" })</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="6"><b>Total de Pontos</b></td>
+                                        <td class="text-center"><b>@Model.EmpresasInativas.Where(rt => !rt.ProfissionalSistemaEhSocioDeUmaEmpresaEireli).Sum(rt => rt.PontuacaoEmpresaSistema)</b></td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        }
+                        else
+                        {
+                            <strong>Profissional não pertence a nenhum quadro técnico inativo!</strong>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

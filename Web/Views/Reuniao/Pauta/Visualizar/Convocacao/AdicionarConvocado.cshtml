@@ -1,0 +1,91 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Convocacao.AdicionarConvocadoConvocacaoGeradaViewModel
+
+<div class="page-header">
+    <h3>Adicionar Convocado</h3>
+</div>
+<link rel="stylesheet" href="@Url.Content("~/Content/jqueryui-autocomplete-bootstrap/jqueryui-autocomplete-bootstrap.css")" type="text/css" media="all">
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("AdicionarConvocadoNaConvocacaoGerada", "ReuniaoConvocacao", FormMethod.Post))
+{
+    @Html.HiddenFor(model => model.ReuniaoConvocacaoID)
+    @Html.HiddenFor(model => model.ReuniaoPautaID)
+    @Html.HiddenFor(model => model.FinalidadeValorID)
+    @Html.HiddenFor(model => model.AreaID)
+    @Html.HiddenFor(model => model.Convocado.PessoaFisicaID)
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.Convocado.Nome, model => model.Convocado.Nome, new { @class = "control-label", @for = "Convocado_Nome" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Convocado.Nome, new { @class = "form-control", maxlength = 200 })
+                    @Html.ValidationMessageFor(x => x.Convocado.Nome, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.Convocado.Email, model => model.Convocado.Email, new { @class = "control-label", @for = "Convocado_Email" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Convocado.Email, new { @class = "form-control", maxlength = 200 })
+                    @Html.ValidationMessageFor(x => x.Convocado.Email, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Convocado.Descricao, model => model.Convocado.Descricao, new { @for = "Convocado_Descricao" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Convocado.Descricao, new { @class = "form-control", row = "8", maxlength = 250 })
+                    @Html.ValidationMessageFor(model => model.Convocado.Descricao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            @if (new[] { EFinalidadeReuniao.Plenária, EFinalidadeReuniao.Câmara_especializada }.Contains(Model.FinalidadeValorID))
+            {
+                if (Model.Conselheiros.Any())
+                {
+                    @Html.Partial("~/Views/Reuniao/Convocacao/GerarOuAlterar/_Conselheiros.cshtml", Model.Conselheiros)
+                }
+                else
+                {
+                    <div class="col-md-12 form-group">
+                        <strong>Não existem mais conselheiros ou siplentes para serem adicionados na convocação</strong>
+                    </div>
+                }
+            }
+
+            @if (new[] { EFinalidadeReuniao.Diretoria, EFinalidadeReuniao.Comissão }.Contains(Model.FinalidadeValorID))
+            {
+                if (Model.Integrantes.Any())
+                {
+                    @Html.Partial("~/Views/Reuniao/Convocacao/GerarOuAlterar/_Integrantes.cshtml", Model.Integrantes)}
+                else
+                {
+                    <div class="col-md-12 form-group">
+                        <strong>Não existem mais integrantes para serem adicionados na convocação</strong>
+                    </div>
+                }
+            }
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Visualizar", "ReuniaoPauta", new { id = Model.ReuniaoPautaID }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript" src="@Url.Content("~/Scripts/jquery-ui-autocomplete-bootstrap.js")"></script>
+    <script type="text/javascript" src="@Url.Content("~/Scripts/jqueryui-autocomplete-bootstrap.js")"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Reuniao/Convocacao/AdicionarConvocado.js"))
+}

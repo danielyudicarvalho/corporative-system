@@ -1,0 +1,64 @@
+﻿@using Domain.Logic.ConstantTypes.Reuniao;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model Application.ViewModel.Reuniao.Pauta.Inserir.InserirPautaItemViewModel
+
+@if (Model.EhValido)
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row">
+        @if (!Model.PossuiProcessosAutoInfracaoOuAtendimentoVinculados && !Model.EhProcessoAIOuAtendimento)
+        {
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(x => x.TipoProcessoValorID, x => x.TipoProcessoValorID, new { @for = "TipoProcessoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", onChange = string.Format("onChangeTipoProcesso('#frm{0}ItemPauta')", Model.ReuniaoPautaItemID > 0 ? "Editar" : string.Empty) })
+                    @Html.ValidationMessageFor(model => model.TipoProcessoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        }
+
+        <div class="dvProcAdm col-md-6 form-group @string.Format("{0}", Model.ProcessoAdministrativoID.HasValue || Model.TipoProcessoValorID == ETipoProcessoReuniaoConfiguradorPauta.Processo_Administrativo ? string.Empty : "hide")">
+            @Html.LabelFor(x => x.ProcessoAdministrativoID, x => x.ProcessoAdministrativoID, new { @for = "ProcessoAdministrativoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.ProcessoAdministrativoID, Model.ProcessosAdm, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.ProcessoAdministrativoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="dvProcAtendimento col-md-6 form-group @string.Format("{0}", Model.ProcessoAtendimentoID.HasValue && Model.TipoProcessoValorID == ETipoProcessoReuniaoConfiguradorPauta.Processo_do_Atendimento_Para_Análise ? string.Empty : "hide")">
+            @Html.LabelFor(x => x.ProcessoAtendimentoID, x => x.ProcessoAtendimentoID, new { @for = "ProcessoAtendimentoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.ProcessoAtendimentoID, Model.ProcessosAtendimento, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.ProcessoAtendimentoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="dvDocAdm col-md-6 form-group @string.Format("{0}", Model.ProcessoAdmDocumentoID.HasValue || Model.TipoProcessoValorID == ETipoProcessoReuniaoConfiguradorPauta.Documento_do_Processo_ADM ? string.Empty : "hide")">
+            @Html.LabelFor(x => x.ProcessoAdmDocumentoID, x => x.ProcessoAdmDocumentoID, new { @for = "ProcessoAdmDocumentoID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.ProcessoAdmDocumentoID, Model.DocumentosProcessoAdm, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.ProcessoAdmDocumentoID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="dvAcao col-md-6 form-group @string.Format("{0}", Model.AcaoValorID.HasValue || Model.TipoProcessoValorID.HasValue ? string.Empty : "hide")">
+            @Html.LabelFor(x => x.AcaoValorID, x => x.AcaoValorID, new { @for = "AcaoValorID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.AcaoValorID, model => model.AcaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.AcaoValorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(x => x.Resumo, x => x.Resumo, new { @for = "Resumo" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.Resumo, new { @class = "form-control", rows = 8, cols = 4 })
+                @Html.ValidationMessageFor(model => model.Resumo, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}

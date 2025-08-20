@@ -1,0 +1,164 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Application.ViewModel.Processo.Administrativo.Visualizar;
+@using Commons.Util
+@using Domain.Logic.ConstantTypes.Processo.Administrativo
+@using MVC.Helpers
+@model VisualizarProcessoAdministrativoViewModel
+@Html.Action("ApresentarMensagem", "Home")
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        <!-- Nav tabs -->
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#dvAnexadosAtivos" aria-controls="dvAnexadosAtivos" role="tab" data-toggle="tab">Ativos</a></li>
+            <li role="presentation"><a href="#dvAnexadosExcluidos" aria-controls="dvAnexadosExcluidos" role="tab" data-toggle="tab">Excluídos</a></li>
+        </ul>
+        <!-- Tab panes -->
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="dvAnexadosAtivos">
+                <br />
+                @if (Model.ProcessosAnexos.Any())
+                {
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nº do Protocolo</th>
+                                        <th>Assunto</th>
+                                        <th>Aárea atual</th>
+                                        <th>Usuário Anexo</th>
+                                        <th>Data do Anexo</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var anexo in Model.ProcessosAnexos)
+                                    {
+                                        <tr>
+                                            <td width="15%" class="text-center">@anexo.NumeroProtocoloFormatado</td>
+                                            <td>@anexo.Assunto</td>
+                                            <td>@anexo.AreaAtual.DescricaoComSigla</td>
+                                            <td>
+                                                @if (anexo.Historicos.Last().UsuarioAcao != null)
+                                                {
+                                                    @anexo.Historicos.Last().UsuarioAcao.Nome
+                                                }
+                                        </td>
+                                        <td class="text-center">@anexo.Historicos.Last().DataAcao</td>
+                                        <td class="text-center">
+                                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = anexo.ProcessoAdministrativoID }, new { @class = "btn btn-default", title = "Visualizar o Processo", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+
+                                            @if (Model.TemPermissao("RemoverProcessoAnexo"))
+                                            {
+                                                var mensagem = "A ação implica na remoção dos documentos presentes no processo e que se forem incluídos novamente ocorrerão fora da ordem em que se encontram atualmente!</br> Deseja realmente desanexar o processo nº " + anexo.NumeroProtocoloFormatado + "?";
+                                                <button type="button" @string.Format("{0}", Model.PodeInteragirNoProcesso ? string.Empty : "disabled=disabled") class="btn btn-default removerProcessoAnexo @string.Format("{0}", Model.PodeInteragirNoProcesso ? string.Empty : "disabled")" data-toggle="tooltip" data-placement="top" data-protocolo="@anexo.NumeroProtocoloFormatado" data-anexo-id="@anexo.ProcessoAdministrativoID" data-processo-id="@Model.ProcessoAdministrativoID" data-mensagem="@mensagem" title="Excluir Processo Anexo"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone()) </button>
+                                            }
+
+                                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacaoAtivo{0}", anexo.ProcessoAdministrativoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacaoAtivo{0}", anexo.ProcessoAdministrativoID)">
+                                                <i class="glyphicon glyphicon-th-list"></i>
+                                            </button>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr class="collapse" id="@string.Format("trInformacaoAtivo{0}", anexo.ProcessoAdministrativoID)">
+                                        <td colspan="12">
+                                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Documentos anexados</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var doc in Model.HistoricosAnexos.Last(x => x.ProcessoAdministrativoID == anexo.ProcessoAdministrativoID).HistoricoDocumentos)
+                                                    {
+                                                        <tr>
+                                                            <td>@doc.DocumentoAnexado.IdentificacaoVisualizacao </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Nenhum processo foi anexado!</strong></p>
+                }
+            </div>
+
+            <div role="tabpanel" class="tab-pane" id="dvAnexadosExcluidos">
+                <br />
+
+                @if (Model.HistoricosAnexos.Any(t => t.AcaoValorID == EAcaoProcessoAdministrativo.Anexo_Removido))
+                {
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nº do Protocolo</th>
+                                        <th>Assunto</th>
+                                        <th>Aárea atual</th>
+                                        <th>Usuário exclusão</th>
+                                        <th>Data exclusão</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var anexo in Model.HistoricosAnexos.Where(t => t.AcaoValorID == EAcaoProcessoAdministrativo.Anexo_Removido))
+                                    {
+                                        <tr>
+                                            <td width="15%" class="text-center">@anexo.NumeroProtocoloFormatado</td>
+                                            <td>@anexo.Assunto</td>
+                                            <td>@anexo.AreaAtual</td>
+                                            <td>@anexo.UsuarioAcao</td>
+                                            <td class="text-center">@anexo.DataAcao</td>
+                                            <td class="text-center">
+                                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = anexo.ProcessoAdministrativoID }, new { @class = "btn btn-default", title = "Visualizar o Processo", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                                                <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", anexo.ProcessoAdmHistoricoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", anexo.ProcessoAdmHistoricoID)">
+                                                    <i class="glyphicon glyphicon-th-list"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr class="collapse" id="@string.Format("trInformacao{0}", anexo.ProcessoAdmHistoricoID)">
+                                            <td colspan="12">
+                                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Documentos excluidos</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+
+                                                        @foreach (var doc in anexo.HistoricoDocumentos)
+                                                        {
+                                                            <tr>
+                                                                <td>@doc.DocumentoAnexado.IdentificacaoVisualizacao </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Nenhum processo anexado foi excluido!</strong></p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

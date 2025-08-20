@@ -1,0 +1,119 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Ouvidoria.Manifesto.Visualizar.VisualizarManifestoViewModel
+<style>
+    .panel-group {
+        margin-bottom: 0.5%;
+    }
+</style>
+
+@using (Html.BeginFiltro("Manifesto", "primary", false, true))
+{
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.Label("Data do Manifesto:")
+            <div class="controls">
+                @Model.DataCadastro
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.Label("Anônima?")
+            <div class="controls">
+                @Model.Anonimo.SimNao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.Label("Sigilosa?")
+            <div class="controls">
+                @Model.Sigiloso.SimNao()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.Label("Origem:")
+            <div class="controls">
+                @Model.OrigemManifestoValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.Label("Assunto:")
+            <div class="controls">
+                @Model.ServicoAssunto
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.Label("Data da Previsão da Resposta:")
+            <div class="controls">
+                @Model.DataPrevisaoResposta.DateToStr()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.Label("Situação:")
+            <div class="controls">
+                @Model.SituacaoValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-12">
+            @Html.Label("Descrição do Manifesto:")
+            <div class="controls">                
+                @Html.Raw(Model.DescricaoManifesto.ConverterTextoEmHtml())
+            </div>
+        </div>
+    </div>
+
+    if (!Model.Anonimo)
+    {
+        using (Html.BeginFiltro("Manifestante", "primary", false, true))
+        {
+            var labelCpfCnpj = string.IsNullOrWhiteSpace(Model.CpfCnpj) ? string.Empty : Model.CpfCnpj.Length == 1 ? "CPF:" : "CNPJ:";
+
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.Label(labelCpfCnpj)
+                    <div class="controls">
+                        @Model.CpfCnpj.FormatarIeCpfCnpj()
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.Label("Nome:")
+                    <div class="controls">
+                        @Model.NomeManifestante
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.Label("E-mail:")
+                    <div class="controls">
+                        @if (!string.IsNullOrEmpty(Model.Email))
+                        {
+                            @Model.Email.ToLower()
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    if (Model.SituacaoValorID == ESituacaoManifesto.FINALIZADO)
+    {
+        using (Html.BeginFiltro("Resposta da Ouvidoria", "primary", false, true))
+        {
+            <div class="row">
+                <div class="form-group col-md-12">
+                    @Html.Label("O Manifesto foi Atendido?:")
+                    <div class="controls">
+                        @Model.SolicitacaoAtendida.SimNao()
+                    </div>
+                </div>
+                <div class="form-group col-md-12">
+                    @Html.Label("Resposta:")
+                    <div class="controls">
+                        @Html.Raw(Model.RespostaOuvidoria.ConverterTextoEmHtml())
+                    </div>
+                </div>
+            </div>
+        }
+    }
+}

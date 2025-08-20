@@ -1,0 +1,146 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Tarefa.Apontamento.PesquisaApontamentoViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Ocorrência</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("PesquisaApontamento", "Apontamento", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }, new { id = "formPesquisaApontamento" }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.MinhasOcorrencias, new { @for = "MinhasOcorrencias" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.MinhasOcorrencias)
+                        @Html.ValidationMessageFor(model => model.MinhasOcorrencias, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Atribuida, new { @for = "Atribuida" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.Atribuida)
+                        @Html.ValidationMessageFor(model => model.Atribuida, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorAcaoID, new { @for = "SituacaoValorAcaoID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorAcaoID, model => model.SituacaoValorAcaoID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorAcaoID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AreaID, model => model.AreaID, new { @for = "AreaID" })
+                    <div class="controls">
+                        @if (Model.Areas != null && Model.Areas.Count == 1)
+                        {
+                            @Model.Areas.First().Text
+                            @Html.Hidden("AreaID", Model.Areas.First().Value)
+                        }
+                        else
+                        {
+                            @Html.DropDownListFor(model => model.AreaID, Model.Areas,  EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.AreaID, string.Empty, new { @class = "text-danger" })
+                        }
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AreaFilhaID, new { @for = "AreaFilhaID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.AreaFilhaID, Model.AreasFilhas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.AreaFilhaID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TarefaID, new { @for = "NumeroTarefa" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.TarefaID, new { @class = "form-control", type = "number" })
+                        @Html.ValidationMessageFor(model => model.TarefaID)
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicial, new { @for = "DataInicial" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataInicial, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicial)
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFinal, new { @for = "DataFinal" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFinal, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFinal)
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+    }
+}
+<div id="gerarRelatorio"></div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicial", Url)
+    @Content.CalendarioComLimiteDataFinal("DataFinal", DateTime.Now, Url)
+
+    <script type="text/javascript">
+        (function($, window, document) {
+            $(function () {
+                $("#MinhasOcorrencias, #Atribuida").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+
+                @if (Model.PesquisaRedirecionada)
+                {
+                    <text>$("#formPesquisaApontamento").submit();</text>
+                }
+
+                habilitarDropAtribuido($("#MinhasOcorrencias").bootstrapSwitch("state"));
+            });
+
+            $(document).on("change", "#AreaID", function() {
+                $("#AreaFilhaID").empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: [] }).select2("val", "");
+
+                if (verificaValor(this.value)) {
+                    $.get(contentRoot + "Apontamento/ObterAreasFilhas",{ areaID: this.value },function(data) {
+                        $("#AreaFilhaID").empty().select2({language: "pt-BR",placeholder: "Selecione...",allowClear: true,data: data}).select2("val", "");
+                    });
+                }
+            });
+            $(document).on("switchChange.bootstrapSwitch", "#MinhasOcorrencias", function (event, state) {
+                habilitarDropAtribuido(state);
+            });
+        }(window.jQuery, window, document));
+
+        function habilitarDropAtribuido(somenteMinhasOcorrencias) {
+            $("#Atribuida").bootstrapSwitch("disabled", somenteMinhasOcorrencias);
+            if (somenteMinhasOcorrencias) {
+                $("#Atribuida").bootstrapSwitch("onText", "");
+                $("#Atribuida").bootstrapSwitch("offText", "");
+            } else {
+                $("#Atribuida").bootstrapSwitch("onText", "SIM");
+                $("#Atribuida").bootstrapSwitch("offText", "NÃO");
+            }
+        }
+    </script>
+}

@@ -1,0 +1,36 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.RecuperacaoCredito.RecuperacaoCreditoMenuViewModel
+@{
+    var metodoLinkHref = "javascript:void(0)";
+}
+
+<div class="col-lg-3" style="height: 500px; max-height: 500px; overflow: auto;">
+    <ul class="nav nav-pills nav-stacked">
+        @foreach (var item in typeof(EPassoRecuperacaoCredito).GetEnumValues())
+        {
+            var url = metodoLinkHref;
+            var passoRecuperacaoCredito = (EPassoRecuperacaoCredito)item;
+            var numeroPasso = passoRecuperacaoCredito.ToString().SoNumeros().StrToInt32();
+            var numeroPassoAtual = Model.PassoValorID.ToString().SoNumeros().StrToInt32();
+
+            if (Model.PassoValorID == passoRecuperacaoCredito)
+            {
+                url = Url.Action(passoRecuperacaoCredito.ToString().Substring(0, 7).RemoveMascara(), "RecuperacaoCredito", new { id = Model.RecuperacaoCreditoID });
+            }
+
+            var css = Model.PassoValorID == passoRecuperacaoCredito ? "active" : string.Empty;
+            if (url == metodoLinkHref)
+            {
+                css += " disabled";
+            }
+
+            <li class="@css">
+                <a title="@passoRecuperacaoCredito.Descricao()" href="@url">
+                    @passoRecuperacaoCredito.Descricao()
+                    @Html.Raw(numeroPasso < numeroPassoAtual ? EIcone.GLYPHICON__GLYPHICON_OK.MontarIcone() : string.Empty)
+                </a>
+            </li>
+        }
+    </ul>
+</div>

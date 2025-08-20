@@ -1,0 +1,76 @@
+﻿@using Commons.Util
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+@{
+    Layout = null;   
+}
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.CalendariosRenovacao.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        @*<th>Título</th>*@
+                        @*<th>Exercício</th>*@
+                        <th>Calendário</th>
+                        <th>Período</th>
+                        <th>Opção</th>
+                    </tr>
+                </thead>
+                <tbody>
+                  
+                        @foreach (var calendario in Model.CalendariosRenovacao.OrderByDescending(c => c.CalendarioRenovacaoTercoID))
+                        {
+                            var opcao = Model.OpcoesAtivasRenovacaoTerco.LastOrDefault(op => op.CalendarioRenovacaoTercoID == calendario.CalendarioRenovacaoTercoID);
+
+                            <tr>
+                                @*<td>@Html.Raw(string.Format("<ul>{0}</ul>", string.Join(string.Empty, renovacao.Select(t => string.Format("<li>{0}</li>", t.TituloProfissional)))))</td>*@
+                                @*<td class="text-center">@calendario.ExercicioQuitacaoAnuidade</td>*@
+                                <td>@calendario.TipoOpcaoValorID.Descricao()</td>
+                                <td>@string.Format("{0} a {1}", calendario.DataInicio.DateToStr(), calendario.DataFim.DateToStr())</td>
+                                <td>
+                                    @if (opcao == null)
+                                    {
+                                        <strong>Não realizada.</strong>
+                                    }
+                                    else
+                                    {
+                                        using (Html.BeginFiltro(calendario.TipoOpcaoValorID.Descricao(), "primary", false, false))
+                                        {
+                                            <div class="row">
+                                                <div class="form-group col-md-6">
+                                                    @Html.Label("Protocolo:")
+                                                    <div class="controls">
+                                                        @opcao.Protocolo
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-md-6">
+                                                    @Html.Label("Data da Opção:")
+                                                    <div class="controls">
+                                                        @opcao.DataCadastro
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-md-12">
+                                                    @Html.Label(string.Format("{0}:", !string.IsNullOrWhiteSpace(opcao.Titulo) ? "Título" : "Entidade Classe"))
+                                                    <div class="controls">
+                                                        @string.Format("{0}", !string.IsNullOrWhiteSpace(opcao.Titulo) ? opcao.Titulo : string.Format("{0}", opcao.EntidadeClasseCalendarioRenovacaoTercoID.HasValue ? opcao.EntidadeClasse : "NENHUMA ENTIDADE DE CLASSE"))
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <strong>Não existe opção cadastrada!</strong>
+        }
+    </div>
+</div>

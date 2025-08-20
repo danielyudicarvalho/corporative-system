@@ -1,0 +1,261 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Application.ViewModel.Reuniao.Pauta.Visualizar;
+@model VisualizarReuniaoPautaViewModel
+@{
+    var itensAtivos = Model.Itens.Where(x => x.SituacaoValorID == ESituacaoReuniaoPautaItem.ATIVO).ToList();
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (itensAtivos.Any())
+{
+    <br />
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Item</th>
+
+                @if (itensAtivos.Count > 1)
+                {
+                    <th>
+                        Ações
+                        @if (!Model.PossuiReuniao && Model.EstaAtivo && Model.TemPermissao("Inserir", "ReuniaoPauta"))
+                        {
+                            <button type="button" class="btn btn-default btnTooltip btnItemPauta" data-id="@Model.ReuniaoPautaID" title="Adicionar Item" data-toggle="tooltip" data-placement="top">
+                                <span class="glyphicon glyphicon-plus"></span>
+                            </button>
+                        }
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in itensAtivos.OrderBy(l => l.Ordem))
+            {
+                var itensFilhosAtivos = item.ItensFilhos.Where(x => x.SituacaoValorID == ESituacaoReuniaoPautaItem.ATIVO).ToList();
+                var resumo = WebUtility.HtmlDecode(item.Resumo).RemoveTagHtml();
+
+                <tr>
+                    <td class="text-left">
+                        <strong>@item.OrdemCompleta</strong> - @Html.Raw(resumo)
+
+                        @if (!Model.PossuiReuniao && Model.EstaAtivo && Model.TemPermissao("ReordenarItemOuSubItem", "ReuniaoPauta") && itensAtivos.Count > 1)
+                        {
+                            if (item.Ordem == itensAtivos.Min(x => x.Ordem))
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHEVRON_DOWN.MontarIcone(), "MoverItemOuSubItemParaBaixo", "ReuniaoPauta", new { reuniaoPautaID = Model.ReuniaoPautaID, reuniaoPautaItemID = item.ReuniaoPautaItemID }, new AjaxOptions { UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes" }, new { @class = "btn btn-default btn-xs", title = "Mover para baixo", data_toggle = "tooltip", data_placement = "top" })
+                            }
+                            else if (item.Ordem == itensAtivos.Max(x => x.Ordem))
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHEVRON_UP.MontarIcone(), "MoverItemOuSubItemParaCima", "ReuniaoPauta", new { reuniaoPautaID = Model.ReuniaoPautaID, reuniaoPautaItemID = item.ReuniaoPautaItemID }, new AjaxOptions { UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes" }, new { @class = "btn btn-default btn-xs", title = "Mover para cima", data_toggle = "tooltip", data_placement = "top" })
+                            }
+                            else
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHEVRON_UP.MontarIcone(), "MoverItemOuSubItemParaCima", "ReuniaoPauta", new { reuniaoPautaID = Model.ReuniaoPautaID, reuniaoPautaItemID = item.ReuniaoPautaItemID }, new AjaxOptions { UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes" }, new { @class = "btn btn-default btn-xs", title = "Mover para cima", data_toggle = "tooltip", data_placement = "top" })
+                                <text></text>
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHEVRON_DOWN.MontarIcone(), "MoverItemOuSubItemParaBaixo", "ReuniaoPauta", new { reuniaoPautaID = Model.ReuniaoPautaID, reuniaoPautaItemID = item.ReuniaoPautaItemID }, new AjaxOptions { UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes" }, new { @class = "btn btn-default btn-xs", title = "Mover para baixo", data_toggle = "tooltip", data_placement = "top" })
+                            }
+                        }
+
+                        @if (itensFilhosAtivos.Any())
+                        {
+                            <div class="collapse" id="@string.Format("trInformacoesItem{0}", item.ReuniaoPautaItemID)">
+                                @montarDetalhamentoSubItem(item)
+                            </div>
+                        }
+                        else if (item.PossuiProcessosAutoInfracaoOuAtendimentoVinculados)
+                        {
+                            @montarDivListagemProcessos(item)
+                        }
+                    </td>
+                    <td class="text-center">
+                        @if (!Model.PossuiReuniao && Model.EstaAtivo && Model.TemPermissao("Inserir", "ReuniaoPauta"))
+                        {
+                            <button type="button" class="btn btn-default btnTooltip btnItemPauta" data-id="@Model.ReuniaoPautaID" data-pai-id="@item.ReuniaoPautaItemID" title="Adicionar Subitem" data-toggle="tooltip" data-placement="top">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone())
+                            </button>
+                            <button type="button" class="btn btn-default btnTooltip btnEditarItemPauta" data-id="@Model.ReuniaoPautaID" data-item-id="@item.ReuniaoPautaItemID" title="Editar Subitem" data-toggle="tooltip" data-placement="top">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone())
+                            </button>
+
+                            if (item.PodeGerarCargaProcessoAI)
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_REPEAT.MontarIcone(), "InserirItensProcessoAI", "ReuniaoPauta", new { id = Model.ReuniaoPautaID }, new AjaxOptions { HttpMethod = "GET", Confirm = "Deseja gerar a carga de processos AI?", UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Gerar Carga", data_toggle = "tooltip", data_placement = "top" })
+                                <text></text>
+                            }
+                            else if (item.PodeGerarCargaProcessoAtendimento)
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_REPEAT.MontarIcone(), "InserirItensProcessoAtendimento", "ReuniaoPauta", new { id = Model.ReuniaoPautaID }, new AjaxOptions { HttpMethod = "GET", Confirm = "Deseja gerar a carga de processos do Atendimento?", UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Gerar Carga", data_toggle = "tooltip", data_placement = "top" })
+                                <text></text>
+                            }
+
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), "CancelarItem", "ReuniaoPauta", new { id = Model.ReuniaoPautaID, item.ReuniaoPautaItemID }, new AjaxOptions { HttpMethod = "GET", Confirm = "Tem certeza que deseja cancelar o item?", UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Cancelar Item", data_toggle = "tooltip", data_placement = "top" })
+                        }
+
+                        @if (item.ProcessoAtendimentoID.HasValue)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "Processo", new { id = item.ProcessoAtendimentoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Atendimento", target = "_blank" })
+                        }
+                        else if (item.ProcessoAutoInfracaoID.HasValue)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAutoInfracao", new { id = item.ProcessoAutoInfracaoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Auto Infração", target = "_blank" })
+                        }
+                        else if (item.ProcessoAdministrativoID.HasValue || item.DocumentoProcessoAdministrativoID.HasValue)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = item.ProcessoAdministrativoID ?? item.DocumentoProcessoAdministrativoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Administrativo", target = "_blank" })
+                        }
+
+                        @if (item.DocumentoArquivoID.HasValue)
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = item.DocumentoArquivoID }, new AjaxOptions
+                            {
+                                HttpMethod = "GET",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "divModal"
+                            }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar documento" })
+                        }
+
+                        @if (itensFilhosAtivos.Any())
+                        {
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacoesItem{0}", item.ReuniaoPautaItemID)" title="Expandir Itens" aria-expanded="false" aria-controls="@string.Format("trInformacoesItem{0}", item.ReuniaoPautaItemID)">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhum item ativo!</strong></p>
+}
+
+@helper montarDetalhamentoSubItem(VisualizarReuniaoPautaItemViewModel item)
+{
+    var itensFilhosAtivos = item.ItensFilhos.Where(x => x.SituacaoValorID == ESituacaoReuniaoPautaItem.ATIVO).ToList();
+
+    <br />
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <tbody>
+            @foreach (var subItem in itensFilhosAtivos.OrderBy(l => l.Ordem))
+            {
+                var subItensFilhosAtivos = subItem.ItensFilhos.Where(x => x.SituacaoValorID == ESituacaoReuniaoPautaItem.ATIVO);
+                var resumo = WebUtility.HtmlDecode(subItem.Resumo).RemoveTagHtml();
+
+                <tr>
+                    <td class="text-left">
+                        <strong>@subItem.OrdemCompleta</strong> - @Html.Raw(resumo)
+
+                        @if (!Model.PossuiReuniao && Model.EstaAtivo && Model.TemPermissao("ReordenarItemOuSubItem", "ReuniaoPauta") && itensFilhosAtivos.Count > 1)
+                        {
+                            if (subItem.Ordem == itensFilhosAtivos.Min(x => x.Ordem))
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHEVRON_DOWN.MontarIcone(), "MoverItemOuSubItemParaBaixo", "ReuniaoPauta", new { reuniaoPautaID = Model.ReuniaoPautaID, reuniaoPautaItemID = subItem.ReuniaoPautaItemID }, new AjaxOptions { UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes" }, new { @class = "btn btn-default btn-xs", title = "Mover para baixo", data_toggle = "tooltip", data_placement = "top" })
+                            }
+                            else if (subItem.Ordem == itensFilhosAtivos.Max(x => x.Ordem))
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHEVRON_UP.MontarIcone(), "MoverItemOuSubItemParaCima", "ReuniaoPauta", new { reuniaoPautaID = Model.ReuniaoPautaID, reuniaoPautaItemID = subItem.ReuniaoPautaItemID }, new AjaxOptions { UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes" }, new { @class = "btn btn-default btn-xs", title = "Mover para cima", data_toggle = "tooltip", data_placement = "top" })
+                            }
+                            else
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHEVRON_UP.MontarIcone(), "MoverItemOuSubItemParaCima", "ReuniaoPauta", new { reuniaoPautaID = Model.ReuniaoPautaID, reuniaoPautaItemID = subItem.ReuniaoPautaItemID }, new AjaxOptions { UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes" }, new { @class = "btn btn-default btn-xs", title = "Mover para cima", data_toggle = "tooltip", data_placement = "top" })
+                                <text></text>
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_CHEVRON_DOWN.MontarIcone(), "MoverItemOuSubItemParaBaixo", "ReuniaoPauta", new { reuniaoPautaID = Model.ReuniaoPautaID, reuniaoPautaItemID = subItem.ReuniaoPautaItemID }, new AjaxOptions { UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "inicializarComponentes" }, new { @class = "btn btn-default btn-xs", title = "Mover para baixo", data_toggle = "tooltip", data_placement = "top" })
+                            }
+                        }
+
+                        @if (subItensFilhosAtivos.Any())
+                        {
+                            <div class="collapse" id="@string.Format("trInformacoesItem{0}", subItem.ReuniaoPautaItemID)">
+                                @montarDetalhamentoSubItem(subItem)
+                            </div>
+                        }
+                        else if (subItem.PossuiProcessosAutoInfracaoOuAtendimentoVinculados)
+                        {
+                            @montarDivListagemProcessos(subItem)
+                        }
+                    </td>
+                    <td class="text-center">
+                        @if (!Model.PossuiReuniao && Model.EstaAtivo && Model.TemPermissao("Inserir", "ReuniaoPauta"))
+                        {
+                            <button type="button" class="btn btn-default btnTooltip btnItemPauta" data-id="@Model.ReuniaoPautaID" data-pai-id="@subItem.ReuniaoPautaItemID" title="Adicionar Subitem" data-toggle="tooltip" data-placement="top">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone())
+                            </button>
+                            <button type="button" class="btn btn-default btnTooltip btnEditarItemPauta" data-id="@Model.ReuniaoPautaID" data-item-id="@subItem.ReuniaoPautaItemID" title="Editar Subitem" data-toggle="tooltip" data-placement="top">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone())
+                            </button>
+
+                            if (subItem.PodeGerarCargaProcessoAI)
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_REPEAT.MontarIcone(), "InserirItensProcessoAI", "ReuniaoPauta", new { id = Model.ReuniaoPautaID }, new AjaxOptions { HttpMethod = "GET", Confirm = "Deseja gerar a carga de processos AI?", UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Gerar Carga", data_toggle = "tooltip", data_placement = "top" })
+                                <text></text>
+                            }
+                            else if (subItem.PodeGerarCargaProcessoAtendimento)
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_REPEAT.MontarIcone(), "InserirItensProcessoAtendimento", "ReuniaoPauta", new { id = Model.ReuniaoPautaID }, new AjaxOptions { HttpMethod = "GET", Confirm = "Deseja gerar a carga de processos do Atendimento?", UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Gerar Carga", data_toggle = "tooltip", data_placement = "top" })
+                                <text></text>
+                            }
+
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), "CancelarItem", "ReuniaoPauta", new { id = Model.ReuniaoPautaID, subItem.ReuniaoPautaItemID }, new AjaxOptions { HttpMethod = "GET", Confirm = "Tem certeza que deseja cancelar o item?", UpdateTargetId = "dvItensAtivos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Cancelar Item", data_toggle = "tooltip", data_placement = "top" })
+                        }
+
+                        @if (subItem.ProcessoAtendimentoID.HasValue)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "Processo", new { id = subItem.ProcessoAtendimentoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Atendimento", target = "_blank" })
+                        }
+                        else if (subItem.ProcessoAutoInfracaoID.HasValue)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAutoInfracao", new { id = subItem.ProcessoAutoInfracaoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Auto Infração", target = "_blank" })
+                        }
+                        else if (subItem.ProcessoAdministrativoID.HasValue || subItem.DocumentoProcessoAdministrativoID.HasValue)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = subItem.ProcessoAdministrativoID ?? subItem.DocumentoProcessoAdministrativoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Administrativo", target = "_blank" })
+                        }
+
+                        @if (subItem.DocumentoArquivoID.HasValue)
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = subItem.DocumentoArquivoID }, new AjaxOptions
+                            {
+                               HttpMethod = "GET",
+                               InsertionMode = InsertionMode.Replace,
+                               OnBegin = "iniciarRequisicaoAjax",
+                               OnComplete = "finalizarRequisicaoAjax",
+                               UpdateTargetId = "divModal"
+                           }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar documento" })
+                        }
+
+                        @if (subItensFilhosAtivos.Any())
+                        {
+                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacoesItem{0}", subItem.ReuniaoPautaItemID)" title="Expandir Subitens" aria-expanded="false" aria-controls="@string.Format("trInformacoesItem{0}", subItem.ReuniaoPautaItemID)">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@helper montarDivListagemProcessos(VisualizarReuniaoPautaItemViewModel itemOuSubitem)
+{
+    var divCollapseID = string.Format("collapse{0}", itemOuSubitem.ReuniaoPautaItemID);
+
+    <div class="panel panel-info" style="margin-top: 0.5em; margin-bottom: 0 !important;">
+        <div id="heading" role="tab" class="panel-heading">
+            <h4 class="panel-title">
+                <a role="button" data-toggle="collapse" href="#@divCollapseID" aria-expanded="true" aria-controls="collapse" class="">Processos</a>
+            </h4>
+        </div>
+        <div id="@divCollapseID" class="panel-collapse collapse divProcessosItemOuSubitem">
+            <div class="panel-body" style="overflow-y: scroll; max-height: 300px;" data-reuniaopautaitempaiid="@itemOuSubitem.ReuniaoPautaItemID">
+            </div>
+        </div>
+    </div>
+}

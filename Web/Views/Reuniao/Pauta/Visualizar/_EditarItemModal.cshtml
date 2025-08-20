@@ -1,0 +1,23 @@
+﻿@model Application.ViewModel.Reuniao.Pauta.Inserir.InserirPautaItemViewModel
+
+@using (Ajax.BeginForm("EditarItem", "ReuniaoPauta", null, new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", OnSuccess = "finalizarEditarItem", OnFailure = "error", UpdateTargetId = "dvItensAtivos" }, new { id = "frmEditarItemPauta" }))
+{
+    @Html.HiddenFor(x => x.ReuniaoPautaItemID)
+    @Html.HiddenFor(x => x.ReuniaoPautaID)
+
+    <div id="editar-item-pauta-modal" class="modal fade">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Editar Item</h4>
+                </div>
+                <div class="modal-body" id="divEditarItemModalBody"></div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,102 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.ProcessoInserirTramitarAreaViewModel
+
+@{ var areaOrigem = Model.Processo.AreasResponsaveisAtivas.First(ar => ar.AreaResponsavelProcessoID == Model.AreaResponsavelProcessoIDOrigem); }
+
+@using (Html.BeginForm("TramitarArea", "ProcessoInserirTramitarArea"))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Tramitar Área no Processo</h3>
+        </div>
+    </div>
+
+    @Html.Action("ApresentarMensagem", "Home")
+    @Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_CabecalhoSolicitacao.cshtml", Model.Processo.Solicitacao)
+    @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/InserirTramitarArea/_CabecalhoAreasResponsaveis.cshtml", Model.Processo)
+
+    @Html.HiddenFor(x => x.PrecisaInformarRelator)
+    @Html.HiddenFor(x => x.ProcessoID)
+    @Html.HiddenFor(x => x.AreaResponsavelProcessoIDOrigem)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.Label("Área (Origem):")
+                <div class="controls">
+                    @areaOrigem.Area.Descricao
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.Label("Área (Destino):", new { @for = "AreaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.AreaID, new SelectList(Model.Instancias, "AreaID", "DescricaoComSigla"), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.AreaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            @if (Model.Processo.AreasResponsaveisAtivas.Any(ar => ar.TituloProfissionalID.HasValue))
+            {
+                <div class="col-md-6 form-group">
+                    @Html.LabelFor(x => x.TituloProfissionalID, x => x.TituloProfissionalID)
+                    <div class="controls">
+                        @areaOrigem.TituloProfissional.TituloMasculino
+                    </div>
+                </div>
+            }
+
+            @if (Model.PrecisaInformarRelator)
+            {
+                <div class="col-md-6 form-group" id="divRelatores" style="display:none">
+                    @Html.LabelFor(x => x.PessoaAreaID, x => x.PessoaAreaID, new { @for = "PessoaAreaID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.PessoaAreaID, Model.Relatores, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(x => x.PessoaAreaID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Processo", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            if ('@(Model.PrecisaInformarRelator)' == 'True' &&'@(Model.PessoaAreaID.HasValue && Model.PessoaAreaID.Value != 0)' == 'True') {
+                $('#divRelatores').show();
+            }
+        });
+
+        $("#AreaID").on("change", function () {
+            var areaID = $(this).val();
+            CarregarRelatoresArea(areaID)
+        });
+
+        function CarregarRelatoresArea(areaID) {
+            if (areaID == null || areaID == '')return;
+
+            if ('@(Model.PrecisaInformarRelator)' != 'True')return
+
+            $('#PessoaAreaID').empty().select2("val", "");
+            $('#PessoaAreaID').append($('<option/>', { value: '', text: 'SELECIONE' }));
+            $.getJSON('@Url.Action("ObterRelatoresAtivos", "ProcessoInserirTramitarArea")', { areaID: areaID },function (data) {
+                    $.each(data, function (indice, obj) {
+                        $('#PessoaAreaID').append($('<option/>', { value: obj.Value, text: obj.Text }));
+                    });
+                    $('#divRelatores').show();
+                });
+        }
+    </script>
+}

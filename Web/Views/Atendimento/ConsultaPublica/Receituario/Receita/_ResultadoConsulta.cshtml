@@ -1,0 +1,46 @@
+﻿@using Commons.Util;
+@using Domain.Architecture;
+@using MVC.Helpers
+@model  Application.ViewModel.Receituario.ConsultaPublica.ConsultaPublicaReceitaAgronomicaViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.ReceitaViewModel != null)
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Profissional</h3>
+                    </div>
+                    <div class="panel-body">
+                        <p><b> Nome:</b> @Model.ReceitaViewModel.NomeProfissional</p>
+                        <p><b>Título:</b>  @Model.ReceitaViewModel.TituloProfissional</p>
+                        <p><b>Registro/Visto:</b> @Model.ReceitaViewModel.NumeroRegistro @Model.ReceitaViewModel.UFRegistroID.Descricao() / @Model.ReceitaViewModel.NumeroVisto</p>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Receita</h3>
+                    </div>
+                    <div class="panel-body">
+                        <p><b>Número:</b> @Model.ReceitaViewModel.NumeroReceita</p>
+                        <p><b>Data Emissão:</b> @Model.ReceitaViewModel.DataEmissao.ToShortDateString()</p>
+                        <p><b>Situação:</b> @Model.ReceitaViewModel.SituacaoValorID.Descricao()</p>
+                    </div>
+                </div>
+            </div>
+           
+        </div>
+    </div>
+
+}
+else
+{
+    <div class="alert alert-info">Nenhuma receita agronômica encontrada!</div>
+}
+

@@ -1,0 +1,79 @@
+﻿@using Application.ViewModel.Diaria.Solicitacao.Visualizar;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.PrestacaoConta.InserirDiariaPrestacaoContaViewModel
+@{
+    var ehPdf = Model.AnexosPrestacao.Any() ? string.Join(",", Model.AnexosPrestacao.Select(a => a.EhPdf.ToString().ToLower())) : string.Empty;
+    var nomesAnexo = Model.AnexosPrestacao.Any() ? string.Join(",", Model.AnexosPrestacao.Select(a => a.NomeArquivo)) : string.Empty;
+    var arquivoIDs = Model.AnexosPrestacao.Any() ? string.Join(",", Model.AnexosPrestacao.Select(a => a.ArquivoID)) : string.Empty;
+
+    ehPdf = ehPdf.Contains(",") ? ehPdf : string.Format("{0},", ehPdf);
+    nomesAnexo = nomesAnexo.Contains(",") ? nomesAnexo : string.Format("{0},", nomesAnexo);
+    arquivoIDs = arquivoIDs.Contains(",") ? arquivoIDs : string.Format("{0},", arquivoIDs);
+}
+<style>
+    .btn-xs, .btn-group-xs > .btn {
+        padding: 0.5px 2px !important;
+        font-size: 8px !important;
+    }
+</style>
+<div class="page-header">
+    <h3>Nova Prestação de Contas  Solicitação Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+</div>
+<link href="~/Content/bootstrap-fileinput/css/fileinput.css" rel="stylesheet" />
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Inserir", "DiariaPrestacaoConta", FormMethod.Post, new { id = "formInserirPrestacaoConta" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Id)
+    @Html.HiddenFor(model => model.NumeroProtocoloFormatado)
+    @Html.HiddenFor(model => model.Beneficiario)
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.Beneficiario)
+            <div class="controls">
+                @Model.Beneficiario
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.RelatorioPrestacao, model => model.RelatorioPrestacao, new { @for = "RelatorioPrestacao" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.RelatorioPrestacao, new { @class = "form-control", rows = 10 })
+                @Html.ValidationMessageFor(model => model.RelatorioPrestacao, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.AnexosPrestacao, model => model.AnexosPrestacao)
+            <div class="controls">
+                <input multiple type="file" accept="image/*, .pdf" data-id="0" name="Anexos" id="Anexos" class="multiple fileinputuploadautomatico" data-arquivoidthumbs="@arquivoIDs" data-ehpdf="@ehPdf" data-nomesanexo="@nomesAnexo">
+                @Html.ValidationMessageFor(model => model.AnexosPrestacao, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        @{ Html.RenderPartial("~/Views/Diaria/PrestacaoConta/Inserir/_Roteiros.cshtml", Model); }
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                @Html.RawActionLink("Cancelar", "Visualizar", "DiariaSolicitacao", new { id = Model.Id, urlRetorno = string.Empty, abaAtiva = EAbaPainelVisualizacaoDiaria.Prestação_de_Contas }, new { @class = "btn btn-default" })
+                <button type="submit" class="btn btn-primary">Salvar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/fileinput.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/fileinput_locale_pt-BR.js")" type="text/javascript"></script>
+    <script src="~/Scripts/jquery.maskedinput.min.js"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Diaria/PrestacaoConta/Inserir.js"))
+
+}

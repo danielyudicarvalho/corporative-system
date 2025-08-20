@@ -1,0 +1,176 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Anexo;
+@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@using MVC.Helpers;
+@model Application.ViewModel.Atendimento.Solicitacao.PJ.ProfissionalSolicitacaoServicoPJViewModel
+
+<div class="page-header">
+    <h3>@Model.ServicoPessoaJuridicaValorID.Descricao() - Responsáveis</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("ResponsaveisTecnico", "SolicitacaoPJ", new { id = Model.SolicitacaoID }, FormMethod.Post, new { role = "form" }))
+{
+    @Html.HiddenFor(model => model.SolicitacaoID)
+    @Html.HiddenFor(model => model.ActionRetorno)
+
+    <div class="row-fluid">
+        @Html.Partial("~/Views/Atendimento/Solicitacao/PJ/_Solicitante.cshtml", Model.Solicitante)
+        @Html.Action("ExibirGeDocAjudaPorServico", "ProcedimentoOuManual", new { id = Model.ServicoID })
+
+        <div class="row">
+            <div class="form-group col-md-1">
+                <label class="control-label">&nbsp;</label>
+                <div class="controls">
+                    <a href="@Url.Action("IncluirResponsavelTecnico", "SolicitacaoPJ", new { id = Model.SolicitacaoID })" class="btn btn-primary">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone()) Adicionar Profissional Sistema</a>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>CPF</th>
+                            <th>Nome</th>
+                            <th>Título</th>
+                            <th>ART de Cargo/Função</th>
+                            @*@if (Model.ServicoPodeRequererExcepcionalidade)
+                                {
+                                    <th>Requer Excepcionalidade</th>
+                                }*@
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodytableprofissionais">
+                        @foreach (var item in Model.ResponsaveisTecnicosSolicitacao)
+                        {
+                            var id_tr = string.Format("trInformacaoResponsavelTecnico{0}", item.SolicitacaoPessoaJuridicaItemID);
+                            var btnexcluir = string.Format("btnexcluir{0}", item.SolicitacaoPessoaJuridicaItemID);
+                            var anexos = item.Anexos.Where(i => i.SituacaoValorID == ESituacao.ATIVO && i.SolicitacaoPessoaJuridicaItemID == item.SolicitacaoPessoaJuridicaItemID).Select(i => i.Anexo).ToList();
+                            var stringArt = item.NumeroArt;
+
+                            if (!string.IsNullOrWhiteSpace(item.NumeroArt))
+                            {
+                                if (!item.ArtID.HasValue)
+                                {
+                                    stringArt += " (ART do sistema legado)";
+                                }
+                                else
+                                {
+                                    stringArt += string.Format("{0}", item.Art != null && item.Art.SituacaoValorID != ESituacaoART.ATIVA ? " (" + item.Art.SituacaoValorID.Descricao() + ")" : string.Empty);
+                                }
+                            }
+                            <tr>
+                                <td>@item.ResponsavelTecnico.CpfCnpj.FormatarCPF()</td>
+                                <td>@item.ResponsavelTecnico.Nome</td>
+                                <td>@string.Format("{0}", item.TituloProfissional != null ? item.ResponsavelTecnico.TipoSexoID == ETipoSexo.MASCULINO ? item.TituloProfissional.TituloMasculino : item.ResponsavelTecnico.TipoSexoID == ETipoSexo.FEMININO ? item.TituloProfissional.TituloFeminino : item.TituloProfissional.Abreviacao : string.Empty)</td>
+                                <td>@stringArt</td>
+                                @*@if (Model.ServicoPodeRequererExcepcionalidade)
+                                    {
+                                        <td>@item.RequerExcepcionalidade.SimNao()</td>
+                                    }*@
+                                <td class="text-center" width="15%">
+                                    <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="#@id_tr" title="Mais informações do Responsável Técnico"
+                                            aria-expanded="false" aria-controls="@id_tr">
+                                        <i class="glyphicon glyphicon-th-list"></i>
+                                    </button>
+
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirResponsavelTecnico", "SolicitacaoPJ", new { solicitacaoID = Model.SolicitacaoID, solicitacaoProfissionalSistemaID = item.SolicitacaoPessoaJuridicaItemID }, new { @class = "btn btn-default excluirProfissional", data_mensagem = "Deseja realmente excluir o Profissional " + item.ResponsavelTecnico.Nome + " ?", data_toggle = "tooltip", data_placement = "top", title = "Excluir" })
+                                    @*<button id="@btnexcluir" class="btn btn-default excluirProfissional" type="button" data-toggle="tooltip" data-placement="top" title="Excluir">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone())</button>*@
+                                    <a href="@Url.Action("IncluirResponsavelTecnico", "SolicitacaoPJ", new {id = Model.SolicitacaoID, solicitacaoPessoaJuridicaItemID = item.SolicitacaoPessoaJuridicaItemID})" class="btn btn-default">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone())</a>
+
+
+                                </td>
+                            </tr>
+                            <tr class="collapse" id="@id_tr">
+                                @*<td colspan="@string.Format("{0}", Model.ServicoPodeRequererExcepcionalidade ? 6: 5)">*@
+                                <td colspan="5">
+                                    @if (anexos.Any())
+                                    {
+                                        var anexoViewModel = new AnexoViewModel { Anexos = anexos };
+                                        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                @if (Model.ActionRetorno == "RegistroEmpresaEspecial")
+                {
+                    <a href="@Url.Action(Model.ActionRetorno, "SolicitacaoPJ", new { id = Model.SolicitacaoID })" class="btn btn-default">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_LEFT.MontarIcone()) Anterior</a>
+                }
+                <button type="submit" class="btn btn-primary"> Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/bootstrap-switch.min.js"))
+
+    <script type="text/javascript">
+        $(document).on("click", ".excluirProfissional", function (e) {
+            var link = $(this).attr("href");
+            e.preventDefault();
+            bootbox.dialog({
+                message: $(this).data("mensagem"),
+                //title: "Custom title",
+                buttons: {
+                    success: {
+                        label: "OK",
+                        className: "btn-primary",
+                        callback: function () {
+                            iniciarRequisicaoAjax();
+                            document.location.href = link;
+                        }
+                    },
+                    cancel: {
+                        label: "Cancelar",
+                        className: "btn-default",
+                        callback: function () {
+                            return;
+                        }
+                    }
+                }
+            });
+
+
+            //var id = this.id.replace(/\D/g, '');
+            //if (verificaValor(id)) {
+            //    var tr = $(this).parents("tr:first");
+            //    bootbox.confirm("Deseja realmente excluir o Profissional " + tr.find("td:first").text() + " ?", function (resul) {
+            //        if (resul) {
+            //            var form = document.createElement("form");
+            //            form.action = contentRoot + "SolicitacaoPJ/ExcluirResponsavelTecnico";
+            //            form.method = "POST";
+            //            form.id = "formExcluirResponsavelTecnico";
+
+            //            var input = document.createElement("input");
+            //            input.name = "solicitacaoProfissionalSistemaID";
+            //            input.value = id;
+            //            input.type = "number";
+            //            form.appendChild(input);
+
+            //            input = document.createElement("input");
+            //            input.name = "solicitacaoID";
+            //            input.value = $("#SolicitacaoID").val();
+            //            input.type = "number";
+            //            form.appendChild(input);
+
+            //            form.submit();
+            //        }
+            //    });
+            //}
+            //else
+            //    Mensagem({ texto: "Obrigatório informar um Profissional!", dialog: true, okbutton: true, tipo: "erro" });
+        });
+    </script>
+}

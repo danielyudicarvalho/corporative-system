@@ -1,0 +1,46 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Administracao.Area.Visualizar.VisualizarAreaViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Cargos.Any(x => x.SituacaoValorID == ESituacaoCargo.ATIVO))
+{
+    <br />
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                
+                <th>Cargo</th>
+                <th>Qtd. Máxima</th>
+                <th>
+                    Cadastro
+                </th>
+                <td></td>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Cargos.Where(x => x.SituacaoValorID == ESituacaoCargo.ATIVO).OrderBy(l => l.Cargo).ThenBy(x=>x.Pai))
+            {
+                <tr>
+                    <td>
+                        @item.DescricaoCargo
+                    </td>
+                    <td>@item.QtdMaximaCargo</td><td>
+                        @item.UsuarioCadastro - @item.DataCadastro
+                    </td>
+                    <td>
+                        @if (Model.TemPermissao("CancelarCargo", "Area"))
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "CancelarCargo", "Area", new { id = Model.AreaID, cargoID = item.CargoID }, new AjaxOptions { HttpMethod = "POST", Confirm = "Deseja cancelar " +item.Cargo+"?", UpdateTargetId = "dvCargos", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Cancelar", data_toggle = "tooltip", data_placement = "top" })
+                        }
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>Nenhum cargo ativo!</p>
+}

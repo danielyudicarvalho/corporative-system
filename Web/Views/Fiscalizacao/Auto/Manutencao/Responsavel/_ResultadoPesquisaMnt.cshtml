@@ -1,0 +1,67 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Auto.ConsultaAutoInfracaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Autos != null && Model.Autos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº AI</th>
+                <th>Dt Emissão</th>
+                <th>Tipo Obra</th>
+                <th>Modalidade</th>
+                <th>Autuado</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Autos)
+            {
+                var mensagemGerar = "Deseja gerar boleto para o Auto de Infração Nº " + item.Protocolo.ProtocoloFormatado + "?";
+                var profissional = true;
+
+                <tr>
+                    <td class="text-center">@item.Protocolo.ProtocoloFormatado</td>
+                    <td class="text-center">@item.DataCadastro</td>
+                    <td>@item.IrregularidadeAtividadeResponsavelFichaVisita.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.FichaVisita.LocalObraServicoMotivoFiscalizacao.Descricao</td>
+                    <td>@item.ModalidadeValorID.Descricao()</td>
+                    <td>@string.Format("{0} - {1}", item.CpfCnpj.FormatarIeCpfCnpj(), item.NomeAutuado)</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "VisualizarAutuacao", new { id = item.Numero }, new { @class = "btn btn-default", title = "Visualizar", data_toggle = "tooltip", data_placement = "top" })
+
+                        @if (item.PodeGerarBoleto && Model.TemPermissao("GerarBoleto"))
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_WRENCH.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "GerarBoleto", "AutoInfracao", new { item.AutoInfracaoID, Model.ModalidadeValorID, Model.CpfCnpj, Model.NomeAutuado, Model.SituacaoValorID, Model.DataInicio, Model.DataFinal, Model.PaginaAtual, profissional }, new { @class = "btn btn-default btnGerarBoletoConfirm", data_mensagem = mensagemGerar, data_toggle = "tooltip", data_placement = "top", title = "Gerar Boleto" })
+                        }
+
+                        @if (item.PodeImprimirBoleto && Model.TemPermissao("ImprimirBoleto"))
+                        {
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone(), "ImprimirBoleto", "AutoInfracao", new { id = item.AutoInfracaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaAutoInfracaoResponsavelPaginacao", "AutoInfracao", new { Model.ModalidadeValorID, Model.SituacaoValorID, Model.DataInicio, Model.DataFinal, Model.TipoLocalMotivoFiscalizacaoID, paginaAtual = _ }), string.Empty, "POST", "onCompleteFinalizarAcao")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

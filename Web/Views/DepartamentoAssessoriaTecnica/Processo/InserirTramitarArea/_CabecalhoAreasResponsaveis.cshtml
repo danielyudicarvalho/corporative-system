@@ -1,0 +1,40 @@
+﻿@using Commons.Util;
+@using Domain.Logic.Entities.Cadastro;
+@model Domain.Logic.Entities.Atendimento.Processo
+@{
+    var possuiTitulo = Model.AreasResponsaveisAtivas.Any(ar => ar.TituloProfissionalID.HasValue);
+}
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12">            
+                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                        <thead>
+                            <tr>
+                                <td>Área Responsavel (Atual)</td>
+
+                                @if (possuiTitulo)
+                                {
+                                    <td>Título</td>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ar in Model.AreasResponsaveisAtivas.OrderBy(ar=>ar.Area.Descricao))
+                            {
+                                <tr>
+                                    <td>
+                                        @(ar.Area.Sigla + " - " + ar.Area.Descricao)
+                                    </td>
+                                    @if (possuiTitulo)
+                                    {
+                                        <td>@ar.TituloProfissional.TituloMasculino</td>
+                                    }                                    
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+    </div>
+</div>
+</div>

@@ -1,0 +1,46 @@
+﻿@using System.Web.Mvc;
+
+@helper Calendario(string idCalendario, UrlHelper url)
+{
+    @Calendario(idCalendario, url, null, null)
+}
+
+@helper CalendarioComLimiteDataFinal(string idCalendario, DateTime dataLimiteFinal, UrlHelper url)
+{
+    @Calendario(idCalendario, url, null, dataLimiteFinal)
+}
+
+@helper CalendarioComLimiteDataInicial(string idCalendario, DateTime dataLimiteInicial, UrlHelper url)
+{
+    @Calendario(idCalendario, url, dataLimiteInicial, null)
+}
+
+@helper CalendarioComLimiteDataInicialFinal(string idCalendario, DateTime dataLimiteInicial, DateTime dataLimiteFinal, UrlHelper url)
+{
+    @Calendario(idCalendario, url, dataLimiteInicial, dataLimiteFinal)
+}
+
+@helper Calendario(string idCalendario, UrlHelper url, DateTime? dataLimiteInicial, DateTime? dataLimiteFinal = null)
+{
+    var minDate = dataLimiteInicial.HasValue ? string.Format("new Date({0}, {1}, {2})", dataLimiteInicial.Value.Year, dataLimiteInicial.Value.Month - 1, dataLimiteInicial.Value.Day) : "null";
+    var maxDate = dataLimiteFinal.HasValue ? string.Format("new Date({0}, {1}, {2})", dataLimiteFinal.Value.Year, dataLimiteFinal.Value.Month - 1, dataLimiteFinal.Value.Day) : "null";
+
+    <script type="text/javascript">
+        @if(dataLimiteInicial.HasValue && dataLimiteFinal.HasValue)
+        {
+            <text>configurarCalendarioComLimiteDataInicialFinal($("#@idCalendario"), @minDate, @maxDate);</text>
+        }
+        else if (dataLimiteInicial.HasValue)
+        {
+            <text>configurarCalendarioComLimiteDataInicial($("#@idCalendario"), @minDate);</text>
+        }
+        else if (dataLimiteFinal.HasValue)
+        {
+            <text>configurarCalendarioComLimiteDataFinal($("#@idCalendario"), @maxDate);</text>
+        }
+        else
+        {
+            <text>configurarCalendario($("#@idCalendario"));</text>
+        }
+    </script>
+}

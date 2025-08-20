@@ -1,0 +1,35 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Fiscalizacao.Denuncia.DistribuirDenunciaFiscalizacaoViewModel
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Distribuir - Denúncia Protocolo @Model.Denuncia.Protocolo.ProtocoloFormatado</h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Distribuir", "DenunciaFiscalizacao", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.DenunciaFiscalizacaoID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.LabelFor(model => model.FiscalPessoaID, model => model.FiscalPessoaID, new { @for = "FiscalPessoaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.FiscalPessoaID, new SelectList(Model.Fiscais, "PessoaID", "Nome"), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.FiscalPessoaID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-12">
+                <button type="submit" class="btn btn-primary">Salvar</button>
+                @Html.ActionLink("Cancelar", "Visualizar", "DenunciaFiscalizacao", new { id = Model.DenunciaFiscalizacaoID }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    
+}

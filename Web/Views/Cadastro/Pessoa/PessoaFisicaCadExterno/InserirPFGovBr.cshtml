@@ -1,0 +1,131 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@using Domain.Logic.ConstantTypes
+@model  Application.ViewModel.Cadastro.Pessoa.Simplificada.PF.PessoaFisicaSimplificadaGovBrViewModel
+
+@{
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+
+    var ehCadastroGovBr = Model.Cpf != null && Model.Nome != null && Model.Email != null;
+}
+
+
+<div class="page-header">
+    <h4>Preencher todos os Dados do Formulário para acesso ao eCrea</h4>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("InserirPFGovBr", "PessoaFisicaExterno", FormMethod.Post, new { role = "formManual", id = "formInserirSimplificada" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Cpf)
+    @Html.HiddenFor(model => model.Nome)
+    @Html.HiddenFor(model => model.Email)
+
+    <div class="row-fluid">
+        <div class="row">
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.Cpf, x => x.Cpf, new { @class = "control-label", @for = "Cpf" })
+                <div class="controls">
+                    @Model.Cpf.FormatarCPF()
+                </div>
+            </div>
+
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.Nome, x => x.Nome)
+                <div class="controls">
+                    @Model.Nome
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.Email, x => x.Email, new { @class = "control-label", @for = "Email" })
+                <div class="controls">
+                    @Model.Email
+                </div>
+            </div>
+
+        </div>
+        @Html.Partial("~/Views/Cadastro/Pessoa/PessoaFisicaCadExterno/Telefone/_Telefone.cshtml", Model)
+
+        @Html.Partial("~/Views/Cadastro/Pessoa/PessoaFisicaCadExterno/Endereco/_Endereco.cshtml", Model)
+
+        <div class="panel-heading">
+            A Senha deve possuir no mínimo 8 caracteres utilizando ao menos 3 (três) das seguintes opções:
+            <ol>
+                <li>Letra maiúscula</li>
+                <li>Letra minúscula</li>
+                <li>Número</li>
+                <li>@Html.Raw("Caracteres especiais (!@#$%^&*)")</li>
+            </ol>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Senha, model => model.Senha)
+
+            <div class="input-group">
+                @Html.PasswordFor(model => model.Senha, new { @class = "form-control", placeholder = "Senha" })
+                <span class="input-group-btn">
+                    <button id="idViewPassword" class="btn btn-default" type="button"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone()) </button>
+                </span>
+            </div>
+
+            @Html.ValidationMessageFor(model => model.Senha, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(x => x.ContraSenha, x => x.ContraSenha)
+
+            <div class="input-group">
+                @Html.PasswordFor(model => model.ContraSenha, new { @class = "form-control", placeholder = "Contra Senha" })
+                <span class="input-group-btn">
+                    <button id="idViewPasswordContra" class="btn btn-default" type="button"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone()) </button>
+                </span>
+            </div>
+
+            @Html.ValidationMessageFor(x => x.ContraSenha, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    @Html.ActionLink("Cancelar", "Index", "Home", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Cadastro/PessoaFisicaExterno/InserirPF.js"))
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $("#GerarUsuario").bootstrapSwitch();
+        }(window.jQuery, window, document));
+    </script>
+
+
+    <script type="text/javascript">
+        $("#idViewPassword").on('click', function () {
+            habilitarSenha("Senha");
+        });
+
+        $("#idViewPasswordContra").on('click', function () {
+            habilitarSenha("ContraSenha");
+        });
+
+        function habilitarSenha(input) {
+            var x = document.getElementById(input);
+            if (x.type === "password") {
+                x.type = "text";
+            } else {
+                x.type = "password";
+            }
+        }
+    </script>
+}

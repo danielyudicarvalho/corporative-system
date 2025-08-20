@@ -1,0 +1,115 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.Entities.Cadastro.PF.Profissional;
+@using Domain.Logic.Entities.Cadastro.PJ.Empresa;
+@using MVC.Helpers
+@model  Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.ProcessoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            @if (Model.TemPermissao("GerarPdf"))
+            {
+                @Html.PermissaoActionLink("<i class='fa fa-file-pdf-o'></i>", Model.PermissoesPagina, "GerarPdf", new { id = Model.ProcessoID }, new { @class = "btn btn-info", title = "Gerar Pdf", data_toggle = "tooltip", data_placement = "top" })
+            }
+
+            @if (Model.TemPermissao("GerarProcessoAdm") && Model.Processo.PodeGerarProcessoAdm())
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_WRENCH.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), "GerarProcessoAdm", "Processo", new { id = Model.ProcessoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvDadosDoProcesso", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Gerar processo administrativo" })
+            }
+
+            @if (Model.UsuarioLogado != null && Model.UsuarioLogado.EhFuncionarioDoCrea)
+            {
+                if (Model.Processo.ProcessoAdministrativoID.HasValue)
+                {
+
+                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = Model.Processo.ProcessoAdministrativoID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Administrativo", target = "_blank" })
+                    @Html.Raw("&nbsp")
+                }
+
+
+                if (Model.Processo.Solicitacao.Pessoa is ProfissionalSistema)
+                {
+                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone(), "Visualizar", "ProfissionalSistema", new { id = Model.Processo.Solicitacao.PessoaID }, new { @class = "btn btn-info", title = "Visualizar Profissional Sistema", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                    @Html.Raw("&nbsp")
+                    if (Model.Processo.PodeFazerAlteracoesDeferimento())
+                    {
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_WRENCH.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone(), "FazerAlteracoesDeferimento", "Processo", new { id = Model.ProcessoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvDadosDoProcesso", OnFailure = "error", Confirm = "Deseja gerar o Título Financeiro e Certidão para o Processo n° " + Model.Processo.Solicitacao.NumeroProtocoloFormatado + "?" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Gerar Título Financeiro e Certidão" })
+                    }
+                }
+                else if (Model.Processo.Solicitacao.Pessoa is EmpresaSistema)
+                {
+                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.fa__fa_building.MontarIcone(), "Visualizar", "EmpresaSistema", new { id = Model.Processo.Solicitacao.PessoaID }, new { @class = "btn btn-info", title = "Visualizar Empresa Sistema", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                }
+            }
+        </div>
+    </div>
+</div>
+@Html.Partial("~/Views/Atendimento/MontagemProcesso/Inserir/_CabecalhoSolicitacao.cshtml", Model.Processo.Solicitacao)
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div>
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active"><a href="#informacoescadastrais" aria-controls="informacoescadastrais" role="tab" data-toggle="tab">Informações Cadastrais</a></li>
+                    <li role="presentation"><a href="#documentos" aria-controls="documentos" role="tab" data-toggle="tab">Documentos</a></li>
+                    <li role="presentation"><a href="#informacoescomplementares" aria-controls="informacoescomplementares" role="tab" data-toggle="tab">Informações Complementares</a></li>
+                    <li role="presentation"><a href="#instancias" aria-controls="instancias" role="tab" data-toggle="tab">Instâncias</a></li>
+                    <li role="presentation"><a href="#relatos" aria-controls="relatos" role="tab" data-toggle="tab">Relatos</a></li>
+                    <li role="presentation"><a href="#acompanhamentoprocesso" aria-controls="acompanhamentoprocesso" role="tab" data-toggle="tab">Acompanhamento do Processo</a></li>
+
+                    @if (Model.CarteiraProfissional != null)
+                    {
+                        <li role="presentation"><a href="#carteiraProfissional" aria-controls="carteiraProfissional" role="tab" data-toggle="tab">Carteira do Profissional</a></li>
+                    }
+                </ul>
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane fade in active" id="informacoescadastrais">
+                        <br />
+                        <div class="col-md-12 form-group" style="padding-left: 0;">
+                            @if (Model.Solicitacao.SolicitantePJ != null)
+                            {
+                                @Html.Partial("~/Views/Cadastro/Pessoa/PessoaJuridica/Visualizar/_Visualizar.cshtml", Model.Solicitacao.SolicitantePJ)
+                            }
+                            else
+                            {
+                                @Html.Partial("~/Views/Cadastro/Pessoa/PessoaFisica/Visualizar/_Visualizar.cshtml", Model.Solicitacao.SolicitantePF)
+                            }
+                        </div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="documentos">
+                        @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Visualizar/_VisualizarDocumentos.cshtml", Model)
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="informacoescomplementares">
+                        @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Visualizar/_VisualizarInformacoesComplementares.cshtml", Model)
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="instancias">
+                        @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Visualizar/_VisualizarInstancias.cshtml", Model)
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="relatos">
+                        @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Visualizar/_VisualizarRelatos.cshtml", Model)
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="acompanhamentoprocesso">
+                        @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Visualizar/_VisualizarAcompanhamentoProcesso.cshtml", Model)
+                    </div>
+
+                    @if (Model.CarteiraProfissional != null)
+                    {
+                        <div role="tabpanel" class="tab-pane fade" id="carteiraProfissional">
+                            @Html.Partial("~/Views/DepartamentoAssessoriaTecnica/Processo/Visualizar/_VisualizarCarteiraProfissional.cshtml", Model.CarteiraProfissional)
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="dvImpArt"></div>

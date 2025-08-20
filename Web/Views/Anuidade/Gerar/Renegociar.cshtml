@@ -1,0 +1,176 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Anuidade.RenegociarAnuidadeViewModel
+
+<style>
+    .btn-default:active, .btn-default.active, .open > .dropdown-toggle.btn-default {
+        color: #fff;
+        background-color: #337ab7;
+        border-color: #337ab7;
+    }
+</style>
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Renegociação de Anuidade</h3>
+    </div>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Renegociar", "Anuidade", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.PessoaID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">@string.Format("{0}", Model.ProfissionalSistema != null ? "Profissional" : "Empresa") Sistema</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.CpfCnpj.FormatarIeCpfCnpj() - @Model.NomeOuRazaoSocial
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.ParcelamentoNaoPodeUltrapassarExercicio)
+            {
+                <div class="form-group col-md-12">
+                    <div class="alert alert-info" role="alert">
+                        <strong>Atenção!</strong>
+                        <p>Para o parcelamento de anuidade de registro, reabilitação ou complementar o vencimento das parcelas não pode ultrapassar a data de @Model.UltimoDiaDoAno.ToShortDateString() e o valor da parcela não pode ser inferior a @Model.ValorMinimoParcela.ToString("C")!</p>
+                    </div>
+                </div>
+            }
+
+            <div class="form-group col-md-12">
+                <div class="btn-toolbar">
+                    <div class="btn-group" aria-label="Grupo de anuidades" data-toggle="buttons">
+                        @foreach (var item in Model.Dividas.OrderBy(d => d.Exercicio))
+                        {
+                            var selecionado = item.Exercicio == Model.Exercicio;
+                            var _checked = selecionado ? "checked=\"checked\"" : string.Empty;
+                            if (item.Exercicio == Model.Dividas.Max(x => x.Exercicio))
+                            {
+                                <label class="btn btn-default btnexercicio @string.Format("{0}", selecionado ? "active" : string.Empty)" @string.Format("{0}", selecionado ? "checked" : string.Empty)>
+                                    <input type="radio" @_checked name="Exercicio" autocomplete="off" value="@item.Exercicio" id="@string.Format("btnexercicio{0}", item.Exercicio)">
+                                    @item.Exercicio
+                                </label>
+                            }
+                            else
+                            {
+                                <label class="btn btn-default disabled">
+                                    @item.Exercicio
+                                </label>
+                            }
+                        }
+                    </div>
+                    <div class="btn-group" aria-label="Grupo de parcelas" data-toggle="buttons">
+                        @for (var i = 1; i <= Model.Parcelas.Last(p => p.Key == Model.Dividas.Max(x => x.Exercicio)).Value.Count; i++)
+                        {
+                            var selecionado = i == Model.QuantidadeDeParcelas;
+                            var _checked = selecionado ? "checked=\"checked\"" : string.Empty;
+
+                            <label class="btn btn-default btnqtdparcela">
+                                <input type="radio" @_checked name="QuantidadeDeParcelas" autocomplete="off" value="@i"> @string.Format("{0}X", i)
+                            </label>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-12" id="divparcela" style="display: none;" data-exercicioselecionado="" data-parcelaselecionada="">
+            </div>
+        </div>
+        <div class="row hide">
+            @foreach (var item in Model.Parcelas)
+            {
+                <div class="divdividasrenegociar @string.Format("divdividasrenegociar{0}", item.Key)">
+                    @foreach (var divida in item.Value)
+                    {
+                        <div class="row tabelasparcelas @string.Format("tabelasparcelas{0} tabelasparcelas{1}", item.Key, divida.Key)">
+                            @foreach (var parcela in divida.Value)
+                            {
+                                <div class="col-md-2 form-group">
+                                    <div class="panel panel-primary">
+                                        <div class="panel-heading">@string.Format("{0}ª", parcela.Parcela)</div>
+                                        <div class="panel-body">
+                                            <div class="row">
+                                                <div class="col-md-6 form-group">
+                                                    <label>Vencimento:</label>
+                                                    <div class="controls">
+                                                        @parcela.DataVencimento.ToShortDateString()
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 form-group">
+                                                    <label>Valor:</label>
+                                                    <div class="controls">
+                                                        @parcela.Valor.ToString("C")
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Voltar", "VisualizarAnuidades", "Anuidade", new { pessoaID = Model.PessoaID }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            if (verificaValor($($(".btnexercicio.active>input")).val()))
+                carregarDividas($($(".btnexercicio.active>input")).val());
+
+            $(document).on("click", ".btnexercicio", function () {
+                carregarDividas($($(this).find("input")).val());
+            });
+
+            $(document).on("click", ".btnqtdparcela", function () {
+                carregarParcelas($(".btnexercicio.active>input").val(), $($(this).find("input")).val());
+            });
+
+            function carregarDividas(exercicio) {
+                $(".btnqtdparcela").removeClass("active");
+                $(".btnqtdparcela>input").prop("checked", false);
+                $(".btnqtdparcela:first").addClass("active");
+                $(".btnqtdparcela:first>input").prop("checked", true);
+                $("#divparcela").data("parcelaselecionada", 1);
+                $(".divdividasrenegociar" + exercicio).find(".tabelasparcelas").hide();
+
+                if ($("#divparcela").data("exercicioselecionado") !== exercicio) {
+                    $("#divparcela").data("exercicioselecionado", exercicio);
+                    $(".divdividasrenegociar" + exercicio).find(".tabelasparcelas1").show();
+
+                    $("#divparcela").empty().hide().append($(".divdividasrenegociar" + exercicio).html()).show();
+                }
+            }
+            function carregarParcelas(exercicio, parcelas) {
+                if ($("#divparcela").data("parcelaselecionada") !== parcelas || $("#divparcela").data("exercicioselecionado") !== exercicio) {
+                    $("#divparcela").data("parcelaselecionada", parcelas);
+                    $("#btnexercicio" + exercicio).parent().addClass("active");
+                    $("#btnexercicio" + exercicio).prop("checked", true);
+                    $(".divdividasrenegociar" + exercicio).find(".tabelasparcelas").hide();
+                    $(".divdividasrenegociar" + exercicio).find(".tabelasparcelas" + parcelas).show();
+
+                    $("#divparcela").empty().hide().append($(".divdividasrenegociar" + exercicio).html()).show();
+                }
+            }
+        });
+    </script>
+}

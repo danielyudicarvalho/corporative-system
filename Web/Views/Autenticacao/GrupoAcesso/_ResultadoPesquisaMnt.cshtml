@@ -1,0 +1,53 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Autenticacao.GrupoAcesso.PesquisarGrupoAcessoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Empresa</th>
+                <th>Data Cadastro</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.GruposAcessos)
+            {
+                <tr>
+                    <td>@item.Nome</td>
+                    <td>@(item.PessoaJuridicaID.HasValue ? item.PessoaJuridica.RazaoSocial : "")</td>
+                    <td>@item.DataCadastro.ToShortDateString()</td>
+                    <td>@item.SituacaoID.Descricao()</td>
+                    <td class="text-center">
+                        @if (item.SituacaoID != ESituacao.CANCELADO)
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.GrupoAcessoID })
+                            <text></text>
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.MENU, new { id = item.GrupoAcessoID })
+                            <text></text>
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new { id = item.GrupoAcessoID, Model.Nome, Model.SituacaoID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja cancelar o grupo acesso " + item.Nome + "?" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarGrupoAcessoMnt", "GrupoAcesso", new { Model.Nome, Model.SituacaoID, paginaAtual = _ }), "", "")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Não existem grupos acesso cadastrados!</strong></p>
+}

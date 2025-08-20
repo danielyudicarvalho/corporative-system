@@ -1,0 +1,41 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@model Application.ViewModel.Cadastro.Componentes.Telefone.TelefoneViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Telefones.Any())
+{
+    <br />
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th data-class="expand">Tipo</th>
+                <th data-hide="phone">DDD</th>
+                <th data-hide="phone">Número</th>
+                <th data-hide="phone">Operadora</th>
+                <th data-hide="phone">Contato</th>
+                <th data-hide="phone"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                var indice = 0;
+                foreach (var item in Model.Telefones.Where(x=>x.SituacaoValorID != ESituacaoTelefone.EXCLUÍDO))
+                {
+                    <tr>
+                        <td>@item.TipoTelefoneValorID.ToString().Trim()</td>
+                        <td>@item.DDD.Trim()</td>
+                        <td>@item.Numero.Trim()</td>
+                        <td>@item.OperadoraValorID.Descricao()</td>
+                        <td>@item.Contato</td>
+                        <td>
+                            <a class="btn btn-danger btn-small" title="Remover" href="#GridTelefone" onclick="return RemoverTelefone('@((int)item.TipoTelefoneValorID)','@item.DDD','@item.Numero')">
+                                <i class="glyphicon glyphicon-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    indice++;
+                }
+            }
+        </tbody>
+    </table>
+}

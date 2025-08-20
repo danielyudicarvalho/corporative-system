@@ -1,0 +1,50 @@
+﻿@model Application.ViewModel.Receituario.CancelarReceitaAgronomicaViewModel
+
+@using (Ajax.BeginForm("Cancelar", "ReceitaAgronomica", new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "fecharModal",
+    UpdateTargetId = "resultadoPesquisa"
+}, new { id = "formModal" }))
+{
+    <div class="modal fade" id="modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Cancelar Receita Agronômica N° <strong>@Model.NumeroReceita</strong></h4>
+                </div>
+                <div class="modal-body">
+                    @Html.HiddenFor(model => model.ReceitaAgronomicaID)
+                    @Html.HiddenFor(model => model.NomeProfissional)
+                    @Html.HiddenFor(model => model.CpfProfissional)
+                    @Html.HiddenFor(model => model.SituacaoValorID)
+                    @Html.HiddenFor(model => model.NumeroReceitaExterno)
+                    @Html.HiddenFor(model => model.CulturaDescricao)
+                    @Html.HiddenFor(model => model.Nome)
+                    @Html.HiddenFor(model => model.CpfCnpj)
+                    @Html.HiddenFor(model => model.PaginaAtual)
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.MotivoCancelamento, model => model.MotivoCancelamento, new { @class = "control-label", @for = "MotivoCancelamento" })<span style="display: inline-block; font-size: 0.8em" id="MotivoCancelamentoCounter">(<i>@string.Format("{0}", 1000 - (Model.MotivoCancelamento ?? string.Empty).Length)</i> caracteres restantes)</span>
+                                <div class="controls">
+                                    @Html.TextAreaFor(model => model.MotivoCancelamento, new { @class = "form-control", maxlength = 1000, rows = 4, cols = 4, onkeypress = "window.Contador(this)", onkeyup = "window.Contador(this)" })
+                                    @Html.ValidationMessageFor(model => model.MotivoCancelamento, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

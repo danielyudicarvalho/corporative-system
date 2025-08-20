@@ -1,0 +1,68 @@
+﻿@using MVC.Helpers;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.AreaResponsavelProcessoViewModel
+@{
+    Layout = null;
+    var areasAnteriores = Model.ObterAreasAnteriores();
+}
+<style>
+    .modal-lg {
+        width: 99% !important;
+    }
+
+    .pagination {
+        margin: 0;
+    }
+
+    ul, ol {
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+</style>
+<div class="modal fade" role="dialog" aria-labelledby="labelModalCamaraAnterior" id="modalCamaraAnterior" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                @if (areasAnteriores.Count > 1)
+                {
+                    <nav>
+                        <ul class="pagination">
+                            @foreach (var areaAnterior in areasAnteriores)
+                            {
+                                var index = areasAnteriores.FindIndex(x => x == areaAnterior) + 1;
+                                <li>
+                                    @Ajax.RawAjaxActionLink(string.Format("{0}ª Câmara", index), "VisualizarCamara", "Processo", new { id = areaAnterior }, new AjaxOptions
+                                    {
+                                        HttpMethod = "GET",
+                                        InsertionMode = InsertionMode.Replace,
+                                        OnBegin = "iniciarVisualizarCamara",
+                                        OnComplete = "finalizarRequisicaoAjax",
+                                        OnSuccess = "onSuccessVisualizarCamara",
+                                        UpdateTargetId = "modalBodyCamaraAnterior"
+                                    }, new { data_toggle = "tooltip", data_placement = "top", title = string.Format("{0}ª Área", index) })
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            </div>
+            <div class="modal-body" id="modalBodyCamaraAnterior">
+                @{Html.RenderPartial("~/Views/DepartamentoAssessoriaTecnica/Processo/Visualizar/_VisualizarCamara.cshtml", Model);}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $('#modalCamaraAnterior').modal('show');
+    $('[data-toggle="tooltip"]').tooltip();
+
+    function iniciarVisualizarCamara() {
+        iniciarRequisicaoAjax();
+        $("#modalBodyCamaraAnterior").hide("slow");
+    }
+    function onSuccessVisualizarCamara() {
+        $("#modalBodyCamaraAnterior").show("slow");
+    }
+</script>

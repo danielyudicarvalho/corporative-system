@@ -1,0 +1,273 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers;
+@model Application.ViewModel.Administracao.Servico.VisualizarServicoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Serviço</h3>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(x => x.AreaID, x => x.AreaID)
+            <div class="controls">
+                @Model.Area
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.Descricao, model => model.Descricao)
+            <div class="controls">
+                @Model.Descricao
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID)
+            <div class="controls">
+                @Model.SituacaoValorID.ToString().FormatarNomeEnum()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Qtd de horas prevista para o atendimento:")
+            <div class="controls">
+                @Model.HoraPrevistaAtendimento
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Requer anexo obrigatório?")
+            <div class="controls">
+                @Model.AnexoObrigatorio.SimNao()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Serviço é interno?")
+            <div class="controls">
+                @Model.EhServicoInterno.SimNao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Serviço é externo?")
+            <div class="controls">
+                @Model.EhServicoExterno.SimNao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Serviço é para o profissional do sistema?")
+            <div class="controls">
+                @Model.EhProfissionalEmpresa.SimNao()
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.Label("Pertence ao catálogo de tarefa?")
+            <div class="controls">
+                @Model.EhTarefa.SimNao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("É um serviço automático?")
+            <div class="controls">
+                @Model.EhAutomatico.SimNao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Exige motivo?")
+            <div class="controls">
+                @Model.TemMotivo.SimNao()
+            </div>
+        </div>
+    </div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.Label("Pertence ao catálogo de Processo Administrativo?")
+        <div class="controls">
+            @Model.EhProcessoAdministrativo.SimNao()
+        </div>
+    </div>
+        
+    <div class="col-md-4 form-group">
+        @Html.Label("Exige entrega de documentação?")
+        <div class="controls">
+            @Model.ExigeEntregaDocumento.SimNao()
+        </div>
+    </div>
+
+</div>
+@if (Model.Aprovadores.Any())
+{
+    <div class="row">
+        
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Aprovadores</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-12">
+                        <ul class="nav nav-tabs" role="tablist" id="tbsProcessos">
+                            <li role="presentation" class="active"><a href="#ativo" aria-controls="ativo" role="tab" data-toggle="tab">Ativos</a></li>
+                            <li role="presentation"><a href="#cancelado" aria-controls="cancelado" role="tab" data-toggle="tab">Cancelados</a></li>
+                        </ul>
+                        <div class="tab-content">
+                            <div role="tabpanel" class="tab-pane active" id="ativo">
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Área</th>
+                                            <th>Cargo</th>
+                                            <th>Ordem</th>
+                                            <th>Situação</th>
+                                            <th>Data Cadastro</th>
+                                            <th>Usuário Cadastro</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.Aprovadores.Where(x => x.SituacaoValorID == ESituacaoServicoAprovador.ATIVO).OrderBy(x => x.Ordem))
+                                        {
+                                            <tr>
+                                                <td>@item.Area</td>
+                                                <td>@item.Cargo</td>
+                                                <td>@item.Ordem</td>
+                                                <td>@item.SituacaoValorID.ToString().FormatarNomeEnum()</td>
+                                                <td>@item.DataCadastro</td>
+                                                <td>@item.UsuarioCadastro</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="cancelado">
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Área</th>
+                                            <th>Cargo</th>
+                                            <th>Ordem</th>
+                                            <th>Situação</th>
+                                            <th>Data Cadastro</th>
+                                            <th>Usuário Cadastro</th>
+                                            <th>Data Atualização</th>
+                                            <th>Usuário Atualização</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.Aprovadores.Where(x => x.SituacaoValorID == ESituacaoServicoAprovador.CANCELADO).OrderBy(x => x.Ordem))
+                                        {
+                                            <tr>
+                                                <td>@item.Area</td>
+                                                <td>@item.Cargo</td>
+                                                <td>@item.Ordem</td>
+                                                <td>@item.SituacaoValorID.ToString().FormatarNomeEnum()</td>
+                                                <td>@item.DataCadastro</td>
+                                                <td>@item.UsuarioCadastro</td>
+                                                <td>@item.DataAtualizacao</td>
+                                                <td>@item.UsuarioAtualizacao</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+      
+    </div>
+}
+
+<div class="row">
+        @if (Model.TipoPessoaValorID.HasValue)
+        {
+            <div class="col-md-4 form-group">
+                @Html.Label("Tipo pessoa:")
+                <div class="controls">
+                    @Model.TipoPessoaValorID.ToString()
+                </div>
+            </div>
+        }
+        
+        @if (Model.AreasPermitidas.Any())
+        {
+
+            <div class="col-md-@string.Format("{0}", Model.TipoPessoaValorID.HasValue ? "4" : "6") form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Áreas permitidas</h3>
+                    </div>
+                    <div class="panel-body">
+                        <ul>
+                            @foreach (var area in Model.AreasPermitidas)
+                            {
+                                <li>
+                                    @area
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (Model.UsuariosPermitidos.Any())
+        {
+            <div class="col-md-@string.Format("{0}", Model.TipoPessoaValorID.HasValue ? "4" : "6") form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Usuários permitidos</h3>
+                    </div>
+                    <div class="panel-body">
+                        <ul>
+                            @foreach (var usuario in Model.UsuariosPermitidos)
+                            {
+                                <li>
+                                    @usuario
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-6 form-group">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.UsuarioCadastro - @Model.DataCadastro
+                </div>
+            </div>
+        </div>
+        
+        @if (Model.DataAtualizacao.HasValue)
+        {
+
+            <div class="col-md-6 form-group">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.UsuarioAtualizacao - @Model.DataAtualizacao
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.BotaoVoltar()
+        </div>
+    </div>
+</div>
+

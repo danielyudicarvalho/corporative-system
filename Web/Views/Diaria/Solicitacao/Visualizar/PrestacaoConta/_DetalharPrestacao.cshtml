@@ -1,0 +1,68 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaPrestacaoContaViewModel
+
+@using (Html.BeginFiltro("Detalhar", "primary", false, false))
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.Label("Relatório de Prestação:")
+            <div class="controls">
+                @Html.Raw(Model.RelatorioPrestacao.ConverterTextoEmHtml())
+            </div>
+        </div>
+        <div class="col-md-12 form-group">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Itens</h3>
+                </div>
+                <div class="panel-body">
+                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                        <thead>
+                            <tr>
+                                <th>Meio de Transporte</th>
+                                <th>Placa</th>
+                                <th>Marca</th>
+                                <th>Modelo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Itens)
+                            {
+                                <tr>
+                                    <td>@item.MeioTransporteValorID.Descricao()</td>
+                                    <td class="text-center">@item.Placa</td>
+                                    <td class="text-center">@item.Marca</td>
+                                    <td class="text-center">@item.Modelo</td>
+                                </tr>
+                                if (item.AnexoRelatorioPrestacao != null)
+                                {
+                                    <tr>
+                                        <td colspan="4">
+                                            @using (Html.BeginFiltro("Anexos - "+item.MeioTransporteValorID.Descricao(), "primary", false, false))
+                                            {
+                                                @Html.Partial("~/Views/Cadastro/Componentes/Anexo/Visualizar/_Anexos.cshtml", item.AnexoRelatorioPrestacao)
+                                            }
+                                        </td>
+                                    </tr>
+
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.AnexoRelatorioPrestacao != null)
+        {
+            Model.AnexoRelatorioPrestacao.ExibirDivTituloAnexo = false;
+
+            <div class="col-md-12 form-group">
+                @using (Html.BeginFiltro("Anexos", "primary", false, false))
+                {
+                    @Html.Partial("~/Views/Cadastro/Componentes/Anexo/Visualizar/_Anexos.cshtml", Model.AnexoRelatorioPrestacao)
+                }
+            </div>
+        }
+    </div>
+}

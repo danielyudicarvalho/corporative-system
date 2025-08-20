@@ -1,0 +1,140 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.FichaVisita.Manutencao.ConsultaFichaVisitaViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.FichasVisitas != null && Model.FichasVisitas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº FV</th>
+                <th>Nº FV Mobile</th>
+                <th>Proprietário</th>
+                <th>Contratante</th>
+                <th>Tipo obra</th>
+                <th>Fiscal</th>
+                <th>Info</th>
+                <th>Usuário Cadastro</th>
+                <th>Data Cadastro</th>
+                <th>Data da Visita</th>
+                <th>Situação</th>
+                <th style="width:145px"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var fichaVisita in Model.FichasVisitas)
+            {
+                <tr>
+                    <td class="text-center" width="5%">@fichaVisita.FichaVisitaID</td>
+                    <td class="text-center" width="10%">@fichaVisita.NumeroFichaVisitaMobile</td>
+                    <td>@fichaVisita.ProprietarioFormatado</td>
+                    <td>@fichaVisita.ContratanteFormatado</td>
+                    <td>@fichaVisita.DescricaoLocalObraServicoMotivoFiscalizacao</td>
+                    <td>@fichaVisita.FiscalNome</td>
+                    <td>@fichaVisita.Info</td>
+                    <td>@fichaVisita.UsuarioCadastroNome</td>
+                    <td class="text-center">@fichaVisita.DataCadastro.ToShortDateString()</td>
+                    <td class="text-center">@fichaVisita.DataVisita.DateToStr()</td>
+                    <td>@fichaVisita.SituacaoValorID.Descricao() @(!string.IsNullOrEmpty(fichaVisita.MotivoSituacao) ? " - " + fichaVisita.MotivoSituacao : "")</td>
+                    <td class="text-center" width="15%">
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInforma{0}", fichaVisita.FichaVisitaID)" title="Detalhar" data_toggle="tooltip" data_placement="top" aria-expanded="false" aria-controls="@string.Format("trInforma{0}", fichaVisita.FichaVisitaID)">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                        </button>
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = fichaVisita.FichaVisitaID })
+
+                        @*@if (fichaVisita.SituacaoValorID == ESituacaoFichaVisita.PENDENTE)
+                            {
+                                @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = fichaVisita.FichaVisitaID })
+                            }
+                            else if (Model.PermissoesPagina.Any(x => x.OperacaoID == EOperacao.INCLUIR))
+                            {
+                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone(), "CopiarFicha", "FichaVisita", new { id = fichaVisita.FichaVisitaID }, new { data_mensagem = "Tem certeza que deseja começar outra Ficha de Visita?", @class = "btn btn-default copiarFicha", title = "Copiar", data_toggle = "tooltip", data_placement = "top" })
+                            }*@
+
+                        @if (fichaVisita.SituacaoValorID != ESituacaoFichaVisita.PENDENTE && Model.PermissoesPagina.Any(x => x.OperacaoID == EOperacao.INCLUIR))
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone(), "CopiarFicha", "FichaVisita", new { id = fichaVisita.FichaVisitaID }, new { data_mensagem = "Tem certeza que deseja começar outra Ficha de Visita?", @class = "btn btn-default copiarFicha", title = "Copiar", data_toggle = "tooltip", data_placement = "top" })
+                        }
+
+                        @if (fichaVisita.PodeArquivar)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.fa__fa_archive.MontarIcone(), Model.PermissoesPagina, "Arquivar", new { id = fichaVisita.FichaVisitaID, Model.CpfCnpjProprietario, Model.NomeProprietario, Model.CpfCnpjResponsavel, Model.NomeResponsavel, Model.CpfCnpjContratante, Model.NomeContratante, Model.SituacaoValorID, Model.TipoLocalMotivoFiscalizacaoID, Model.Cep, Model.MunicipioID, Model.Logradouro, Model.UsuarioCadastroID, Model.FiscalPessoaID, Model.DataInicio, Model.DataFinal, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "modal", OnSuccess = "carregaModalArquivarFichaVisita" })
+                        }
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInforma{0}", fichaVisita.FichaVisitaID)">
+                    <td colspan="5">
+                        <label class="info">Responsáveis</label>
+                        @if (fichaVisita.Responsaveis.Any())
+                        {
+                            <ul>
+                                @foreach (var resp in fichaVisita.Responsaveis)
+                                {
+
+
+                                    <li>
+                                        @if (resp.TipoResponsavelValorID.HasValue)
+                                        {
+                                            @Html.Raw(string.Format("{0}:", resp.TipoResponsavelValorID.Descricao()));
+                                        }
+
+                                        @resp.ResponsavelFormatado
+
+                                        @if (!string.IsNullOrEmpty(resp.IrregularidadeFiscalizada))
+                                        {
+                                            <br />
+                                            @Html.Raw(string.Format("(Irregularidades: {0})", resp.IrregularidadeFiscalizada));
+
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <br />
+                            <strong>Nenhum responsável cadastrado.</strong>
+                        }
+                    </td>
+                    <td colspan="7">
+                        <label class="info">Endereço da Obra/Serviço</label>
+                        @if (fichaVisita.EnderecosObraServico.Any())
+                        {
+                            <ul>
+                                @foreach (var end in fichaVisita.EnderecosObraServico)
+                                {
+                                    <li>@end.EnderecoFormatado</li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <br />
+                            <strong>Nenhum endereço cadastrado.</strong>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaFichaVisitaPaginacao", "FichaVisita", new { Model.FichaVisitaID, Model.NumeroFichaVisitaMobile, Model.CpfCnpjProprietario, Model.NomeProprietario, Model.CpfCnpjResponsavel, Model.NomeResponsavel, Model.CpfCnpjContratante, Model.NomeContratante, Model.SituacaoValorID, Model.TipoLocalMotivoFiscalizacaoID, Model.Cep, Model.MunicipioID, Model.Logradouro, Model.UsuarioCadastroID, Model.FiscalPessoaID, Model.DataInicio, Model.DataFinal, Model.DataInicioVisita, Model.DataFinalVisita, Model.NaoEncontradoNoGoogle, Model.ModalidadeValorID,Model.TipoResponsavelValorID,Model.IrregularidadeFiscalizadaID, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

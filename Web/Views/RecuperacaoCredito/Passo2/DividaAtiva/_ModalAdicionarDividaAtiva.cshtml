@@ -1,0 +1,147 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.RecuperacaoCredito.Passo2.RecuperacaoCreditoDividaAtivaPasso2ViewModel
+
+@using (Ajax.BeginForm("AdicionarDividaAtiva", "RecuperacaoCredito", null, new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    HttpMethod = "POST",
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "adicionarDividaAtivaFechandoModal",
+    UpdateTargetId = "divDividasAtivas"
+}, new { id = "formModalAdicionarDividaAtiva" }))
+{
+    @Html.HiddenFor(model => model.RecuperacaoCreditoID)
+
+    <div class="modal fade" role="dialog" aria-labelledby="labelModalAdicionarDividaAtiva" id="modalAdicionarDividaAtiva" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="labelModalAdicionarDividaAtiva">Adicionar Dívida Ativa</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.NumeroProcesso, model => model.NumeroProcesso, new { @for = "NumeroProcesso" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.NumeroProcesso, new { @class = "form-control", maxlength = 20 })
+                                @Html.ValidationMessageFor(model => model.NumeroProcesso, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID, new { @for = "TipoProcessoValorID" })
+                            <div class="controls">
+                                @Html.EnumDropDownListFor(model => model.TipoProcessoValorID, model => model.TipoProcessoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.TipoProcessoValorID, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.FaseValorID, model => model.FaseValorID, new { @for = "FaseValorID" })
+                            <div class="controls">
+                                @Html.EnumDropDownListFor(model => model.FaseValorID, model => model.FaseValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.FaseValorID, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" id="divPrimeiraSegundaAnuidade">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.PrimeiraAnuidade, model => model.PrimeiraAnuidade, new { @for = "PrimeiraAnuidade" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.PrimeiraAnuidade, new { @class = "form-control inteiro" })
+                                @Html.ValidationMessageFor(model => model.PrimeiraAnuidade, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.SegundaAnuidade, model => model.SegundaAnuidade, new { @for = "SegundaAnuidade" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.SegundaAnuidade, new { @class = "form-control inteiro" })
+                                @Html.ValidationMessageFor(model => model.SegundaAnuidade, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" id="divCDA" @Model.StyleDivCDA>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.TipoCobrancaValorID, model => model.TipoCobrancaValorID, new { @for = "TipoCobrancaValorID" })
+                            <div class="controls">
+                                @Html.EnumDropDownListFor(model => model.TipoCobrancaValorID, model => model.TipoCobrancaValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.TipoCobrancaValorID, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.NumeroCDA, model => model.NumeroCDA, new { @for = "NumeroCDA" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.NumeroCDA, new { @class = "form-control", maxlength = 20, @readonly = true })
+                                @Html.ValidationMessageFor(model => model.NumeroCDA, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.DataEmissaoCDA, model => model.DataEmissaoCDA, new { @for = "DataEmissaoCDA" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.DataEmissaoCDA, new { @class = "form-control", disabled = true })
+                                @Html.ValidationMessageFor(model => model.DataEmissaoCDA, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.ValorInicialDevido, model => model.ValorInicialDevido, new { @for = "ValorInicialDevido" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.ValorInicialDevido, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.ValorInicialDevido, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.ValorAtualizado, model => model.ValorAtualizado, new { @for = "ValorAtualizado" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.ValorAtualizado, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.ValorAtualizado, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.ValorJurosMora, model => model.ValorJurosMora, new { @for = "ValorJurosMora" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.ValorJurosMora, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.ValorJurosMora, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.Label("Valor Total Atualizado:")
+                            <div class="controls">
+                                <span id="spanValorTotalAtualizado"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group" id="divNumeroAcaoExecucaoFiscal" @Model.StyleDivNumeroAcao>
+                            @Html.LabelFor(model => model.NumeroAcaoExecucaoFiscal, model => model.NumeroAcaoExecucaoFiscal, new { @for = "NumeroAcaoExecucaoFiscal" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.NumeroAcaoExecucaoFiscal, new { @class = "form-control", maxlength = 20 })
+                                @Html.ValidationMessageFor(model => model.NumeroAcaoExecucaoFiscal, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.Ano, model => model.Ano, new { @for = "Ano" })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.Ano, new { @class = "form-control inteiro" })
+                                @Html.ValidationMessageFor(model => model.Ano, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-12 form-group">
+                            @Html.LabelFor(model => model.Observacao, model => model.Observacao, new { @for = "Observacao" })
+                            <div class="controls">
+                                @Html.TextAreaFor(model => model.Observacao, new { @class = "form-control", rows = 4, cols = 4 })
+                                @Html.ValidationMessageFor(model => model.Observacao, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,37 @@
+﻿@model  Application.ViewModel.Cadastro.Pessoa.Simplificada.PessoaSimplificadaViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Endereço de Correspondência</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div id="dvCep" class="col-md-8">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Endereco.Cep, model => model.Endereco.Cep, new { @for = "Endereco.Cep" })
+                                <div class="controls form-inline">
+                                    <div class="col-md-2" style="padding-left: 0;">
+                                        @Html.EditorFor(model => model.Endereco.Cep, new { htmlAttributes = new { @class = "form-control" } })
+                                        @Html.ValidationMessageFor(model => model.Endereco.Cep, "", new { @class = "text-danger" })
+                                    </div>
+                                    <input id="btnPesquisarCep" type="button" name="btnPesquisarCep" value="Pesquisar" class="btn btn-info" />
+                                    <button id="btnLiberarCep" type="button" name="btnLiberarCep" class="btn hide">Liberar pesquisa</button>
+                                    <a href="http://www.buscacep.correios.com.br/sistemas/buscacep/" target="_blank">Não sei meu CEP</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="dvEndereco">
+                        @if (Model != null && Model.Endereco != null)
+                        {
+                            @Html.Partial("~/Views/Cadastro/Pessoa/Simplificada/Endereco/_ResultadoEndereco.cshtml", Model)
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

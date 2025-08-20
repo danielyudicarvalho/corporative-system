@@ -1,0 +1,252 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Processo.Administrativo.Manutencao.ConsultaProcessoAdministrativoViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Processo Administrativo</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaProcessoPaginacao", "ProcessoAdministrativo", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CpfCnpjInteressado, new { @for = "CpfCnpjInteressado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CpfCnpjInteressado, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CpfCnpjInteressado, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeInteressado, new { @for = "NomeInteressado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeInteressado, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NomeInteressado, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.Assunto, new { @for = "Assunto" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Assunto, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Assunto, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+              
+            </div>
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.NaturezaProcesso, new { @for = "NaturezaProcesso" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.NaturezaProcesso, model => model.NaturezaProcesso, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NaturezaProcesso, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NivelAcessoValorID, new { @for = "NivelAcessoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.NivelAcessoValorID, model => model.NivelAcessoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NivelAcessoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataInicio, new { @for = "DataInicio" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicio, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-2 form-group">
+                    @Html.LabelFor(model => model.DataFim, new { @for = "DataFim" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.DataFim, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFim, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AreaInteressadaID, new { @for = "AreaInteressadaID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.AreaInteressadaID, Model.AreasInteressadas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.AreaInteressadaID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ServicoID, new {@for = "ServicoID"})
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ServicoID, Enumerable.Empty<SelectListItem>(), new {@class = "form-control"})
+                        @Html.ValidationMessageFor(model => model.ServicoID, "", new {@class = "text-danger"})
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.ClassificacaoProcessoAdmID, new {@for = "ClassificacaoProcessoAdmID"})
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ClassificacaoProcessoAdmID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new {@class = "form-control"})
+                        @Html.ValidationMessageFor(model => model.ClassificacaoProcessoAdmID, "", new {@class = "text-danger"})
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AreaOrigemID, new { @for = "AreaOrigemID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.AreaOrigemID, Model.AreasOrigem, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.AreaOrigemID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AreaAtualID, new { @for = "AreaAtualID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.AreaAtualID,Model.AreasAtuais ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.AreaAtualID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.UsuarioAtribuicaoID, new {@for = "UsuarioAtribuicaoID"})
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.UsuarioAtribuicaoID, Model.UsuariosAtribuicao, EItemSelecionado.SELECIONE.Descricao(), new {@class = "form-control"})
+                        @Html.ValidationMessageFor(model => model.UsuarioAtribuicaoID, "", new {@class = "text-danger"})
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoProcesso, new { @for = "SituacaoProcesso" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoProcesso, model => model.SituacaoProcesso, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoProcesso, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AguardandoRecebimento, new { @for = "AguardandoRecebimento" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.AguardandoRecebimento, model => model.AguardandoRecebimento, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.AguardandoRecebimento, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+    }
+}
+
+<div class="form-group">
+    <div class="btn-toolbar">
+        @Html.PermissaoActionLink("Novo", Model.PermissoesPagina, EOperacao.INCLUIR, null, new { @class = "btn btn-info" })
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicio", Url)
+    @Content.Calendario("DataFim", Url)
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded",
+            function () {
+
+                $("#SituacaoProcesso").select2('val', "21");
+
+                $("#UsuarioAtribuicaoID").select2({
+                    language: "pt-BR",
+                    placeholder: "Pesquise informando o Nome ou CPF",
+                    allowClear: true,
+                    minimumInputLength: 3,
+                    ajax: {
+                        url: contentRoot + "ProcessoAdministrativo/Select2QueryObterUsuariosAtribuicao",
+                        dataType: 'json',
+                        delay: 500,
+                        data: function(params) {
+                            return { q: params.term, page: params.page };
+                        },
+                        processResults: function(data, page) {
+                            return { results: data };
+                        },
+                        cache: true
+                    }
+                });
+
+                $(document).on("change",
+                    "#NaturezaProcesso",
+                    function() {
+                        var numeroProtocolo = $("#NumeroProtocolo");
+
+                        //Digital
+                        if (Number(this.value) === 1)
+                            numeroProtocolo.mask("9999/999999-9");
+                        else
+                            numeroProtocolo.unmask("9999/999999-9");
+                    });
+                $('#ServicoID').on("change",
+                    function() {
+                        var selected = $(this).val();
+                        if (verificaValor(selected)) {
+                            $('#ClassificacaoProcessoAdmID').prop("disabled", false);
+                            $.get('@Url.Action("ObterClassificacaoPorServicoSelect2", "ProcessoAdministrativo")',
+                                { servicoID: selected }).success(function(data) {
+                                $('#ClassificacaoProcessoAdmID').empty()
+                                    .select2({
+                                        language: "pt-BR",
+                                        placeholder: "Selecione...",
+                                        allowClear: true,
+                                        data: data
+                                    })
+                                    .select2("val", "");
+                            });
+                        } else {
+                            $('#ClassificacaoProcessoAdmID').prop("disabled", true);
+                        }
+                    });
+
+                $('#AreaInteressadaID').on("change",
+                    function() {
+                        var selected = $(this).val();
+                        if (verificaValor(selected)) {
+                            $('#ServicoID').prop("disabled", false);
+                            $.get('@Url.Action("ObterServicoPorAreaSelect2", "ProcessoAdministrativo")',
+                                { areaID: selected }).success(function(data) {
+                                $('#ServicoID').empty()
+                                    .select2({
+                                        language: "pt-BR",
+                                        placeholder: "Selecione...",
+                                        allowClear: true,
+                                        data: data
+                                    })
+                                    .select2("val", "");
+                            });
+                        } else {
+                            $('#ServicoID').prop("disabled", true);
+                        }
+                    });
+
+                $('#ServicoID').prop("disabled", true);
+                $('#ClassificacaoProcessoAdmID').prop("disabled", true);
+
+            });
+    </script>
+}

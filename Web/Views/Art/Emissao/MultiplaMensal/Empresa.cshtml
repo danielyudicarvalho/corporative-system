@@ -1,0 +1,47 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Art;
+@model Application.ViewModel.Art.EmpresaContratadaArtViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "Art", new { id = Model.ArtID, passo = EPassoArtMultiplaMensal.Passo_1________Vínculo_Contratual })
+        <div class="col-lg-9">
+            <h3>Emissão de ART @Model.TipoArtValorID.Descricao()</h3>
+            <hr />
+
+            @using (Html.BeginForm("Empresa", "ArtMultiplaMensal", FormMethod.Post, new { id = "formDadosContratante" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.ArtID)
+                @Html.HiddenFor(model => model.TipoArtValorID)
+
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        @Html.Action("MontaCabecalho", "Art", new { id = Model.ArtID })
+                    </div>
+                    <div class="form-group col-md-12">
+                        @Html.LabelFor(model => model.EmpresaContratadaID, model => model.EmpresaContratadaID, new { @for = "EmpresaContratadaID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.EmpresaContratadaID, Model.Empresas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.EmpresaContratadaID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        @Html.ActionLink("Cancelar", "Index", "Art", null, new { @class = "btn btn-default" })
+                        <button type="submit" class="btn btn-primary">Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+}

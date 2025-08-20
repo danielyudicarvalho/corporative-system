@@ -1,0 +1,15 @@
+﻿@model Application.ViewModel.Reuniao.Pauta.Configurador.Visualizar.VisualizarReuniaoConfiguradorPautaViewModel
+
+<br />
+<div class="col-lg-12 table-responsive">
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <tbody>
+            @foreach (var configuradorFilho in Model.ItensFilhos.OrderBy(c => c.Sequencia))
+            {
+                configuradorFilho.PermissoesPagina = Model.PermissoesPagina;
+
+                <tr>@Html.Partial("~/Views/Reuniao/Configurador/Visualizar/_TdConfiguradores.cshtml", configuradorFilho)</tr>
+            }
+        </tbody>
+    </table>
+</div>

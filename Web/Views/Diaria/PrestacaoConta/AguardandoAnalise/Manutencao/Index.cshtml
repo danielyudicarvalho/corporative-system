@@ -1,0 +1,85 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Diaria.Manutencao.Solicitacao.ConsultaDiariaSolicitacaoViewModel
+
+<div class="page-header">
+    <h3>Solicitação de Prestação de Contas Aguardando Análise</h3>
+</div>
+<div id="divApresentarMensagem">
+    @Html.Action("ApresentarMensagem", "Home")
+</div>
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaDiariaPrestacaoContaAguardandoAnalisePaginacao", "DiariaPrestacaoConta", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax",
+        OnSuccess = "inicializarComponentes"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NumeroProtocolo, new { @for = "NumeroProtocolo" })
+                    <div class="controls input-group">
+                        <span class="input-group-addon">V</span>
+                        @Html.TextBoxFor(model => model.NumeroProtocolo, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroProtocolo, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.CPFBeneficiario, new { @for = "CPFBeneficiario" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.CPFBeneficiario, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.CPFBeneficiario, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NomeBeneficiario, new { @for = "NomeInteressado" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NomeBeneficiario, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NomeBeneficiario, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoBeneficiarioValorID, new { @for = "TipoBeneficiarioValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoBeneficiarioValorID, model => model.TipoBeneficiarioValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoBeneficiarioValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.TipoParticipacaoValorID, new { @for = "TipoParticipacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoParticipacaoValorID, model => model.TipoParticipacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoParticipacaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="controls">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Diaria/PrestacaoConta/AguardandoAnalise/Index.js"))
+}

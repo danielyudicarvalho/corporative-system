@@ -1,0 +1,114 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.Feriado.Manutencao.ConsultaFeriadoAnoViewModel
+@{
+    Layout = "~/Views/Shared/_LayoutBootstrap5.cshtml";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb fs-3">
+        <li class="breadcrumb-item active" aria-current="page">Manutenção de Feriado/Ponto Facultativo</li>
+    </ol>
+</nav>
+
+<div class="mt-3 bg-white rounded-25 shadow-lg">
+    @Html.Action("ApresentarMensagemBootstrap5", "Home")
+
+    @using (Html.BeginFiltroBootstrap5())
+    {
+        using (Ajax.BeginForm("ConsultaFeriadoAnoPaginacao", "FeriadoAno", new { PaginaAtual = 1 }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "finalizarRequisicaoAjax" }))
+        {
+            <div class="row-fluid">
+                <div class="row">
+                    <div class="col-md-4 mb-1">
+                        @Html.LabelFor(model => model.FeriadoID, new { @for = "FeriadoID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.FeriadoID, Model.Feriados, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.FeriadoID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-1">
+                        @Html.LabelFor(model => model.Ano, new { @for = "Ano" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.Ano, Model.Anos, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.Ano, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-1">
+                        @Html.LabelFor(model => model.Mes, new { @for = "Mes" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.Mes, Model.Meses, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.Mes, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-1">
+                        @Html.LabelFor(model => model.Dia, new { @for = "Dia" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.Dia, Model.Dias, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.Dia, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-1">
+                        @Html.LabelFor(model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary mt-3" type="submit" name="Pesquisar"> Pesquisar</button>
+            <input type="reset" value="Limpar Pesquisa" class="btn btn-secondary mt-3" />
+        }
+    }
+
+    @if (Model.TemPermissao(EOperacao.INCLUIR))
+    {
+        <button type="button" class="btn btn-info m-2" id="btnInserir" title="Novo Feriado/Ponto Facultativo">Novo</button>
+    }
+
+    <div class="m-2 table-responsive" id="resultadoPesquisa"></div>
+</div>
+
+@using (Ajax.BeginForm("Inserir", "FeriadoAno", null, new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", OnFailure = "alertMensagens", OnSuccess = "onSuccessInserir", UpdateTargetId = "resultadoPesquisa" }, new { id = "formModalInserir" }))
+{
+    <div class="modal fade" id="modalInserir" data-keyboard="false" data-backdrop="static">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Inserir Feriado/Ponto Facultativo</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="modalBodyInserir"></div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    <script type="text/javascript">
+        $(document).on("click", "#btnInserir", function () {
+            $.get(window.contentRoot + "FeriadoAno/FormModalInserir").done(function (data) {
+                $("#modalBodyInserir").empty().html(data);
+                $("#modalBodyInserir").find("select").select2();
+                configurarCalendario($("#Data"));
+                rebindForm("#formModalInserir");
+
+                $("#modalInserir").modal("show");
+            });
+        });
+        function onSuccessInserir() {
+            aplicarCSSModal();
+            $("#modalBodyInserir").empty();
+            $("#modalInserir").modal("hide");
+        }
+    </script>
+}

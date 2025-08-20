@@ -1,0 +1,88 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Art;
+@model  Application.ViewModel.Art.ArtSubstituicao.ArtSubstituicaoViewModel
+
+<div class="page-header">
+    <h3>Visualizar de Substituição de ART (Anotação de Responsabilidade Técnica) </h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.Label("Tipo ART:")
+            <div class="controls">
+                @Model.Art.TipoArtValorID.Descricao()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Situação Análise:")
+            <div class="controls">
+                @Model.SituacaoAnaliseValorID.Descricao()
+            </div>
+        </div>
+
+        @if (Model.DataAnalise.HasValue)
+        {
+            <div class="col-md-4 form-group">
+                @Html.Label("Data da Análise:")
+                <div class="controls">
+                    @Model.DataAnalise
+                </div>
+            </div>
+
+            if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.Label("Usuário da Análise:")
+                    <div class="controls">
+                        @Model.UsuarioAnalise.Nome
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    @if (Model.SituacaoAnaliseValorID == ESituacaoAprovacaoSubstituicaoART.INDEFERIDO && Model.MotivosIndeferimento.Any())
+    {
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Motivos</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="form-group col-md-12 table-responsive">
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Descrição</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var motivo in Model.MotivosIndeferimento)
+                                            {
+                                                <tr>
+                                                    <td>@motivo.Descricao</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @Html.Partial("~/Views/Art/ArtSubstituicao/_VisualizarSubstituicao.cshtml", Model.Art)
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Html.ActionLink("Voltar", "Index", "ArtSubstituicao", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>

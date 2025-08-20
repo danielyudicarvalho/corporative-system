@@ -1,0 +1,48 @@
+﻿@model  Application.ViewModel.Cadastro.Componentes.PessoaSimplificadaViewModel
+
+<div class="modal fade" id="modalSalvarPessoaSimplificada" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog modal-lg" role="document">
+        @using (Ajax.BeginForm("Inserir", "PessoaSimplificada", null, new AjaxOptions
+        {
+            HttpMethod = "Post",
+            InsertionMode = InsertionMode.Replace,
+            LoadingElementId = "progress",
+            UpdateTargetId = "divInformacoesPessoaSimplificada",
+            OnComplete = "finalizarRequisicaoAjax",
+            OnFailure = "error",
+            OnSuccess = "finalizarCadastroPS"
+           
+        }, new { id = "formSalvarPessoaSimplificada" }))
+        {
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="myModalLabel">Cadastrar Pagador</h4>
+                </div>
+                <div class="modal-body" id="modalbody">
+                    <div class="alert alert-info" role="alert">Para editar o Pagador <b> @Html.ActionLink("clique aqui", "Index", "PessoaSimplificada", new{ Model.CpfCnpj}, new { target = "_blanck" })</b>!</div>
+                    <div class="row-fluid">
+
+                        <div class="row-fluid">
+                            <div class="row">
+                                <div class="form-group col-md-4">
+                                    @Html.LabelFor(model => model.CpfCnpjPesquisa, model => model.CpfCnpjPesquisa, new { @class = "control-label", @for = "CpfCnpjPesquisa" })
+                                    <div class="controls">
+                                        @Html.TextBoxFor(model => model.CpfCnpjPesquisa, new { @class = "form-control inteiro" })
+                                        @Html.ValidationMessageFor(model => model.CpfCnpjPesquisa, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row-fluid" id="divInformacoesPessoaSimplificada">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" id="btnSalvarModalPessoa">Salvar</button>
+                    <button class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>

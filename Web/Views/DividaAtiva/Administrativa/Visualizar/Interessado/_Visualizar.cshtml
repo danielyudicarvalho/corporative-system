@@ -1,0 +1,28 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-3 form-group">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    @Ajax.RawAjaxActionLink("<span class=\"glyphicon glyphicon-print big\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-file\" aria-hidden=\"true\">", "GerarPdfProcessoAdministrativoPorInteressado", "ConsultaPublica", new { processoAdministrativoID = Model.ProcessoAdministrativoID, numeroProtocolo = Model.NumeroProtocoloFormatado, cpfCnpj = Model.CpfCnpjInteressado }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal", OnFailure = "error" }, new { @class = "btn btn-info btn-lg btn-block", title = "Imprimir Processo", data_toggle = "tooltip", data_placement = "bottom" })
+                </div>
+                <div class="panel-heading">Imprimir Processo</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.FaseValorID == EFaseDividaAtiva.Executiva)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.fa__fa_balance_scale.MontarIcone(), Model.PermissoesPagina, "VisualizarInteressado", "DividaAtivaExecutiva", new { id = Model.CobrancasAtivas.Last().DividaAtivaCobrancaID }, new { @class = "btn btn-info", title = "Visualizar Cobrança na Fase Executiva", data_toggle = "tooltip", data_placement = "top" })
+            }
+        </div>
+    </div>
+    @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/_VisualizarDetalhado.cshtml", Model)
+</div>

@@ -1,0 +1,19 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro(EPassoDividaAtiva.Passo_2________Informações_sobre_o_Processo.Descricao(), "primary", false, true))
+        {
+            if (Model.TipoProcessoValorID == ETipoProcessoDividaAtiva.Anuidade)
+            {
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/Passo8/_Passo2Anuidade.cshtml", Model)
+            }
+            else
+            {
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/Passo8/_Passo2AI.cshtml", Model)
+            }
+        }
+    </div>
+</div>

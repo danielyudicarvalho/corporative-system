@@ -1,0 +1,139 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Art.PesquisaArtViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Arts != null && Model.Arts.Any())
+{
+    <div id="gerarRelatorio"></div>
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Tipo</th>
+
+                @if (!Model.UsuarioLogado.EhProfissionalSistema)
+                {
+                    <th>Profissional</th>
+                }
+
+                <th>Contratada</th>
+                <th>Contratante</th>
+                <th>Nosso Número</th>
+                <th>Id. Pag. ART</th>
+                <th>Dt. Conclusão</th>
+                <th>Dt. Cadastro</th>
+                <th>Situação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var art in Model.Arts)
+            {
+                var msgcomplementar = art.QuantidadeArtComplementar > 0 ? "A ART possui " + art.QuantidadeArtComplementar + " " + (art.QuantidadeArtComplementar > 1 ? "ART's" : "ART") + " do tipo complementar, caso prossiga com a substituição, " + (art.QuantidadeArtComplementar > 1 ? "todas estas ART's complementares deverão ser substituídas" : "a ART complementar deverá ser substituída") + " manualmente pelo profissional responsável! <br /><br />" : string.Empty;
+                var msgvinculadas = art.QuantidadeArtVinculada > 0 ? "A ART possui " + art.QuantidadeArtVinculada + " " + (art.QuantidadeArtVinculada > 1 ? "ART's vinculadas" : "ART vinculada") + " a ela, caso prossiga com a substituição, " + (art.QuantidadeArtVinculada > 1 ? "todas estas ART's vinculadas deverão ser substituídas" : "a ART vinvulada deverá ser substituída") + " manualmente pelo profissional responsável! <br /><br />" : string.Empty;
+                var mensagemSubstituicao = msgcomplementar + msgvinculadas + "Deseja realmente substituir a ART Nº " + art.Numero;
+                var idlinha = string.Format("tr_{0}", art.ArtID);
+                var tipoArt = string.Format("{0}{1}", art.TipoArtValorID.Descricao(), art.ArtComplementarID.HasValue && art.ArtSubstituidaID.HasValue ? " / Complementar à Nº " + art.NumeroArtComplementar + " / Substituição a Nº " + art.NumeroArtSubstituida : art.ArtComplementarID.HasValue ? " / Complementar à Nº " + art.NumeroArtComplementar : !string.IsNullOrEmpty(art.NumeroArtSubstituida) ? " / Substituição a Nº " + art.NumeroArtSubstituida : string.Empty);
+
+                <tr id="@idlinha">
+                    <td class="text-center">@art.NumeroArtFormatado</td>
+                    <td>@tipoArt @string.Format("{0}", art.EhAposteriori ? "(A Posteriori)" : string.Empty)</td>
+
+                    @if (!Model.UsuarioLogado.EhProfissionalSistema)
+                    {
+                        <td>@string.Format("{0} - {1}", art.CpfProfissional.FormatarCPF(), art.NomeProfissional)</td>
+                    }
+
+                    <td>@art.ObterDadosContratada()</td>
+                    <td>@string.Format("{0}", !string.IsNullOrWhiteSpace(art.CpfCnpjContratante) || !string.IsNullOrWhiteSpace(art.NomeContratante) ? string.Format("{0} - {1}", art.CpfCnpjContratante.FormatarIeCpfCnpj(), art.NomeContratante) : string.Empty)</td>
+                    <td class="text-center">@art.NossoNumero</td>
+                    <td class="text-center">@string.Format("{0}", string.IsNullOrEmpty(art.NossoNumero) ? string.Empty : art.ArtID.ToString())</td>
+                    <td class="text-center">@string.Format("{0}", art.DataConclusao.HasValue ? art.DataConclusao.DateToStr() : string.Empty)</td>
+                    <td class="text-center">@art.DataCadastro.ToShortDateString()</td>
+                    <td>@art.ObterSituacaoFormatada()</td>
+                    <td class="text-center" width="15%;">
+                        @if (new[] { ESituacaoART.CONCLUÍDA, ESituacaoART.ATIVA, ESituacaoART.BAIXADA }.Contains(art.SituacaoValorID))
+                        {
+                            if (art.PermiteImpressaoDeDocumentos && Model.TemPermissao("Imprimir"))
+                            {
+                                @Html.RawActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone()).ToString(), "ImpressaoDocumentacao", "Art", new { id = art.ArtID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Impressão de Documentos" })
+                            }
+
+                            if (Model.TemPermissao("Substituir") && art.PodeSerSubstituida)
+                            {
+                                <text></text>
+                                if (art.ArtComplementarID.HasValue)
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_TRANSFER.MontarIcone(), "SubstituirComplementar", "ArtObraServico", new { id = art.ArtID }, new { @class = "btn btn-default substituirART", data_mensagem = mensagemSubstituicao, data_toggle = "tooltip", data_placement = "top", title = "Substituir" })
+                                }
+                                else
+                                {
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_TRANSFER.MontarIcone(), "Substituir", "Art", new { id = art.ArtID }, new { @class = "btn btn-default substituirART", data_mensagem = mensagemSubstituicao, data_toggle = "tooltip", data_placement = "top", title = "Substituir" })
+                                }
+                            }
+                        }
+                        else if (Model.TemPermissao(EOperacao.INCLUIR) && art.SituacaoValorID == ESituacaoART.PENDENTE)
+                        {
+                            <a data-toggle="tooltip" data-placement="top" href="@Url.Action("ContinuarEmissao", "Art", new { id = art.ArtID })" class="btn btn-primary" title="Continuar Emissão">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone())</a>
+                        }
+
+                        @if (art.PodeSerComplementada)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_DUPLICATE, Model.PermissoesPagina, "Complementar", new { id = art.ArtID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Complementar ART" })
+                        }
+
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_COPY.MontarIcone(), Model.PermissoesPagina, "Copiar", "Art", new { id = art.ArtID }, new { @class = "btn btn-default btnCopiar", data_mensagem = string.Format("Deseja realmente gerar uma nova ART com base nos dados da ART <strong>{0}</strong>?", art.NumeroArtFormatado), data_toggle = "tooltip", data_placement = "top", title = "Copiar ART" })
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", "Art", new { id = art.ArtID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar" })
+
+                        @if (art.PodeExcluir)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.EXCLUIR, new { id = art.ArtID, Model.Numero, Model.CpfProfissional, Model.NomeProfissional, Model.NumeroRegistroVistoProfissional, Model.CpfCnpjContratante, Model.NomeContratante, Model.Logradouro, Model.UFID, Model.MunicipioID, Model.TipoObraServicoArtID, Model.AtividadeArtID, Model.DataConclusaoInicial, Model.DataConclusaoFinal, Model.SituacaoValorID, Model.TipoArtValorID, Model.EhAposteriori, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", Confirm = "Tem certeza que deseja excluir a Art do contratante " + art.NomeContratante + "?" })
+                        }
+
+                        @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                        {
+                            if (art.PermiteCancelamento)
+                            {
+                                @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new { id = art.ArtID, Model.Numero, Model.CpfProfissional, Model.SituacaoValorID, Model.TipoArtValorID, Model.NomeProfissional, Model.NumeroRegistroVistoProfissional, Model.CpfCnpjContratante, Model.DataConclusaoInicial, Model.DataConclusaoFinal, Model.EhAposteriori, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnSuccess = "carregaModal", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", UpdateTargetId = "divModal" })
+                            }
+
+                            if (art.SituacaoValorID == ESituacaoART.AGUARDANDO_APROVAÇÃO && !string.IsNullOrEmpty(art.NumeroArtSubstituida) && !art.ArtSubstituidaID.HasValue)
+                            {
+                                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_RECORD.MontarIcone(), Model.PermissoesPagina, "ConfirmarSubstituicao", new { artID = art.ArtID, art.NumeroArtSubstituida, NumeroArtSubstituta = art.Numero, Model.Numero, Model.CpfProfissional, Model.NomeProfissional, Model.NumeroRegistroVistoProfissional, Model.CpfCnpjContratante, Model.NomeContratante, Model.Logradouro, Model.UFID, Model.MunicipioID, Model.TipoObraServicoArtID, Model.AtividadeArtID, Model.DataConclusaoInicial, Model.DataConclusaoFinal, Model.SituacaoValorID, Model.TipoArtValorID, Model.EhAposteriori, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnSuccess = "carregaModal", OnComplete = "finalizarRequisicaoAjax", OnFailure = "error", UpdateTargetId = "divModal" })
+                            }
+                        }
+
+                        @if (art.SituacaoValorID == ESituacaoART.INDEFERIDO)
+                        {
+                            if (art.PossuiArtSubstituicao)
+                            {
+                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_INFO_SIGN.MontarIcone(), "Visualizar", "ArtSubstituicao", new { id = art.ArtID }, new { @class = "btn btn-default", data_placement = "top", data_toggle = "tooltip", data_original_title = "Visualizar Motivo do Indeferimento" })
+                            }
+                            else
+                            {
+                                <a class="btn btn-default" data-placement="top" data-toggle="tooltip" onclick="visualizarMotivoIndeferimento(@art.ArtID)" title="" data-original-title="Visualizar Motivo do Indeferimento">
+                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_INFO_SIGN.MontarIcone())
+                                </a>
+                                @Html.Hidden("MotivoIndeferimentoSubstituicao" + art.ArtID, art.MotivoIndeferimentoSubstituicao)
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("Filtrar", "Art", new { Model.CpfProfissional, Model.NomeProfissional, Model.NumeroRegistroVistoProfissional, Model.Numero, Model.CpfCnpjContratante, Model.NomeContratante, Model.CnpjContratada, Model.NomeContratada, Model.DataConclusaoInicial, Model.DataConclusaoFinal, Model.SituacaoValorID, Model.TipoArtValorID, Model.EhAposteriori, Model.NossoNumero, Model.ArtID, Model.AtividadeArtID,Model.TipoObraServicoArtID, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

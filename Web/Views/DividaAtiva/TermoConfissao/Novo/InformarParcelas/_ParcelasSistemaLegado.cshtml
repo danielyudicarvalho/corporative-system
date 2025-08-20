@@ -1,0 +1,54 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.DividaAtiva.TermoConfissao.Novo.DividaAtivaTermoConfissaoNovoViewModel
+
+@if (Model.ParcelasSistemaLegado.Any())
+{
+    foreach (var parcela in Model.ParcelasSistemaLegado)
+    {
+        var indice = Model.ParcelasSistemaLegado.FindIndex(p => p.NumeroParcela == parcela.NumeroParcela);
+        @Html.HiddenFor(model => model.ParcelasSistemaLegado[indice].NumeroParcela)
+
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Parcela Nº @parcela.NumeroParcela</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(x => x.ParcelasSistemaLegado[indice].NossoNumeroParcela, x => x.ParcelasSistemaLegado[indice].NossoNumeroParcela, new { @class = "control-label", @for = string.Format("ParcelasSistemaLegado_{0}__NossoNumeroParcela", indice) })
+                            <div class="controls">
+                                @Html.TextBoxFor(model => model.ParcelasSistemaLegado[indice].NossoNumeroParcela, new { @class = "form-control nossoNumeroParcela", data_indice = indice })
+                                @Html.ValidationMessageFor(model => model.ParcelasSistemaLegado[indice].NossoNumeroParcela, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-2 form-group">
+                            @Html.LabelFor(x => x.ParcelasSistemaLegado[indice].DataVencimentoParcela, x => x.ParcelasSistemaLegado[indice].DataVencimentoParcela, new { @class = "control-label" })
+                            <div class="controls">
+                                <span id="@string.Format("spanParcelasSistemaLegado_{0}_DataVencimentoParcela", indice)">@parcela.DataVencimentoParcela</span>
+                            </div>
+                        </div>
+                        <div class="col-md-2 form-group">
+                            @Html.LabelFor(x => x.ParcelasSistemaLegado[indice].ValorParcela, x => x.ParcelasSistemaLegado[indice].ValorParcela, new { @class = "control-label" })
+                            <div class="controls">
+                                <span id="@string.Format("spanParcelasSistemaLegado_{0}_ValorParcela", indice)">@string.Format("{0}", !string.IsNullOrWhiteSpace(parcela.ValorParcela) ? (parcela.ValorParcela.StrToDecimalNull() ?? 0).ToString("C") : string.Empty)</span>
+                            </div>
+                        </div>
+                        <div class="col-md-2 form-group">
+                            @Html.LabelFor(x => x.ParcelasSistemaLegado[indice].DataPagamento, x => x.ParcelasSistemaLegado[indice].DataPagamento, new { @class = "control-label" })
+                            <div class="controls">
+                                <span id="@string.Format("spanParcelasSistemaLegado_{0}_DataPagamento", indice)">@parcela.DataPagamento</span>
+                            </div>
+                        </div>
+                        <div class="col-md-2 form-group">
+                            @Html.LabelFor(x => x.ParcelasSistemaLegado[indice].ValorPago, x => x.ParcelasSistemaLegado[indice].ValorPago, new { @class = "control-label" })
+                            <div class="controls">
+                                <span id="@string.Format("spanParcelasSistemaLegado_{0}_ValorPago", indice)">@string.Format("{0}", !string.IsNullOrWhiteSpace(parcela.ValorPago) ? (parcela.ValorPago.StrToDecimalNull() ?? 0).ToString("C") : string.Empty)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}

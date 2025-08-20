@@ -1,0 +1,28 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.Fiscalizacao.Comunicado.EnderecoComunicadoViewModel
+@{
+    Layout = null;
+}
+@{ 
+    @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.Cep", Model.Indice), Model.Cep)
+    @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.CaixaPostal", Model.Indice), Model.CaixaPostal)
+     @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.MunicipioID", Model.Indice), Model.MunicipioID)
+    @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.MunicipioNome", Model.Indice), Model.MunicipioNome)
+    @Html.Hidden(string.Format("EnderecosComunicado[{0}].EnderecoComunicado.UnidadeFederativaID", Model.Indice), (int?)Model.UnidadeFederativaID)
+<table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+    <thead>
+        <tr>
+            <th>CEP Caixa Postal:</th>
+            <th>Nº Caixa Postal:</th>
+            <th>Município</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>@Model.Cep.FormatarCep()</td>
+            <td>@Model.CaixaPostal</td>
+            <td>@string.Format("{0}/{1}", Model.MunicipioNome, Model.UnidadeFederativaID)</td>
+        </tr>
+    </tbody>
+</table>
+}

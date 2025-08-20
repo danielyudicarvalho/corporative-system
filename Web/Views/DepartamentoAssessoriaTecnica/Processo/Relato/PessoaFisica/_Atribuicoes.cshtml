@@ -1,0 +1,43 @@
+﻿@using Domain.Logic.ConstantTypes.Administracao;
+@using Domain.Logic.ConstantTypes.Atendimento
+@using MVC.Helpers;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.RelatoViewModel
+@{
+    Layout = null;
+}
+
+@if (new[] { EServicoPF.Registro, EServicoPF.Registro_Definitivo__________Diplomados_no_exterior, EServicoPF.Anotação_de_Curso, EServicoPF.Inclusão_de_Novo_Título, EServicoPF.Revisão_de_Atribuição, EServicoPF.Conversão_de_Registro_Provisório_para_Registro_Definitivo }.Contains((EServicoPF)Model.ServicoID))
+{
+    <div class="row-fluid">
+        <div class="row">
+            @if (new[] { EAreaInstancia.Câmara_Especializada_de_Agronomia, EAreaInstancia.Câmara_Especializada_de_Engenharia_Civil_e_Agrimensura, EAreaInstancia.Câmara_Especializada_de_Engenharia_Civil_Agrimensura_e_Segurança_do_Trabalho }.Contains((EAreaInstancia)Model.AreaID))
+            {
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.RelatoPessoaFisica.PossuiGeorreferenciamento, model => model.RelatoPessoaFisica.PossuiGeorreferenciamento, new { @class = "control-label", @for = "RelatoPessoaFisica_PossuiGeorreferenciamento" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.RelatoPessoaFisica.PossuiGeorreferenciamento, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.RelatoPessoaFisica.PossuiGeorreferenciamento, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <script type="text/javascript">
+                    $("#RelatoPessoaFisica_PossuiGeorreferenciamento").bootstrapSwitch();
+                </script>
+            }
+
+            <div class="form-group col-md-6">
+                @Html.LabelFor(model => model.RelatoPessoaFisica.TipoRegistroPessoaFisicaValorID, model => model.RelatoPessoaFisica.TipoRegistroPessoaFisicaValorID, new { @class = "control-label", @for = "RelatoPessoaFisicaTipoRegistroPessoaFisicaValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.RelatoPessoaFisica.TipoRegistroPessoaFisicaValorID, model => model.RelatoPessoaFisica.TipoRegistroPessoaFisicaValorID, new { @class = "form-control", id = "RelatoPessoaFisicaTipoRegistroPessoaFisicaValorID" })
+                    @Html.ValidationMessageFor(model => model.RelatoPessoaFisica.TipoRegistroPessoaFisicaValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-12">
+                @Html.LabelFor(model => model.RelatoPessoaFisica.Atribuicao, model => model.RelatoPessoaFisica.Atribuicao, new { @class = "control-label", @for = "RelatoPessoaFisicaAtribuicao" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.RelatoPessoaFisica.Atribuicao, new { @class = "form-control", rows = 6, cols = 4, id = "RelatoPessoaFisicaAtribuicao" })
+                    @Html.ValidationMessageFor(model => model.RelatoPessoaFisica.Atribuicao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,195 @@
+﻿@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using Domain.Logic.ConstantTypes.Financeiro;
+@model Application.ViewModel.Financeiro.Boleto.ConsultaBoletoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Boletos.Any())
+{
+    const string mensagemSegundaVia = "Caso já tenha efetuado o pagamento deste boleto não prossiga, aguarde a compensação bancária em até 3 (três) dias úteis. </br>Deseja realmente emitir a 2ª via do boleto com reajuste de INPC?";
+
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Boleto</th>
+                <th>Nosso Número</th>
+                <th>Pagador</th>
+                <th>Vencimento</th>
+                <th>Valor</th>
+                <th>Parcela</th>
+                <th>Descrição</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var boleto in Model.Boletos)
+            {
+                <tr>
+                    <td class="text-center">@boleto.TituloID</td>
+                    <td class="text-center">@boleto.BoletoID</td>
+                    <td class="text-center">@boleto.NossoNumero</td>
+                    <td>@boleto.PagadorFormatado</td>
+                    <td class="text-center">@boleto.DataVencimento.DateToStr()</td>
+                    <td class="text-right">@boleto.Valor.ToString("C")</td>
+                    <td class="text-center">@boleto.NumeroParcelaComTotalParcelas.Trim()</td>
+                    <td>
+                        <ul>
+                            @foreach (var criterioCobranca in boleto.CriteriosCobrancas)
+                            {
+                                <li>@criterioCobranca.Trim()</li>
+                            }
+                        </ul>
+                    </td>
+                    <td>@boleto.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @if (!boleto.BloqueiaImpressaoManutencao)
+                        {
+                            if (boleto.PermiteImpressao && !boleto.PodeGerarBoletoResidual)
+                            {
+                                const string texto = " <span class=\"glyphicon glyphicon-print\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-barcode\" aria-hidden=\"true\">";
+                                @Ajax.RawAjaxActionLink(texto, "ImprimirBoleto", "Boleto", new { id = boleto.BoletoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Imprimir" })
+
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_CREDIT_CARD.MontarIcone(), Model.PermissoesPagina, "BoletosEmAberto", "Boleto", new{id=boleto.PagadorPessoaID }, new { @class = "btn btn-default btnTooltip", title = "Pagar com Cartão de Crédito" })
+
+                            }
+
+                            if (boleto.PodeGerarBoletoResidual)
+                            {
+                                const string texto = "<span class=\"glyphicon glyphicon-duplicate\" aria-hidden=\"true\">";
+                                @Html.RawActionLink(texto, "EmitirBoletoResidual", "Boleto", new { id = boleto.BoletoID }, new { @class = "btn btn-default btnTooltip", title = "Emitir Boleto Residual" })
+                            }
+
+                            if (boleto.PodeCancelarBoletoResidual)
+                            {
+                                const string texto = "<span class=\"glyphicon glyphicon-duplicate\" aria-hidden=\"true\">";
+                                @Html.RawActionLink(texto, "EmitirSegundaViaBoletoResidual", "Boleto", new { id = boleto.BoletoID }, new { @class = "btn btn-default btnTooltip", title = "Emitir 2ª Via Boleto Residual" })
+                            }
+
+                            if (!boleto.BloqueiaSegundaViaManutencao && boleto.PodeEmitirSegundaViaParcelamentoDeAnuidade)
+                            {
+                                const string texto = "<span class=\"glyphicon glyphicon-duplicate\" aria-hidden=\"true\">";
+                                @Html.RawActionLink(texto, "EmitirSegundaViaParcelaBoletoAnuidade", "Boleto", new { tituloID = boleto.TituloID, boleto.NumeroParcela }, new { @class = "btn btn-default btnTooltip segundaVia", title = "Emitir 2ª Via", data_mensagem = mensagemSegundaVia })
+                            }
+                            else if (!boleto.BloqueiaSegundaViaManutencao && boleto.PodeEmitirSegundaVia)
+                            {
+                                const string texto = "<span class=\"glyphicon glyphicon-duplicate\" aria-hidden=\"true\">";
+                                @Html.RawActionLink(texto, "EmitirSegundaViaBoleto", "Boleto", new { id = boleto.BoletoID }, new { @class = "btn btn-default btnTooltip segundaVia", title = "Emitir 2ª Via", data_mensagem = mensagemSegundaVia })
+                            }
+
+                            if (boleto.PodeCancelar)
+                            {
+                                <text></text>
+                                @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new { id = boleto.BoletoID, Model.CpfCnpj, Model.Nome, Model.BoletoID, Model.TituloID, Model.NossoNumero, Model.SituacaoValorIDBoleto, Model.NumeroArt, Model.ArtID, Model.TipoCriterioCobrancaID, Model.ServicoID, Model.TipoProtocolo, Model.Protocolo, Model.PaginaAtual }, new AjaxOptions
+                                {
+                                    HttpMethod = "GET",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnComplete = "finalizarRequisicaoAjax",
+                                    LoadingElementId = "progress",
+                                    UpdateTargetId = "resultadoPesquisa",
+                                    Confirm = "Deseja cancelar o boleto Nosso Número " + boleto.NossoNumero + "?"
+                                })
+                            }
+
+
+
+                            if (Model.TemPermissao("CancelarBaixaPorRetornoOnLine", "Boleto") && boleto.PodeCancelarBaixaPorRetornoOnLine)
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), "CancelarBaixaPorRetornoOnLine", "Boleto", new { id = boleto.BoletoID, Model.CpfCnpj, Model.Nome, Model.BoletoID, Model.TituloID, Model.NossoNumero, Model.SituacaoValorIDBoleto, Model.NumeroArt, Model.ArtID, Model.TipoCriterioCobrancaID, Model.ServicoID, Model.TipoProtocolo, Model.Protocolo, Model.PaginaAtual }, new AjaxOptions
+                           {
+                               HttpMethod = "GET",
+                               InsertionMode = InsertionMode.Replace,
+                               OnComplete = "finalizarRequisicaoAjax",
+                               LoadingElementId = "progress",
+                               UpdateTargetId = "resultadoPesquisa",
+                               Confirm = "Deseja cancelar a baixa do boleto Nosso Número " + boleto.NossoNumero + "?"
+                           }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Cancelar baixa retorno on-line" })
+                            }
+
+                        }
+
+                        @if (boleto.PodeSerBaixadoPorRetornoBancario)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone() + " " + EIcone.fa__fa_money.MontarIcone(), Model.PermissoesPagina, "LiquidarPorRetornoBancarioBancoBrasil", new { id = boleto.NossoNumero, Model.CpfCnpj, Model.Nome, Model.BoletoID, Model.TituloID, Model.NossoNumero, Model.SituacaoValorIDBoleto, Model.NumeroArt, Model.ArtID, Model.TipoCriterioCobrancaID, Model.ServicoID, Model.TipoProtocolo, Model.Protocolo, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa" }, new { @class = "btn btn-default btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Atualizar Liquidação" })
+                        }
+
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", boleto.BoletoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", boleto.BoletoID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInformacao{0}", boleto.BoletoID)">
+                    <td colspan="12">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Corresponsável</th>
+                                    <th>Mensagem</th>
+                                    <th>ART/Protoloco</th>
+                                    <th>Data Documento</th>
+                                    <th>Data de Pagamento</th>
+                                    <th>Valor Pago</th>
+                                    <th>Remessa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>@(boleto.GeradoManual ?"Manual" : "Automático")</td>
+                                    <td>@boleto.CorresponsavelFormatado</td>
+                                    <td>@Html.Raw(string.IsNullOrWhiteSpace(boleto.Mensagem) ? boleto.Mensagem : boleto.Mensagem.StartsWith("<br><br><br>") ? boleto.Mensagem.Remove(0, 12) : boleto.Mensagem.StartsWith("<br><br>") ? boleto.Mensagem.Remove(0, 8) : boleto.Mensagem.StartsWith("<br>") ? boleto.Mensagem.Remove(0, 4) : boleto.Mensagem)</td>
+                                    <td>
+                                        @string.Format("{0}", (boleto.IdentificacaoARTOuProtocolo ?? string.Empty).Trim())
+
+                                        @foreach (var auto in boleto.AutosInfracao)
+                                        {
+                                            <span>@ETipoProtocoloConsultaBoleto.Auto_de_Infração.Descricao(): @auto.Trim()</span>
+                                        }
+
+                                        @foreach (var julgamento in boleto.JulgamentosProcessoAI)
+                                        {
+                                            <span>@ETipoProtocoloConsultaBoleto.Processo_Auto_Infração.Descricao(): @julgamento.Trim()</span>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(boleto.NumeroProtocoloFormatadoConfissaoDivida))
+                                        {
+                                            <span>@ETipoProtocoloConsultaBoleto.Processo_Auto_Infração.Descricao(): @boleto.NumeroProtocoloFormatadoConfissaoDivida.Trim()</span>
+                                        }
+
+                                        @if (boleto.SituacaoValorID == ESituacaoBoleto.SUBSTITUÍDO)
+                                        {
+                                            <div>@string.Format("(Novo Nosso Número: {0})", boleto.NovoNossoNumero)</div>
+                                        }
+                                    </td>
+                                    <td class="text-center">@boleto.DataDocumento.DateToStr()</td>
+                                    <td class="text-center">@boleto.DataPagamento.DateToStr()</td>
+                                    <td class="text-right">@string.Format("{0:C}", boleto.ValorPago)</td>
+                                    <td class="text-center">@string.Format("{0}", boleto.RemessaID.HasValue ? boleto.NumeroRemessa : string.Empty)</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="7">
+                                        <b>Usuário de Cadastro:</b> @boleto.UsuarioCadastro
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaBoletoPaginacao", "Boleto", new { Model.CpfCnpj, Model.Nome, Model.BoletoID, Model.TituloID, Model.NossoNumero, Model.SituacaoValorIDBoleto, Model.NumeroArt, Model.ArtID, Model.TipoCriterioCobrancaID, Model.ServicoID, Model.TipoProtocolo, Model.Protocolo, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

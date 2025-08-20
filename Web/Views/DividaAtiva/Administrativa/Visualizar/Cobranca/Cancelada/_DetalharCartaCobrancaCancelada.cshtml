@@ -1,0 +1,45 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaCobrancaViewModel
+
+<table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+    <thead>
+        <tr>
+            <th>Data Emissão</th>
+            <th>Data Vencimento</th>
+            <th>Número AR</th>
+            <th>Data Postagem AR</th>
+            <th>Data Recebimento AR</th>
+            <th>Valor</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="text-center">@Model.CartaCobranca.DataEmissao.DateToStr()</td>
+            <td class="text-center">@Model.CartaCobranca.DataVencimento.DateToStr()</td>
+            <td class="text-center">@Model.CartaCobranca.NumeroAR</td>
+            <td class="text-center">@Model.CartaCobranca.DataPostagemAR.DateToStr()</td>
+            <td class="text-center">@Model.CartaCobranca.DataRecebimentoAR.DateToStr()</td>
+            <td class="text-right">@Model.Valor.ToString("C")</td>
+            <td class="text-center">
+                @if (Model.CartaCobranca.SumarioAnexoArquivoID.HasValue)
+                {
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.fa__fa_file_pdf_o.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = Model.CartaCobranca.SumarioAnexoArquivoID }, new AjaxOptions
+                    {
+                        HttpMethod = "GET",
+                        InsertionMode = InsertionMode.Replace,
+                        OnBegin = "iniciarRequisicaoAjax",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        UpdateTargetId = "divModal"
+                    }, new { @class = "btn btn-info btn-sm", data_toggle = "tooltip", data_placement = "rigth", title = "Visualizar Carta de Cobrança" })
+                }
+                else
+                {
+                    <div>PDF não gerado</div>
+                }
+            </td>
+        </tr>
+    </tbody>
+</table>

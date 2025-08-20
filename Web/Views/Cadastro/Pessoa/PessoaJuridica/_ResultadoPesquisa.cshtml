@@ -1,0 +1,57 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@model Application.ViewModel.Cadastro.Pessoa.PesquisaPessoaJuridicaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>CNPJ</th>
+                <th>Nome fantasia</th>
+                <th>Razão Social</th>
+                <th>E-mail</th>
+                <th>Tipo Empresa</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Pessoas)
+            {
+                <tr>
+                    <td>@item.CpfCnpj.FormatarIeCpfCnpj()</td>
+                    <td>@item.Nome</td>
+                    <td>@item.RazaoSocial</td>
+                    <td>@item.Email</td>
+                    <td>@(((ETipoEmpresa)item.TipoEmpresaValorID).Descricao())</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.PessoaID })
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.PessoaID })
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_LINK.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone(), Model.PermissoesPagina, "VincularUsuario", new { id = item.PessoaID }, null)
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, "ContasBancarias", new { id = item.PessoaID }, null)
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("Index", "PessoaJuridica", new { Model.CpfCnpj, Model.Nome, Model.RazaoSocial, Model.Email, Model.TipoEmpresaValorID, Model.SituacaoValorID, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

@@ -1,0 +1,113 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using MVC.Helpers;
+@model Application.ViewModel.Atendimento.MontagemProcesso.ModalInformacoesComplementaresTituloViewModel
+
+@Html.HiddenFor(x => x.IndiceTituloSelecionado)
+
+<div class="modal fade" id="informacoes-complementares-titulo-dialog-modal" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog  modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">Título</h4>
+            </div>
+            <div class="modal-body" id="modalbdyinformacoestitulo">
+                <div class="row-fluid" id="divbtnnovainstituicao" style="display:none;">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <button type="button" class="btn btn-primary" id="btnnovainstituicao">Nova Instituição</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @Html.LabelFor(model => model.InstituicaoCampusID, model => model.InstituicaoCampusID, new { @for = "InstituicaoCampusID" })
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.InstituicaoCampusID, Model.InstituicoesCampus, EItemSelecionado.TODOS.Descricao(), new { @class = "form-control PesquisarInstituicaoCampus" })
+                                @Html.ValidationMessageFor(model => model.InstituicaoCampusID, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-12 form-group">
+                            @Html.LabelFor(model => model.CursoID, model => model.CursoID, new { @for = "CursoID" })
+                            <div class="controls">
+                                @Html.DropDownListFor(model => model.CursoID, Model.Cursos, EItemSelecionado.TODOS.Descricao(), new { @class = "form-control PesquisarCurso" })
+                            </div>
+                        </div>
+                        <div class="col-md-12 form-group">
+                            @Html.LabelFor(model => model.TituloProfissionalID, model => model.TituloProfissionalID, new { @for = "TituloProfissionalID" })
+                            <div class="controls">
+                                @*Não altera o titulo. somente vincula instituicao*@
+                                @if (Model.ServicoID == (int)EServicoPF.Regularização)
+                                {
+                                    @Html.HiddenFor(x => x.TituloProfissionalID)
+                                    @Model.Titulos.First(x => x.Value == Model.TituloProfissionalID.ToString()).Text
+                                }
+                                else
+                                {
+                                    @Html.DropDownListFor(model => model.TituloProfissionalID, Model.Titulos, EItemSelecionado.TODOS.Descricao(), new { @class = "form-control PesquisarTitulo" })
+                                }
+                            </div>
+                        </div>
+
+
+                        @if (new[] { (int)EServicoPF.Registro, (int)EServicoPF.Registro_Definitivo__________Diplomados_no_exterior, (int)EServicoPF.Regularização, (int)EServicoPF.Visto_Profissional_, (int)EServicoPF.Inclusão_de_Novo_Título, (int)EServicoPF.Regularização_de_Título__________Cadastrado_em_outro_Crea }.Contains(Model.ServicoID))
+                        {
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.TipoRegistroPessoaFisicaValorID, model => model.TipoRegistroPessoaFisicaValorID, new { @for = "ETipoRegistroPessoaFisica" })
+                                <div class="controls">
+                                    @Html.EnumDropDownListFor(model => model.TipoRegistroPessoaFisicaValorID, model => model.ETipoRegistroPessoaFisica, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control select2" })
+                                </div>
+                            </div>
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.ModalidadeEnsinoValorID, model => model.ModalidadeEnsinoValorID, new { @for = "EModalidadeEnsino" })
+                                <div class="controls">
+                                    @Html.EnumDropDownListFor(model => model.ModalidadeEnsinoValorID, model => model.EModalidadeEnsino, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control select2" })
+                                </div>
+                            </div>
+                        }
+
+                        <div class="col-md-6 form-group">
+                            @Html.LabelFor(model => model.DataColacaoConclusao, model => model.DataColacaoConclusao, new { @for = "DataColacaoConclusao" })
+                            <div class="controls input-group">
+                                @Html.TextBoxFor(x => Model.DataColacaoConclusao, new { @class = "form-control CampoData" })
+                            </div>
+                        </div>
+
+                        @if (Model.ServicoID == (int)EServicoPF.Regularização || Model.ServicoID == (int)EServicoPF.Visto_Profissional_ || Model.ServicoID == (int)EServicoPF.Regularização_de_Título__________Cadastrado_em_outro_Crea)
+                        {
+                            <div class="col-md-6 form-group" style="@(Model.TipoRegistroPessoaFisicaValorID.HasValue && Model.TipoRegistroPessoaFisicaValorID == (int)ETipoRegistroPessoaFisica.Provisório ? string.Empty : "display:none;")" id="divInformacaoComplementarTituloDataFim">
+                                @Html.LabelFor(model => model.DataFim, model => model.DataFim, new { @for = "DataFim" })
+                                <div class="controls input-group">
+                                    @Html.TextBoxFor(x => Model.DataFim, new { @class = "form-control CampoData" })
+                                </div>
+                            </div>
+                        }
+
+                        @if (Model.ServicoID == (int)EServicoPF.Regularização || Model.ServicoID == (int)EServicoPF.Visto_Profissional_ || Model.ServicoID == (int)EServicoPF.Regularização_de_Título__________Cadastrado_em_outro_Crea)
+                        {
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Atribuicao, model => model.Atribuicao, new { @for = "Atribuicao" })
+                                <div class="controls">
+                                    @Html.TextAreaFor(x => x.Atribuicao, new { rows = 3, @class = "form-control" })
+                                </div>
+                            </div>
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Restricao, model => model.Restricao, new { @for = "Restricao" })
+                                <div class="controls">
+                                    @Html.TextAreaFor(x => x.Restricao, new { rows = 3, @class = "form-control" })
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnSalvarModalTitulo">Salvar</button>
+                <button type="button" class="btn" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>

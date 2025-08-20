@@ -1,0 +1,934 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Art
+@model Application.ViewModel.Art.Visualizar.VisualizarArtViewModel
+@{
+    Layout = null;
+}
+<div class="form-group col-md-12">
+    <div class="panel @(Model.SituacaoValorID == ESituacaoART.ATIVA || Model.SituacaoValorID == ESituacaoART.BAIXADA ? "panel-primary" :"panel-danger")">
+        <div class="panel-heading">
+            <h3 class="panel-title">ART @Model.NumeroArtFormatado</h3>
+        </div>
+        <div class="panel-body">
+            <fieldset>
+                <legend></legend>
+                <div class="row">
+                    <div class="form-group col-md-3">
+                        @Html.Label("Tipo ART:")
+                        <div class="controls">
+                            @Model.TipoArtValorID.Descricao()
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        @Html.Label("Tipo de Participação Técnica:")
+                        <div class="controls">
+                            <p class=@(Model.TipoParticipacaoTecnicaValorIDFoiAlterada() ? "text-danger" :"")>@Model.TipoParticipacaoTecnicaValorID.Descricao()</p>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        @Html.Label("Situação:")
+                        <div class="controls">
+                            @Model.SituacaoValorID.Descricao()
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        @Html.Label("Data de Conclusão da ART:")
+                        <div class="controls">
+                            @(Model.DataConclusao.HasValue ? Model.DataConclusao.Value.ToShortDateString() : string.Empty)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    @if (Model.ArtVinculadaID.HasValue)
+                    {
+                        <div class="form-group col-md-3">
+                            @Html.Label("Número da ART Vinculada:")
+                            <div class="controls">
+                                @Model.NumeroArtVinculada
+                            </div>
+                        </div>
+                        <div class="form-group col-md-3">
+                            @Html.Label("Tipo do Vínculo:")
+                            <div class="controls">
+                                <p class=@(Model.TipoVinculoParticipacaoTecnicaValorIDFoiAlterada() ? "text-danger" :"")>@Model.TipoVinculoParticipacaoTecnicaValorID.Descricao()</p>
+                            </div>
+                        </div>
+                    }
+                    @if (Model.ArtSubstituidaID.HasValue || !string.IsNullOrEmpty(Model.NumeroArtSubstituida))
+                    {
+                        <div class="form-group col-md-3">
+                            @Html.Label("Número ART Substituida:")
+                            <div class="controls">
+                                @(Model.ArtSubstituidaID.HasValue ? Model.ArtSubstituida.Numero : Model.NumeroArtSubstituida)
+                            </div>
+                        </div>
+                    }
+                    @if (Model.ArtComplementarID.HasValue)
+                    {
+                        <div class="form-group col-md-3">
+                            @Html.Label("Número ART Complementada:")
+                            <div class="controls">
+                                @Model.ArtComplementar.Numero
+                            </div>
+                        </div>
+                    }
+                    @if (Model.EhAposteriori)
+                    {
+                        <div class="form-group col-md-3">
+                            @Html.Label("ART classificada como a posteriori:")
+                            <div class="controls">
+                                SIM
+                            </div>
+                        </div>
+
+                    }
+                </div>
+                <div class="row">
+                    @if (Model.SituacaoValorID == ESituacaoART.CANCELADA)
+                    {
+                        <div class="form-group col-md-3">
+                            @Html.Label("Motivo do Cancelamento:")
+                            <div class="controls">
+                                @Model.MotivoCancelamentoValorID.Descricao()
+                            </div>
+                        </div>
+                        <div class="form-group col-md-3">
+                            @Html.Label("Data do Cancelamento:")
+                            <div class="controls">
+                                @string.Format("{0}", Model.DataCancelamento.HasValue ? Model.DataCancelamento.Value.ToString() : string.Empty)
+                            </div>
+                        </div>
+                        <div class="form-group col-md-3">
+                            @Html.Label("Usuário do Cancelamento:")
+                            <div class="controls">
+                                @string.Format("{0}", Model.UsuarioCancelamentoID.HasValue ? Model.UsuarioCancelamento.Nome : string.Empty)
+                            </div>
+                        </div>
+                    }
+
+
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Responsável Técnico</legend>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.Label("Nome:")
+                        <div class="controls">
+                            @Model.NomeProfissional
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.Label("RNP (Registro Nacional do Profissional):")
+                        <div class="controls">
+                            @Model.RnpProfissional
+                        </div>
+                    </div>
+                    <div class="form-group col-md-2">
+                        @Html.Label("Número do Registro:")
+                        <div class="controls">
+                            @Model.NumeroRegistroProfissional
+                        </div>
+                    </div>
+                    <div class="form-group col-md-2">
+                        @Html.Label("Número do Visto:")
+                        <div class="controls">
+                            @Model.NumeroVistoProfissional
+                        </div>
+                    </div>
+
+
+                    <div class="form-group col-md-6">
+                        @Html.Label("Títulos:")
+                        <div class="controls">
+                            <ul class="list list-inline">
+                                @foreach (var t in Model.Titulos)
+                                {
+                                    <li>@t.DescricaoTitulo</li>
+                                }
+
+                            </ul>
+
+                        </div>
+                    </div>
+                    @if (Model.EmpresaContratadaID.HasValue || Model.EmpresaContratadaIDFoiAlterada())
+                    {
+                        <div class="form-group col-md-6">
+                            @Html.Label("Empresa Contratada:")
+                            <div class="controls">
+                                <p class=@(Model.EmpresaContratadaIDFoiAlterada() ? "text-danger" :"")> @string.Format("{0}", Model.EmpresaContratadaID.HasValue ? string.Format("{0} - {1}", Model.CnpjEmpresaContratada.FormatarCNPJ(), Model.NomeEmpresaContratada) : string.Empty)</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+            </fieldset>
+
+            @switch (Model.TipoArtValorID)
+            {
+                case ETipoArt.OBRA_SERVIÇO:
+                    <fieldset>
+                        <legend>Dados do Contrato</legend>
+                        <div class="row">
+                            @if (Model.Contratantes.Any())
+                            {
+                                <div class="form-group col-md-4">
+                                    @Html.Label("CPF/CNPJ Contratante:")
+                                    <div class="controls">
+                                        <p class=@(Model.EhSubstituicao && Model.ArtSubstituida != null && Model.Contratantes.First().CpfCnpjContratanteFoiAlterado(Model.ArtSubstituida.Contratantes.First()) ? "text-danger" :"")>@Model.Contratantes.First().CpfCnpjContratante.FormatarIeCpfCnpj()</p>
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Contratante:")
+                                    <div class="controls">
+                                        <p class=@(Model.EhSubstituicao && Model.ArtSubstituida != null&& Model.Contratantes.First().NomeContratanteFoiAlterado(Model.ArtSubstituida.Contratantes.First()) ? "text-danger" :"")>@Model.Contratantes.First().NomeContratante</p>
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Tipo do Contratante:")
+                                    <div class="controls">
+                                        <p class=@(Model.EhSubstituicao&& Model.ArtSubstituida != null && Model.Contratantes.First().TipoContratanteValorIDFoiAlterado(Model.ArtSubstituida.Contratantes.First()) ? "text-danger" :"")>@Model.Contratantes.First().TipoContratanteValorID</p>
+                                    </div>
+                                </div>
+
+                                if (Model.Contratantes.Any(x => x.EnderecoArt != null))
+                                {
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("CEP:")
+                                        <div class="controls">
+                                            @Model.Contratantes.First().EnderecoArt.Cep.FormatarCep()
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Logradouro:")
+                                        <div class="controls">
+                                            @Model.Contratantes.First().EnderecoArt.Logradouro
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Número:")
+                                        <div class="controls">
+                                            @Model.Contratantes.First().EnderecoArt.Numero
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Bairro:")
+                                        <div class="controls">
+                                            @Model.Contratantes.First().EnderecoArt.Bairro
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("UF:")
+                                        <div class="controls">
+                                            @(Model.Contratantes.First().EnderecoArt.MunicipioID != null ? Model.Contratantes.First().EnderecoArt.UnidadeFederativaID.Value.Descricao() : Model.Contratantes.First().EnderecoArt.Estado)
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Município:")
+                                        <div class="controls">
+                                            @(Model.Contratantes.First().EnderecoArt.MunicipioID != null ? Model.Contratantes.First().EnderecoArt.MunicipioNome : Model.Contratantes.First().EnderecoArt.Cidade)
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-8">
+                                        @Html.Label("Complemento:")
+                                        <div class="controls">
+                                            @Model.Contratantes.First().EnderecoArt.Complemento
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("País:")
+                                        <div class="controls">
+                                            @Model.Contratantes.First().EnderecoArt.PaisID.Descricao()
+                                        </div>
+                                    </div>
+                                    if (Model.Contratantes.Any(t => t.ObraServicoArt != null))
+                                    {
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("Celebrado em:")
+                                            <div class="controls">
+                                                @Model.Contratantes.First().ObraServicoArt.DataCelebracaoContrato.ToShortDateString()
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("Número do Contrato:")
+                                            <div class="controls">
+                                                @Model.Contratantes.First().ObraServicoArt.NumeroContrato
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("Custo da Obra/Valor do Contrato:")
+                                            <div class="controls">
+                                                @Model.Contratantes.First().ObraServicoArt.CustoObraValorContrato.ToString("C")
+                                            </div>
+                                        </div>
+
+                                    }
+                                }
+
+                            }
+
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Dados Obra/Serviço</legend>
+
+                        @if (Model.Contratantes.Any(t => t.ObraServicoArt != null && t.ObraServicoArt.Enderecos.Any()))
+                        {
+
+
+                            <div class="row">
+                                <div class="form-group col-md-12">
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Logradouro</th>
+                                                <th>Número</th>
+                                                <th>Cep</th>
+                                                <th>País</th>
+                                                <th>Bairro</th>
+                                                <th>Estado</th>
+                                                <th>Município</th>
+                                                <th>Complemento</th>
+                                                <th>Latitude</th>
+                                                <th>Longitude</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyenderecoobraservicoprofissional">
+                                            @foreach (var item in Model.Contratantes.First().ObraServicoArt.Enderecos)
+                                            {
+                                                <tr>
+                                                    <td>@item.Logradouro</td>
+                                                    <td>@item.Numero</td>
+                                                    <td>@item.Cep.FormatarCep()</td>
+                                                    <td>@item.PaisID.Descricao()</td>
+                                                    <td>@item.Bairro</td>
+                                                    <td>@(string.IsNullOrWhiteSpace(item.Estado) ? (item.MunicipioNome != null ? item.UnidadeFederativaID.Value.Descricao() : "") : item.Estado)</td>
+                                                    <td>@(item.MunicipioID.HasValue ? item.MunicipioNome : item.Cidade)</td>
+                                                    <td>@item.Complemento</td>
+                                                    <td>@(item.Coordenada != null ? item.Coordenada.Latitude : string.Empty)</td>
+                                                    <td>@(item.Coordenada != null ? item.Coordenada.Longitude : string.Empty)</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        }
+                        @if (Model.Contratantes.Any(t => t.ObraServicoArt != null))
+                        {
+                            <div class="row">
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Data de Início:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().ObraServicoArt.DataInicio.ToShortDateString()
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Previsão de Término:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().ObraServicoArt.PrevisaoTermino.ToShortDateString()
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Código de Obra Pública:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().ObraServicoArt.CodigoObraPublica
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-md-4">
+                                    @Html.Label("CPF/CNPJ do Proprietário:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().ObraServicoArt.CpfCnpjProprietario.FormatarIeCpfCnpj()
+                                    </div>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Nome Proprietário:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().ObraServicoArt.NomeProprietario
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Tipo Proprietário:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().ObraServicoArt.TipoProprietarioID.Descricao()
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-md-12">
+                                    @Html.Label("Finalidade:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().ObraServicoArt.Finalidade
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                    </fieldset>
+
+
+                    break;
+
+            }
+
+            @switch (Model.TipoArtValorID)
+            {
+                case ETipoArt.OBRA_SERVIÇO:
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                <div>
+                                    <div class="tab-content">
+                                        <div>
+                                            <br />
+
+                                        </div>
+                                        <div>
+                                            <br />
+
+                                            @if (Model.Contratantes.Any(u => u.ObraServicoArt != null))
+                                            {
+                                                <fieldset>
+                                                    <legend></legend>
+                                                    <div class="row">
+                                                        <div class="form-group col-md-4">
+                                                            @Html.Label("Tipo de Ação Institucional:")
+                                                            <div class="controls">
+                                                                @(Model.Contratantes.First().ObraServicoArt.TipoAcaoInstitucionalValorID.HasValue ? Model.Contratantes.First().ObraServicoArt.TipoAcaoInstitucionalValorID.Descricao() :"")
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group col-md-4">
+                                                            @Html.Label("Número do Convênio:")
+                                                            <div class="controls">
+                                                                @Model.Contratantes.First().ObraServicoArt.NumeroConvenio
+                                                            </div>
+                                                        </div>
+
+
+                                                        <div class="form-group col-md-4">
+                                                            @Html.Label("Atividade Realizada no Escritório do Profissional?")
+                                                            <div class="controls">
+                                                                @(Model.Contratantes.First().ObraServicoArt.AtividadeRealizadaEscritorioProfissional.HasValue && Model.Contratantes.First().ObraServicoArt.AtividadeRealizadaEscritorioProfissional.Value ? "Sim" : "Não")
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group col-md-4">
+                                                            @Html.Label("Trabalho relativo à Perícia Judicial?")
+                                                            <div class="controls">
+                                                                @(Model.Contratantes.First().ObraServicoArt.EhPericiaJudicial ? "Sim" : "Não")
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+
+                                                </fieldset>
+
+
+                                            }
+                                        </div>
+                                        <div>
+                                            <br />
+                                            <fieldset>
+                                                <legend>Atividades Técnicas</legend>
+                                                <div class="row">
+                                                    <div class="form-group col-md-12">
+                                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Atividade</th>
+                                                                    <th>Grupo</th>
+                                                                    <th>Subgrupo</th>
+                                                                    <th>Obra / Serviço</th>
+                                                                    <th>Complemento</th>
+                                                                    <th>Uni. Atividade ART</th>
+                                                                    <th>Quantidade</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @foreach (var item in Model.AtividadesTecnicas)
+                                                                {
+                                                                    <tr>
+                                                                        <td>@item.AtividadeArt.Descricao</td>
+                                                                        <td>@item.TipoObraServicoArt.GrupoArt.Descricao</td>
+                                                                        <td>@item.TipoObraServicoArt.GrupoArt.GrupoArtPai.Descricao</td>
+                                                                        <td>@item.TipoObraServicoArt.Descricao</td>
+                                                                        <td>@(item.TipoObraServicoComplementoArtID.HasValue ? item.TipoObraServicoArtComplemento.Descricao : "")</td>
+                                                                        <td>@item.UnidadeMedidaAtividadeArt.Descricao</td>
+                                                                        <td align="right">@item.Quantidade.Value.ToString("N4")</td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+
+
+                                                    </div>
+                                                </div>
+                                            </fieldset>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    break;
+                case ETipoArt.MULTIPLA_MENSAL:
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                <div>
+                                    <ul class="nav nav-tabs" role="tablist">
+                                        <li role="presentation" class="active"><a href="#contratantes" aria-controls="contratantes" role="tab" data-toggle="tab">Contratantes</a></li>
+                                    </ul>
+                                    <div class="tab-content">
+                                        <div role="tabpanel" class="tab-pane fade in active" id="contratantes">
+                                            <br />
+                                            @foreach (var item in Model.Contratantes)
+                                            {
+                                                using (Html.BeginFiltro(string.Format("{0} - {1}", item.CpfCnpjContratante.FormatarIeCpfCnpj(), item.NomeContratante), "default", false, true))
+                                                {
+                                                    <div class="row-fluid">
+                                                        <div class="row">
+                                                            <div class="form-group col-md-4">
+                                                                @Html.Label("CPF/CNPJ:")
+                                                                <div class="controls">
+                                                                    @item.CpfCnpjContratante.FormatarIeCpfCnpj()
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.Label("Tipo do Contratante:")
+                                                                <div class="controls">
+                                                                    @item.TipoContratanteValorID.Descricao()
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.Label("Nome:")
+                                                                <div class="controls">
+                                                                    @item.NomeContratante
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.Label("Tipo do Documento:")
+                                                                <div class="controls">
+                                                                    @item.ObraServicoArtMultiplaMensal.TipoDocumentoValorID.Descricao()
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.Label("Número do Documento:")
+                                                                <div class="controls">
+                                                                    @item.ObraServicoArtMultiplaMensal.NumeroDocumento
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.Label("Número do Convênio:")
+                                                                <div class="controls">
+                                                                    @item.ObraServicoArtMultiplaMensal.NumeroConvenio
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.Label("Valor do Contrato:")
+                                                                <div class="controls">
+                                                                    @item.ObraServicoArtMultiplaMensal.ValorContrato.ToString("C")
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.Label("Data de Início:")
+                                                                <div class="controls">
+                                                                    @item.ObraServicoArtMultiplaMensal.DataInicio.ToShortDateString()
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.Label("Previsão de Término:")
+                                                                <div class="controls">
+                                                                    @item.ObraServicoArtMultiplaMensal.PrevisaoTermino.ToShortDateString()
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.Label("Tipo de Ação Institucional:")
+                                                                <div class="controls">
+                                                                    @item.ObraServicoArtMultiplaMensal.TipoAcaoInstitucionalValorID.Descricao()
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <fieldset>
+                                                        <legend>Endereço</legend>
+                                                        <div class="row-fluid">
+                                                            <div class="row">
+                                                                <div class="form-group col-md-4">
+                                                                    @Html.Label("CEP:")
+                                                                    <div class="controls">
+                                                                        @item.EnderecoArt.Cep.FormatarCep()
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group col-md-4">
+                                                                    @Html.Label("Logradouro:")
+                                                                    <div class="controls">
+                                                                        @item.EnderecoArt.Logradouro
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group col-md-4">
+                                                                    @Html.Label("Número:")
+                                                                    <div class="controls">
+                                                                        @item.EnderecoArt.Numero
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group col-md-4">
+                                                                    @Html.Label("Bairro:")
+                                                                    <div class="controls">
+                                                                        @item.EnderecoArt.Bairro
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group col-md-4">
+                                                                    @Html.Label("UF:")
+                                                                    <div class="controls">
+                                                                        @(item.EnderecoArt.MunicipioID.HasValue ? item.EnderecoArt.UnidadeFederativaID.Value.Descricao() : item.EnderecoArt.Estado)
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group col-md-4">
+                                                                    @Html.Label("Município:")
+                                                                    <div class="controls">
+                                                                        @(item.EnderecoArt.MunicipioID.HasValue ? item.EnderecoArt.MunicipioNome : item.EnderecoArt.Cidade)
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group col-md-4">
+                                                                    @Html.Label("Complemento:")
+                                                                    <div class="controls">
+                                                                        @item.EnderecoArt.Complemento
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group col-md-4">
+                                                                    @Html.Label("Latitude:")
+                                                                    <div class="controls">
+                                                                        @(item.EnderecoArt.Coordenada != null ? item.EnderecoArt.Coordenada.Latitude : string.Empty)
+                                                                    </div>
+                                                                </div>
+                                                                <div class="form-group col-md-4">
+                                                                    @Html.Label("Longitude:")
+                                                                    <div class="controls">
+                                                                        @(item.EnderecoArt.Coordenada != null ? item.EnderecoArt.Coordenada.Longitude : string.Empty)
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </fieldset>
+                                                    <fieldset>
+                                                        <legend>Atividades Por Quantidade</legend>
+                                                        <div class="row-fluid">
+                                                            <div class="row">
+                                                                <div class="form-group col-md-12">
+                                                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th>Atividade</th>
+                                                                                <th>Grupo</th>
+                                                                                <th>Subgrupo</th>
+                                                                                <th>Obra / Serviço</th>
+                                                                                <th>Complemento</th>
+                                                                                <th>Uni. Atividade ART</th>
+                                                                                <th>Quantidade</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            @foreach (var qtd in item.QuantidadeAtividades)
+                                                                            {
+                                                                                <tr>
+                                                                                    <td>@qtd.AtividadeTecnicaArt.AtividadeArt.Descricao</td>
+                                                                                    <td>@qtd.AtividadeTecnicaArt.TipoObraServicoArt.GrupoArt.Descricao</td>
+                                                                                    <td>@qtd.AtividadeTecnicaArt.TipoObraServicoArt.GrupoArt.GrupoArtPai.Descricao</td>
+                                                                                    <td>@qtd.AtividadeTecnicaArt.TipoObraServicoArt.Descricao</td>
+                                                                                    <td>@(qtd.AtividadeTecnicaArt.TipoObraServicoComplementoArtID.HasValue ? qtd.AtividadeTecnicaArt.TipoObraServicoArtComplemento.Descricao : "")</td>
+                                                                                    <td>@qtd.AtividadeTecnicaArt.UnidadeMedidaAtividadeArt.Descricao</td>
+                                                                                    <td align="right">@qtd.Quantidade.ToString("N4")</td>
+                                                                                </tr>
+                                                                            }
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </fieldset>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    break;
+                case ETipoArt.CARGO__FUNÇÃO:
+
+                    <fieldset>
+                        <legend>Dados do Contratante</legend>
+                        @if (Model.Contratantes.Any())
+                        {
+                            <div class="row">
+                                <div class="form-group col-md-4">
+                                    @Html.Label("CPF/CNPJ:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().CpfCnpjContratante.FormatarIeCpfCnpj()
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Tipo do Contratante:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().TipoContratanteValorID.Descricao()
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Nome:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().NomeContratante
+                                    </div>
+                                </div>
+                            </div>
+                            if (Model.Contratantes.Any(u => u.EnderecoArt != null))
+                            {
+                                <div class="row">
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("CEP:")
+                                        <div class="controls">
+                                            @Model.Contratantes.First().EnderecoArt.Cep.FormatarCep()
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Logradouro:")
+                                        <div class="controls">
+                                            @Model.Contratantes.First().EnderecoArt.Logradouro
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Número:")
+                                        <div class="controls">
+                                            @Model.Contratantes.First().EnderecoArt.Numero
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Bairro:")
+                                        <div class="controls">
+                                            @Model.Contratantes.First().EnderecoArt.Bairro
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("UF:")
+                                        <div class="controls">
+                                            @(Model.Contratantes.First().EnderecoArt.UnidadeFederativaID.HasValue ? Model.Contratantes.First().EnderecoArt.UnidadeFederativaID.Value.Descricao() : "")
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Município:")
+                                        <div class="controls">
+                                            @Model.Contratantes.First().EnderecoArt.MunicipioNome
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="form-group col-md-4">
+                                        @Html.Label("Complemento:")
+                                        <div class="controls">
+                                            @Model.Contratantes.First().EnderecoArt.Complemento
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </fieldset>
+                    <fieldset>
+                        <legend>Vínculo Contratual</legend>
+
+                        @if (Model.Contratantes.Any(u => u.VinculoContratual != null))
+                        {
+                            <div class="row">
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Data de Início:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().VinculoContratual.DataInicio.ToShortDateString()
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Previsão de Término:")
+                                    <div class="controls">
+                                        @(Model.Contratantes.First().VinculoContratual.PrevisaoTermino.HasValue ? Model.Contratantes.First().VinculoContratual.PrevisaoTermino.Value.ToShortDateString() : string.Empty)
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Tipo Vínculo:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().VinculoContratual.TipoVinculoValorID.Descricao()
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Designação Cargo/Função:")
+                                    <div class="controls">
+                                        @Model.Contratantes.First().VinculoContratual.DesignacaoCargoFuncao
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    @Html.Label("Unidade Administrativa:")
+                                    <div class="controls">
+                                        @(Model.Contratantes.First().VinculoContratual.UnidadeAdministrativaID.HasValue ? Model.Contratantes.First().VinculoContratual.UnidadeAdministrativa.Descricao : string.Empty)
+                                    </div>
+                                </div>
+                            </div>
+                            if (Model.Contratantes.Any(x => x.VinculoContratual.EnderecoArt != null))
+                            {
+                                <div class="row-fluid">
+                                    <div class="row">
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("CEP:")
+                                            <div class="controls">
+                                                @Model.Contratantes.First().VinculoContratual.EnderecoArt.Cep.FormatarCep()
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("Logradouro:")
+                                            <div class="controls">
+                                                @Model.Contratantes.First().VinculoContratual.EnderecoArt.Logradouro
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("Número:")
+                                            <div class="controls">
+                                                @Model.Contratantes.First().VinculoContratual.EnderecoArt.Numero
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("Bairro:")
+                                            <div class="controls">
+                                                @Model.Contratantes.First().VinculoContratual.EnderecoArt.Bairro
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("UF:")
+                                            <div class="controls">
+                                                @(Model.Contratantes.First().VinculoContratual.EnderecoArt.UnidadeFederativaID.HasValue ? Model.Contratantes.First().VinculoContratual.EnderecoArt.UnidadeFederativaID.Value.Descricao() : "")
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("Município:")
+                                            <div class="controls">
+                                                @Model.Contratantes.First().VinculoContratual.EnderecoArt.MunicipioNome
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            @Html.Label("Complemento:")
+                                            <div class="controls">
+                                                @Model.Contratantes.First().VinculoContratual.EnderecoArt.Complemento
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                        }
+                    </fieldset>
+                    <fieldset>
+                        <legend>Atividades Técnicas</legend>
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Atividade</th>
+                                            @if (Model.TipoArtValorID != ETipoArt.CARGO__FUNÇÃO)
+                                            {
+                                                <th>Grupo</th>
+                                                <th>Subgrupo</th>
+                                                <th>Obra / Serviço</th>
+                                                <th>Complemento</th>
+                                            }
+                                            <th>Uni. Atividade ART</th>
+                                            <th>Quantidade</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.AtividadesTecnicas)
+                                        {
+                                            <tr>
+                                                <td>@item.AtividadeArt.Descricao</td>
+                                                @if (Model.TipoArtValorID != ETipoArt.CARGO__FUNÇÃO)
+                                                {
+                                                    <td>@item.TipoObraServicoArt.GrupoArt.Descricao</td>
+                                                    <td>@item.TipoObraServicoArt.GrupoArt.GrupoArtPai.Descricao</td>
+                                                    <td>@item.TipoObraServicoArt.Descricao</td>
+                                                    <td>@(item.TipoObraServicoComplementoArtID.HasValue ? item.TipoObraServicoArtComplemento.Descricao : "")</td>
+                                                }
+                                                <td>@item.UnidadeMedidaAtividadeArt.Descricao</td>
+                                                <td align="right">
+                                                    @if (item.Quantidade != null)
+                                                    {
+                                                        @item.Quantidade.Value.ToString("N4")
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </fieldset>
+                    break;
+            }
+
+            <fieldset>
+                <legend>Observações</legend>
+
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        @Model.Observacao
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Declarações</legend>
+                <div class="row">
+                    <div class="form-group col-md-12">
+
+                        @if (Model.Decreto5296.HasValue && Model.Decreto5296.Value)
+                        {
+                            <label class="control-label">Declaro atendimento às regras de acessibilidade previstas nas normas técnicas da ABNT, na legislação específica e no Decreto nº 5.296, de 2 de dezembro de 2004.</label>
+                            <div class="controls">
+                                @(Model.Decreto5296.HasValue ? (Model.Decreto5296.Value ? "Sim" : "Não") : string.Empty)
+                            </div>
+                        }
+                    </div>
+                    <div class="form-group col-md-12">
+
+                        @if (Model.Lei9307.HasValue && Model.Lei9307.Value)
+                        {
+
+                            <label class="control-label">
+                                Qualquer conflito ou litígio originado do presente contrato, bem como sua interpretação ou execução, será resolvido por arbitragem,
+                                de acordo com a Lei nº 9.307, de 23 de setembro de 1996, por meio do Centro de Mediação e Arbitragem - CMA vinculado ao Crea-MS,
+                                nos termos do regulamento de arbitragem que, expressamente, as partes declaram concordar. O texto relativo à cláusula compromissória
+                                relativa à arbitragem será disponibilizado para opção do profissional somente no caso da impressão da ART individualizada por contrato.
+                                As assinaturas do profissional e do contratante são obrigatórias para caracterização da adesão à cláusula compromissória. Caso não opte
+                                pela declaração, o texto relativo à cláusula compromissória não será impresso na ART.
+                            </label>
+                            <div class="controls">
+                                @(Model.Lei9307.HasValue ? (Model.Lei9307.Value ? "Sim" : "Não") : string.Empty)
+                            </div>
+                        }
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Entidade Classe</legend>
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        @(Model.EntidadeClasseID.HasValue ? string.Format("{0} - {1}", Model.CnpjEntidadeClasse.FormatarIeCpfCnpj(), Model.RazaoSocialEntidadeClasse) : string.Empty)
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+    </div>
+</div>

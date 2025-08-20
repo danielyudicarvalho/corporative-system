@@ -1,0 +1,56 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@model Application.ViewModel.Processo.Atendimento.Manutencao.ConsultaProcessoAtendimentoViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº Proc.</th>
+                <th>CPF/CNPJ</th>
+                <th>Nome</th>
+                <th>Serviço</th>
+                <th>Data Processo</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var processo in Model.Processos)
+            {
+                <tr>
+                    <td width="9%" class="text-center">@processo.NumeroProtocoloFormatado</td>
+                    <td class="text-center">@processo.CpfCnpjInteressado.FormatarIeCpfCnpj()</td>
+                    <td width="20%">@processo.NomeInteressado</td>
+                    <td width="20%">@processo.DescricaoServico</td>
+                    <td class="text-center">@processo.DataCadastro.ToShortDateString()</td>
+                    <td class="text-center">
+                        @if (processo.AreasResponsaveisAtivas.Any(a => a.PodeRelatar && a.UltimoHistorico.RelatorPessoaID == Model.UsuarioLogado.PessoaID))
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone(), Model.PermissoesPagina, "Relatar", new { id = processo.ProcessoID }, null)
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaProcessoAguardandoRelatoPaginacao", "Processo", new { Model.CpfCnpj, Model.NomeSolicitante, Model.NumeroProtocoloProcesso, Model.ServicoID, paginaAtual = _ }), string.Empty, "Post")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

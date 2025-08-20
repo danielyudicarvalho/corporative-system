@@ -1,0 +1,466 @@
+﻿@using Application.ViewModel.SistemaLegado.Art.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model VisualizarArtSistemaLegadoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar ART <strong>@Model.NumeroArt</strong></h3>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), Model.PermissoesPagina, "Imprimir", "ArtSistemaLegado", new { id = Model.ArtID }, new AjaxOptions
+            {
+                HttpMethod = "GET",
+                InsertionMode = InsertionMode.Replace,
+                OnBegin = "iniciarRequisicaoAjax",
+                OnComplete = "finalizarRequisicaoAjax",
+                UpdateTargetId = "divModal",
+                OnFailure = "error"
+            }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir" })
+        </div>
+        <div class="form-group col-md-12">
+            <div>
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active"><a href="#profissional" aria-controls="profissional" role="tab" data-toggle="tab">Profissional</a></li>
+                    <li role="presentation"><a href="#contratante" aria-controls="contratante" role="tab" data-toggle="tab">Contratante</a></li>
+                    <li role="presentation"><a href="#proprietario" aria-controls="proprietario" role="tab" data-toggle="tab">Proprietário</a></li>
+                    <li role="presentation"><a href="#art" aria-controls="art" role="tab" data-toggle="tab">ART</a></li>
+                    <li role="presentation"><a href="#infobraservico" aria-controls="infobraservico" role="tab" data-toggle="tab">Informação Obra/Serviço</a></li>
+                    <li role="presentation"><a href="#situacao" aria-controls="situacao" role="tab" data-toggle="tab">Situação</a></li>
+                    <li role="presentation"><a href="#objeto" aria-controls="objeto" role="tab" data-toggle="tab">Objeto</a></li>
+                    <li role="presentation"><a href="#atividadetecnica" aria-controls="atividadetecnica" role="tab" data-toggle="tab">Atividade Técnica</a></li>
+                </ul>
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane fade in active" id="profissional">
+                        <br />
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.CpfProfissional)
+                                <div class="controls">
+                                    @Model.CpfProfissional.FormatarCPF()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-8">
+                                @Html.LabelFor(model => model.NomeProfissional)
+                                <div class="controls">
+                                    @Model.NomeProfissional
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.DataPagamento)
+                                <div class="controls">
+                                    @Model.DataPagamento.DateToStr()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.NumeroRegistroVistoProfissional)
+                                <div class="controls">
+                                    @Model.NumeroRegistroVistoProfissional
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.Sistema)
+                                <div class="controls">
+                                    @Model.Sistema.Descricao()
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.DataART)
+                                <div class="controls">
+                                    @Model.DataART.DateToStr()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.EmpresaSistemaContratada)
+                                <div class="controls">
+                                    @Model.EmpresaSistemaContratada
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.TituloProfissionalSistema)
+                                <div class="controls">
+                                    @Model.TituloProfissionalSistema
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.TelefoneProfissionalSistema)
+                                <div class="controls">
+                                    @Model.TelefoneProfissionalSistema
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.EmailProfissionalSistema)
+                                <div class="controls">
+                                    @Model.EmailProfissionalSistema
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="contratante">
+                        <br />
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.CpfCnpjContratante)
+                                <div class="controls">
+                                    @Model.CpfCnpjContratante.FormatarIeCpfCnpj()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.Contratante)
+                                <div class="controls">
+                                    @Html.Raw(Model.Contratante)
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.TelefoneContratante)
+                                <div class="controls">
+                                    @Html.Raw(Model.TelefoneContratante)
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.CepContratante)
+                                <div class="controls">
+                                    @Model.CepContratante.FormatarCep()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.EnderecoContratante)
+                                <div class="controls">
+                                    @Html.Raw(Model.EnderecoContratante)
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.BairroContratante)
+                                <div class="controls">
+                                    @Html.Raw(Model.BairroContratante)
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.CidadeContratante)
+                                <div class="controls">
+                                    @Model.CidadeContratante
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="proprietario">
+                        <br />
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.CpfCnpjProprietario)
+                                <div class="controls">
+                                    @Model.CpfCnpjProprietario.FormatarIeCpfCnpj()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.NomeProprietario)
+                                <div class="controls">
+                                    @Model.NomeProprietario
+                                </div>
+                            </div>
+                            <div class="form-group col-md-2">
+                                @Html.LabelFor(model => model.TelefoneProprietario)
+                                <div class="controls">
+                                    @Html.Raw(Model.TelefoneProprietario)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="art">
+                        <br />
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.ModeloArt)
+                                <div class="controls">
+                                    @Model.ModeloArt.Descricao()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.TipoArt)
+                                <div class="controls">
+                                    @Model.TipoArt.Descricao()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.Setor)
+                                <div class="controls">
+                                    @Model.Setor.Descricao()
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.Autarquia)
+                                <div class="controls">
+                                    @Model.Autarquia.Descricao()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.TipoParticipacao)
+                                <div class="controls">
+                                    @Model.TipoParticipacao.Descricao()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.TipoVinculo)
+                                <div class="controls">
+                                    @Model.TipoVinculo.Descricao()
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.TipoRegistro)
+                                <div class="controls">
+                                    @Model.TipoRegistro.Descricao()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.Entidade)
+                                <div class="controls">
+                                    @Model.Entidade
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.Atribuicao)
+                                <div class="controls">
+                                    @Model.Atribuicao.Descricao()
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.NumeroArtVinculada)
+                                <div class="controls">
+                                    @Html.Raw(Model.NumeroArtVinculada)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="infobraservico">
+                        <br />
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.CepObra)
+                                <div class="controls">
+                                    @Model.CepObra.FormatarCep()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.LogradouroObra)
+                                <div class="controls">
+                                    @Html.Raw(Model.LogradouroObra)
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.BairroObra)
+                                <div class="controls">
+                                    @Html.Raw(Model.BairroObra)
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.CidadeEnderecoObra)
+                                <div class="controls">
+                                    @Model.CidadeEnderecoObra
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.TelefoneObra)
+                                <div class="controls">
+                                    @Html.Raw(Model.TelefoneObra)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="situacao">
+                        <br />
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.ValorPago)
+                                <div class="controls">
+                                    @Model.ValorPago.ToString("C")
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.ValorContrato)
+                                <div class="controls">
+                                    @Model.ValorContrato.ToString("C")
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.Honorario)
+                                <div class="controls">
+                                    @Model.Honorario
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.AreaTotal)
+                                <div class="controls">
+                                    @Model.AreaTotal.ToString("N4")
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.SituacaoAtual)
+                                <div class="controls">
+                                    @Model.SituacaoAtual.Descricao()
+                                </div>
+                            </div>
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.DataSituacao)
+                                <div class="controls">
+                                    @Model.DataSituacao.DateToStr()
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                @Html.LabelFor(model => model.DataBaixa)
+                                <div class="controls">
+                                    @Model.DataBaixa.DateToStr()
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.MotivoSituacaoAtual)
+                                <div class="controls">
+                                    @Html.Raw(Model.MotivoSituacaoAtual)
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.Observacao)
+                                <div class="controls">
+                                    @Html.Raw(Model.Observacao)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="objeto">
+                        <br />
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @Html.LabelFor(model => model.ObjetoContrato)
+                                <div class="controls">
+                                    @Html.Raw(Model.ObjetoContrato)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div role="tabpanel" class="tab-pane fade" id="atividadetecnica">
+                        <br />
+                        <div class="row">
+                            <div class="form-group col-md-12">
+                                @if (Model.Atividades.Any())
+                                {
+                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Objeto</th>
+                                                <th>Classificação</th>
+                                                <th>Nível</th>
+                                                <th>Quantidade</th>
+                                                <th>Unidade</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var atividadeTecnica in Model.Atividades)
+                                            {
+                                                <tr>
+                                                    <td>@string.Format("{0} - {1}", atividadeTecnica.Atividade, atividadeTecnica.DescricaoAtividade)</td>
+                                                    <td>@string.Format("{0} - {1}", atividadeTecnica.Codigo, atividadeTecnica.Classificacao)</td>
+                                                    <td>@string.Format("{0} - {1}", atividadeTecnica.Nivel, atividadeTecnica.DescricaoNivel)</td>
+                                                    <td class="text-right">@string.Format("{0:N4}", atividadeTecnica.Quantidade ?? 0)</td>
+                                                    <td>@string.Format("{0} - {1}", atividadeTecnica.Unidade, atividadeTecnica.DescricaoUnidade)</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                                else
+                                {
+                                    <strong>Nenhuma atividade cadastrada!</strong>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Cadastro</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.NomeUsuarioCadastroeCrea)
+                            <div class="controls">
+                                @Model.NomeUsuarioCadastroeCrea
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataCadastro)
+                            <div class="controls">
+                                @Model.DataCadastro.DateToStr()
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.DataAtualizacaoeCrea.HasValue)
+        {
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Atualização</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.NomeUsuarioAtualizacaoeCrea)
+                                <div class="controls">
+                                    @Model.NomeUsuarioAtualizacaoeCrea
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                @Html.LabelFor(model => model.DataAtualizacaoeCrea)
+                                <div class="controls">
+                                    @Model.DataAtualizacaoeCrea
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Html.ActionLink("Voltar", "Index", "ArtSistemaLegado", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+<div id="divModal"></div>

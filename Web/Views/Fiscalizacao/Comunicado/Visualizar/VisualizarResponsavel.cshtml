@@ -1,0 +1,188 @@
+﻿@using Application.ViewModel.Fiscalizacao.DefesaRecurso
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Domain.Logic.Entities.Fiscalizacao.FichaVisita
+@model Application.ViewModel.Fiscalizacao.Comunicado.VisualizarComunicadoFiscalizacaoViewModel
+@{
+    if (!string.IsNullOrEmpty(Model.NumeroPassadoPeloLink))
+    {
+        Layout = "~/Views/Shared/_LayoutExternoPersonalizado.cshtml";
+    }
+}
+
+<script type="text/javascript">
+    nomeArquivoBanner = "Fiscalizacao/banner_comunicado.jpg";
+    nomeArquivoBannerMobile = "Fiscalizacao/banner_comunicado_mobile.jpg";
+</script>
+<style>
+    .panel-group {
+        margin-bottom: 2px;
+    }
+</style>
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Comunicado Nº @Model.Comunicado.Protocolo.ProtocoloFormatado</h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <div class="row">
+        @*botoes acao*@
+        <div class="form-group col-md-12">
+            @if (string.IsNullOrEmpty(Model.NumeroPassadoPeloLink))
+            {
+                @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " Visualizar PDF", Model.PermissoesPagina, "Imprimir", new { id = Model.Comunicado.ComunicadoFiscalizacaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error", }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Clique aqui para visualizar o PDF" })
+            }
+            else
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " Visualizar PDF", "ImprimirResponsavel", "ComunicadoFiscalizacao", new { id = Model.Comunicado.ComunicadoFiscalizacaoID, numero = Model.NumeroPassadoPeloLink }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio", OnFailure = "error", }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Clique aqui para visualizar o PDF" })
+            }
+            @if (Model.Comunicado.PodeApresentarDefesa)
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_COPY.MontarIcone() + " Apresentar Defesa", "Apresentar", "DefesaRecurso", new { id = Model.Comunicado.Protocolo.NumeroProtocolo, Model.Comunicado.Numero, Model.Comunicado.CpfCnpj }, new { @class = "btn btn-info", title = "Apresentar Defesa", data_toggle = "tooltip", data_placement = "top" })
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Prazo Final Para Apresentar Defesa</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.Comunicado.PrazoFinalParaApresentarDefesa.ToShortDateString()
+                </div>
+            </div>
+        </div>
+        <div class="form-group col-md-8">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Responsável</h3>
+                </div>
+                <div class="panel-body">
+                    @if (Model.Comunicado.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Pessoa != null)
+                    {
+                        @Html.Raw(string.Format("{0} - {1}", Model.Comunicado.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Pessoa.CpfCnpj.FormatarIeCpfCnpj(), Model.Comunicado.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.Pessoa.Nome))
+                    }
+                    else
+                    {
+                        @Model.Comunicado.IrregularidadeAtividade.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.ResponsavelDescricao
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-4">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Situação</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.Comunicado.SituacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Irregularidade</h3>
+                </div>
+                <div class="panel-body">
+                    @Html.Partial("~/Views/Fiscalizacao/Componente/_VisualizarIrregularidadeAtividadeResponsavelFichaVisita.cshtml", new List<IrregularidadeAtividadeResponsavelFichaVisita> { Model.Comunicado.IrregularidadeAtividade })
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Comunicado.Defesas.Any())
+        {
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Defesas</h3>
+                    </div>
+                    <div class="panel-body">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var d in Model.Comunicado.Defesas.OrderByDescending(x => x.DefesaRecurso.DataDefesa))
+                                {
+                                    <tr>
+                                        <td width="15%">@d.DefesaRecurso.DataDefesa</td>
+                                        <td>
+                                            @using (Html.BeginFiltro(string.Format("Detalhar Defesa / Protocolo: {0}", d.DefesaRecurso.Protocolo.NumeroProtocolo.FormatarProtocolo()), "primary", false, true))
+                                            {
+                                                @Html.Partial("~/Views/Fiscalizacao/DefesaRecurso/DetalharDefesaRecurso/_DetalharDefesaRecursoComunicadoFiscalizacao.cshtml", new DetalharDefesaViewModel { DefesaComunicadoFiscalizacao = d, DefesaAnalise = false, UsuarioLogado = Model.UsuarioLogado })
+                                            }
+
+                                            @if (d.SituacaoDefesaValorID.HasValue)
+                                            {
+                                                var colorPanelAnalise = d.SituacaoDefesaValorID == ESituacaoAnalisarDefesa.INDEFERIR ? "danger" : d.SituacaoDefesaValorID == ESituacaoAnalisarDefesa.DEFERIR ? "success" : "primary";
+
+                                                using (Html.BeginFiltro(string.Format("Detalhar Análise / Protocolo: {0}", d.DefesaRecurso.Protocolo.NumeroProtocolo.FormatarProtocolo()), colorPanelAnalise, false, true))
+                                                {
+                                                    @Html.Partial("~/Views/Fiscalizacao/DefesaRecurso/DetalharDefesaRecurso/_DetalharDefesaRecursoComunicadoFiscalizacao.cshtml", new DetalharDefesaViewModel { DefesaComunicadoFiscalizacao = d, DefesaAnalise = true, UsuarioLogado = Model.UsuarioLogado })
+                                                }
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (Model.Comunicado.HistoricoComunicados.Any())
+        {
+            <div class="form-group col-md-12">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Histórico</h3>
+                    </div>
+                    <div class="panel-body">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Operação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var h in Model.Comunicado.HistoricoComunicados.OrderByDescending(x => x.DataHistorico))
+                                {
+                                    <tr>
+                                        <td>@h.DataHistorico</td>
+                                        <td>@h.AcaoHistoricoValorID.Descricao()</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-12">
+        @Html.ActionLink("Voltar", "IndexResponsavel", "ComunicadoFiscalizacao", null, new { @class = "btn btn-default" })
+    </div>
+</div>
+<div id="gerarRelatorio"></div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Fiscalizacao/Comunicado/Visualizar.js"))
+}

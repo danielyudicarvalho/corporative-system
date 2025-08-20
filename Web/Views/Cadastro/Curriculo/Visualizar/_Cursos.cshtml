@@ -1,0 +1,44 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Domain.Logic.Entities.Cadastro.Curriculo.Curriculo
+
+<br />
+<fieldset>
+    <legend>Curso/Especialização/Pós-Graduação:</legend>
+
+    <div class="row">
+        <div class="col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped" style="margin-top:20px">
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Ano início</th>
+                        <th>Ano Término</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @if (Model.CursosCurriculo.Any())
+                    {
+                        foreach (var item in Model.CursosCurriculo.Where(x => x.SituacaoValorID == ESituacaoCursoCurriculo.ATIVO).OrderBy(x => x.Descricao))
+                        {
+                            <tr>
+                                <td>@item.Descricao</td>
+                                <td>@item.AnoInicio</td>
+                                <td>@item.AnoTermino</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3">
+                                Nenhum registro cadastrado!
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</fieldset>

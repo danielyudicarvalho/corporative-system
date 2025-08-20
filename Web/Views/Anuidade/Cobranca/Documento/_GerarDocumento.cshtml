@@ -1,0 +1,51 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Anuidade.Cobranca.GerarDocumentoAnuidadeCobrancaViewModel
+
+@Html.AntiForgeryToken()
+@Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+@Html.HiddenFor(model => model.AnuidadeCobrancaID)
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.AreaCadastroID, model => model.AreaCadastroID, new { @for = "AreaCadastroID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.AreaCadastroID, Model.Areas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.AreaCadastroID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.UsuarioAssinaturaID, model => model.UsuarioAssinaturaID, new { @for = "UsuarioAssinaturaID" })
+            <div class="controls">
+                @Html.DropDownListFor(model => model.UsuarioAssinaturaID, Model.UsuariosAssinatura, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.UsuarioAssinaturaID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.TipoAssinaturaDocumentoValorID, model => model.TipoAssinaturaDocumentoValorID, new { @for = "TipoAssinaturaDocumentoValorID" })
+            <div class="controls">
+                @Html.EnumDropDownListFor(model => model.TipoAssinaturaDocumentoValorID, model => model.TipoAssinaturaDocumentoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.TipoAssinaturaDocumentoValorID, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @Html.LabelFor(model => model.TextoDocumento, model => model.TextoDocumento, new { @for = "TextoDocumento" })
+            <div class="controls">
+                @Html.TextAreaFor(model => model.TextoDocumento, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.TextoDocumento, string.Empty, new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <div class="controls">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Visualizar", "AnuidadeCobranca", new { id = Model.AnuidadeCobrancaID }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+</div>

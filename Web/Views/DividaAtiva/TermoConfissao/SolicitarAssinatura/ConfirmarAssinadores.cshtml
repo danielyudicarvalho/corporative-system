@@ -1,0 +1,72 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.TermoConfissao.SolicitarAssinaturaDividaAtivaTermoConfissaoViewModel
+
+<div class="page-header">
+    <h3 class="headline">Confirmar Assinadores Termo de Confissão de Dívida <strong>@Model.Numero</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("ConfirmarAssinadores", "DividaAtivaTermoConfissao", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.DividaAtivaTermoConfissaoID)
+    @Html.HiddenFor(model => model.DevedorEhEmpresa)
+    @Html.HiddenFor(model => model.Numero)
+    @Html.HiddenFor(model => model.CpfCnpjInteressado)
+    @Html.HiddenFor(model => model.NomeInteressado)
+    @Html.HiddenFor(model => model.PessoaInteressadoID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @using (Html.BeginFiltro("Devedor", "primary", false, true))
+                {
+                    <div class="row">
+                        <div class="@string.Format("col-md-{0}", Model.DevedorEhEmpresa ? 4 : 6) form-group">
+                            @Html.LabelFor(model => model.CpfCnpjInteressado)
+                            <div class="controls">
+                                @Model.CpfCnpjInteressado.FormatarIeCpfCnpj()
+                            </div>
+                        </div>
+                        <div class="@string.Format("col-md-{0}", Model.DevedorEhEmpresa ? 4 : 6) form-group">
+                            @Html.LabelFor(model => model.NomeInteressado)
+                            <div class="controls">
+                                @Model.NomeInteressado
+                            </div>
+                        </div>
+
+                        @if (Model.DevedorEhEmpresa)
+                        {
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.PessoaInteressadoID)
+                                <div class="controls">
+                                    @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.fa__fa_building.MontarIcone(), "Visualizar", "PessoaJuridica", new { id = Model.PessoaInteressadoID }, new { @class = "btn btn-info", title = "Visualizar Devedor", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="row">
+            <embed id="pdfObjeto" style="width: 100%; overflow: no-display;" height="500" src="@Url.Action("ObterPfdTermoConfissao", "DividaAtivaTermoConfissao", new{id = Model.DividaAtivaTermoConfissaoID})" type="application/pdf" />
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    @Html.ActionLink("Cancelar", "Visualizar", "DividaAtivaTermoConfissao", new { id = Model.DividaAtivaTermoConfissaoID }, new { @class = "btn btn-default" })
+                    @Html.ActionLink("Voltar", "SolicitarAssinatura", "DividaAtivaTermoConfissao", new { id = Model.DividaAtivaTermoConfissaoID }, new { @class = "btn btn-default" })
+                    <button type="submit" class="btn btn-primary">Salvar e Finalizar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div id="divModal"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

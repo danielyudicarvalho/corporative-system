@@ -1,0 +1,50 @@
+﻿@model  Application.ViewModel.Diaria.Manutencao.Solicitacao.Demonstrativo.ConsultaDemonstrativoDiariaSolicitacaoViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Demonstrativo de Diária</h3>
+</div>
+<div id="divApresentarMensagem">
+    @Html.Action("ApresentarMensagem", "Home")
+</div>
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaDemonstrativoDiariaSolicitacaoBeneficiarioPaginacao", "DiariaSolicitacao", new { PaginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax",
+        OnSuccess = "inicializarComponentes"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.AnoReferencia, new { @for = "AnoReferencia" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.AnoReferencia, new { @class = "form-control inteiro", maxlength = DateTime.Today.Year.ToString().Length })
+                        @Html.ValidationMessageFor(model => model.AnoReferencia, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="controls">
+                        <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                        <input type="reset" value="Limpar Pesquisa" class="btn btn-default" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+</div>
+<div id="divRelatorio"></div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

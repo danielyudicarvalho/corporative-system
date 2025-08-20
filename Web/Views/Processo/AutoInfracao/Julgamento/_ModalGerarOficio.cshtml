@@ -1,0 +1,55 @@
+﻿@using Application.ViewModel.Processo.AutoInfracao.Julgamento;
+@model GerarOficioJulgamentoProcessoAIViewModel
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.EhValido)
+{
+    <form id="formGerarOficioJulgamento">
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(model => model.Oficio, model => model.Oficio, new { @class = "control-label", @for = "Oficio" })
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.Oficio, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Oficio, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div id="divControleAssinaturaOficio">
+            </div>
+        </div>
+    </form>
+
+    using (Ajax.BeginForm("SalvarOficio", "ProcessoAutoInfracao", null, new AjaxOptions
+    {
+        InsertionMode = InsertionMode.Replace,
+        HttpMethod = "POST",
+        OnComplete = "finalizarRequisicaoAjax",
+        OnFailure = "error",
+        OnSuccess = "finalizarFechandoModal('gerarOficioModal')",
+        UpdateTargetId = "dvDadosProcesso"
+    }, new { id = "formModalSalvarOficioJulgamento" }))
+    {
+        @Html.Hidden("ProcessoAutoInfracaoID", string.Empty)
+        @Html.Hidden("Oficio", string.Empty)
+    }
+
+    using (Ajax.BeginForm("SalvarEmitindoOficio", "ProcessoAutoInfracao", null, new AjaxOptions
+    {
+        InsertionMode = InsertionMode.Replace,
+        HttpMethod = "POST",
+        OnComplete = "finalizarRequisicaoAjax",
+        OnFailure = "error",
+        OnSuccess = "finalizarFechandoModal('gerarOficioModal')",
+        UpdateTargetId = "dvDadosProcesso"
+    }, new { id = "formModalSalvarEmitindoOficioJulgamento" }))
+    {
+        @Html.Hidden("ProcessoAutoInfracaoID", string.Empty)
+        @Html.Hidden("Oficio", string.Empty)
+        @Html.Hidden("UsuarioDeveAssinarID", string.Empty)
+        @Html.Hidden("TipoAssinaturaValorID", string.Empty)
+    }
+}

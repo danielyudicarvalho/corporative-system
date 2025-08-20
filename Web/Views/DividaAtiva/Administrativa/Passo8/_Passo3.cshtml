@@ -1,0 +1,59 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+@if (Model.CobrancasAtivas.Any(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.Carta_de_Cobrança))
+{
+    var cartaCobranca = Model.CobrancasAtivas.First(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.Carta_de_Cobrança);
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro(EPassoDividaAtiva.Passo_3________Informações_da_Carta_de_Cobrança.Descricao(), "primary", false, true))
+            {
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-3 form-group">
+                            @Html.Label("Valor:")
+                            <div class="controls">
+                                @cartaCobranca.Valor.ToString("C")
+                            </div>
+                        </div>
+                        <div class="col-md-3 form-group">
+                            @Html.Label("Data Emissão da Carta:")
+                            <div class="controls">
+                                @cartaCobranca.CartaCobranca.DataEmissao.DateToStr()
+                            </div>
+                        </div>
+                        <div class="col-md-3 form-group">
+                            @Html.Label("Data Vencimento da Carta:")
+                            <div class="controls">
+                                @cartaCobranca.CartaCobranca.DataVencimento.DateToStr()
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 form-group">
+                            @Html.Label("Número AR:")
+                            <div class="controls">
+                                @cartaCobranca.CartaCobranca.NumeroAR
+                            </div>
+                        </div>
+                        <div class="col-md-3 form-group">
+                            @Html.Label("Data da Postagem do AR:")
+                            <div class="controls">
+                                @cartaCobranca.CartaCobranca.DataPostagemAR.DateToStr()
+                            </div>
+                        </div>
+                        <div class="col-md-3 form-group">
+                            @Html.Label("Data do Recebimento do AR:", new {@class = "label-form"})
+                            <div class="controls">
+                                @cartaCobranca.CartaCobranca.DataRecebimentoAR.DateToStr()
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

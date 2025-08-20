@@ -1,0 +1,79 @@
+﻿@using Application.ViewModel.Processo.Atendimento.Manutencao;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model ConsultaProcessoAtendimentoViewModel
+
+<div class="page-header">
+    <h3>Consulta de Processos do Atendimento para <strong>@Model.UsuarioLogado.Nome</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaProcessoInteressadoPaginacao", "Processo", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NumeroProtocoloProcesso, model => model.NumeroProtocoloProcesso, new { @for = "NumeroProtocoloProcesso" })
+                    <div class="controls input-group">
+                        <span class="input-group-addon">F/J</span>
+                        <div class="col-md-6" style="padding-left:0;">
+                            @Html.TextBoxFor(model => model.NumeroProtocoloProcesso, new { @class = "form-control" })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.NumeroProtocoloProcesso, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.ServicoID, model => model.ServicoID, new { @for = "ServicoID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.ServicoID, new SelectList(Model.Servicos, "ServicoID", "Descricao"), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.ServicoID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <button type="submit" class="btn btn-primary">Pesquisar</button>
+                    <button type="reset" id="btnLimparPesquisa" class="btn btn-default">Limpar Pesquisa</button>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $(function () {
+                $("#NumeroProtocoloProcesso").mask("9999/999999-9");
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

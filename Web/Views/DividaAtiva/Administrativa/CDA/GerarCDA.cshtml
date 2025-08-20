@@ -1,0 +1,51 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.Administrativa.GerarCDADividaAtivaAdmViewModel
+
+<style>
+    .panel-group {
+        margin-bottom: 0;
+    }
+</style>
+<div class="page-header">
+    <h3>Gerar CDA Processo de Dívida Ativa - <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("GerarCDA", "DividaAtivaAdministrativa", FormMethod.Post, new { id = "formGerarProcessoDividaAtiva" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.DividaAtivaID)
+    @Html.HiddenFor(model => model.NumeroProtocoloFormatado)
+
+    <div class="row-fluid">
+        @if (Model.MemoriasDeCalculos.Any())
+        {
+            @Html.Partial("~/Views/DividaAtiva/Administrativa/CDA/_MemoriasCalculo.cshtml", Model)
+        }
+        @*<div class="row">
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.UsuarioAssinaturaID, model => model.UsuarioAssinaturaID, new { @for = "UsuarioAssinaturaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.UsuarioAssinaturaID, Model.UsuariosAssinatura, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.UsuarioAssinaturaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>*@
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Visualizar", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/DividaAtiva/Administrativa/CDA/GerarCDA.js"))
+}

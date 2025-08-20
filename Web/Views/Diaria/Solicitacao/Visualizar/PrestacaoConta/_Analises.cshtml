@@ -1,0 +1,39 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaPrestacaoContaViewModel
+
+@using (Html.BeginFiltro("Análises", "primary", false, false))
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Responsável</th>
+                        <th>Data</th>
+                        <th>Situação</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var analise in Model.Analises.OrderByDescending(p => p.DataCadastro))
+                    {
+                        var panel = analise.SituacaoValorID == ESituacaoDiariaPrestacaoContaAnalise.DEFERIDA ? "success" : "danger";
+
+                        <tr>
+                            <td>@analise.UsuarioCadastro</td>
+                            <td class="text-center">@analise.DataCadastro</td>
+                            <td>@analise.SituacaoValorID.Descricao()</td>
+                            <td>
+                                @using (Html.BeginFiltro("Detalhar", panel, false, false))
+                                {
+                                    @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/PrestacaoConta/_DetalharAnalise.cshtml", analise)
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

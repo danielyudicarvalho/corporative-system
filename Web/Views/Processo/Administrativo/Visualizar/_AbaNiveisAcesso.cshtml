@@ -1,0 +1,116 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Application.ViewModel.Processo.Administrativo.Visualizar;
+@model VisualizarProcessoAdministrativoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<br />
+
+@Html.HiddenFor(x => x.RedirecionarIndex)
+@if (Model.TemPermissao("AdicionarUsuario"))
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            <button id="btnUsuarioNivelAcesso" type="button" class="btn btn-info btnTooltip" title="Adicionar Usuário NÍvel Acesso" data-placement="top"
+                    data-toggle="modal" data-target="#modalInserirUsuarioNivelAcesso">
+                Adicionar
+            </button>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="form-group col-md-12">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#dvNiveisacessoAtivos" aria-controls="dvNiveisacessoAtivos" role="tab" data-toggle="tab">Ativos</a></li>
+            <li role="presentation"><a href="#dvNiveisacessoExcluidos" aria-controls="dvNiveisacessoExcluidos" role="tab" data-toggle="tab">Excluídos</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="dvNiveisacessoAtivos">
+                <br />
+
+                @if (Model.NivelAcessosComSituacao(ESituacao.ATIVO).Any())
+                {
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>CPF</th>
+                                        <th>Nome</th>
+                                        <th>E-mail</th>
+                                        <th>Data Cadastro</th>
+                                        <th>Usuário Cadastro</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var nivelAcesso in Model.NivelAcessosComSituacao(ESituacao.ATIVO).OrderBy(x => x.Usuario.Nome))
+                                    {
+                                        <tr>
+                                            <td width="15%" class="text-center">@nivelAcesso.Usuario.Cpf.FormatarCPF()</td>
+                                            <td>@nivelAcesso.Usuario.Nome</td>
+                                            <td>@nivelAcesso.Usuario.Email</td>
+                                            <td class="text-center">@nivelAcesso.DataCadastro</td>
+                                            <td>@nivelAcesso.UsuarioCadastro</td>
+                                            <td class="text-center">
+                                                @if (Model.TemPermissao("ExcluirUsuario"))
+                                                {
+                                                    var mesagem = "Deseja excluir o " + nivelAcesso.Usuario.Nome + " do nível de acesso?";
+
+                                                    <button type="button" class="btn btn-default removerNivelAcesso" data-toggle="tooltip" data-placement="top" data-usuarioID="@nivelAcesso.UsuarioID" data-processoID="@nivelAcesso.ProcessoAdministrativoID" data-mensagem="@mesagem" title="Excluir Usuário"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone()) </button>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Nenhum nível de acesso cadastrado!</strong></p>
+                }
+            </div>
+            <div role="tabpanel" class="tab-pane" id="dvNiveisacessoExcluidos">
+                <br />
+
+                @if (Model.NivelAcessosComSituacao(ESituacao.EXCLUÍDO).Any())
+                {
+                    <div class="row">
+                        <div class="col-lg-12 table-responsive">
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>CPF</th>
+                                        <th>Nome</th>
+                                        <th>E-mail</th>
+                                        <th>Data Atualização</th>
+                                        <th>Usuário Atualização</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var nivelAcesso in Model.NivelAcessosComSituacao(ESituacao.EXCLUÍDO).OrderByDescending(x => x.DataAtualizacao))
+                                    {
+                                        <tr>
+                                            <td width="15%" class="text-center">@nivelAcesso.Usuario.Cpf.FormatarCPF()</td>
+                                            <td>@nivelAcesso.Usuario.Nome</td>
+                                            <td>@nivelAcesso.Usuario.Email</td>
+                                            <td class="text-center">@nivelAcesso.DataAtualizacao</td>
+                                            <td>@nivelAcesso.UsuarioAtualizacao</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p><strong>Nenhum nível de acesso excluído!</strong></p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

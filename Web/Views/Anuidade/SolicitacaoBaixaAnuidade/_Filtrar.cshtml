@@ -1,0 +1,69 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@model Application.ViewModel.Anuidade.BaixaAnuidadeOutroCrea.ConsultaSolicitacaoBaixaAnuidadeViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0 && Model.Solicitacoes != null)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Cpf</th>
+                <th>Nome</th>
+                <th>Protocolo</th>
+                <th>Ano(s)</th>
+                <th>Total de Parcelas</th>
+                <th>Total de Parcelas Pag.</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Solicitacoes)
+            {
+                <tr>
+                    <td>@item.ProfissionalSistema.CpfCnpj.FormatarCPF()</td>
+                    <td>@item.ProfissionalSistema.Nome.ToUpper()</td>
+                    <td>@string.Format("{0}", item.ProtocoloID.HasValue ? item.Protocolo.ProtocoloFormatado : string.Empty)</td>
+                    <td>@string.Format("{0}", string.Join(" / ", item.Anos.Select(a => a.Ano)))</td>
+                    <td>@item.TotalParcelas</td>
+                    <td>@item.TotalParcelasPagas</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN, Model.PermissoesPagina, "Visualizar", new { id = item.SolicitacaoBaixaAnuidadeID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default btnTooltip", title = "Visualizar" })
+                        @if (item.PodeInformarPagamentoDeParcela)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_PENCIL, Model.PermissoesPagina, "InformarPagamentoParcela", new { id = item.SolicitacaoBaixaAnuidadeID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default btnTooltip", title = "Informar Pagamento de Parcela" })
+                        }
+                        @if (item.PodeDeferirIndeferirPagamentoDeParcela)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_OK, Model.PermissoesPagina, "Aprovar", new { id = item.SolicitacaoBaixaAnuidadeID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default btnTooltip", title = "Aprovação" })
+                        }
+                        @*@Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_PENCIL, Model.PermissoesPagina, "Editar", new { id = item.SolicitacaoBaixaAnuidadeID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default btnTooltip", title = "Continuar Preenchimento da Solicitação" })*@
+                        @*@Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), Model.PermissoesPagina, "Excluir", new { id = item.SolicitacaoBaixaAnuidadeID, Model.Cpf, Model.Nome, Model.Ano, Model.NumeroProtocolo, Model.SituacaoValorID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja realmente excluir essa solicitação?", OnComplete = "onCompleteExcluirAcao", OnFailure = "error" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btnTooltip btn-default", title = "Excluir" })*@
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("Filtrar", "SolicitacaoBaixaAnuidade", new { Model.Cpf, Model.Nome, Model.Ano, Model.NumeroProtocolo, Model.SituacaoValorID, Model.SituacaoAprovacaoValorID, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $(".btnTooltip").tooltip();
+    });
+</script>

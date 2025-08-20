@@ -1,0 +1,40 @@
+﻿@model Application.ViewModel.RecuperacaoCredito.Passo5.RecuperacaoCreditoPasso5ViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        @Html.Partial("~/Views/RecuperacaoCredito/_MenuPassos.cshtml", Model)
+        <div class="col-lg-9">
+            @Html.Action("ApresentarMensagem", "Home")
+
+            @using (Html.BeginForm("Passo5", "RecuperacaoCredito", FormMethod.Post, new { id = "formPasso4" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(x => x.RecuperacaoCreditoID)
+                @Html.HiddenFor(x => x.CpfCnpj)
+                @Html.HiddenFor(x => x.UsuarioRepresentanteLegalID)
+                @Html.HiddenFor(x => x.UsuarioColaboradorCREAID)
+                @Html.HiddenFor(x => x.UsuarioPrimeiraTestemunhaID)
+                @Html.HiddenFor(x => x.UsuarioSegundaTestemunhaID)
+
+                @Html.Partial("~/Views/RecuperacaoCredito/_CabecalhoPassos.cshtml", Model)
+
+                <div class="row">
+                    <embed id="pdfObjeto" style="width: 100%; overflow: no-display;" height="500" src="@Url.Action("ImprimirRelatorio", "Shared")" type="application/pdf" />
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <div class="controls">
+                            @Html.ActionLink("Cancelar", "Index", "RecuperacaoCredito", false, new { @class = "btn btn-default" })
+                            <button id="btnSalvarAvancar" type="submit" class="btn btn-primary">Salvar e Finalizar </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

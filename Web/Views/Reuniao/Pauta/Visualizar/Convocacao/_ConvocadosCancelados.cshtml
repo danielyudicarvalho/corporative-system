@@ -1,0 +1,36 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Reuniao.Convocacao.VisualizarReuniaoConvocacaoViewModel
+
+<div class="col-md-12 form-group table-responsive">
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Data Envio</th>
+                <th>Usuário Envio</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var convocado in Model.Convocados.Where(c => c.SituacaoValorID == ESituacaoReuniaoConvocado.CANCELADO).OrderBy(c => c.Nome))
+            {
+                <tr>
+                    <td>@Html.Raw(string.Format("{0} - <strong>{1}</strong>{2}", convocado.Nome, string.IsNullOrWhiteSpace(convocado.Cargo) ? "Convidado" : convocado.Cargo, convocado.ReuniaoConvocadoEfetivoID.HasValue ? string.Format("<br /> de <strong>{0}</strong>", convocado.NomeConvocadoEfetivo) : string.Empty))</td>
+                    <td>@convocado.Email</td>
+                    <td class="text-center">@convocado.DataEnvio</td>
+                    <td>@convocado.UsuarioEnvio</td>
+                    <td class="text-center">
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacoesConvocado{0}", convocado.Id)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trInformacoesConvocado{0}", convocado.Id)">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInformacoesConvocado{0}", convocado.Id)">
+                    <td colspan="5">@Html.Partial("~/Views/Reuniao/Pauta/Visualizar/Convocacao/_DetalharConvocado.cshtml", convocado)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,114 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Pauta.Visualizar.VisualizarReuniaoPautaViewModel
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.TemPermissao("GerarConvocacao", "ReuniaoConvocacao"))
+        {
+            var iconeGerarConvocacao = EIcone.GLYPHICON__GLYPHICON_LIST_ALT.MontarIcone();
+            if (Model.PodeGerarConvocacao)
+            {
+                @Html.RawActionLink(iconeGerarConvocacao, "GerarConvocacao", "ReuniaoConvocacao", new { id = Model.ReuniaoPautaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Gerar Convocação" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Convocação" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeGerarConvocacao)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("AdicionarConvocado", "ReuniaoConvocacao"))
+        {
+            var iconeAdicionarConvocado = EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone();
+            var convocacao = Model.Convocacoes.LastOrDefault(c => c.SituacaoValorID == ESituacaoReuniaoConvocacao.ATIVA);
+
+            if (convocacao != null && Model.PodeAdicionarConvocado)
+            {
+                @Html.RawActionLink(iconeAdicionarConvocado, "AdicionarConvocadoNaConvocacaoGerada", "ReuniaoConvocacao", new { id = convocacao.ReuniaoConvocacaoID, reuniaoPautaID = Model.ReuniaoPautaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Adicionar Convocado" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Adicionar Convocado" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeAdicionarConvocado)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("EnviarConvocacao", "ReuniaoConvocacao"))
+        {
+            var convocacao = Model.Convocacoes.LastOrDefault(c => c.SituacaoValorID == ESituacaoReuniaoConvocacao.ATIVA);
+            var iconeEnviarConvocacao = EIcone.GLYPHICON__GLYPHICON_SEND.MontarIcone();
+
+            if (convocacao != null && convocacao.PodeEnviar)
+            {
+                @Ajax.PermissaoAjaxActionLink(iconeEnviarConvocacao, Model.PermissoesPagina, "EnviarConvocacao", new { reuniaoConvocacaoID = convocacao.ReuniaoConvocacaoID }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvInfoPauta", OnSuccess = "inicializarComponentes", Confirm = "Deseja realmente enviar a convocação?" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Enviar Convocação" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Enviar Convocação" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeEnviarConvocacao)
+                </button>
+            }
+        }
+
+        @if (Model.TemPermissao("AlterarConvocacao", "ReuniaoConvocacao"))
+        {
+            var convocacao = Model.Convocacoes.LastOrDefault(c => c.SituacaoValorID == ESituacaoReuniaoConvocacao.ATIVA);
+            var iconeAlterarConvocacao = EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone();
+
+            if (convocacao != null && convocacao.PodeAlterar)
+            {
+                @Html.RawActionLink(iconeAlterarConvocacao, "AlterarConvocacao", "ReuniaoConvocacao", new { id = convocacao.ReuniaoConvocacaoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Alterar Convocação" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Alterar Convocação" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeAlterarConvocacao)
+                </button>
+            }
+        }
+    </div>
+    <div class="col-md-12 form-group">
+        @if (Model.Convocacoes.Any())
+        {
+            @Html.Partial("~/Views/Reuniao/Pauta/Visualizar/_ModalVisualizarTextoConvocacao.cshtml")
+
+            <div class="row">
+                @if (Model.Convocacoes.Any(c => c.SituacaoValorID != ESituacaoReuniaoConvocacao.ATIVA))
+                {
+                    <div class="col-md-12 form-group">
+                        <ul class="nav nav-tabs" role="tablist">
+                            <li role="presentation" class="active"><a href="#convocacaovalida" aria-controls="convocacaovalida" role="tab" data-toggle="tab">Ativa</a></li>
+                            <li role="presentation"><a href="#convocacaoinvalidas" aria-controls="convocacaoinvalidas" role="tab" data-toggle="tab">Inválida</a></li>
+                        </ul>
+                        <div class="tab-content">
+                            <div role="tabpanel" class="tab-pane active" id="convocacaovalida">
+                                <br />
+                                @Html.Partial("~/Views/Reuniao/Pauta/Visualizar/Convocacao/_ConvocacaoAtiva.cshtml", Model)
+                            </div>
+                            <div role="tabpanel" class="tab-pane" id="convocacaoinvalidas">
+                                <br />
+                                <div class="row">
+                                    @Html.Partial("~/Views/Reuniao/Pauta/Visualizar/Convocacao/_ConvocacoesInvalidas.cshtml", Model)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-md-12 form-group">
+                        @Html.Partial("~/Views/Reuniao/Pauta/Visualizar/Convocacao/_ConvocacaoAtiva.cshtml", Model)
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <strong>Nenhuma convocação gerada!</strong>
+        }
+    </div>
+</div>

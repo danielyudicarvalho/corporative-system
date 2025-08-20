@@ -1,0 +1,120 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Conselheiro.NovoConselheiroViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null && Model.EhValido && Model.ProfissionalSistemaID > 0)
+{
+    using (Html.BeginForm("Inserir", "Conselheiro", FormMethod.Post, new { id = "frmCadConselheiro" }))
+    {
+        @Html.AntiForgeryToken()
+        {
+            <div class="row">
+                <div class="col-md-2 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">CPF</h3>
+                        </div>
+                        <div class="panel-body">
+                            @Model.Cpf.FormatarCPF()
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Nome</h3>
+                        </div>
+                        <div class="panel-body">
+                            @Model.Nome
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Número do Registro</h3>
+                        </div>
+                        <div class="panel-body">
+                            @Model.UFRegistroID.Descricao()@Model.NumeroRegistro
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Títulos</h3>
+                        </div>
+                        <div class="panel-body">
+                            <ul>
+                                @foreach (var titulo in Model.TitulosValidos)
+                                {
+                                    <li>@titulo.DescricaoTitulo</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @Html.HiddenFor(x => x.ProfissionalSistemaID)
+            @Html.HiddenFor(x => x.Cpf)
+        }
+
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.CalendarioRenovacaoTercoID, new { @for = "CalendarioRenovacaoTercoID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.CalendarioRenovacaoTercoID, Model.Calendarios ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.CalendarioRenovacaoTercoID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.DataInicioMandato, model => model.DataInicioMandato, new { @class = "label-form" })
+                <div class="controls">
+                    @Html.TextBoxFor(x => x.DataInicioMandato, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.DataInicioMandato, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ModalidadeCursoValorID, new { @for = "ModalidadeCursoValorID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.ModalidadeCursoValorID, Model.Modalidades ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.ModalidadeCursoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.AreaID, new { @for = "AreaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.AreaID, Model.Areas ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.AreaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.PessoaJuridicaID, new { @for = "PessoaJuridicaID" })
+                <div class="controls">
+                    @if (Model.CalendarioRenovacaoTercoID.HasValue)
+                    {
+                        @Html.DropDownListFor(model => model.PessoaJuridicaID, Model.PessoasJuridicas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    }
+                    else
+                    {
+                        @Html.DropDownListFor(model => model.PessoaJuridicaID, Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control", disabled = true })
+                    }
+
+                    @Html.ValidationMessageFor(model => model.PessoaJuridicaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" class="btn btn-primary" value="Salvar" />
+            </div>
+        </div>
+        <br />
+    }
+}

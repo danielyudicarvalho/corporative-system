@@ -1,0 +1,45 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.RecuperacaoCredito.Visualizar.VisualizarRecuperacaoCreditoViewModel
+
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.Anuidades.Any(a => a.SituacaoValorID != ESituacaoRecuperacaoCreditoAnuidade.EXCLUÍDA))
+        {
+            var anuidades = Model.Anuidades.Where(a => a.SituacaoValorID != ESituacaoRecuperacaoCreditoAnuidade.EXCLUÍDA).ToList();
+
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Ano</th>
+                        <th>Valor Devido</th>
+                        <th>Valor Pago</th>
+                        <th>Valor Total Devido</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var anuidade in anuidades.OrderBy(a => a.Ano))
+                    {
+                        <tr>
+                            <td class="text-center">@anuidade.Ano</td>
+                            <td class="text-right">@string.Format("{0:C}", anuidade.ValorDevido + anuidade.ValorMulta)</td>
+                            <td class="text-right">@anuidade.ValorPago.ToString("C")</td>
+                            <td class="text-right">@anuidade.ValorTotalDevido.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="1">Total</td>
+                        <td class="text-right">@anuidades.Sum(a => a.ValorDevido + a.ValorMulta).ToString("C")</td>
+                        <td class="text-right">@anuidades.Sum(a => a.ValorPago).ToString("C")</td>
+                        <td class="text-right">@anuidades.Sum(a => a.ValorTotalDevido).ToString("C")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        }
+        else
+        {
+            <p><strong>Nenhuma anuidade cadastrada!</strong></p>
+        }
+    </div>
+</div>

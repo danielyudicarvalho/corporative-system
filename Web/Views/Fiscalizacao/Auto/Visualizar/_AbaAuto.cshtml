@@ -1,0 +1,121 @@
+﻿@using Application.ViewModel.Fiscalizacao.Endereco;
+@using Commons.Util;
+@model Application.ViewModel.Fiscalizacao.Auto.Visualizar.VisualizarAutoInfracaoViewModel
+
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.Label("CPF/CNPJ Autuado:")
+        <div class="controls">
+            @Model.CpfCnpj.FormatarIeCpfCnpj()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Autuado:")
+        <div class="controls">
+            @Model.NomeAutuado
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("E-mail:")
+        <div class="controls">
+            @string.Format("{0}", string.IsNullOrEmpty(Model.Email) ? string.Empty : Model.Email.ToLower())
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.Label("Situação:")
+        <div class="controls">
+            @Model.SituacaoValorID.Descricao()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Valor:")
+        <div class="controls">
+            @Model.Valor.ToString("C")
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Modalidade:")
+        <div class="controls">
+            @Model.ModalidadeValorID.Descricao()
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.Label("Data da Constatação:")
+        <div class="controls">
+            @Model.DataVisita.ToShortDateString()
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Proprietário:")
+        <div class="controls">
+            @Model.NomeProprietario
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Endereço Autuado", "primary", false, true))
+        {
+            @Html.Partial("~/Views/Fiscalizacao/Auto/Visualizar/_Endereco.cshtml", new List<VisualizarEnderecoFiscalizacaoViewModel> { Model.EnderecoAutuado })
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Motivo da Autuação", "primary", false, true))
+        {
+            <div class="col-md-6 form-group">
+                @Html.Label("Atividade:")
+                <div class="controls">
+                    @Model.AtividadeFiscalizada
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.Label("Irregularidade:")
+                <div class="controls">
+                    @Model.IrregularidadeFiscalizada
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Endereço da Obra/Serviço", "primary", false, true))
+        {
+            if (Model.EnderecoObraServicoFiscalizacaoID.HasValue)
+            {
+                @Html.Partial("~/Views/Fiscalizacao/Auto/Visualizar/_Endereco.cshtml", new List<VisualizarEnderecoFiscalizacaoViewModel> { Model.EnderecoObra })
+            }
+            else
+            {
+                <div class="controls">
+                    @Model.EnderecoPropriedadeRural
+                </div>
+            }
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Tal constatação constitui infringência a seguinte legislação", "primary", false, true))
+        {
+            <div class="col-md-6 form-group">
+                @Html.Label("Penalidade:")
+                <div class="controls">
+                    @Model.Penalidade
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.Label("Infração:")
+                <div class="controls">
+                    @Model.Infracao
+                </div>
+            </div>
+        }
+    </div>
+</div>

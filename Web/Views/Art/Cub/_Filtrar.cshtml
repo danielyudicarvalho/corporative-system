@@ -1,0 +1,69 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers
+@model Application.ViewModel.Art.Cub.PesquisaCubAtividadeTipoObraServicoArtViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Lista != null && Model.Lista.Any())
+{
+
+    <div class="form-group col-md-12">
+
+
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Atividade</th>
+                    <th>Grupo</th>
+                    <th>Subgrupo</th>
+                    <th>Obra/Serviço</th>
+                    <th>Complemento</th>
+                    <th>Dt Cadastro</th>
+                    <th>Usuario Cadastro</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Lista)
+                {
+                    <tr>
+                        <td>@item.AtividadeArt.Descricao</td>
+                        <td>@item.TipoObraServicoArt.GrupoArt.GrupoArtPai.Descricao</td>
+                        <td>@item.TipoObraServicoArt.GrupoArt.Descricao</td>
+                        <td>@item.TipoObraServicoArt.Descricao</td>
+                        <td>@(item.TipoObraServicoArtComplemento != null ? item.TipoObraServicoArtComplemento.Descricao : "")</td>
+                        <td>@item.DataCadastro.ToShortDateString()</td>
+                        <td>@item.UsuarioCadastro.Nome</td>
+                        <td>
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), Model.PermissoesPagina, EOperacao.CANCELAR, new
+                            {
+                                id = item.CubAtividadeTipoObraServicoArtID,
+                                Model.AtividadeArtID,
+                                Model.TipoObraServicoArtID,
+                                Model.PaginaAtual
+                            }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "finalizarRequisicaoAjax", Confirm = "Deseja excluir a associação da atividae " + item.AtividadeArt.Descricao + " e obra/serviço " + item.TipoObraServicoArt.Descricao + "?" }
+                                 , new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Excluir" })
+
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @Html.HiddenFor(x => x.PaginaAtual)
+        @Html.Raw(Model.MensagemQuantidadeRegistro)
+        <nav>
+            <ul class="pagination">
+                @Html.Paginacao(Model.Paginacao, _ => Url.Action("Filtrar", "CubAtividadeTipoObraServicoArt", new { Model.AtividadeArtID, Model.TipoObraServicoArtID, paginaAtual = _ }), "", "POST")
+            </ul>
+        </nav>
+
+    </div>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

@@ -1,0 +1,83 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.Entities.Atendimento;
+@using Domain.Logic.Entities.Cadastro.PF.Profissional;
+@model Application.ViewModel.Atendimento.MontagemProcesso.PesquisaMontagemProcessoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Solicitante</th>
+                <th>Nº Registro</th>
+                <th>Serviço</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Solicitacoes)
+            {
+                var numeroRegistro = string.Empty;
+                var profissionalSistema = item.Pessoa as ProfissionalSistema;
+
+                if (profissionalSistema != null)
+                {
+                    numeroRegistro = profissionalSistema.NumeroRegistro;
+                }
+                else
+                {
+                    var processoPessoaFisica = item.Processo as ProcessoPessoaFisica;
+                    if (processoPessoaFisica != null && !string.IsNullOrEmpty(processoPessoaFisica.NumeroRegistro))
+                    {
+                        numeroRegistro = processoPessoaFisica.NumeroRegistro;
+                    }
+                }
+
+                <tr>
+                    <td class="text-center">@item.Protocolo.ProtocoloFormatado</td>
+                    <td>@string.Format("{0} - {1}", item.Pessoa.CpfCnpj.FormatarIeCpfCnpj(), item.Pessoa.Nome)</td>
+                    <td class="text-center">@numeroRegistro</td>
+                    <td>@item.Servico.Descricao</td>
+                    <td>@string.Format("{0}", item.Processo == null ? string.Empty : item.Processo.SituacaoValorID.Descricao())</td>
+                    <td class="text-center">
+                        @if (item.Processo == null || item.Processo.SituacaoValorID == ESituacaoProcessoAtendimento.PRÉ_CADASTRO)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT, Model.PermissoesPagina, "Inserir", new { id = item.SolicitacaoID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Montar Processo" })
+
+
+                            if (Model.TemPermissao("Cancelar", "MontagemProcesso"))
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), "Cancelar", "MontagemProcesso", new
+                                {
+                                    id = item.SolicitacaoID,
+                                    Model.CpfCnpj,
+                                    Model.NumeroProtocolo,
+                                    Model.Nome,
+                                    Model.NumeroRegistro,
+                                    Model.ServicoID,
+                                    Model.UsuarioMontagemID,
+                                    Model.PaginaAtual
+                                }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", Confirm = string.Format("Deseja Cancelar a Solicitação/Processo  {0} ?", item.Protocolo.ProtocoloFormatado) }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Cancelar Processo" })}
+                            }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("Index", "MontagemProcesso", new { Model.CpfCnpj, Model.Nome, Model.NumeroRegistro, Model.ServicoID, Model.UsuarioMontagemID, paginaAtual = _ }), string.Empty, "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

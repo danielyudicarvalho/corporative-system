@@ -1,0 +1,92 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Relatorios.ImpressaoViewModel
+@{
+    var ehImpressaoBoleto = ViewBag.LinkID != null;
+    var boletoFoiTransmitido = ViewBag.BoletoFoiTransmitido ?? false;
+}
+<div id="documento-modal" class="modal modal-ImprimirRelatorio fade in" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-ImprimirRelatorio" role="document">
+        <div class="modal-content modal-content-ImprimirRelatorio">
+            <div class="modal-header visible-xs">                
+                <a href="@Model.Url" class="btn btn-default pull-right" title="Download" data-toggle="tooltip" data-placement="left"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_DOWNLOAD_ALT.MontarIcone())</a>
+            </div>
+            <div style="height: 100% !important; width: 100%;" align="center">
+                <iframe id="pdfObjeto" style="width: 100%;" src="@Model.Url" type="@Model.Type"></iframe>
+            </div>
+            <div class="modal-footer modal-footer-ImprimirRelatorio">
+                <span class="text-right">Aguarde o carregamento do documento! </span>                
+                <button type="button" class="btn btn-primary" data-dismiss="modal" style="float: right;">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    var rotacionar = 0;
+    $.blockUI();
+    $("#pdfObjeto").height($(window).height() - 65);
+
+
+    @if (ehImpressaoBoleto && !boletoFoiTransmitido)
+    {
+        <text>bootbox.alert("É necessário aguardar o registro deste boleto na instituição financeira, este tempo leva em média uns <b>30 min</b>.?", function() { $("#documento-modal").modal("show"); });</text>
+    }
+    else
+    {
+        <text>$("#documento-modal").modal("show");</text>
+    }
+
+    $(window).resize(function () {
+        if ($("#pdfObjeto") != null) $("#pdfObjeto").height($(window).height() - 65);
+    });
+
+</script>
+<style>
+    .modal-ImprimirRelatorio {
+        padding-right: 0 !important;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        overflow: hidden;
+        z-index: 1060 !important;
+    }
+
+    .modal-dialog-ImprimirRelatorio {
+        position: fixed;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+    }
+
+    .modal-content-ImprimirRelatorio {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    /*.modal-header-ImprimirRelatorio {
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        height: 50px;
+        padding: 10px;
+        border: 0;
+    }*/
+
+    .modal-footer-ImprimirRelatorio {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 60px;
+        padding: 10px;
+    }
+</style>

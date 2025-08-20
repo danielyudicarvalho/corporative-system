@@ -1,0 +1,193 @@
+﻿@using Application.ViewModel.DividaAtiva.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model VisualizarDividaAtivaViewModel
+
+<br />
+
+@if (Model.AbaAtivaPainelVisualizacao == EAbaPainelVisualizacaoDividaAtiva.Carta_de_Cobrança)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+@if (Model.CobrancasAtivas.Any(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.Carta_de_Cobrança))
+{
+    var cobrancaCarta = Model.CobrancasAtivas.First(c => c.TipoCobrancaValorID == ETipoCobrancaDividaAtiva.Carta_de_Cobrança);
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("GerarCartaCobranca", "DividaAtivaAdministrativa"))
+            {
+                var iconeGerarCarta = EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone();
+                if (Model.PodeGerarCartaCobranca)
+                {
+                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone(), Model.PermissoesPagina, "GerarCartaCobranca", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Gerar Carta de Cobrança" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Carta de Cobrança" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(iconeGerarCarta)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("CancelarCartaCobranca", "DividaAtivaAdministrativa"))
+            {
+                if (Model.PodeCancelarCartaCobranca)
+                {
+                    <button type="button" id="btnCancelarCartaCobranca" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Cancelar Carta de Cobrança" data-mensagemconfirmacao="Deseja realmente cancelar a Carta de Cobrança?" data-idbtnsubmit="btnSubmitCancelarCartaCobranca">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                    @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "CancelarCartaCobranca", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDividaAtivaAdm", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Cancelar Carta de Cobrança", id = "btnSubmitCancelarCartaCobranca" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Cancelar Carta de Cobrança" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("GerarCartaCobranca", "DividaAtivaAdministrativa"))
+            {
+                var iconeInformarAnexoECriarVinculoDePostagemCartaCobranca = EIcone.fa__fa_file_pdf_o.MontarIcone();
+                if (Model.PodeInformarAnexoCartaCobranca)
+                {
+                    <button type="button" id="btnInformarAnexoECriarVinculoDePostagemCartaCobranca" class="btn btn-info btnTooltip" data-toggle="tooltip" data-placement="top" title="Gerar PDF Carta de Cobrança" data-mensagemconfirmacao="Deseja realmente gerar o PDF da carta de cobrança?" data-idbtnsubmit="btnSubmitInformarAnexoECriarVinculoDePostagemCartaCobranca">
+                        @Html.Raw(iconeInformarAnexoECriarVinculoDePostagemCartaCobranca)
+                    </button>
+                    @Ajax.RawAjaxActionLink(iconeInformarAnexoECriarVinculoDePostagemCartaCobranca, "InformarAnexoECriarVinculoDePostagemCartaCobranca", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvDadosDividaAtivaAdm", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info btnTooltip hide", data_toggle = "tooltip", data_placement = "top", title = "Gerar PDF Carta de Cobrança", id = "btnSubmitInformarAnexoECriarVinculoDePostagemCartaCobranca" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar PDF Carta de Cobrança" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(iconeInformarAnexoECriarVinculoDePostagemCartaCobranca)
+                    </button>
+                }
+            }
+
+            @if (cobrancaCarta.CartaCobranca.ProcessoAdmPostagemID.HasValue)
+            {
+                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdmPostagem", new { id = cobrancaCarta.CartaCobranca.ProcessoAdmPostagemID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Postagem", target = "_blank" })
+            }
+
+            @if (cobrancaCarta.CartaCobranca.SumarioAnexoArquivoID.HasValue)
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.fa__fa_file_pdf_o.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new {arquivoID = cobrancaCarta.CartaCobranca.SumarioAnexoArquivoID}, new AjaxOptions
+                {
+                    HttpMethod = "GET",
+                    InsertionMode = InsertionMode.Replace,
+                    OnBegin = "iniciarRequisicaoAjax",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    UpdateTargetId = "divModal"
+                }, new {@class = "btn btn-info", data_toggle = "tooltip", data_placement = "rigth", title = "Visualizar Carta de Cobrança"})
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3 form-group">
+            @Html.Label("Valor:")
+            <div class="controls">
+                @cobrancaCarta.Valor.ToString("C")
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Data Emissão da Carta:")
+            <div class="controls">
+                @cobrancaCarta.CartaCobranca.DataEmissao.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Data Vencimento da Carta:")
+            <div class="controls">
+                @cobrancaCarta.CartaCobranca.DataVencimento.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Foi realizada consulta em sistema externo?")
+            <div class="controls">
+                @(cobrancaCarta.CartaCobranca.DataConsultaExterna.HasValue ? "Sim" : "Não")
+            </div>
+        </div>
+
+        @if (cobrancaCarta.CartaCobranca.DataConsultaExterna.HasValue)
+        {
+            <div class="col-md-3 form-group">
+                @Html.Label("Data da Consulta:")
+                <div class="controls">
+                    @cobrancaCarta.CartaCobranca.DataConsultaExterna.DateToStr()
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-3 form-group">
+            @Html.Label("Número AR:")
+            <div class="controls">
+                @cobrancaCarta.CartaCobranca.NumeroAR
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Data da Postagem do AR:")
+            <div class="controls">
+                @cobrancaCarta.CartaCobranca.DataPostagemAR.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.Label("Data do Recebimento do AR:")
+            <div class="controls">
+                @cobrancaCarta.CartaCobranca.DataRecebimentoAR.DateToStr()
+            </div>
+        </div>
+    </div>
+
+    if (cobrancaCarta.MemoriasDeCalculos.Any())
+    {
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Memória de Cálculo:")
+                <div class="controls">
+                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirMemoriaCalculoCobranca", "DividaAtivaAdministrativa", new { id = cobrancaCarta.DividaAtivaCobrancaID }, new AjaxOptions
+                    {
+                        HttpMethod = "GET",
+                        InsertionMode = InsertionMode.Replace,
+                        OnBegin = "iniciarRequisicaoAjax",
+                        OnComplete = "finalizarRequisicaoAjax",
+                        UpdateTargetId = "divModal",
+                        OnSuccess = "inicializarComponentes"
+                    }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Memória de Cálculo" })
+                </div>
+            </div>
+
+            @Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/_ModalVisualizarMemoriaCalculo.cshtml", cobrancaCarta)
+        </div>
+    }
+}
+else
+{
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.TemPermissao("GerarCartaCobranca", "DividaAtivaAdministrativa"))
+            {
+                var iconeGerarCarta = EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone();
+                if (Model.PodeGerarCartaCobranca)
+                {
+                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone(), Model.PermissoesPagina, "GerarCartaCobranca", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Gerar Carta de Cobrança" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Carta de Cobrança" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(iconeGerarCarta)
+                    </button>
+                }
+            }
+        </div>
+        <div class="col-md-12 form-group">
+            <strong>Não existe carta de cobrança gerada!</strong>
+        </div>
+    </div>
+}
+
+@Html.Partial("~/Views/DividaAtiva/Administrativa/Visualizar/Cobranca/Cancelada/_Cancelada.cshtml", new VisualizarDividaAtivaCobrancaCanceladaViewModel { TipoCobrancaValorID = ETipoCobrancaDividaAtiva.Carta_de_Cobrança, CobrancasCanceladas = Model.CobrancasCanceladas })

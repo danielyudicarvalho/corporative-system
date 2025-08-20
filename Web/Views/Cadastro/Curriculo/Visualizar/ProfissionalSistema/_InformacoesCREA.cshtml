@@ -1,0 +1,41 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@model Domain.Logic.Entities.Cadastro.PF.Profissional.ProfissionalSistema
+
+<br />
+<fieldset>
+    <legend>Informações do CREA:</legend>
+    <div class="row">
+        @if (Model.UFRegistroID == EUF.MS)
+        {
+            <div class="col-md-4 form-group">
+                @Html.Label("Número do Registro:")
+                <div class="controls">
+                    @Model.UFRegistroID.Descricao()@Model.NumeroRegistro
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="col-md-4 form-group">
+                @Html.Label("Número do Visto:")
+                <div class="controls">
+                    @Model.NumeroVisto
+                </div>
+            </div>
+        }
+
+        <div class="col-md-4 form-group">
+            @Html.Label("Data do Registro:")
+            <div class="controls">
+                @Model.DataRegistro.DateToStr()
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Registro Nacional do Profissional (RNP):")
+            <div class="controls">
+                @Model.RegistroNacionalProfissional
+            </div>
+        </div>
+    </div>
+</fieldset>

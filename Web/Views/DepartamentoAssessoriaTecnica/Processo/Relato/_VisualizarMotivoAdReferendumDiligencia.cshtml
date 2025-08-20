@@ -1,0 +1,29 @@
+﻿@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.HistoricoRelatoViewModel
+
+<div class="modal fade" role="dialog" aria-labelledby="labelModalRelato" id="modalRelato" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="labelModalRelato">Aprovação Ad Referendum - Diligência</h4>
+            </div>
+            <div class="modal-body" id="modalBodyRelato">
+                <div class="form-group col-md-12" style="padding-left:0;">
+                    @Html.Label("Motivo:")
+                    <div class="controls">
+                        @Html.TextAreaFor(model => model.AprovacaoAdReferendum.Motivo, new { @class = "form-control", @readonly = "readonly", rows = 3, cols = 4 })
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $('#modalRelato').modal('show');
+    CKEDITOR.config.height = '100px';
+    CKEDITOR.config.readOnly = true;
+
+    $('#AprovacaoAdReferendum_Motivo').ckeditor();
+</script>

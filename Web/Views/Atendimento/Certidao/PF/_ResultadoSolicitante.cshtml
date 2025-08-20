@@ -1,0 +1,28 @@
+﻿@Html.Action("ApresentarMensagem", "Home")
+@using MVC.Helpers;
+@model Application.ViewModel.Atendimento.Certidao.PF.NovaCertidaoPFViewModel
+@if (Model != null && !string.IsNullOrWhiteSpace(Model.Nome))
+{
+    using (Html.BeginForm("Nova", "CertidaoPF", FormMethod.Post, new { id = "frmCadSolicitante" }))
+    {
+        @Html.AntiForgeryToken()
+        {
+            Html.RenderPartial("~/Views/Atendimento/Certidao/PF/_Solicitante.cshtml", Model);
+        }
+
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoCertidaoPFValorID, model => model.TipoCertidaoPFValorID, new { @for = "TipoCertidaoPFValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoCertidaoPFValorID, model => model.TipoCertidaoPFValorID, "SELECIONE", new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoCertidaoPFValorID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" class="btn btn-primary" value="Avançar" />
+            </div>
+        </div>
+    }
+}

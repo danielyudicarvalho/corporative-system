@@ -1,0 +1,120 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Administrativa.DividaAtivaFisicaPasso5ViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID, passo = EPassoDividaAtiva.Passo_5________Informações_do_CADIN })
+        <div class="col-lg-9">
+            @Html.Action("ApresentarMensagem", "Home")
+
+            @using (Html.BeginForm("Passo5", "DividaAtivaAdministrativa", FormMethod.Post, new { id = "formCadin" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+                @Html.HiddenFor(model => model.DividaAtivaID)
+
+                @Html.Partial("~/Views/DividaAtiva/Administrativa/_CabecalhoPassos.cshtml", Model)
+
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @Html.LabelFor(model => model.FoiEnviadoAoCadin, model => model.FoiEnviadoAoCadin, new { @for = "FoiEnviadoAoCadin" })
+                            <div class="controls">
+                                @Html.CheckBoxFor(model => model.FoiEnviadoAoCadin, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.FoiEnviadoAoCadin, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div id="dvCadin" @string.Format("{0}", Model.FoiEnviadoAoCadin ? string.Empty : "style=display:none")>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.NumeroAR, model => model.NumeroAR, new { @for = "NumeroAR" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.NumeroAR, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.NumeroAR, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.DataPostagemAR, model => model.DataPostagemAR, new { @for = "DataPostagemAR" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataPostagemAR, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataPostagemAR, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.DataRecebimentoAR, model => model.DataRecebimentoAR, new { @for = "DataRecebimentoAR" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataRecebimentoAR, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataRecebimentoAR, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.DataEnvio, model => model.DataEnvio, new { @for = "DataEnvio" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataEnvio, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataEnvio, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.DataInclusao, model => model.DataInclusao, new { @for = "DataInclusao" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataInclusao, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataInclusao, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.DataSuspensao, model => model.DataSuspensao, new { @for = "DataSuspensao" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataSuspensao, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataSuspensao, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.DataReativacao, model => model.DataReativacao, new { @for = "DataReativacao" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataReativacao, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataReativacao, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div><div class="col-md-4 form-group">
+                                @Html.LabelFor(model => model.DataExclusao, model => model.DataExclusao, new { @for = "DataExclusao" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.DataExclusao, new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.DataExclusao, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <div class="controls">
+                                @Html.ActionLink("Cancelar", "Index", "DividaAtivaAdministrativa", false, new { @class = "btn btn-default" })
+                                <a href="@Url.Action("Passo4", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID })" class="btn btn-default">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_LEFT.MontarIcone()) Anterior</a>
+                                <button type="button" id="btnSalvarAvancar" class="btn btn-primary">Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataEnvio", Url)
+    @Content.Calendario("DataPostagemAR", Url)
+    @Content.Calendario("DataRecebimentoAR", Url)
+    @Content.Calendario("DataInclusao", Url)
+    @Content.Calendario("DataSuspensao", Url)
+    @Content.Calendario("DataReativacao", Url)
+    @Content.Calendario("DataExclusao", Url)
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/DividaAtiva/Administrativa/Passo5/CADIN.js"))
+}

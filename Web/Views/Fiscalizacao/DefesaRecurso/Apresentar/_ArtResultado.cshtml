@@ -1,0 +1,43 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Domain.Logic.Entities.Art.Poco.ResultadoPesquisaART
+@{
+    Layout = null;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model != null)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>CPF/CNPJ Contratante</th>
+                <th>Contratante</th>
+                <th>Enderço</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>@Model.Numero</td>
+                <td>@Model.CpfCnpjContratante.FormatarIeCpfCnpj()</td>
+                <td>@Model.Contratante</td>
+                <td>@Model.EnderecoObra</td>
+                <td class="text-center" width="10%">
+                    @Html.Hidden("ProfissionalPessoaID", Model.ProfissionalID)
+                    @Html.Hidden("NumeroArtProfissional", Model.Numero)
+                    <button type="submit" class="btn btn-info"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone()) Adicionar ART</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-info" role="alert">
+        Nenhuma ART encontrada!
+    </div>
+}
+
+

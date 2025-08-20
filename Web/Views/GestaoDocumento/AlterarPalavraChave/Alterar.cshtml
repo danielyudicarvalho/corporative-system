@@ -1,0 +1,41 @@
+﻿@using Application.ViewModel.GestaoDocumento.Passo.PalavraChave;
+@using MVC.Helpers;
+@model  Passo3PalavraChaveGeDocViewModel
+
+<div class="page-header">
+    <h3>Alterar Palavra Chave</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("AlterarPalavraChave", "GeDoc", FormMethod.Post, new { id = "formAlterarPalavraChave" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Codigo)
+
+    @Html.Partial("~/Views/GestaoDocumento/AlterarPalavraChave/_PalavraChave.cshtml", Model)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="controls">
+                    @Html.RawActionLink("Cancelar", "Visualizar", "GeDoc", new { id = Model.Codigo }, new { @class = "btn btn-default" })
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@Html.Partial("~/Views/GestaoDocumento/AlterarPalavraChave/_ModalCadastrarPalavraChave.cshtml", new AdicionarPalavraChaveGeDocViewModel())
+
+@using (Ajax.BeginForm("AdicionarPalavraChaveAlterarPalavraChave", "GeDoc", null, new AjaxOptions { HttpMethod = "POST", UpdateTargetId = "divPalavras", OnBegin = "iniciarRequisicaoAjax", OnSuccess = "onSuccessAdicionarPalavraChave", OnFailure = "onFailureAdicionarPalavraChave" }, new { id = "formAdicionarPalavra" }))
+{
+    @Html.HiddenFor(model => model.Codigo)
+    @Html.HiddenFor(model => model.GeDocPalavraChaveID)
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/GestaoDocumento/Novo/Passo3.js"))
+}

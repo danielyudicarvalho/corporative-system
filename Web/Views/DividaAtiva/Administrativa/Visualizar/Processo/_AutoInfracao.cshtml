@@ -1,0 +1,194 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.DividaAtiva.Visualizar.VisualizarDividaAtivaViewModel
+
+@if (Model.DividaAtivaAI != null && Model.DividaAtivaAI.SituacaoValorID == ESituacaoDividaAtivaAI.ATIVA)
+{
+
+    @Html.Hidden("QtdDiasAposTermoinicialnicioJuros", Model.DividaAtivaAI.QtdDiasAposTermoinicialnicioJuros)
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Endereço Autuado", "primary", false, false))
+            {
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Cep</th>
+                                    @if (string.IsNullOrWhiteSpace(Model.DividaAtivaAI.EnderecoAutuado.CaixaPostal))
+                                    {
+                                        <th>Logradouro</th>
+                                        <th>Número</th>
+                                        <th>Bairro</th>
+                                        <th>Complemento</th>
+                                    }
+                                    else
+                                    {
+                                        <th>Caixa Postal</th>
+                                    }
+                                    <th>Município</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>@Model.DividaAtivaAI.EnderecoAutuado.Cep.FormatarCep()</td>
+                                    @if (string.IsNullOrWhiteSpace(Model.DividaAtivaAI.EnderecoAutuado.CaixaPostal))
+                                    {
+                                        <td>@Model.DividaAtivaAI.EnderecoAutuado.Logradouro</td>
+                                        <td>@Model.DividaAtivaAI.EnderecoAutuado.Numero</td>
+                                        <td>@Model.DividaAtivaAI.EnderecoAutuado.Bairro</td>
+                                        <td>@Model.DividaAtivaAI.EnderecoAutuado.Complemento</td>
+                                    }
+                                    else
+                                    {
+                                        <td>@Model.DividaAtivaAI.EnderecoAutuado.CaixaPostal</td>
+                                    }
+                                    <td>@string.Format("{0}/{1}", Model.DividaAtivaAI.EnderecoAutuado.MunicipioNome, Model.DividaAtivaAI.EnderecoAutuado.UF)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Auto Infração", "primary", false, false))
+            {
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(x => x.DividaAtivaAI.DataAutuacao)
+                        <div class="controls">
+                            @Model.DividaAtivaAI.DataAutuacao.ToShortDateString()
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(x => x.DividaAtivaAI.ValorOriginal)
+                        <div class="controls">
+                            @Model.DividaAtivaAI.ValorOriginal.ToString("C")
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DividaAtivaAI.TipoProcessoValorID)
+                        <div class="controls">
+                            @Model.DividaAtivaAI.TipoProcessoValorID.Descricao()
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DividaAtivaAI.IrregularidadeFiscalizadaID)
+                        <div class="controls">
+                            @Model.DividaAtivaAI.NomeIrregularidadeFiscalizada
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Penalidade:")
+                        <div class="controls">
+                            @Model.DividaAtivaAI.NomePenalidadeIrregularidadeFiscalizada
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.Label("Infração:")
+                        <div class="controls">
+                            @Model.DividaAtivaAI.NomeInfracaoIrregularidadeFiscalizada
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @Html.LabelFor(model => model.DividaAtivaAI.Resumo)
+                        <div class="controls">
+                            @Model.DividaAtivaAI.Resumo
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Informações do Julgamento", "primary", false, false))
+            {
+                <div class="row">
+                    @if (!string.IsNullOrWhiteSpace(Model.DividaAtivaAI.NumeroAR))
+                    {
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.DividaAtivaAI.NumeroAR)
+                            <div class="controls">
+                                @Model.DividaAtivaAI.NumeroAR
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.DividaAtivaAI.DataRecebimentoAR)
+                            <div class="controls">
+                                @Model.DividaAtivaAI.DataRecebimentoAR.DateToStr()
+                            </div>
+                        </div>
+                    }
+                    else if (Model.DividaAtivaAI.DataPublicacaoDiarioOficial.HasValue)
+                    {
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.DividaAtivaAI.DataPublicacaoDiarioOficial)
+                            <div class="controls">
+                                @Model.DividaAtivaAI.DataPublicacaoDiarioOficial.DateToStr()
+                            </div>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            @Html.LabelFor(model => model.DividaAtivaAI.TipoPublicacaoDiarioOficialValorID)
+                            <div class="controls">
+                                @Model.DividaAtivaAI.TipoPublicacaoDiarioOficialValorID.Descricao()
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DividaAtivaAI.ProcessoAIInstanciaJulgadoraID)
+                        <div class="controls">
+                            @Model.DividaAtivaAI.NomeInstanciaJulgadora
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DividaAtivaAI.SituacaoPenalidadeValorID)
+                        <div class="controls">
+                            @Model.DividaAtivaAI.SituacaoPenalidadeValorID.Descricao()
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3 form-group">
+            @Html.LabelFor(model => model.DividaAtivaAI.DataTermoInicial)
+            <div class="controls">
+                @Model.DividaAtivaAI.DataTermoInicial.ToShortDateString()
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.LabelFor(model => model.DividaAtivaAI.DataInicioJuros)
+            <div class="controls">
+                @Model.DividaAtivaAI.DataInicioJuros.ToShortDateString()
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.LabelFor(model => model.DividaAtivaAI.DataPrescricao)
+            <div class="controls">
+                @Model.DividaAtivaAI.DataPrescricao.ToShortDateString()
+            </div>
+        </div>
+        <div class="col-md-3 form-group">
+            @Html.LabelFor(model => model.DividaAtivaAI.ValorDevido)
+            <div class="controls">
+                @Model.DividaAtivaAI.ValorDevido.ToString("C")
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Não existem dados de Auto de Infração!</strong></p>
+}

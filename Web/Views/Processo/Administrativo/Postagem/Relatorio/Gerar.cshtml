@@ -1,0 +1,144 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.Administrativo.Postagem.Relatorio.GerarRelatorioPostagemProcessoAdmViewModel
+
+<div class="page-header">
+    <h3>Gerar Relatório de Postagem do Processo Administrativo</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("GerarRelatorioPostagem", "ProcessoAdmPostagem", FormMethod.Post, new { role = "form", id = "formNumeroAR" }))
+{
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-5">
+                @Html.LabelFor(model => model.AreaID, model => model.AreaID)
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.AreaID, Model.Areas ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.AreaID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-5 form-group">
+                @Html.LabelFor(x => x.UsuarioCadastroDocumentoID, x => x.UsuarioCadastroDocumentoID, new { @class = "control-label", @for = "UsuarioCadastroDocumentoID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.UsuarioCadastroDocumentoID, Model.Usuarios ?? Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), Model.UsuarioCadastroDocumentoID.HasValue ? (object)new { @class = "form-control" } : new { @class = "form-control", disabled = true })
+                    @Html.ValidationMessageFor(x => x.UsuarioCadastroDocumentoID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group col-md-2">
+                @Html.LabelFor(model => model.DataPostagem, model => model.DataPostagem)
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataPostagem, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataPostagem, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div id="dvVinculos" class="col-md-12">
+                @if (Model.AreaID.HasValue)
+                {
+                    @Html.Partial("~/Views/Processo/Administrativo/Postagem/Relatorio/_ResultadoConsulta.cshtml", Model)
+                }
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <input type="submit" value="Salvar" class="btn btn-primary" />
+                    @Html.ActionLink("Cancelar", "Index", "ProcessoAdmPostagem", null, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataPostagem", Url)
+
+    <script type="text/javascript">
+        $(document).ready(function() {
+            configurarCheckBox();
+        });
+
+        $(document).on("change", "#AreaID", function() {
+                var selected = $(this).val();
+
+                var select = $('#UsuarioCadastroDocumentoID');
+                select.empty();
+                select.select2("val", "");
+                select.prop("disabled", true);
+
+                if (!verificaValor(selected)) return;
+
+                $.ajax({
+                    type: 'Get',
+                    contentType: 'application/json; charset=utf-8',
+                    data: { "areaID": selected },
+                    dataType: 'html',
+                    url: contentRoot + 'ProcessoAdmPostagem/ObterControlesDePostagem',
+                    success: function(resultado) {
+                        $('#dvVinculos').empty();
+                        $('#dvVinculos').html(resultado);
+                        configurarCheckBox();
+                    }
+                });
+
+                $.get(contentRoot + "ProcessoAdmPostagem/ObterUsuarioCadastrouDocumentoPorAreaSelect2",
+                    { areaID: selected }).success(function(data) {
+                    select.select2({
+                        language: "pt-BR",
+                        placeholder: "Selecione...",
+                        allowClear: true,
+                        data: data
+                    }).select2("val", "");
+                    select.prop("disabled", false);
+                });
+
+            });
+
+        $(document).on("change", "#UsuarioCadastroDocumentoID", function() {
+                var selected = $(this).val();
+                if (!verificaValor(selected)) return;
+
+                $.ajax({
+                    type: 'Get',
+                    contentType: 'application/json; charset=utf-8',
+                    data: { "areaID": $("#AreaID").val(), "usuarioCadastroID": selected },
+                    dataType: 'html',
+                    url: contentRoot + 'ProcessoAdmPostagem/ObterControlesDePostagem',
+                    success: function(resultado) {
+                        $('#dvVinculos').empty();
+                        $('#dvVinculos').html(resultado);
+                        configurarCheckBox();
+                    }
+                });
+            });
+
+        function configurarCheckBox() {
+            if ($("#todosARs").length) {
+                $("#todosARs").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+                $("#todosARs").on("switchChange.bootstrapSwitch",
+                    function(event, state) {
+                        selecionarTodosARs(state, "cbAr");
+                    });
+            }
+        }
+
+        function selecionarTodosARs(source, nome) {
+            checkboxes = document.getElementsByClassName(nome);
+            for (var i in checkboxes) {
+                if (source) {
+                    $(checkboxes[i]).parent().addClass("active");
+                } else {
+                    $(checkboxes[i]).parent().removeClass("active");
+                }
+                checkboxes[i].checked = source;
+            }
+        }
+    </script>
+}

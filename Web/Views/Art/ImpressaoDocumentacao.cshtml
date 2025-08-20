@@ -1,0 +1,176 @@
+﻿@using Application.ViewModel.Art;
+@using Commons.Util;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Art;
+@model ImpressaoDocumentacaoViewModel
+@{
+    var texto = "<span class=\"glyphicon glyphicon-print big\" aria-hidden=\"true\">";
+}
+
+<style>
+    .glyphicon.big {
+        font-size: 2.4em;
+    }
+</style>
+<div class="page-header">
+    <h3>Impressão de Documentação - ART @Model.TipoArtValorID.ToString().FormatarNomeEnum()</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-12">
+        @Html.Action("MontaCabecalho", "Art", new { id = Model.ArtID })
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-1">
+        @Ajax.RawAjaxActionLink(texto, "Imprimir", "Art", new { id = Model.ArtID }, new AjaxOptions
+        {
+            HttpMethod = "GET",
+            InsertionMode = InsertionMode.Replace,
+            OnBegin = "iniciarRequisicaoAjax",
+            OnComplete = "finalizarRequisicaoAjax",
+            UpdateTargetId = "gerarRelatorio"
+        }, new { @class = "btn btn-warning btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+    </div>
+
+    @if (Model.TipoArtValorID == ETipoArt.MULTIPLA_MENSAL)
+    {
+        texto = "<span class=\"glyphicon glyphicon-list-alt big\" aria-hidden=\"true\">";
+        <div class="col-md-1">
+            @Ajax.RawAjaxActionLink(texto, "ImprimirContratantes", "ArtMultiplaMensal", new { id = Model.ArtID }, new AjaxOptions
+            {
+                HttpMethod = "GET",
+                InsertionMode = InsertionMode.Replace,
+                OnBegin = "iniciarRequisicaoAjax",
+                OnComplete = "finalizarRequisicaoAjax",
+                UpdateTargetId = "gerarRelatorio"
+            }, new { @class = "btn btn-success btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Relação de Contratos" })
+        </div>
+    }
+    @if (Model.TemSaldo)
+    {
+        texto = "<span class=\"glyphicon glyphicon-barcode big\" aria-hidden=\"true\">";
+        <div class="col-md-1">
+            @Ajax.RawAjaxActionLink(texto, "ImprimirBoleto", "Art", new { id = Model.ArtID }, new AjaxOptions
+            {
+                HttpMethod = "GET",
+                InsertionMode = InsertionMode.Replace,
+                OnBegin = "iniciarRequisicaoAjax",
+                OnComplete = "finalizarRequisicaoAjax",
+                UpdateTargetId = "gerarRelatorio"
+            }, new { @class = "btn btn-success btn-lg btn-block", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+        </div>
+
+
+        if (Model.TemPermissao("BoletosEmAberto", "Boleto") && Model.UsuarioLogado.EhProfissionalSistema)
+        {
+            <div class="col-md-1">
+
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_CREDIT_CARD.MontarIcone("big"), "BoletosEmAberto", "Boleto",null, new { @class = "btn btn-info btn-lg btn-block btnTooltip", title = "Pagar com Cartão de Crédito" })
+
+            </div>
+        }
+
+
+    }
+    @if (Model.TipoArtValorID == ETipoArt.MULTIPLA_MENSAL)
+    {
+        var indice = 0;
+        <div class="col-md-12">
+            <br />
+            @using (Ajax.BeginForm("ImprimirARTsIndividuais", "Art", new { }, new AjaxOptions
+            {
+                HttpMethod = "POST",
+                InsertionMode = InsertionMode.Replace,
+                LoadingElementId = "progress",
+                UpdateTargetId = "gerarRelatorio",
+                OnComplete = "finalizarRequisicaoAjax",
+                OnFailure = "error"
+            }))
+            {
+                @Html.Action("ApresentarMensagem", "Home")
+                @Html.Hidden("ArtID", Model.ArtID)
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead style="border: 0 0 0 0">
+                        <tr>
+                            <th colspan="8"></th>
+                            <th><button data-toggle="tooltip" data-placement="top" title="Imprimir ARTs Selecionadas" id="imprimirARTs" type="submit" class="btn btn-default">@Html.Raw(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone())</button></th>
+                        </tr>
+                    </thead>
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Tipo do Contratante</th>
+                            <th>Contratante</th>
+                            <th>Tipo do Documento</th>
+                            <th>Número do Documento</th>
+                            <th>Valor do Contrato</th>
+                            <th>Data de Início</th>
+                            <th>Data Previsão de Término</th>
+                            <th><input type="checkbox" name="todos" id="todos" value="todos" onclick="marcardesmarcar();" checked="checked" /> Marcar/Desmarcar Todos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Contratantes.OrderBy(x => x.Ordem))
+                        {
+                            <tr>
+                                <td class="text-center">@string.Format("{0:000}", item.Ordem ?? 0)</td>
+                                <td>@item.TipoContratanteValorID.Descricao()</td>
+                                <td>@item.NomeContratante</td>
+                                <td>@item.ObraServicoArtMultiplaMensal.TipoDocumentoValorID.Descricao()</td>
+                                <td class="text-center">@item.ObraServicoArtMultiplaMensal.NumeroDocumento</td>
+                                <td class="text-right">@item.ObraServicoArtMultiplaMensal.ValorContrato.ToString("C")</td>
+                                <td class="text-center">@item.ObraServicoArtMultiplaMensal.DataInicio.ToShortDateString()</td>
+                                <td class="text-center">@item.ObraServicoArtMultiplaMensal.PrevisaoTermino.ToShortDateString()</td>
+                                <td><input type="checkbox" name="ContratanteArtIDs" checked value="@item.ContratanteArtID" class="registroContratante" /></td>
+                            </tr>
+                            indice++;
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+</div>
+
+<div id="gerarRelatorio"></div>
+<div class="row">
+    <div class="col-md-12">
+        <br />
+        @Html.ActionLink("Retornar para Manutenção", "Index", "Art", false, new { @class = "btn btn-default" })
+    </div>
+</div>
+
+@section scripts {
+    <script type="text/javascript">
+        $(document).on("change", ".registroContratante", function () {
+            var TotalSelecionado = 0;
+            var TotalNaoSelecionado = 0;
+
+            $('.registroContratante').each(function () {
+                if ($(this).is(':checked'))
+                    TotalSelecionado++;
+                else
+                    TotalNaoSelecionado++;
+            });
+
+            if (TotalSelecionado == 0)
+                $('#todos').prop("checked", false);
+            else if (TotalNaoSelecionado == 0)
+                $('#todos').prop("checked", true);
+        });
+
+        function marcardesmarcar() {
+            if ($('#todos').is(':checked')) {
+                $('.registroContratante').each(function () {
+                    $(this).prop("checked", true);
+                });
+            } else {
+                $('.registroContratante').each(function () {
+                    $(this).prop("checked", false);
+                });
+            }
+        }
+    </script>
+}

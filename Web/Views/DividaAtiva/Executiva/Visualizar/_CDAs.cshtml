@@ -1,0 +1,57 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.DividaAtiva.Executiva.Visualizar.VisualizarDividaAtivaCobrancaExecucaoFiscalViewModel
+
+<br />
+@if (Model.CDAs.Any())
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Valor</th>
+                        <th>Data da Emissão</th>
+                        <th>Processo</th>
+                        <th>Tipo Processo</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var cda in Model.CDAs.OrderByDescending(x => x.DataEmissao))
+                    {
+                        var processo = cda.Cobranca != null ? Model.Dividas.FirstOrDefault(d => d.DividaAtivaID == cda.Cobranca.DividasAtivas.FirstOrDefault()) : null;
+
+                        <tr>
+                            <td class="text-center">@cda.NumeroFormatado</td>
+                            <td class="text-right">@cda.Valor.ToString("C")</td>
+                            <td class="text-center">@cda.DataEmissao.ToShortDateString()</td>
+                            <td class="text-center">@string.Format("{0}", processo != null ? processo.NumeroProtocoloFormatado : string.Empty)</td>
+                            <td>@string.Format("{0}", processo != null ? processo.TipoProcessoValorID.Descricao() : string.Empty)</td>
+                            <td class="text-center">
+                                @if (Model.PermissoesPagina.Any() && processo != null)
+                                {
+                                    var action = Model.UsuarioLogado.EhFuncionarioDoCrea ? "Visualizar" : "VisualizarInteressado";
+                                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, action, "DividaAtivaAdministrativa", new { id = processo.DividaAtivaID }, new { @class = "btn btn-info", title = "Visualizar Cobrança na Fase Administrativa", data_toggle = "tooltip", data_placement = "top" })
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>Total</th>
+                        <th class="text-right">@Model.CDAs.Sum(c => c.Valor).ToString("C")</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Nenhuma CDA cadastrada!</strong></p>
+}

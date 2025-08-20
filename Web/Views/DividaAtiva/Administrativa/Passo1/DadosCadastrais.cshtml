@@ -1,0 +1,101 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.DividaAtiva;
+@using MVC.Helpers;
+@model Application.ViewModel.DividaAtiva.Administrativa.DividaAtivaFisicaPasso1ViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row-fluid">
+    <hr />
+    <div class="row">
+        @Html.Action("MenuAssistentePassos", "DividaAtivaAdministrativa", new { id = Model.DividaAtivaID, passo = EPassoDividaAtiva.Passo_1________Dados_Cadastrais })
+        <div class="col-lg-9">
+            @using (Html.BeginForm("Passo1", "DividaAtivaAdministrativa", FormMethod.Post, new { id = "formDadosCadastrais" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="alert alert-info">
+                            <strong>Atenção</strong>
+                            <p>Para cadastrar uma nova dívida o <b>Interessado/Autuado</b> deve estar cadastrado previamente no sistema e-Crea.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(x => x.NumeroProcesso, x => x.NumeroProcesso, new { @class = "control-label", @for = "NumeroProcesso" })
+                        <div class="controls">
+                            @Html.TextBoxFor(x => x.NumeroProcesso, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(x => x.NumeroProcesso, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(x => x.TipoProcessoValorID, x => x.TipoProcessoValorID, new { @class = "control-label", @for = "TipoProcessoValorID" })
+                        <div class="controls">
+                            @Html.EnumDropDownListFor(x => x.TipoProcessoValorID, x => x.TipoProcessoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(x => x.TipoProcessoValorID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(x => x.DataRecebimento, x => x.DataRecebimento, new { @class = "control-label", @for = "DataRecebimento" })
+                        <div class="controls">
+                            @Html.TextBoxFor(x => x.DataRecebimento, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(x => x.DataRecebimento, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        @Html.LabelFor(model => model.PessoaID, model => model.PessoaID, new { @for = "PessoaID" })
+                        <div class="controls">
+                            @Html.DropDownListFor(model => model.PessoaID, new SelectList(Model.Interessados, "PessoaID", "CpfCnpjNomeFormatado", Model.PessoaID), EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.PessoaID, string.Empty, new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        <div class="controls">
+                            @Html.ActionLink("Cancelar", "Index", "DividaAtivaAdministrativa", false, new { @class = "btn btn-default" })
+                            <button type="submit" class="btn btn-primary">Salvar e Avançar @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ARROW_RIGHT.MontarIcone())</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Scripts.Render("~/bundles/datepicker")
+    @Content.Calendario("DataRecebimento", Url)
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#PessoaID").select2({
+                language: "pt-BR",
+                minimumInputLength: 3,
+                placeholder: "Digite pelo menos 3 caracteres para pesquisa, Nome ou CPF/CNPJ.",
+                ajax: {
+                    url: window.contentRoot + "DividaAtivaAdministrativa/ObterPessoasSelect2Query",
+                    dataType: 'json',
+                    delay: 500,
+                    data: function (params) {
+                        return {
+                            q: params.term,
+                            page: params.page
+                        };
+                    },
+                    processResults: function (data, page) {
+                        return {
+                            results: data
+                        };
+                    },
+                    cache: true
+                }
+            });
+        });
+    </script>
+}

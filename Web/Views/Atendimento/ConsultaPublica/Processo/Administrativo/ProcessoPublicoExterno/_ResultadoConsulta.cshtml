@@ -1,0 +1,68 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@using Application.ViewModel.Processo.Administrativo.ConsultaPublica;
+@using Domain.Logic.ConstantTypes;
+@model  ConsultaPublicaProcessoPublicoExternoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.EhValido)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Natureza</th>
+                <th>Serviço</th>
+                <th>Área Atual</th>
+                <th>Assunto</th>
+                <th>Interessados</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>@Model.ProcessoAdministrativo.NumeroProtocoloFormatado</td>
+                <td>@Model.ProcessoAdministrativo.NaturezaProcesso</td>
+                <td>@Model.ProcessoAdministrativo.Servico</td>
+                <td>@Model.ProcessoAdministrativo.AreaAtual</td>
+                <td>@Model.ProcessoAdministrativo.ObterAssunto()</td>
+                <td>
+                    <ul>
+                        @foreach (var interessado in Model.ProcessoAdministrativo.InteressadosComSituacao(ESituacao.ATIVO))
+                        {
+                            <li>@interessado.InteressadoFormatado</li>
+                        }
+                    </ul>
+                </td>
+                <td>
+                    @Model.ProcessoAdministrativo.SituacaoValorID.Descricao()
+                    @if (!string.IsNullOrEmpty(Model.ProcessoAdministrativo.NumeroProtocoloAnexado))
+                    {
+                        <span> ao processo nº @Model.ProcessoAdministrativo.NumeroProtocoloAnexado</span>
+                    }
+                </td>
+                <td class="text-center">
+                    @if (Model.ProcessoAdministrativo.PodeGerarPdfConsultaPublica)
+                    {
+                        @Ajax.RawAjaxActionLink("<i class='fa fa-file-pdf-o'></i>", "GerarPdfProcessoAdministrativo", "ConsultaPublica", new { processoAdministrativoID = Model.ProcessoAdministrativo.ProcessoAdministrativoID, numeroProtocolo = Model.ProcessoAdministrativo.NumeroProtocoloFormatado }, new AjaxOptions
+                        {
+                            HttpMethod = "GET",
+                            UpdateTargetId = "divRelatorio",
+                            OnBegin = "iniciarRequisicaoAjax",
+                            OnComplete = "finalizarRequisicaoAjax",
+                            OnFailure = "error"
+                        }, new { @class = "btn btn-default", title = "Gerar Pdf do Processo", data_toggle = "tooltip", data_placement = "left" })
+                    }
+                    else
+                    {
+                        <strong>O processo não possui documentos para impressão!</strong>
+                    }
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <div id="divRelatorio"></div>
+}

@@ -1,0 +1,46 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.DividaAtiva.TermoConfissao.Novo.DividaAtivaTermoConfissaoNovoViewModel
+
+<div class="form-group col-md-12">
+    @if (Model.ParcelasNossoNumero.Any())
+    {
+        var parcelasOrdenadas = Model.ParcelasNossoNumero.OrderBy(x => x.DataVencimento).ToList();
+
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Parcela</th>
+                    <th>Nosso Número</th>
+                    <th>Data Vencimento</th>
+                    <th>Valor</th>
+                    <th>Situação</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var parcela in parcelasOrdenadas)
+                {
+                    var numeroParcela = parcelasOrdenadas.FindIndex(p => p.NossoNumero == parcela.NossoNumero) + 1;
+
+                    <tr>
+                        <td class="text-center">@numeroParcela</td>
+                        <td class="text-center">@parcela.NossoNumero</td>
+                        <td class="text-center">@parcela.DataVencimento.ToShortDateString()</td>
+                        <td class="text-right">@parcela.Valor.ToString("C")</td>
+                        <td class="text-center">@parcela.SituacaoValorID.Descricao()</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th class="text-right" colspan="3">Total</th>
+                    <th class="text-right">@Model.ParcelasNossoNumero.Sum(x => x.Valor).ToString("C")</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    }
+    else
+    {
+        <p><strong>Nenhuma parcela encontrada!</strong></p>
+    }
+</div>

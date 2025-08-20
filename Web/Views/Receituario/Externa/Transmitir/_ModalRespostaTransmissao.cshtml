@@ -1,0 +1,61 @@
+﻿@model Application.ViewModel.Receituario.Externa.RetornoReceitaAgroExternaViewModel
+
+<div class="modal fade" id="modalRespostaTransmissao" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Resposta Transmissão</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            @Html.Label("Status:")
+                            <div class="controls">
+                                @Model.Status
+                            </div>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            @Html.Label("Situação:")
+                            <div class="controls">
+                                @Model.Situacao
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.Mensagens.Any())
+                    {
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <table id="tbRecomendacao" class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Código</th>
+                                            <th>Mensagem</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.Mensagens)
+                                        {
+                                            <tr>
+                                                <td>@item.Codigo</td>
+                                                <td>@item.Mensagem</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $("#modalRespostaTransmissao").modal("show");
+</script>

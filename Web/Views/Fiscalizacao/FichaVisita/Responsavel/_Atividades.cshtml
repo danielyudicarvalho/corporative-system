@@ -1,0 +1,107 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@model Domain.Logic.Entities.Fiscalizacao.FichaVisita.ResponsavelFichaVisita
+
+@if (Model != null && Model.Atividades.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Atividade</th>
+                <th>Tipo Execução</th>
+                <th>Fase Execução</th>
+                <th colspan="2">@string.Format("{0}", Model.EhArquiteto ? "ART/RRT" : "ART")</th>
+
+                @if (!Model.EhArquiteto)
+                {
+                    <th colspan="2">Irregularidade</th>
+                }
+
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var atividade in Model.Atividades.OrderBy(x => x.AtividadeFiscalizadaID.HasValue ? x.AtividadeFiscalizada.Descricao : string.Empty))
+            {
+                var titulo = Model.EhArquiteto ? "ART/RRT" : "ART";
+
+                <tr>
+                    <td>@string.Format("{0}", atividade.AtividadeFiscalizadaID.HasValue ? atividade.AtividadeFiscalizada.Descricao : string.Empty)</td>
+                    <td>@atividade.TipoExecucaoValorID.Descricao()</td>
+                    <td>@string.Format("{0}", atividade.FaseExecucaoFiscalizacaoID.HasValue ? atividade.FaseExecucaoFiscalizacao.Descricao : string.Empty)</td>
+                    <td class="text-center">@Html.Partial("~/Views/Fiscalizacao/FichaVisita/Responsavel/_ArtsRrtsAtividade.cshtml", atividade)</td>
+                    <td class="text-center">
+                        @if (Model.EhArquiteto || Model.EhDoSistema)
+                        {
+                            if (Model.EhArquiteto)
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone(), "CarregarModalRrtAtividade", "FichaVisita", new { id = atividade.AtividadeResponsavelFichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnFailure = "error", OnSuccess = "carregaModal", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = string.Format("Adicionar {0}", titulo) })
+                            }
+                            else
+                            {
+                                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone(), "CarregarModalArtAtividade", "FichaVisita", new { id = atividade.AtividadeResponsavelFichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnFailure = "error", OnSuccess = "carregaModalPesquisaArt", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Adicionar ART" })
+                            }
+
+                            <text></text>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_MINUS.MontarIcone(), "CarregarModalExcluirArtRrtAtividade", "FichaVisita", new { id = atividade.AtividadeResponsavelFichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnFailure = "error", OnSuccess = "prepararModalExcluirIrregularidadeOuArt", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = string.Format("Remover {0}", titulo) })
+                            <text></text>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "CarregarModalVisualizarArtRrtAtividade", "FichaVisita", new { id = atividade.AtividadeResponsavelFichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnFailure = "error", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = string.Format("Visualizar {0}", titulo) })
+                        }
+                    </td>
+
+                    @if (!Model.EhArquiteto)
+                    {
+                        <td class="text-center">@Html.Partial("~/Views/Fiscalizacao/FichaVisita/Responsavel/_IrregularidadesAtividade.cshtml", atividade)</td>
+                        <td class="text-center">
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone(), "CarregarModalIrregularidadeAtividade", "FichaVisita", new { id = atividade.AtividadeResponsavelFichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnFailure = "error", OnSuccess = "carregaModal", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Adicionar Irregularidade" })
+                            <text></text>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_MINUS.MontarIcone(), "CarregarModalExcluirIrregularidadeAtividade", "FichaVisita", new { id = atividade.AtividadeResponsavelFichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnFailure = "error", UpdateTargetId = "divModal", OnSuccess = "prepararModalExcluirIrregularidadeOuArt" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Remover Irregularidade" })
+                            <text></text>
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "CarregarModalVisualizarIrregularidadeAtividade", "FichaVisita", new { id = atividade.AtividadeResponsavelFichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnFailure = "error", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Visualizar Irregularidades" })
+                        </td>
+                    }
+
+                    <td class="text-center">
+                        <button class="btn btn-default btnTooltip" type="button" data-target="@string.Format("#trInformacaoAtividade{0}", atividade.AtividadeFiscalizadaID)" data-toggle="collapse" title="Detalhar Atividade" aria-expanded="false" aria-controls="@string.Format("trInformacaoAtividade{0}", atividade.AtividadeFiscalizadaID)">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_LIST.MontarIcone())
+                        </button>
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone(), "SalvarAtividade", "FichaVisita", new { responsavelFichaVisitaID = Model.ResponsavelFichaVisitaID, atividadeResponsavelFichaVisitaID = atividade.AtividadeResponsavelFichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", OnSuccess = "carregaModal", OnFailure = "error", UpdateTargetId = "divModal" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Editar Atividade" })
+                        @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirAtividade", "FichaVisita", new { fichaVisitaID = Model.FichaVisitaID, atividadeResponsavelFichaVisitaID = atividade.AtividadeResponsavelFichaVisitaID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "conteudo", OnFailure = "error", OnComplete = "onCompleteFinalizarAcao" }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default hide", id = string.Format("btnExcluirAtividadeHide{0}", atividade.AtividadeResponsavelFichaVisitaID), title = "Excluir Atividade" })
+                        <button class="btn btn-default btnExcluirAtividadeConfirm" id="@string.Format("btnExcluirAtividadeConfirm{0}", atividade.AtividadeResponsavelFichaVisitaID)" type="button" title="Excluir Atividade" data-toggle="tooltip">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone())
+                        </button>
+
+                        @Html.Hidden(string.Format("atividadeDescricao{0}", atividade.AtividadeResponsavelFichaVisitaID), atividade.AtividadeFiscalizadaID.HasValue ? atividade.AtividadeFiscalizada.Descricao : string.Empty)
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInformacaoAtividade{0}", atividade.AtividadeFiscalizadaID)">
+                    <td colspan="@string.Format("{0}", !Model.EhArquiteto ? 8 : 6)">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Área</th>
+                                    <th>Unidade de Medida</th>
+                                    <th>Nº de Pavimentos</th>
+                                    <th>Modalidade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>@atividade.Area</td>
+                                    <td>@Html.Raw(string.Format("{0}", atividade.UnidadeMedidaAreaID.HasValue ? string.Format("{0}{1}", atividade.UnidadeMedidaArea.Descricao, !string.IsNullOrWhiteSpace(atividade.UnidadeMedidaArea.Sigla) ? string.Format(" <b>({0})</b>", atividade.UnidadeMedidaArea.Sigla) : string.Empty) : string.Empty))</td>
+                                    <td>@atividade.NumeroPavimentos</td>
+                                    <td>@atividade.ModalidadeValorID.Descricao()</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <strong>Nenhuma atividade cadastrada!</strong>
+}

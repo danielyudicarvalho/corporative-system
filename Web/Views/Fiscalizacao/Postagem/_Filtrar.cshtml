@@ -1,0 +1,163 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Postagem.ConsultaPostagemAutoInfracaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Autos != null && Model.Autos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th style="width:10%">Nº AI</th>
+                <th style="width:10%">Nº AR</th>
+                <th>CPF/CNPJ Autuado</th>
+                <th>Autuado</th>
+                <th>Município</th>
+                <th>Situação</th>
+                <th>Situação da Postagem</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Autos)
+            {
+                <tr>
+                    <td class="text-center">@item.Protocolo.ProtocoloFormatado</td>
+                    <td class="text-center">@string.Format("{0}", item.ControlePostagemAutoInfracaoID.HasValue ? item.UltimoControlePostagem.NumeroARComMascara : string.Empty)</td>
+                    <td>@item.CpfCnpj.FormatarIeCpfCnpj()</td>
+                    <td>@item.NomeAutuado</td>
+                    <td>@string.Format("{0}", item.EnderecoAutuado.MunicipioID.HasValue ? item.EnderecoAutuado.Municipio.Descricao : string.Empty)</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>
+                        @item.SituacaoPostagemValorID.Descricao()
+                        @if (item.UltimoControlePostagem != null && item.UltimoControlePostagem.FoiDevolvido)
+                        {
+                            <br />
+                            <b>Motivo da Devolução:</b>
+                            <ul>
+                                @foreach (var motivoDevolucao in item.UltimoControlePostagem.MotivosDevolucaoAR)
+                                {
+                                    <li>@motivoDevolucao.Descricao</li>
+                                }
+                            </ul>
+                        }
+                    </td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", new { id = item.AutoInfracaoID }, new { @class = "btn btn-default", title = "Visualizar", data_toggle = "tooltip", data_placement = "top" })
+
+                        @if (item.PodeInformarAR)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_TAGS.MontarIcone(), Model.PermissoesPagina, "InformarNumeroAR", new { id = item.AutoInfracaoID }, new { @class = "btn btn-default", title = "Informar Número AR", data_toggle = "tooltip", data_placement = "top" })
+                        }
+
+                        @if (item.PodeCancelarNumeroAR())
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_TAGS.MontarIcone(), Model.PermissoesPagina, "CancelarNumeroAR", new { id = item.AutoInfracaoID, Model.CpfCnpj, Model.NomeAutuado, Model.SituacaoValorID, Model.SituacaoPostagemValorID, Model.FiscalPessoaID, Model.DataInicio, Model.DataFinal, Model.DataInicioPostagem, Model.DataFinalPostagem, Model.MunicipioID, Model.MotivoDevolucaoARID, paginaAtual = Model.PaginaAtual }, new AjaxOptions
+                            {
+                                HttpMethod = "POST",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "resultadoPesquisa",
+                                Confirm = string.Format("Deseja realmente cancelar o {0}?", item.UltimoControlePostagem != null ? item.UltimoControlePostagem.NumeroARComMascara : string.Empty)
+                            })
+                        }
+
+                        @if (item.PodeReceberAR)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_SAVE_FILE.MontarIcone(), Model.PermissoesPagina, "ReceberAR", new { id = item.AutoInfracaoID }, new { @class = "btn btn-default", title = "Receber AR", data_toggle = "tooltip", data_placement = "top" })
+                        }
+
+                        @if (item.PodeInformarDevolucaoARRecebido())
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_SAVE_FILE.MontarIcone(), Model.PermissoesPagina, "InformarDevolucaoARRecebido", new { id = item.AutoInfracaoID }, new { @class = "btn btn-default", title = "Informar Devolução AR Recebido", data_toggle = "tooltip", data_placement = "top" })
+                        }
+
+                        @if (item.ControlePostagemAutoInfracaoID.HasValue)
+                        {
+
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", item.AutoInfracaoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", item.AutoInfracaoID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                        }
+
+
+                    </td>
+                </tr>
+
+                <tr class="collapse" id="@string.Format("trInformacao{0}", item.AutoInfracaoID)">
+                    <td colspan="12">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nº AR</th>
+                                    <th>Dt postagem</th>
+                                    <th>Endereço</th>
+                                    <th>Dt recebimento</th>                                    
+                                    <th>Motivo</th>
+                                    <th>Cadastro</th>                                   
+                                </tr>
+                            </thead>
+                            <tbody>
+
+
+                                @foreach (var postagem in item.ControlesPostagem)
+                                {
+
+                                <tr>
+                                    <td>@postagem.NumeroARComMascara</td>
+                                    <td>@postagem.DataPostagem.DateToStr()</td>
+                                    <td>@postagem.EnderecoCompleto</td>
+                                    <td>@postagem.DataRecebimento.DateToStr()</td>
+                                    <td>
+                                        <ol>
+                                            @foreach (var motivoDevolucao in postagem.MotivosDevolucaoAR)
+                                            {
+                                                <li>@motivoDevolucao.Descricao</li>
+                                            }
+                                        </ol>
+                                    </td>
+                                    <td>@postagem.UsuarioCadastro.Nome em @postagem.DataCadastroAR</td>
+                                </tr>
+                                }
+
+
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("Filtrar", "ControlePostagemAutoInfracao", new
+       {
+           Model.CpfCnpj,
+           Model.NomeAutuado,
+           Model.SituacaoValorID,
+           Model.SituacaoPostagemValorID,
+           Model.FiscalPessoaID,
+           Model.DataInicio,
+           Model.DataFinal,
+           Model.TipoLocalMotivoFiscalizacaoID,
+           Model.DataInicioPostagem,
+           Model.DataFinalPostagem,
+           Model.MunicipioID,
+           Model.MotivoDevolucaoARID,
+           paginaAtual = _
+       }), "", "POST", "onCompleteFinalizarAcao")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

@@ -1,0 +1,51 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Cotacao.VisualizarDiariaCotacaoViewModel
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.Passagens.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Data Passagem</th>
+                        <th>Valor Passagem</th>
+                        <th>Cód. Reserva</th>
+                        <th>E-ticket</th>
+                        <th>Nº Roteiro</th>
+                        <th>Passagem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var passagem in Model.Passagens.OrderBy(a => a.Roteiro.Numero))
+                    {
+                        <tr>
+                            <td class="text-center">@passagem.DataPassagem.DateTimeToStr()</td>
+                            <td class="text-right">@passagem.ValorPassagem.ToString("C")</td>
+                            <td class="text-center">@passagem.CodigoReserva</td>
+                            <td class="text-center">@passagem.Eticket</td>
+                            <td class="text-center">@passagem.Roteiro.Numero</td>
+                            <td class="text-center">
+                                @if (passagem.Passagem.HasValue)
+                                {
+                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "ImagemOuPdfPorArquivoID", "Anexo", new { arquivoID = passagem.Passagem }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divModal" }, new { @class = "btn btn-info btn-sm", title = "Visualizar Passagem", data_toggle = "tooltip", data_placement = "top" })
+                                }
+                                else
+                                {
+                                    <strong>Passagem não informada!</strong>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p><strong>Não existe passagem cadastrada!</strong></p>
+        }
+    </div>
+</div>

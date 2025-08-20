@@ -1,0 +1,70 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Anexo
+@using Commons.Util;
+@model  Application.ViewModel.Fiscalizacao.Denuncia.ConsultaPublicaDenunciaFiscalizacaoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Denuncia != null)
+{
+    if (!string.IsNullOrWhiteSpace(Model.CPFDenunciante.RemoveMascara()))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <!-- Nav tabs -->
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li role="presentation" class="active"><a href="#denuncia" aria-controls="denuncia" role="tab" data-toggle="tab">Denúncia</a></li>
+                        <li role="presentation"><a href="#apontamento" aria-controls="apontamento" role="tab" data-toggle="tab">Apontamento</a></li>
+                        @if (Model.Denuncia.Anexos.Any())
+                        {
+                            <li role="presentation"><a href="#anexo" aria-controls="anexo" role="tab" data-toggle="tab">Anexos</a></li>
+                        }
+                        <li role="presentation"><a href="#historico" aria-controls="historico" role="tab" data-toggle="tab">Histórico</a></li>
+                    </ul>
+                    <!-- Tab panes -->
+                    <div class="tab-content">
+                        <div role="tabpanel" class="tab-pane active" id="denuncia">
+                            @Html.Partial("~/Views/Fiscalizacao/Denuncia/Visualizar/_AbaDenuncia.cshtml", Model.Denuncia)
+                        </div>
+                        <div role="tabpanel" class="tab-pane" id="apontamento">
+                            @Html.Partial("~/Views/Atendimento/ConsultaPublica/DenunciaFiscalizacao/_AbaApontamento.cshtml", Model)
+                        </div>
+                        <div role="tabpanel" class="tab-pane" id="anexo">
+                            @if (Model.Denuncia.Anexos.Any())
+                            {
+                                @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", new AnexoViewModel { Anexos = Model.Denuncia.Anexos })
+                            }
+                        </div>
+                        <div role="tabpanel" class="tab-pane" id="historico">
+                            <br />
+                            @Html.Partial("~/Views/Atendimento/ConsultaPublica/DenunciaFiscalizacao/_AbaHistorico.cshtml", Model)
+                        </div>
+                    </div>
+                </div>
+            </div>    
+        </div>
+        <script type="text/javascript">
+            $(".componenteAnexo").treed({ openedClass: "glyphicon-folder-open", closedClass: "glyphicon-folder-close" });
+            CKEDITOR.config.readOnly = true;
+
+            if ($(".DescricaoApontamentoTextArea").length > 0) {
+                $('.DescricaoApontamentoTextArea').ckeditor();
+            }
+            if ($("#Descricao").length > 0) {
+                $('#Descricao').ckeditor();
+            }
+        </script>
+    }
+    else
+    {
+        using (Html.BeginFiltro("Histórico", "primary", false, true))
+        {
+            @Html.Partial("~/Views/Atendimento/ConsultaPublica/DenunciaFiscalizacao/_AbaHistorico.cshtml", Model)
+        }
+    }
+}
+else
+{
+    <div class="alert alert-info">Nenhuma denúncia encontrada!</div>
+}

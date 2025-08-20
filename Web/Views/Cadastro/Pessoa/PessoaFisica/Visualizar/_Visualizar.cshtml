@@ -1,0 +1,37 @@
+﻿@model Application.ViewModel.Cadastro.Pessoa.Fisica.Visualizar.VisualizarPessoaFisicaViewModel
+@{
+    Layout = null;
+}
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#home" aria-controls="home" role="tab" data-toggle="tab">Dados Cadastrais</a></li>
+            <li role="presentation"><a href="#endereco" aria-controls="endereco" role="tab" data-toggle="tab">Endereço</a></li>
+            <li role="presentation"><a href="#telefone" aria-controls="telefone" role="tab" data-toggle="tab">Telefone</a></li>
+            <li role="presentation"><a href="#contabancariachavepix" aria-controls="contabancariachavepix" role="tab" data-toggle="tab">Conta Bancária/Chave Pix</a></li>
+            <li role="presentation"><a href="#contabancaria" aria-controls="contabancaria" role="tab" data-toggle="tab">Conta Bancária</a></li>
+            <li role="presentation"><a href="#atualizacaoCadastral" aria-controls="atualizacaoCadastral" role="tab" data-toggle="tab">Atualização Cadastral</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane active" id="home">
+                @Html.Partial("~/Views/Cadastro/Pessoa/PessoaFisica/Visualizar/_DadosCadastrais.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="endereco">
+                <br />
+                @Html.Partial("~/Views/Cadastro/Componentes/Endereco/_VisualizarEndereco.cshtml", Model.Enderecos)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="telefone">
+                <br />
+                @Html.Partial("~/Views/Cadastro/Componentes/Telefone/_TelefoneVisualizar.cshtml", Model.Telefones)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="contabancariachavepix">
+                @Html.Partial("~/Views/Cadastro/Pessoa/PessoaFisica/Visualizar/_Contas.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane" id="atualizacaoCadastral">
+                <br />
+                @Html.Partial("~/Views/Cadastro/Pessoa/_AtualizacaoCadastral.cshtml", Model.AtualizacoesCadastraisAtivas)
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@model Application.ViewModel.Fiscalizacao.Comunicado.EnderecoComunicadoViewModel
+@{
+    Layout = null;
+}
+
+@using (Ajax.BeginForm("AdicionarEnderecoResponsavel", "ComunicadoFiscalizacao", new AjaxOptions
+{
+    InsertionMode = InsertionMode.Replace,
+    OnComplete = "finalizarRequisicaoAjax",
+    OnFailure = "error",
+    OnSuccess = "$('#modalEnderecoResponsavel').modal('hide')",
+    UpdateTargetId = string.Format("dvResultadoEnderecoResponsavel{0}", Model.Indice)
+}, new { id = "frmAdicionarEnderecoResponsavel" }))
+{
+    Html.RenderPartial("~/Views/Fiscalizacao/Comunicado/Endereco/_EnderecoComunicado.cshtml", Model);
+}

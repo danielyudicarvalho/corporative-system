@@ -1,0 +1,175 @@
+﻿<script type="text/javascript">
+    $(document).on("focus", "#Cep", function () {
+        $(this).mask("99999-999");
+    });
+    $("#btnPesquisarCep").on("click", function () {
+        if (jQuery("#GridEndereco table tbody tr").length >= 1 && jQuery("#enderecoUnico").length > 0 && jQuery("#enderecoUnico").val() == "True") {
+            bootbox.alert("Apenas UM endereço é permitido!");
+            return;
+        }
+
+        var str = $('#Cep').val();
+        if (str == null || str == '') {
+            bootbox.alert("Informe o CEP!");
+            return;
+        }
+
+        $('#btnLiberarCep').removeClass('hide');
+        $('#Cep').prop('readonly', true);
+        $("#btnPesquisarCep").prop("disabled", true);
+
+        $.ajax({
+            type: 'Get',
+            contentType: 'application/json; charset=utf-8',
+            data: { "cep": str },
+            dataType: 'html',
+            url: '@Url.Action("Obter", "Endereco")',
+            success: function (resultado) {
+                $('#resultadoEndereco').empty();
+                $('#resultadoEndereco').html(resultado);
+                $('#AdicionarEndereco').removeClass('hide');
+                $('#TipoEnderecoValorID').select2();
+            },
+            error: function (data) {
+                error(data);
+            }
+        });
+    });
+
+    $("#btnLiberarCep").on("click", function () {
+        $("#Cep").val("");
+        $("#resultadoEndereco").empty();
+        $('#AdicionarEndereco').addClass('hide');
+        $('#btnLiberarCep').addClass('hide');
+        $('#Cep').prop('readonly', false);
+        $("#btnPesquisarCep").prop("disabled", false);
+    });
+    $("#btnNovoEnereco").on("click", function () {
+        if (jQuery("#GridEndereco table tbody tr").length >= 1 && jQuery("#enderecoUnico").length > 0 && jQuery("#enderecoUnico").val() == "True") {
+            bootbox.alert("Apenas UM endereço é permitido!");
+            return;
+        }
+        $('#resultadoEndereco').load('@Url.Action("Obter", "Endereco")', { cep: "MANUAL" }, function () {
+            $('#AdicionarEndereco').removeClass('hide');
+            bindEnereco();
+        });
+    });
+    $("#btNovoEndereco").on("click", function () {
+        $("#resultadoEndereco").empty();
+        $("#Cep").val("");
+        $('#AdicionarEndereco').addClass('hide');
+        $('#btnLiberarCep').addClass('hide');
+        $('#Cep').prop('readonly', false);
+        $("#btnPesquisarCep").prop("disabled", false);
+    });
+    $("#AdicionarEndereco").on("click", function () {
+        $.ajax({
+            type: 'Get',
+            contentType: 'application/json; charset=utf-8',
+            data: { "form": getEnderecos(), "end": getRascunhoEndereco() },
+            dataType: 'html',
+            url: '@Url.Action("AdicionarEndereco", "Endereco")',
+            success: function (resultado) {
+                $('#GridEndereco').empty();
+                $('#GridEndereco').html(resultado);
+                limparEndereco();
+            },
+            error: function (data) {
+                error(data);
+            }
+        });
+    });
+
+    function limparEndereco() {
+        $('#Logradouro').val("");
+        $('#Numero').val("");
+        $('#Cep').val("");
+        $('#Bairro').val("");
+        $('#MunicipioID').val("");
+        $('#TipoEnderecoValorID').select2("val", "");
+        $('#Complemento').val("");
+        $('#UFID').val("");
+        $('#MunicipioID').empty();
+        $("#resultadoEndereco").empty();
+        $('#AdicionarEndereco').addClass('hide');
+        $("#endereco-dialog-modal").modal('hide');
+    }
+    function getRascunhoEndereco() {
+        var endereco = new Object();
+        endereco.logradouro = $("#Logradouro").val();
+        endereco.numero = $("#Numero").val();
+        endereco.cep = $("#Cep").val();
+        endereco.bairro = $("#Bairro").val();
+        endereco.complemento = $("#Complemento").val();
+        endereco.municipioID = $("#MunicipioEnderecoID").val() == "" ? "0" : $("#MunicipioEnderecoID").val();
+        endereco.tipoEnderecoValorID = !verificaValor($("#TipoEnderecoValorID").select2("val")) ? "0" : $("#TipoEnderecoValorID").select2("val");
+
+        return JSON.stringify(endereco);
+    }
+    function getEnderecos() {
+        var Items = new Object();
+
+        Items.Endereco = new Array();
+        $("input[id ='EnderecoGrid']").each(function () {
+            Items.Endereco.push(new Object({
+                EnderecoID: $(this).attr("enderecoID"),
+                Logradouro: $(this).attr("logradouro"),
+                Numero: $(this).attr("numero"),
+                CEP: $(this).attr("cep"),
+                Bairro: $(this).attr("bairro"),
+                Complemento: $(this).attr("complemento"),
+                MunicipioID: $(this).attr("municipioID"),
+                SituacaoValorID: $(this).attr("situacaoValorID"),
+                TipoEnderecoValorID: $(this).attr("tipoEnderecoValorID")
+            }));
+        });
+
+        if (Items.lenght <= 0)
+            return null;
+        else
+            return JSON.stringify(Items);
+    }
+    function RemoverEndereco(indice) {        
+        var cep = $("#EnderecoViewModel_Enderecos_" + indice + "__Cep").val();
+        var logradouro = $("#EnderecoViewModel_Enderecos_" + indice + "__Logradouro").val();
+        var numero = $("#EnderecoViewModel_Enderecos_" + indice + "__Numero").val();
+        var caixaPostal = $("#EnderecoViewModel_Enderecos_" + indice + "__CaixaPostal").val();
+        var mensagem = "";
+
+        if (caixaPostal == null || caixaPostal == '')
+            mensagem = "Deseja remover o endereço (CEP: " + cep + " - Logradouro: " + logradouro + " - Número: " + numero + ") ?";
+        else
+            mensagem = "Deseja remover o endereço (CEP: " + cep + " - CaixaPostal: " + caixaPostal + ") ?";
+
+        bootbox.dialog({
+            message: mensagem,
+            title: "Atenção",
+            buttons: {
+                success: {
+                    label: "OK",
+                    className: "btn-primary",
+                    callback: function () {
+                        $("#GridEndereco").load('@Url.Action("RemoverEndereco", "Endereco")', { form: getEnderecos(), indice: indice }, function () {
+                            jQuery("#btNovoEndereco").show();
+                        });
+                    }
+                },
+                danger: {
+                    label: "Cancelar",
+                    className: "btn btn-default"
+                }
+            }
+        });
+    }
+    function bindEnereco() {
+        $('#UnidadeFederativaEnderecoID').on("change", function () {
+            var selectedUF = $(this).val();
+
+            if (verificaValor(selectedUF)) {
+                $.get(contentRoot + "Municipio/ObterPorUnidadeFederativaID", { unidadeFederativaID: selectedUF }).success(function (data) {
+                    $('#MunicipioEnderecoID').empty().select2({ language: "pt-BR", placeholder: "Selecione...", allowClear: true, data: data }).select2("val", "");
+                });
+            }
+        });
+    }
+</script>

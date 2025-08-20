@@ -1,0 +1,46 @@
+﻿<script type="text/javascript">
+    $(document).on("focus", ".inteiroTelefone", function () {
+        $(this).keypress(somenteNumeros);
+    }).on("focus", ".letraMaiusculaTelefone", function () {
+        $(this).keyup(function () { this.value = this.value === '' ? "" : this.value.toLocaleUpperCase(); });
+    });
+
+    function RemoverTelefone(tipoTelefone, ddd, numero) {
+        bootbox.dialog({
+            message: "Deseja remover o telefone (" + ddd + ") " + numero + " ?",
+            title: "Atenção",
+            buttons: {
+                success: {
+                    label: "OK",
+                    className: "btn-primary",
+                    callback: function () {
+                        $("#GridTelefone").load('@Url.Action("Remover", "Telefone")',
+                           {
+                               tipoTelefone: tipoTelefone,
+                               ddd: ddd,
+                               numero: numero
+                           }, function () {
+                               $(".btn-small").tooltip();
+                           });
+                    }
+                },
+
+                danger: {
+                    label: "Cancelar",
+                    className: "btn btn-default"
+                }
+            }
+        });
+    }
+    function fecharModalTelefone() {
+        $('#TipoTelefoneValorID').select2("val", "");
+        $('#OperadoraValorID').select2("val", "");
+        $('#DDD').select2("val", "");
+        $('#Numero').val('');
+        $('#Contato').val('');
+        $('#telefone-dialog-modal').modal('hide');
+    }
+    function RemoverTodosTelefones() {
+        $("#GridTelefone").load('@Url.Action("RemoverTodosTelefones", "Telefone")', {}, function () { });
+    }
+</script>

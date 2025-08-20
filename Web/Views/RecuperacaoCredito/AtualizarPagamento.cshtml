@@ -1,0 +1,59 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+
+<style>
+    .progress {
+        margin-bottom: 0;
+    }
+</style>
+<div class="page-header">
+    <h3 class="page-header">Atualizar Pagamento por Retorno Bancário </h3>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone(), "ProcessarPagamentoPorRetornoBancario", "RecuperacaoCredito", null, new AjaxOptions
+            {
+                HttpMethod = "POST",
+                InsertionMode = InsertionMode.Replace,
+                LoadingElementId = "progress",
+                OnBegin = "verificarAtualizarSituacaoRecuperacaoCredito"
+            }, new { id = "btnAtualizarSituacaoRecuperacaoCredito", @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Atualizar Pagamento das Recuperações de Créditos" })
+        </div>
+        <div class="form-group col-md-12">
+            <div class="progress" id="progres">
+                <div id="progressAtualizarSituacaoRecuperacaoCredito" class="progress-bar progress-bar-striped active" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                </div>
+            </div>
+        </div>
+        <div class="form-group col-md-12">
+            @Ajax.RawAjaxActionLink("Insere Anuidade", "InsereAnuidadeAposQuitacao", "RecuperacaoCredito", null, new AjaxOptions
+            {
+                HttpMethod = "POST",
+                InsertionMode = InsertionMode.Replace,
+                LoadingElementId = "progress",
+                OnBegin = "verificarInsereAnuidadeRecuperacaoCredito"
+            }, new { id = "btnInsereAnuidadeRecuperacaoCredito", @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Insere anuidade após quitação das Recuperações de Créditos" })
+        </div>
+        <div class="form-group col-md-12">
+            <div class="progress" id="progres">
+                <div id="progressInsereAnuidadeRecuperacaoCredito" class="progress-bar progress-bar-striped active" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="alert alert-info" role="alert" id="divMensagem" style="display: none;">
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.ActionLink("Cancelar", "Index", "RecuperacaoCredito", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/RecuperacaoCredito/AtualizarSituacao.js"))
+}

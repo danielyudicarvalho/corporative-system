@@ -1,0 +1,45 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model List<Application.ViewModel.Fiscalizacao.FichaVisita.FichaVisitaCedulaRuralItemViewModel>
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Any())
+{
+    <div class="table-responsive" id="resultadoPesquisa">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Finalidade</th>
+                    <th>Serviço</th>
+                    <th>Cultura</th>
+                    <th>Tipo Descrição</th>
+                    <th>Descrição</th>
+                    <th>Área</th>
+                    <th>Unidade de Medida</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="tbodyitenscedularural">
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.TipoFinalidadeID.Descricao()</td>
+                        <td>@string.Format("{0}", item.TipoServicoFinalidade != null ? item.TipoServicoFinalidade.Descricao : string.Empty)</td>
+                        <td>@string.Format("{0}", item.CulturaID.HasValue ? item.Cultura.Nome : string.Empty)</td>
+                        <td>@item.TipoDescricaoValorID.Descricao()</td>
+                        <td>@item.Descricao</td>
+                        <td>@string.Format("{0}", item.Area.HasValue ? item.Area.ToString() : string.Empty)</td>
+                        <td>@item.UnidadeAtividadeArtID.Descricao()</td>
+                        <td class="text-center">
+                            @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "RemoverCedulaRuralItem", "FichaVisita", new { id = item.FichaVisitaID, fichaVisitaCedulaRuralItemID = item.FichaVisitaCedulaRuralItemID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "divItensCedulaRural", Confirm = "Deseja realmente excluir este item da Cédula Rural?" }, new { @class = "btn btn-default", title = "Excluir" })
+                            @*@Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), "CarregarModalItemCedulaRural", "FichaVisita", new { id = item.FichaVisitaID, tipoCedulaRuralID = item.TipoCedulaRuralID, fichaVisitaCedulaRuralItemID = item.FichaVisitaCedulaRuralItemID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "modal", OnSuccess = "carregaModalItemCedulaRural", }, new { @class = "btn btn-default", title = "Editar" })*@
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

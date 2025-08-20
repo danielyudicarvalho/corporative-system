@@ -1,0 +1,165 @@
+﻿@using Commons.Util;
+@using Domain.Logic.Entities.Art;
+@using Domain.Logic.ConstantTypes;
+@model Domain.Logic.Entities.Fiscalizacao.FichaVisita.AtividadeResponsavelFichaVisita
+@{
+    Layout = null;
+}
+
+@if (Model != null)
+{
+    <div class="modal fade" id="modal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    @if (Model.ResponsavelFichaVisita.EhArquiteto)
+                    {
+                        <h4 class="modal-title">Visualizar RRT(s)/ART(s) - Responsável @string.Format("{0} - {1}", Model.ResponsavelFichaVisita.CpfCnpj.FormatarCPF(), Model.ResponsavelFichaVisita.Nome)</h4>
+                    }
+                    else
+                    {
+                        <h4 class="modal-title">Visualizar ART(s) - Responsável @string.Format("{0} - {1}", Model.ResponsavelFichaVisita.CpfCnpj.FormatarCPF(), Model.ResponsavelFichaVisita.Nome)</h4>
+                    }
+
+                </div>
+                <div class="modal-body">
+                    @if (Model.ArtsRrtsAtividadeResponsavelFichaVisita.Any())
+                    {
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    @if (Model.ResponsavelFichaVisita.EhArquiteto)
+                                    {
+                                        <th>Nº RRT/ART</th>
+                                    }
+                                    else
+                                    {
+                                        <th>Nº ART</th>
+                                        <th>Tipo</th>
+                                        <th>Contratante</th>
+                                        <th>Ações</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (!Model.ResponsavelFichaVisita.EhArquiteto)
+                                {
+                                    foreach (var item in Model.ArtsRrtsAtividadeResponsavelFichaVisita)
+                                    {
+                                        var enderecos = new List<EnderecoArt>();
+
+                                        <tr>
+                                            <td class="text-center">@item.NumeroArtRrt</td>
+
+                                            @if (!Model.ResponsavelFichaVisita.EhArquiteto)
+                                            {
+                                                <td>@string.Format("{0}", item.Art != null ? item.Art.TipoArtValorID.Descricao() : string.Empty)</td>
+                                                <td>@string.Format("{0}", item.Art != null ? item.Art.Contratantes.Count > 1 ? "Vários" : string.Format("{0} - {1}", item.Art.Contratantes.First().CpfCnpjContratante.FormatarIeCpfCnpj(), item.Art.Contratantes.First().NomeContratante) : string.Empty)</td>
+                                            }
+
+                                            <td width="10%" class="text-center">
+                                                <button class="btn btn-default btnTooltip" type="button" data-target="@string.Format("#trListaArtEcreaEnderecos{0}", item.ArtRrtAtividadeResponsavelFichaVisitaID)" data-toggle="collapse" title="Exibir/Ocultar Endereços" aria-expanded="false" aria-controls="@string.Format("trListaArtEcreaEnderecos{0}", item.ArtRrtAtividadeResponsavelFichaVisitaID)">
+                                                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TH_LIST.MontarIcone())
+                                                </button>
+                                                @if (item.ArtID.HasValue)
+                                                {
+                                                    <a data-toggle="tooltip" data-placement="top" title="Visualizar ART" target="_blank" href="@Url.Action("Visualizar", "Art", new {id = item.ArtID})" class="btn btn-default" type="button">
+                                                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone())
+                                                    </a>
+                                                }
+                                            </td>
+                                        </tr>
+                                        <tr class="collapse" id="@string.Format("trListaArtEcreaEnderecos{0}", item.ArtRrtAtividadeResponsavelFichaVisitaID)">
+                                            <td colspan="4">
+                                                @if (item.Art != null)
+                                                {
+                                                    if (!item.ArtID.HasValue)
+                                                    {
+                                                        enderecos.Add(item.Art.Contratantes.First().EnderecoArt);
+                                                    }
+                                                    else
+                                                    {
+                                                        foreach (var c in item.Art.Contratantes)
+                                                        {
+                                                            if (c.ObraServicoArt != null)
+                                                            {
+                                                                foreach (var e in c.ObraServicoArt.Enderecos)
+                                                                {
+                                                                    enderecos.Add(e);
+                                                                }
+                                                            }
+                                                            else if (c.VinculoContratual != null && c.VinculoContratual.EnderecoArt != null)
+                                                            {
+                                                                enderecos.Add(c.VinculoContratual.EnderecoArt);
+                                                            }
+                                                        }
+                                                    }
+                                                }
+
+                                                @if (enderecos.Any())
+                                                {
+                                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                        <thead>
+                                                            <tr>
+                                                                <td>Logradouro</td>
+                                                                <td>Número</td>
+                                                                <td>CEP</td>
+                                                                <td>Bairro</td>
+                                                                <td>Município</td>
+                                                                <td>Complemento</td>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @if (enderecos.Any())
+                                                            {
+                                                                foreach (var e in enderecos)
+                                                                {
+                                                                    <tr>
+                                                                        <td>@e.Logradouro</td>
+                                                                        <td class="text-center">@e.Numero</td>
+                                                                        <td class="text-center">@e.Cep.FormatarCep()</td>
+                                                                        <td>@e.Bairro</td>
+                                                                        <td>@string.Format("{0}", e.MunicipioID.HasValue ? string.Format("{0} / {1}", e.Municipio.Nome, e.Municipio.UnidadeFederativa.UF) : string.Format("{0} / {1}", e.Cidade, e.Estado))</td>
+                                                                        <td>@e.Complemento</td>
+                                                                    </tr>
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                }
+                                                else
+                                                {
+                                                    <strong>ART não possui endereço!</strong>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    foreach (var item in Model.ArtsRrtsAtividadeResponsavelFichaVisita)
+                                    {
+                                        <tr>
+                                            <td class="text-center">@item.NumeroArtRrt</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <strong>Nenhuma @string.Format("{0}", !Model.ResponsavelFichaVisita.EhArquiteto ? "ART" : "RRT") cadastrada!</strong>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript">
+        $("#modal").modal("show");
+    </script>
+}

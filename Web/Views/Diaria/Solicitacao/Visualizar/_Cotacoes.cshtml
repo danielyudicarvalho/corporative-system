@@ -1,0 +1,59 @@
+﻿@using Application.ViewModel.Diaria.Solicitacao.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaSolicitacaoViewModel
+
+@if (Model.AbaAtivaPainelVisualizacao == EAbaPainelVisualizacaoDiaria.Cotação)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+<br />
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.DiariaCotacaoValidaID.HasValue)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "VisualizarCotacao", "DiariaSolicitacao", new { id = Model.Id, urlRetorno = "Visualizar" }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Cotação" })
+        }
+    </div>
+    <div class="col-md-12 form-group">
+        @if (Model.Cotacoes.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Usuário Cadastro</th>
+                        <th>Data Cadastro</th>
+                        <th>Usuário Atualização</th>
+                        <th>Data Atualização</th>
+                        <th>Situação</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var cotacao in Model.Cotacoes.OrderByDescending(a => a.DataCadastro))
+                    {
+                        <tr>
+                            <td>@cotacao.UsuarioCadastro</td>
+                            <td class="text-center">@cotacao.DataCadastro</td>
+                            <td>@cotacao.UsuarioAtualizacao</td>
+                            <td class="text-center">@cotacao.DataAtualizacao</td>
+                            <td>@cotacao.SituacaoValorID.Descricao()</td>
+                            <td class="text-center">
+                                @if (cotacao.DiariaCotacaoID != Model.DiariaCotacaoValidaID)
+                                {
+                                    @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "VisualizarCotacao", "DiariaSolicitacao", new { id = Model.Id, urlRetorno = "Visualizar", diariaCotacaoID = cotacao.DiariaCotacaoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Cotação" })
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p><strong>Não existe cotação cadastrada!</strong></p>
+        }
+    </div>
+</div>

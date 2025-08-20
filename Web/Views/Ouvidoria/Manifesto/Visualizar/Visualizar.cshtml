@@ -1,0 +1,41 @@
+﻿@using MVC.Helpers;
+@model Application.ViewModel.Ouvidoria.Manifesto.Visualizar.VisualizarManifestoViewModel
+
+<div class="page-header">
+    <h3>Visualizar Manifesto Nº <strong>@Model.NumeroProtocoloFormatado</strong></h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row-fluid">
+    @Html.Partial("~/Views/Ouvidoria/Manifesto/Visualizar/_Manifesto.cshtml", Model)
+    <div class="row">
+        <div class="form-group col-md-12">
+            <ul class="nav nav-tabs" role="tablist">
+                <li role="presentation" class="active"><a href="#telefones" aria-controls="telefones" role="tab" data-toggle="tab">Telefone</a></li>
+                <li role="presentation"><a href="#tarefas" aria-controls="tarefas" role="tab" data-toggle="tab">Tarefa</a></li>
+                <li role="presentation"><a href="#anexos" aria-controls="anexos" role="tab" data-toggle="tab">Anexo</a></li>
+            </ul>
+            <div class="tab-content">
+                <div role="tabpanel" class="tab-pane active" id="telefones">
+                    @Html.Partial("~/Views/Ouvidoria/Manifesto/Visualizar/_Telefones.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane" id="tarefas">
+                    @Html.Partial("~/Views/Ouvidoria/Manifesto/Visualizar/_Tarefas.cshtml", Model)
+                </div>
+                <div role="tabpanel" class="tab-pane" id="anexos">
+                    @Html.Partial("~/Views/Ouvidoria/Manifesto/Visualizar/_Anexos.cshtml", Model)
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            @Html.ActionLink("Voltar", "Index", "Manifesto", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+}

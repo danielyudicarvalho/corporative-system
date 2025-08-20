@@ -1,0 +1,49 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Art.PesquisaArtViewModel
+@{
+    Layout = null;
+    var arts = Model.Pesquisa.OrderBy(a => a.Numero).ToList();
+}
+
+@if (Model.Resultado.Any())
+{
+    <div class="form-group">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Tipo</th>
+                    <th>Contratante</th>
+                    <th>Situação</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Resultado)
+                {
+                    <tr>
+                        <td width="10%" align="center">@item.Numero</td>
+                        <td>@item.TipoArtValorID.Descricao()</td>
+                        <td>@string.Join(", ", item.Contratantes.Select(c => c))</td>
+                        <td>@item.SituacaoValorID.Descricao()</td>
+                        <td class="text-center">
+                            <button class="btnSelecionarArt btn btn-info" data-numeroart="@item.Numero" type="button" title="Selecionar ART" data-placement="top" data-toggle="tooltip">
+                                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone())
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

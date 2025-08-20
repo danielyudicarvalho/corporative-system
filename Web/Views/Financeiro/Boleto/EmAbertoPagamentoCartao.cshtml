@@ -1,0 +1,118 @@
+﻿@using MVC.Helpers;
+@using Commons.Util;
+@model Application.ViewModel.Financeiro.Boleto.BoletosEmAbertoCartaoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Boletos em aberto disponíveis para pagamento com cartão de crédito</h3>
+    </div>
+</div>
+@Html.ValidationSummary(true, "", new { @class = "text-danger" })
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row">
+
+    <div class="alert alert-warning alert-dismissible" role="alert">
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <strong>Atenção!</strong> <p>Esta consulta não abrange todos os débitos do pagador com o Crea-MS.</p>
+        <p>Ela exibe apenas os boletos gerados que ainda não estão vencidos e que não foram pagos.</p>
+
+    </div>
+
+    @if (Model.Boletos.Any())
+    {
+
+        using (Html.BeginForm("SimularPagamentoCartaoAsteroide", "Boleto", FormMethod.Post))
+        {
+
+            @Html.HiddenFor(x => x.Id)
+
+
+            var index = 0;
+            var checado = string.Empty;
+            var active = string.Empty;
+
+            <div class="col-md-12">
+
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>
+                                Marcar todos?
+                                <div class="btn-group" data-toggle="buttons">
+                                    <label class="btn btn-default btn-xs @active">
+                                        <input type="checkbox" name="ckbTodos" @checado>
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    </label>
+                                </div>
+                            </th>
+                            <th>Boleto</th>
+                            <th>Nosso Número</th>
+                            <th>Vencimento</th>
+                            <th>Valor</th>
+                            <th>Descrição</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var boleto in Model.Boletos)
+                        {
+                            <tr>
+                                <td width="8%" class="text-center">
+                                    <div class="btn-group" data-toggle="buttons">
+                                        <label class="btn btn-default btn-xs @active">
+                                            <input type="checkbox" name="BoeltosSelecionados" value="@boleto.BoletoID" @checado>
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        </label>
+                                    </div>
+
+                                </td>
+                                <td class="text-center">@boleto.BoletoID</td>
+                                <td class="text-center">@boleto.NossoNumero</td>
+                                <td class="text-center">@boleto.DataVencimento.DateToStr()</td>
+                                <td class="text-right">@boleto.Valor.ToString("C")</td>
+                                <td>
+                                    @Html.Raw(boleto.Mensagem) @Html.Raw(boleto.MensagemCriteriosCobranca)
+                                </td>
+
+                            </tr>
+
+                            index++;
+
+
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-12">
+                <label> Pagar com:</label>  <button id="btn-asteroide" class="btn"> <img src="@Url.Content("~/Content/images/logo_asteroide_cartao.png")" class="img-rounded img-responsive center-block"> </button>
+
+            </div>
+        }
+    }
+    else
+    {
+        <p><strong> Nenhum registro encontrado!</strong></p>
+    }
+
+    <div class="col-md-12">
+        @Html.BotaoVoltar()
+    </div>
+</div>
+<div id="gerarRelatorio"></div>
+
+@section scripts{
+    <script type="text/javascript">
+
+        $('input[name$="ckbTodos"]').change(function () {
+            $('input[name$="BoeltosSelecionados"]').attr('checked', this.checked);
+
+            if (this.checked)
+                $('.btn-xs').addClass('active');
+            else
+                $('.btn-xs').removeClass('active');
+        });
+
+    </script>
+
+}

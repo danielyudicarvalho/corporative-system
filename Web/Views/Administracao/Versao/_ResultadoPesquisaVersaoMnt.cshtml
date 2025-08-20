@@ -1,0 +1,60 @@
+﻿@using Commons.Util;
+@using Domain.Architecture;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Administracao.Versao.PesquisaVersaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Versão</th>
+                <th>Situação</th>
+                <th>Data de Cadastro</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Versoes)
+            {
+                <tr>
+                    <td>@item.TipoVersaoValorID.ToString().FormatarNomeEnum()</td>
+                    <td>@item.NomeVersao</td>
+                    <td>@item.SituacaoValorID.ToString().FormatarNomeEnum()</td>
+                    <td>@item.DataCadastro.ToShortDateString()</td>
+                    <td>
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.VersaoID })
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.VersaoID })
+                        @Ajax.PermissaoAjaxActionLink(item.SituacaoValorID == ESituacao.ATIVO ? "<i class=\"glyphicon  glyphicon-thumbs-down\"></i>" : "<i class=\"glyphicon  glyphicon-thumbs-up\"></i>", Model.PermissoesPagina, EOperacao.LIBERAR, new
+                        {
+                            id = item.VersaoID,
+                            Model.DataFinal,
+                            Model.DataInicial,
+                            Model.TipoVersaoValorID,
+                            Model.SituacaoValorID,
+                            Model.NomeVersao,
+                            Model.PaginaAtual
+                        }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja " + (item.SituacaoValorID == ESituacao.ATIVO ? "inativar" : "ativar") + " a versão " + item.Descricao + "?" }, new { @class = "btn btn-default" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarVersao", "Versao", new { Model.NomeVersao, Model.SituacaoValorID, Model.TipoVersaoValorID, Model.DataInicial, Model.DataFinal, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}

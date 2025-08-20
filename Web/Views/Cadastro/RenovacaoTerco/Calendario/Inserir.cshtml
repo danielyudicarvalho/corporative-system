@@ -1,0 +1,111 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.RenovacaoTerco.Calendario.CalendarioRenovacaoTercoViewModel
+
+<div class="page-header">
+    <h3>@string.Format("{0} Calendário", Model.CalendarioRenovacaoTercoID > 0 ? "Editar" : "Novo")</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    @Html.HiddenFor(x => x.CalendarioRenovacaoTercoID)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Período:", new { @for = "DataInicio" })
+                <div class="controls">
+                    <div class="col-md-5" style="padding-left: 0">
+                        @Html.TextBoxFor(model => model.DataInicio, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicio, string.Empty, new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-2">
+                        <span>até</span>
+                    </div>
+                    <div class="col-md-5">
+                        @Html.TextBoxFor(model => model.DataFim, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFim, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ExercicioQuitacaoAnuidade, model => model.ExercicioQuitacaoAnuidade, new { @for = "ExercicioQuitacaoAnuidade" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.ExercicioQuitacaoAnuidade, new { @class = "form-control inteiro" })
+                    @Html.ValidationMessageFor(model => model.ExercicioQuitacaoAnuidade, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.DataLimiteQuitacaoAnuidade, model => model.DataLimiteQuitacaoAnuidade, new { @for = "DataLimiteQuitacaoAnuidade" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataLimiteQuitacaoAnuidade, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.DataLimiteQuitacaoAnuidade, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoOpcaoValorID, model => model.TipoOpcaoValorID, new { @for = "TipoOpcaoValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.TipoOpcaoValorID, model => model.TipoOpcaoValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.TipoOpcaoValorID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group" id="divDataMandato" style="display: @string.Format("{0}", Model.TipoOpcaoValorID == ETipoRenovacaoTerco.OPÇÃO_DA_ENTIDADE_DE_CLASSE ? "block" : "none");">
+                @Html.Label("Período Mandato:", new { @for = "DataInicioMandato" })
+                <div class="controls">
+                    <div class="col-md-5" style="padding-left: 0">
+                        @Html.TextBoxFor(model => model.DataInicioMandato, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataInicioMandato, string.Empty, new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-2">
+                        <span>até</span>
+                    </div>
+                    <div class="col-md-5">
+                        @Html.TextBoxFor(model => model.DataFimMandato, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.DataFimMandato, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "CalendarioRenovacaoTerco", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataInicio", Url)
+    @Content.Calendario("DataFim", Url)
+    @Content.Calendario("DataLimiteQuitacaoAnuidade", Url)
+    @Content.Calendario("DataInicioMandato", Url)
+    @Content.Calendario("DataFimMandato", Url)
+
+    <script type="text/javascript">
+        (function ($, document) {
+
+            $(document).on("change", "#TipoOpcaoValorID", function () {
+                var divDataMandato = $("#divDataMandato");
+
+                //473 OPÇÃO_DA_ENTIDADE_DE_CLASSE
+                if (verificaValor(this.value) && Number(this.value) === 473) {
+                    divDataMandato.show("slow");
+                    return;
+                }
+
+                divDataMandato.hide("slow");
+                $("#DataInicioMandato, #DataFimMandato").val("");
+            });
+        }(window.jQuery, document));
+    </script>
+}

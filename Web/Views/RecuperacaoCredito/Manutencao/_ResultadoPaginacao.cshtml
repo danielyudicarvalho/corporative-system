@@ -1,0 +1,58 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.RecuperacaoCredito.Manutencao.ConsultaRecuperacaoCreditoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Número Protocolo</th>
+                <th>CPF/CNPJ</th>
+                <th>Nome</th>
+                <th>Tipo</th>
+                <th>Situação</th>
+                <th>Situação do Pagamento</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var recuperacaoCredito in Model.RecuperacoesCreditos)
+            {
+                <tr>
+                    <td>@recuperacaoCredito.NumeroProtocoloFormatado</td>
+                    <td>@recuperacaoCredito.CpfCnpj.FormatarIeCpfCnpj()</td>
+                    <td>@recuperacaoCredito.Nome</td>
+                    <td>@recuperacaoCredito.TipoDividaRecuperacaoCreditoValorID.Descricao()</td>
+                    <td>@recuperacaoCredito.SituacaoValorID.Descricao()</td>
+                    <td>@recuperacaoCredito.SituacaoPagamentoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = recuperacaoCredito.RecuperacaoCreditoID })
+
+                        @if (recuperacaoCredito.SituacaoValorID == ESituacaoRecuperacaoCredito.PENDENTE && Model.TemPermissao(EOperacao.INCLUIR))
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), recuperacaoCredito.PassoValorID.ToString().Substring(0, 7).RemoveMascara(), "RecuperacaoCredito", new { id = recuperacaoCredito.RecuperacaoCreditoID }, new { @class = "btn btn-default", title = "Alterar", data_toggle = "tooltip", data_placement = "top" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaRecuperacaoCreditoPaginacao", "RecuperacaoCredito", new { Model.NumeroProtocolo, Model.CpfCnpj, Model.Nome, Model.SituacaoValorID, Model.TipoDividaRecuperacaoCreditoValorID, Model.SituacaoPagamentoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem Recuperações de Créditos para esta consulta!</strong>
+    <br />
+}

@@ -1,0 +1,22 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.Diaria.Solicitacao.Home.ConsultaSolicitacaoDiariaHomeViewModel
+
+@if (Model.SolicitacoesAguardandoPrestacaoContas.Any())
+{
+    <div class="col-md-4">
+        @using (Html.BeginFiltro("Solicitação de Diária - Aguardando Prestar Contas", "primary", false, true))
+        {
+            <div class="list-group">
+                @foreach (var diaria in Model.SolicitacoesAguardandoPrestacaoContas)
+                {
+                    var url = Model.TemPermissao("AguardandoPrestarContas", "DiariaPrestacaoConta") ? Url.Action("AguardandoPrestarContas", "DiariaPrestacaoConta", new { id = diaria.Id }) : "javascript:void(0);";
+                    var corLink = Model.PrazoPrestacaoContasVenceu(diaria.DataFinalUltimoRoteiro) || diaria.PossuiBloqueioAtivoDePrestacaoConta ? "danger" : "info";
+
+                    <a href="@url" class="list-group-item list-group-item-@corLink">
+                        @diaria.NumeroProtocoloFormatado - @diaria.TipoParticipacaoValorID.Descricao()
+                    </a>
+                }
+            </div>
+        }
+    </div>
+}

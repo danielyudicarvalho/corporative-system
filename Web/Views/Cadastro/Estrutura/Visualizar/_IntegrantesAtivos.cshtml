@@ -1,0 +1,65 @@
+﻿@using Application.ViewModel.Cadastro.Estrutura.Visualizar
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.Estrutura.Visualizar.VisualizarEstruturaBasicaViewModel
+
+<br />
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.IntegrantesAtivos.Any(x => x.SituacaoValorID == ESituacaoEstruturaBasicaPessoa.ATIVO))
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Integrante</th>
+                <th>Cargo</th>
+                <th>Nº Decisão</th>
+                <th>Data de Início</th>
+                <th>Data de Previsão de Término</th>
+                <th>Cadastro</th>
+                <td></td>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.IntegrantesAtivos.Where(t => t.EstruturaBasicaPessoaEfetivaID == null))
+            {
+                @Linha(item)
+
+                foreach (var suplente in item.SuplentesAtivos)
+                {
+                    @Linha(suplente)
+                }
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p><strong>Nenhum integrante ativo!</strong></p>
+}
+
+@helper Linha(VisualizarEstruturaBasicaPessoaViewModel item)
+{
+    <tr>
+        <td>@item.PessoaArea.Pessoa</td>
+        <td>@item.PessoaArea.Cargo@(string.IsNullOrEmpty(item.NomeEfetivo) ? "" : string.Format(" ({0})",item.NomeEfetivo))</td>
+        <td>@item.NumeroDecisao</td>
+        <td class="text-center">@item.PessoaArea.DataInicio.DateToStr()</td>
+        <td class="text-center">@item.PessoaArea.DataPrevisaoTermino.DateToStr()</td>
+        <td>@item.UsuarioCadastro - @item.DataCadastro</td>
+        <td class="text-center">
+
+            @if (Model.TemPermissao("InserirIntegrante", "EstruturaBasica") && Model.SituacaoValorID == ESituacaoEstruturaBasica.ATIVO && item.PodeInformarSuplente)
+            {
+                <br />
+                <button type="button" class="btn btn-info btnNovoSuplente btnTooltip" data-id="@Model.EstruturaBasicaID" data-area-id="@Model.AreaID" data-efetivo-id="@item.EstruturaBasicaPessoaID" title="Inserir Suplente" data-toggle="tooltip" data-placement="top">
+                    <span class="glyphicon glyphicon-plus"></span>
+                </button>
+            }
+            @if (Model.TemPermissao("FinalizarIntegrante", "EstruturaBasica"))
+            {
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "FinalizarIntegrante", "EstruturaBasica", new { id = Model.EstruturaBasicaID, PessoaAreaID = item.PessoaAreaID }, new AjaxOptions { HttpMethod = "POST", Confirm = "Deseja finalizar " + item.PessoaArea.Pessoa + " do cargo " + item.PessoaArea.Cargo + "?", UpdateTargetId = "dvIntegrantes", OnBegin = "iniciarRequisicaoAjax", OnComplete = "aplicarConfiguracaoCss" }, new { @class = "btn btn-default btn-small", title = "Finalizar", data_toggle = "tooltip", data_placement = "top" })
+            }
+        </td>
+    </tr>
+}

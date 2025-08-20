@@ -1,0 +1,107 @@
+﻿@using Commons.Util;
+@model Domain.Logic.Entities.Fiscalizacao.Denuncia.DenunciaFiscalizacao
+
+<br />
+@if (Model.Anonima)
+{
+    <div class="row">
+        <div class="col-md-8 form-group">
+            @Html.Label("Denunciante:")
+            <div class="controls">Anônimo</div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-8 form-group">
+            @Html.Label("Denunciante:")
+            <div class="controls">
+                @Model.CPFDenunciante.FormatarCPF() @Model.NomeDenunciante
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("E-mail:")
+            <div class="controls">
+                @Model.EmailDenunciante
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.Label("Denúncia:")
+        <div class="controls">
+            @Html.TextAreaFor(model => model.Descricao, new { @class = "form-control", @readonly = "readonly", rows = 6, cols = 4 })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-8">
+        <div class="form-group">
+            @Html.Label("Logradouro:")
+            <div class="controls">
+                @Model.EnderecoLocalDenuncia.Logradouro
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="form-group">
+            @Html.Label("Número:")
+            <div class="controls">
+                @Model.EnderecoLocalDenuncia.Numero
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4">
+        <div class="form-group">
+            @Html.Label("Bairro:")
+            <div class="controls">
+                @Model.EnderecoLocalDenuncia.Bairro
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-group">
+            @Html.Label("Complemento:")
+            <div class="controls">
+                @Model.EnderecoLocalDenuncia.Complemento
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4">
+        <div class="form-group">
+            @Html.Label("CEP:")
+            <div class="controls">
+                @Model.EnderecoLocalDenuncia.Cep.FormatarCep()
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="form-group">
+            @Html.Label("Município:")
+            <div class="controls">
+                @Model.EnderecoLocalDenuncia.Municipio.Nome/@Model.EnderecoLocalDenuncia.Municipio.UnidadeFederativa.UF
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.Label("Data cadastro:")
+        <div class="controls">
+            @Model.DataCadastro
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.Label("Situação:")
+        <div class="controls">
+            @Model.SituacaoValorID.Descricao()
+        </div>
+    </div>
+</div>

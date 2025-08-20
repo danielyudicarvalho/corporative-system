@@ -1,0 +1,20 @@
+﻿@using Commons.Util;
+@model Domain.Logic.Entities.Fiscalizacao.Denuncia.DenunciaFiscalizacao
+
+<br />
+<div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+    @if (!Model.Apontamentos.Any())
+    {
+        <div class="alert alert-info">Nenhum apontamento cadastrado para esta denúncia!</div>
+    }
+    else
+    {
+        foreach (var apontamento in Model.Apontamentos.OrderByDescending(x => x.DataCadastro))
+        {
+            using (Html.BeginFiltro(apontamento.DataCadastro.DateTimeToStr(), "primary", false, false))
+            {
+                @Html.Partial("~/Views/Fiscalizacao/Denuncia/Visualizar/_AbaApontamentoItem.cshtml", apontamento)
+            }
+        }
+    }
+</div>

@@ -1,0 +1,266 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Processo.AutoInfracao.Visualizar.VisualizarProcessoAutoInfracaoViewModel
+@{
+    Layout = null;
+    string icone;
+}
+
+@Html.Action("ApresentarMensagem", "Home")
+@Html.HiddenFor(model => model.ProcessoAutoInfracaoID)
+@Html.HiddenFor(model => model.CpfCnpjAutuado)
+@Html.Hidden("ModalidadeOriginalValorID", (int?)Model.ModalidadeValorID)
+@Html.Hidden("TipoProcessoAtualValorID", (int?)Model.TipoProcessoValorID)
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.AutoInfracaoID.HasValue)
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_FONT.MontarIcone(), "Visualizar", "AutoInfracao", new { id = Model.AutoInfracao.Numero }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Auto de Infração", target = "_blank" })
+                @Html.Raw(" ")
+                @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "ImprimirPorResponsavel", "FichaVisita", new { id = Model.AutoInfracao.IrregularidadeAtividadeResponsavelFichaVisita.AtividadeResponsavelFichaVisita.ResponsavelFichaVisita.FichaVisitaID, cpfCnpj = Model.CpfCnpjAutuado }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvResultado", OnFailure = "error" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Ficha de Visita" })
+            }
+
+            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Administrativo", target = "_blank" })
+
+            @if (Model.TemPermissao("AtualizarSituacao"))
+            {
+                <button id="btnAtualizarSituacao" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeAtualizarSituacao ? string.Empty : "disabled")" title="Atualizar Situação do Processo" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone())
+                </button>
+            }
+
+            @if (Model.TemPermissao("InformarJulgamento"))
+            {
+                icone = EIcone.fa__fa_gavel.MontarIcone();
+
+                if (Model.PodeInformarJulgamento)
+                {
+                    @Html.PermissaoActionLink(icone, Model.PermissoesPagina, "InformarJulgamento", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-info", title = "Informar Julgamento", data_toggle = "tooltip", data_placement = "top" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Informar Julgamento" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("TransferirJulgamento", "ProcessoAutoInfracao"))
+            {
+                <button id="btnTransferirJulgamento" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeTransferirJulgamento ? string.Empty : "disabled")" title="Transferir Julgamento" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRANSFER.MontarIcone()) <i class="fa fa-gavel"></i>
+                </button>
+            }
+
+            @if (Model.TemPermissao("EnviarParaJulgamento"))
+            {
+                <button id="btnEnviarProcessoAIParaJulgamento" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeEnviarParaJulgamento ? string.Empty : "disabled")" title="Enviar Processo para Julgamento" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_SEND.MontarIcone() + " " + EIcone.fa__fa_gavel.MontarIcone())
+                </button>
+            }
+
+            @if (Model.TemPermissao("AlterarSituacaoRelato"))
+            {
+                <button id="btnAlterarSituacaoRelato" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeAlterarSituacaoRelato ? string.Empty : "disabled")" title="Alterar Situação Relato" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone())
+                </button>
+            }
+
+            @if (Model.TemPermissao("AlterarSituacaoJulgamento"))
+            {
+                <button id="btnAlterarSituacaoJulgamento" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeAlterarSituacaoPenalidadeJulgamento ? string.Empty : "disabled")" title="Alterar Situação Penalidade Julgamento" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone() + " " + EIcone.fa__fa_gavel.MontarIcone())
+                </button>
+            }
+
+            @if (Model.TemPermissao("DecisaoInstancia"))
+            {
+                icone = EIcone.GLYPHICON__GLYPHICON_UPLOAD.MontarIcone();
+                if (Model.PodeInformarDecisaoInstancia)
+                {
+                    @Html.RawActionLink(icone, "DecisaoInstancia", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Informar Decisão da Instância" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Informar Decisão da Instância" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("GerarOficio"))
+            {
+                <button id="btnGerarOficio" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeGerarOficio ? string.Empty : "disabled")" title="Gerar Ofício" data-placement="top" data-toggle="tooltip">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_ENVELOPE.MontarIcone())
+                </button>
+            }
+
+            @if (Model.TemPermissao("Instruir"))
+            {
+                icone = EIcone.fa__fa_clipboard.MontarIcone();
+                if (Model.PodeInstruir)
+                {
+                    @Html.RawActionLink(icone, "Instruir", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Instruir" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Instruir" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("AlterarTipoProcesso"))
+            {
+                <button id="btnAlterarTipoProcesso" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeAlterarTipoProcesso ? string.Empty : "disabled")" title="Alterar Tipo do Processo" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EXCLAMATION_SIGN.MontarIcone())
+                </button>
+            }
+
+            @if (Model.TemPermissao("AlterarModalidade"))
+            {
+                <button id="btnAlterarModalidade" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeAlterarModalidade ? string.Empty : "disabled")" title="Alterar Modalidade" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_COG.MontarIcone())
+                </button>
+            }
+
+            @if (Model.TemPermissao("NovaConfissao"))
+            {
+                icone = EIcone.GLYPHICON__GLYPHICON_PENCIL.MontarIcone() + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone();
+
+                if (Model.PodeInformarConfissaoDivida)
+                {
+                    @Html.PermissaoActionLink(icone, Model.PermissoesPagina, "NovaConfissao", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-info", title = "Informar Termo existente de Confissão de Dívida", data_toggle = "tooltip", data_placement = "top" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Informar Termo existente de Confissão de Dívida" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("GerarTermoDeConfissao"))
+            {
+                icone = EIcone.GLYPHICON__GLYPHICON_WRENCH.MontarIcone() + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone();
+
+                if (Model.PodeInformarConfissaoDivida)
+                {
+                    @Html.PermissaoActionLink(icone, Model.PermissoesPagina, "GerarTermoDeConfissao", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-info", title = "Gerar Termo de Confissão de Dívida", data_toggle = "tooltip", data_placement = "top" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Termo de Confissão de Dívida" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("DistribuirProcesso"))
+            {
+                <button id="btnDistribuirProcesso" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeDistribuirPorUsuarioLogado ? string.Empty : "disabled")" title="Distribuir Processo" data-toggle="tooltip" data-placement="top" data-possuiInstrucaoTecnica="@Model.JulgamentoValidoPossuiInstrucaoTecnica().SimNao()" data-areaAtualID="@(Model.ProcessoAIJulgamentoValido != null ? Model.ProcessoAIJulgamentoValido.AreaJulgamentoID ?? 0 : 0)" data-processoAutoInfracaoID="@Model.ProcessoAutoInfracaoID" data-processoAIJulgamentoID="@(Model.ObterUltimoProcessoAIJulgamentoID() ?? 0)">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_RANDOM.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone())
+                </button>
+            }
+            @if (Model.TemPermissao("DistribuirInstrucaoTecnica"))
+            {
+                <button id="btnDistribuirProcessoInstrucaoTecnica" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeDistribuirAnalistaTecnico ? string.Empty : "disabled")" title="Distribuir para Instrução Técnica" data-toggle="tooltip" data-placement="top" data-processoAutoInfracaoID="@Model.ProcessoAutoInfracaoID" data-processoAIJulgamentoID="@(Model.ObterUltimoProcessoAIJulgamentoID() ?? 0)">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_RANDOM.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone())
+                </button>
+            }
+
+            @if (Model.TemPermissao("Relatar"))
+            {
+                icone = EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone();
+                if (Model.PodeRelatarPorUsuarioLogado)
+                {
+                    @Html.RawActionLink(icone, "Relatar", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Relatar" })
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Relatar" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("BloquearDesbloquearCertidao") && Model.AutuadoEhEmpresaOuProfissionalDoSistema)
+            {
+                string titulo;
+                string mensagemConfirmacao;
+
+                if (Model.BloquearEmissaoDeCertidao)
+                {
+                    icone = "<i class='fa fa-unlock'></i> " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone();
+                    titulo = "Desbloquear Geração de Certidão";
+                    mensagemConfirmacao = "Deseja realmente desbloquear a geração de certidão?";
+                }
+                else
+                {
+                    icone = "<i class='fa fa-lock'></i> " + EIcone.GLYPHICON__GLYPHICON_FILE.MontarIcone();
+                    titulo = "Bloquear Geração de Certidão";
+                    mensagemConfirmacao = "Deseja realmente bloquear a geração de certidão?";
+                }
+
+                <button id="btnBloquearDesbloquearCertidao" data-mensagconfirmacao="@mensagemConfirmacao" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.BloquearEmissaoDeCertidao ? Model.PodeDesbloquearEmissaoDeCertidao ? string.Empty : "disabled" : Model.PodeBloquearEmissaoDeCertidao ? string.Empty : "disabled")" title="@titulo" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(icone)
+                </button>
+            }
+
+            @if (Model.TemPermissao("GerarTituloFinanceiro"))
+            {
+                icone = EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone();
+
+                if (Model.PodeGerarTituloFinanceiro)
+                {
+                    var ultimoJulgamento = Model.JulgamentosAtivos.Last();
+
+                    <button id="btnGerarTituloFinanceiro" data-descricaoprocessoaiinstanciajulgadora="@ultimoJulgamento.DescricaoProcessoAIInstanciaJulgadora" data-nivelinstancia="@ultimoJulgamento.NivelInstanciaValorID.Descricao()" data-situacaopenalidade="@ultimoJulgamento.SituacaoPenalidadeValorID.Descricao()" type="button" class="btn btn-info btnTooltip" title="Gerar Título Financeiro" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-info disabled btnTooltip" title="Gerar Título Financeiro" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+
+                if (Model.PodeGerarSegundaViaBoleto)
+                {
+                    var ultimoJulgamento = Model.JulgamentosAtivos.Last();
+                    icone = "2ª via " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone();
+
+                    <button id="btnGerarSegundaViaBoleto" data-boletoid="@ultimoJulgamento.BoletoID" data-nossonumero="@ultimoJulgamento.NossoNumeroBoleto" type="button" class="btn btn-warning btnTooltip" title="Gerar 2ª Via do Boleto" data-toggle="tooltip" data-placement="top">
+                        @Html.Raw(icone)
+                    </button>
+                }
+            }
+
+            @if (Model.TemPermissao("RemoverImpedimento") && Model.SituacaoValorID == ESituacaoProcessoAutoInfracao.INTERROMPIDO)
+            {
+                @Ajax.RawAjaxActionLink(EIcone.fa__fa_unlock.MontarIcone(), "RemoverImpedimento", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvDadosProcesso", OnFailure = "error", Confirm = "Tem certeza que deseja remover o impedimento?"}, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Remover impedimento" })
+            }else if (Model.TemPermissao("Interromper"))
+            {
+                @Ajax.RawAjaxActionLink(EIcone.fa__fa_lock.MontarIcone(), "Interromper", "ProcessoAutoInfracao", new { id = Model.ProcessoAutoInfracaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvDadosProcesso", OnFailure = "error", Confirm = "Tem certeza que deseja interromper o processo?"}, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Interromper processo" })
+            }
+
+            @if (Model.PodeImprimirOuGerarBoleto)
+            {
+                var ultimoJulgamento = Model.JulgamentosAtivos.Last();
+                icone = EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BARCODE.MontarIcone();
+
+                @Ajax.PermissaoAjaxActionLink(icone, Model.PermissoesPagina, "ImprimirBoletoPorParcela", new { tituloID = ultimoJulgamento.TituloID, numeroParcela = 1 }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvResultado", OnFailure = "error", OnSuccess = "aplicarConfiguracaoCss" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Boleto" })
+            }
+        </div>
+    </div>
+    @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/_VisualizarDetalhado.cshtml", Model)
+    <div class="row">
+        <div class="col-lg-12">
+            @Html.ActionLink("Voltar", "Index", "ProcessoAutoInfracao", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>

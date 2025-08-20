@@ -1,0 +1,119 @@
+﻿@model  Application.ViewModel.Atendimento.Solicitacao.PF.SolicitacaoPFViewModel
+@{
+    string metodoPesquisa = ViewData["metodopesquisa"] as string;
+    string servico = ViewData["ServicoID"] as string;
+}
+<div class="modal fade" id="modalpesquisaart" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="myModalLabel">Pesquisar ART</h4>
+            </div>
+            <div class="modal-body" id="modalbodypesquisaart">
+                <div class="row-fluid">
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            @using (Html.BeginFiltro())
+                            {
+                                using (Ajax.BeginForm(metodoPesquisa, "Art", null, new AjaxOptions { HttpMethod = "Post", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "finalizarRequisicaoAjax" }, new { id = "formPesquisaArt" }))
+                                {
+                                    if (Model.EhFuncionarioCrea)
+                                    {
+                                        <div class="row-fluid">
+                                            <div class="row">
+                                                <div class="col-md-4 form-group">
+                                                    @Html.Label("CPF do Profissional:", new { @for = "CpfProfissional" })
+                                                    <div class="controls">
+                                                        @Html.TextBox("CpfProfissional", string.Empty, new { @class = "form-control", @readonly = "readonly" })
+                                                        @Html.ValidationMessage("CpfProfissional", "", new { @class = "text-danger" })
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4 form-group">
+                                                    @Html.Label("Nome do Profissional:", new { @for = "NomeProfissional" })
+                                                    <div class="controls">
+                                                        @Html.TextBox("NomeProfissional", string.Empty, new { @class = "form-control" })
+                                                        @Html.ValidationMessage("NomeProfissional", "", new { @class = "text-danger" })
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4 form-group">
+                                                    @Html.Label("Número do Registro/Visto do Profissional:", new { @for = "NumeroRegistroVistoProfissional" })
+                                                    <div class="controls">
+                                                        @Html.TextBox("NumeroRegistroVistoProfissional", string.Empty, new { @class = "form-control" })
+                                                        @Html.ValidationMessage("NumeroRegistroVistoProfissional", "", new { @class = "text-danger" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <div class="row-fluid">
+                                        <div class="row">
+                                            <div class="form-group col-md-4">
+                                                @Html.Label("Número:", new { @for = "Numero" })
+                                                <div class="controls">
+                                                    @Html.TextBox("Numero", string.Empty, new { @class = "form-control", maxlength = 13, style = "text-transform:uppercase;" })
+                                                    @Html.ValidationMessage("Numero", "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 form-group">
+                                                @Html.Label("CPF/CNPJ do Contratante:", new { @for = "CpfCnpjContratante" })
+                                                <div class="controls">
+                                                    @Html.TextBox("CpfCnpjContratante", string.Empty, new { @class = "form-control" })
+                                                    @Html.ValidationMessage("CpfCnpjContratante", "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 form-group">
+                                                @Html.Label("Período de Conclusão:")
+                                                <div class="controls">
+                                                    <div class="col-md-5" style="padding-left: 0">
+                                                        @Html.TextBox("DataConclusaoInicial", string.Empty, new { @class = "form-control" })
+                                                        @Html.ValidationMessage("DataConclusaoInicial", string.Empty, new { @class = "text-danger" })
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        <span>até</span>
+                                                    </div>
+                                                    <div class="col-md-5">
+                                                        @Html.TextBox("DataConclusaoFinal", string.Empty, new { @class = "form-control" })
+                                                        @Html.ValidationMessage("DataConclusaoFinal", string.Empty, new { @class = "text-danger" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row-fluid">
+                                        <div class="row">
+                                            <div class="col-md-12 form-group">
+                                                <div class="form-group">
+                                                    <button class="btn btn-primary" type="submit" name="Pesquisar"> Pesquisar</button>
+                                                    <input class="btn btn-default" type="button" value="Limpar Pesquisa" id="btnLimparPesquisaART" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                @using (Ajax.BeginForm("AdicionarArt", "SolicitacaoPF", null, new AjaxOptions { InsertionMode = InsertionMode.Replace, HttpMethod = "POST", OnComplete = "finalizarRequisicaoAjax", OnSuccess = "$('#modalpesquisaart').modal('hide');", UpdateTargetId = "dvResultado", OnFailure = "error" }, new { id = "formAdicionarArt" }))
+                {
+                    @Html.Hidden("id", Model.Solicitacao.SolicitacaoID)
+                    @Html.Hidden("ServicoID", servico)
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-lg-12 table-responsive" id="resultadoPesquisa">
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="adicionararts" onclick="$('#formAdicionarArt').submit();">Adicionar ART's</button>
+                <button class="btn btn-default" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>

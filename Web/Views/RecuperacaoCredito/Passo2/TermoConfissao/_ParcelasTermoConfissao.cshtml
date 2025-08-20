@@ -1,0 +1,15 @@
+﻿@using Application.ViewModel.RecuperacaoCredito.Passo2;
+@model RecuperacaoCreditoPasso2ViewModel
+@{
+    var inicioParcela = (Model.QuantidadeTotalParcelasPagasTermo ?? 0) + 1;
+
+    if (inicioParcela <= Model.QuantidadeTotalParcelasTermo)
+    {
+        for (int i = inicioParcela; i <= Model.QuantidadeTotalParcelasTermo; i++)
+        {
+            Model.ParcelasTermoConfissao.Add(new RecuperacaoCreditoParcelaTermoPasso2ViewModel { Numero = i });
+        }
+    }
+}
+
+@Html.Partial("~/Views/RecuperacaoCredito/Passo2/TermoConfissao/_Parcelas.cshtml", Model)

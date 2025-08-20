@@ -1,0 +1,276 @@
+﻿@using Commons.Util;
+@using Application.ViewModel.Processo.AutoInfracao.Visualizar;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Processo.AutoInfracao;
+@model VisualizarProcessoAIHistoricoViewModel
+@{
+    Layout = null;
+}
+
+@switch (Model.AcaoValorID)
+{
+    case EAcaoProcessoAutoInfracao.Novo:
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Número do Protocolo:")
+                <div class="controls">
+                    @Model.NumeroProtocoloFormatado
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Situação:")
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Tipo do Processo:")
+                <div class="controls">
+                    @Model.TipoProcessoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Modalidade:")
+                <div class="controls">
+                    @Model.ModalidadeValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoProcessoAutoInfracao.Julgado:
+    case EAcaoProcessoAutoInfracao.Arquivado_por_Julgamento:
+        if (Model.ExibirNomeUsuarioAcaoBotoesVisualizar)
+        {
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    <button type="button" class="btn btn-info btnVisualizarJulgamento" title="Visualizar Julgamento" data-toggle="tooltip" data-placement="rigth" data-processoaijulgamentoid="@Model.ProcessoAIJulgamentoID">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone())
+                    </button>
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Situação:")
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Instância:")
+                <div class="controls">
+                    @Model.ProcessoAIJulgamentoNivelInstanciaValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Instância Julgadora:")
+                <div class="controls">
+                    @Model.ProcessoAIInstanciaJulgadoraDescricao
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoProcessoAutoInfracao.Alterado_Tipo_do_Processo:
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.Label("Tipo do Processo:")
+                <div class="controls">
+                    @Model.TipoProcessoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoProcessoAutoInfracao.Atualizar_Situação:
+        var temMotivoOuJustificativa = !string.IsNullOrWhiteSpace(Model.ProcessoMotivoDescricao) || !string.IsNullOrWhiteSpace(Model.Justificativa);
+
+        <div class="row">
+            <div class="col-md-@string.Format("{0}", temMotivoOuJustificativa ? "4": "12") form-group">
+                @Html.Label("Situação:")
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ProcessoMotivoDescricao))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.Label("Motivo:")
+                    <div class="controls">
+                        @Model.ProcessoMotivoDescricao
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Justificativa))
+            {
+                <div class="col-md-4 form-group">
+                    @Html.Label("Justificativa:")
+                    <div class="controls">
+                        @Html.Raw(Model.Justificativa)
+                    </div>
+                </div>
+            }
+        </div>
+        break;
+    case EAcaoProcessoAutoInfracao.Nova_Confissão_de_Dívida:
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.Label("Situação:")
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+
+            @if (Model.ExibirNomeUsuarioAcaoBotoesVisualizar)
+            {
+                <div class="col-md-6 form-group">
+                    <label class="label-form"></label>
+                    <div class="controls">
+                        <button type="button" class="btn btn-info btnVisualizarConfissaoDivida" title="Visualizar Confissão de Dívida" data-toggle="tooltip" data-placement="rigth">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone())
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+        break;
+    case EAcaoProcessoAutoInfracao.Recurso_Apresentado:
+    case EAcaoProcessoAutoInfracao.Relatado:
+    case EAcaoProcessoAutoInfracao.Decisão_da_Instância_Informada:
+    case EAcaoProcessoAutoInfracao.Instrução_Técnica:
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.Label("Situação:")
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoProcessoAutoInfracao.Enviado_para_Julgamento:
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.Label("Situação:")
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.Label("Instância Julgadora:")
+                <div class="controls">
+                    @Model.ProcessoAIInstanciaJulgadoraDescricao
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoProcessoAutoInfracao.Distribuído:
+        var colMdDistribuido = Model.ExibirNomeUsuarioAcaoBotoesVisualizar ? 4 : 6;
+
+        <div class="row">
+            <div class="col-md-@string.Format("{0}", colMdDistribuido) form-group">
+                @Html.Label("Situação:")
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+
+            @if (Model.ExibirNomeUsuarioAcaoBotoesVisualizar)
+            {
+                <div class="col-md-4 form-group">
+                    @Html.Label("Relator:")
+                    <div class="controls">
+                        @Model.Relator
+                    </div>
+                </div>
+            }
+
+            <div class="col-md-@string.Format("{0}", colMdDistribuido) form-group">
+                @Html.Label("Instância Julgadora:")
+                <div class="controls">
+                    @Model.ProcessoAIInstanciaJulgadoraDescricao
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoProcessoAutoInfracao.Título_Financeiro_Gerado:
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.Label("Instância:")
+                <div class="controls">
+                    @Model.ProcessoAIJulgamentoNivelInstanciaValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.Label("Instância Julgadora:")
+                <div class="controls">
+                    @Model.ProcessoAIInstanciaJulgadoraDescricao
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoProcessoAutoInfracao.Julgamento_transferido:
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.Label("Situação:")
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Motivo:")
+                <div class="controls">
+                    @Model.ProcessoMotivoDescricao
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.Label("Instância Julgadora:")
+                <div class="controls">
+                    @Model.ProcessoAIInstanciaJulgadoraDescricao
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                @Html.Label("Justificativa:")
+                <div class="controls">
+                    @Html.Raw(Model.Justificativa)
+                </div>
+            </div>
+        </div>
+        break;
+    case EAcaoProcessoAutoInfracao.Alterar_Modalidade:
+        <div class="row">
+            <div class="col-md-6 form-group">
+                @Html.Label("Modalidade:")
+                <div class="controls">
+                    @Model.ModalidadeValorID.Descricao()
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ProcessoMotivoModalidadeDescricao))
+            {
+                <div class="col-md-6 form-group">
+                    @Html.Label("Motivo:")
+                    <div class="controls">
+                        @Model.ProcessoMotivoModalidadeDescricao
+                    </div>
+                </div>
+            }
+        </div>
+
+        if (!string.IsNullOrWhiteSpace(Model.JustificativaModalidade))
+        {
+            <div class="row">
+                <div class="col-md-12 form-group">
+                    @Html.Label("Justificativa:")
+                    <div class="controls">
+                        @Html.Raw(Model.JustificativaModalidade)
+                    </div>
+                </div>
+            </div>
+        }
+        break;
+}

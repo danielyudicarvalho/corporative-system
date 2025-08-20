@@ -1,0 +1,65 @@
+﻿@model Application.ViewModel.RecuperacaoCredito.Passo3.RecuperacaoCreditoPasso3ViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Parcelas.Any())
+{
+    var valorTotal = Model.Parcelas.Sum(p => p.Valor);
+    var valorTotalJuros = Model.Parcelas.Sum(p => p.ValorJurosMora);
+    var valorTotalComValorTotalJuros = valorTotal + valorTotalJuros;
+
+    <div class="row">
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.ValorDevido)
+            <div class="controls">
+                @valorTotal.ToString("C")
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.LabelFor(model => model.ValorTotalJuros)
+            <div class="controls">
+                @valorTotalJuros.ToString("C")
+            </div>
+        </div>
+        <div class="col-md-4 form-group">
+            @Html.Label("Total:")
+            <div class="controls">
+                @valorTotalComValorTotalJuros.ToString("C")
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Data de Vencimento</th>
+                        <th>Valor</th>
+                        <th>Juros de Mora</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var parcela in Model.Parcelas)
+                    {
+                        <tr>
+                            <td class="text-center">@parcela.Numero</td>
+                            <td class="text-center">@parcela.DataVencimento.ToShortDateString()</td>
+                            <td class="text-right">@parcela.Valor.ToString("C")</td>
+                            <td class="text-right">@parcela.ValorJurosMora.ToString("C")</td>
+                            <td class="text-right">@string.Format("{0:C}", parcela.Valor + parcela.ValorJurosMora)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2">Total</td>
+                        <td class="text-right">@valorTotal.ToString("C")</td>
+                        <td class="text-right">@valorTotalJuros.ToString("C")</td>
+                        <td class="text-right">@valorTotalComValorTotalJuros.ToString("C")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+}

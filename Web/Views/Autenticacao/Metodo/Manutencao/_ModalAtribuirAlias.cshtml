@@ -1,0 +1,53 @@
+﻿@model Application.ViewModel.Autenticacao.Metodo.AtribuirAliasMetodoViewModel
+
+<div class="modal fade" id="modalAtribuirAlias" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title">Atribuir Aliás</h4>
+            </div>
+            <div class="modal-body">
+                @using (Ajax.BeginForm("AtribuirAlias", "Metodo", null, new AjaxOptions
+                {
+                    InsertionMode = InsertionMode.Replace,
+                    HttpMethod = "POST",
+                    OnComplete = "finalizarRequisicaoAjax",
+                    OnFailure = "error",
+                    OnSuccess = "finalizarFechandoModal('modalAtribuirAlias')",
+                    UpdateTargetId = "resultadoPesquisa"
+                }, new { id = "formModalAtribuirAlias" }))
+                {
+                    @Html.HiddenFor(model => model.MetodoID)
+                    @Html.HiddenFor(model => model.Acao)
+                    @Html.HiddenFor(model => model.Controle)
+                    @Html.HiddenFor(model => model.NomeApresentacao)
+                    @Html.HiddenFor(model => model.AliasPesquisa)
+                    @Html.HiddenFor(model => model.ModuloID)
+                    @Html.HiddenFor(model => model.Visivel)
+                    @Html.HiddenFor(model => model.PaginaAtual)
+
+                    <div class="row-fluid">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                @Html.LabelFor(model => model.Alias, model => model.Alias, new { @class = "control-label", @for = "Alias" })
+                                <div class="controls">
+                                    @Html.TextBoxFor(model => model.Alias, new { @class = "form-control", maxlength = 50 })
+                                    @Html.ValidationMessageFor(x => x.Alias, string.Empty, new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="$('#formModalAtribuirAlias').submit();">Salvar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    rebindForm($("#formModalAtribuirAlias"));
+    $("#modalAtribuirAlias").modal("show");
+</script>

@@ -1,0 +1,32 @@
+﻿@using Commons.Util;
+@model Application.ViewModel.RecuperacaoCredito.RecuperacaoCreditoMenuViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Dados Recuperação Crédito", "primary", false, true))
+            {
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        @Html.Label("Tipo:")
+                        <div class="controls">
+                            @Model.TipoDividaRecuperacaoCreditoValorID.Descricao()
+                        </div>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        @Html.Label("Devedor:")
+                        <div class="controls">
+                            @string.Format("{0} - {1}", Model.CpfCnpj.FormatarIeCpfCnpj(), Model.RazaoSocial ?? Model.Nome)
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@Html.HiddenFor(model => model.RecuperacaoCreditoID)
+@Html.Hidden("TipoDividaRecuperacaoCreditoValorID", (int)Model.TipoDividaRecuperacaoCreditoValorID)
+@Html.HiddenFor(model => model.CpfCnpj)
+@Html.HiddenFor(model => model.Nome)
+@Html.HiddenFor(model => model.RazaoSocial)

@@ -1,0 +1,88 @@
+﻿@model Application.ViewModel.Autenticacao.Usuario.UsuarioViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Inserir", "Usuario", FormMethod.Post, new { id = "frmCadUsuario" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Novo Usuário</h3>
+        </div>
+        <!-- /.col-lg-12 -->
+    </div>
+
+    <div class="row">
+        <div class="form-horizontal">
+            <div class="col-lg-6">
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Cpf, model => model.Cpf, htmlAttributes: new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        <div class="input-group">
+                            <span class="input-group-btn">
+                                <button class="btn btn-default" type="button"> <i class="glyphicon glyphicon-search"></i> </button>
+                            </span>
+                            @Html.EditorFor(model => model.Cpf, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                    </div>
+                    @Html.ValidationMessageFor(model => model.Cpf, "", new { @class = "text-danger" })
+                </div>
+                <div id="dvDados">
+                    @if (!string.IsNullOrEmpty(Model.Cpf))
+                {
+                    Html.RenderPartial("~/Views/Autenticacao/Usuario/_Usuario.cshtml", Model);
+                }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    
+
+    <script type="text/javascript">
+
+        $(document).ready(function() {
+            $('#Cpf').mask("999.999.999-99");
+
+            if ($("#DataNascimento").length) {
+                geraDatepicker();
+            }
+
+        });
+
+        $("#Cpf").blur(function() {
+            $("#dvDados").load('@Url.Action("ExistePessoaUsuario", "Usuario")',
+            {
+                cpf: $("#Cpf").val()
+            }, function() {
+
+                geraDatepicker();
+            });
+        });
+
+        function geraDatepicker() {
+            $("#DataNascimento").datepicker({
+                language: "pt-BR",
+                format: 'dd/mm/yyyy',
+                forceParse: false
+            });
+            $("#DataNascimento").mask("99/99/9999");
+            $("#DataNascimento").removeAttr("data-val-date");
+
+            var $form = $("#frmCadUsuario");
+            $form.unbind();
+            $form.data("validator", null);
+            $.validator.unobtrusive.parse(document);
+            $form.validate($form.data("unobtrusiveValidation").options);
+        }
+
+    </script>
+}
+

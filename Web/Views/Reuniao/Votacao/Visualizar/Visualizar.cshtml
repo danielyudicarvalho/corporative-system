@@ -1,0 +1,44 @@
+﻿@using Application.ViewModel.Reuniao.Votacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Votacao.Visualizar.VisualizarReuniaoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar Reunião</h3>
+    </div>
+</div>
+<div class="row-fluid" id="dvInfoReuniao">
+    @Html.Partial("~/Views/Reuniao/Votacao/Visualizar/_Visualizar.cshtml", Model)
+</div>
+<div class="row">
+    <div class="col-md-12">
+        @Html.ActionLink("Voltar", "Index", "Reuniao", null, new { @class = "btn btn-default" })
+    </div>
+</div>
+<div id="divModal"></div>
+
+@Html.Partial("~/Views/Reuniao/Votacao/Presenca/_ConfirmarPresencaModal.cshtml", new ConfirmarPresencaViewModel())
+@Html.Partial("~/Views/Reuniao/Votacao/Visualizar/_VisualizarResumoModal.cshtml")
+
+@if (Model.TemPermissao("PedidoVistas", "Reuniao"))
+{
+    @Html.Partial("~/Views/Reuniao/Votacao/PedirVistas/_Modal.cshtml")
+}
+
+@if (Model.TemPermissao("InserirItemSubitem", "Reuniao"))
+{
+    @Html.Partial("~/Views/Reuniao/Votacao/Item/_InserirItemModal.cshtml", new ItemReuniaoViewModel { Codigo = Model.Codigo })
+}
+
+@if (Model.TemPermissao("EditarItem", "Reuniao"))
+{
+    @Html.Partial("~/Views/Reuniao/Votacao/Item/_EditarItemModal.cshtml", new ItemReuniaoViewModel { Codigo = Model.Codigo })
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/ckeditor.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/adapters/jquery.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/ckeditor/configuracao.js"))
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Reuniao/Votacao/Visualizar.js"))
+}

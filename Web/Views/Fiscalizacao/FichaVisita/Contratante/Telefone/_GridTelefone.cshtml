@@ -1,0 +1,54 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers
+@model Application.ViewModel.Cadastro.Componentes.Telefone.TelefoneViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Telefones.Any(x=>x.SituacaoValorID == ESituacaoTelefone.ATIVO))
+{
+    <br />
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th data-class="expand">Tipo</th>
+                <th data-hide="phone">DDD</th>
+                <th data-hide="phone">Número</th>
+                <th data-hide="phone">Operadora</th>
+                <th data-hide="phone">Contato</th>
+                <th data-hide="phone"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                var indice = 0;
+                foreach (var item in Model.Telefones.Where(x => x.SituacaoValorID == ESituacaoTelefone.ATIVO))
+                {
+                    <tr>
+                        <td>@item.TipoTelefoneValorID.ToString().Trim()</td>
+                        <td>@item.DDD.Trim()</td>
+                        <td>@item.Numero.Trim()</td>
+                        <td>@item.OperadoraValorID.Descricao()</td>
+                        <td>@item.Contato</td>
+                        <td>
+                            @Ajax.RawAjaxActionLink("<i class=\"glyphicon  glyphicon-trash\"></i>", "RemoverTelefoneContratante", "FichaVisita",
+                           new
+                           {
+                               id = item.TelefoneID
+                            }, new AjaxOptions
+                           {
+                               HttpMethod = "GET",
+                               InsertionMode = InsertionMode.Replace,
+                               OnComplete = "finalizarRequisicaoAjax",
+                               UpdateTargetId = "GridTelefone",
+                               Confirm = "Deseja remover o telefone(" + item.DDD + ") " + item.Numero + " ? "
+                           },
+                                   new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Remover Telefone" })
+
+
+                        </td>
+                    </tr>
+                    indice++;
+                }
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,35 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Cadastro.Pessoa.Juridica.Visualizar.VisualizarPessoaJuridicaViewModel
+@{
+    Layout = null;
+}
+
+<br />
+<div class="row">
+    <div class="form-group col-md-4">
+        @Html.LabelFor(model => model.Nome, model => model.Nome)
+        <div class="controls">
+            @Model.NomeMatriz
+        </div>
+    </div>
+    <div class="form-group col-md-4">
+        @Html.LabelFor(model => model.CpfCnpj, model => model.CpfCnpj)
+        <div class="controls">
+            @Model.CpfCnpjMatriz.FormatarCNPJ()
+        </div>
+    </div>
+    <div class="form-group col-md-2">
+        @Html.LabelFor(model => model.CapitalSocial, model => model.CapitalSocial)
+        <div class="controls">
+            @Model.CapitalSocialMatriz.ToString("C")
+        </div>
+    </div>
+    <div class="form-group col-md-2">
+        <label class="control-label"></label>
+        <div class="controls">
+            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "PessoaJuridica", new { id = Model.PessoaPaiID }, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>

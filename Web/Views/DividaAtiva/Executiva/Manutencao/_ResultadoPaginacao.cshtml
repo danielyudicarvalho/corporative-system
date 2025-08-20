@@ -1,0 +1,61 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.DividaAtiva.Executiva.Manutencao.ConsultaCobrancaDividaAtivaExecutivaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Número do Processo Judicial</th>
+                <th>Tipo do Processo</th>
+                <th>Executado</th>
+                <th>Situação</th>
+                <th>Situação do Pagamento</th>
+                <th>Data da Distribuição</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Dividas)
+            {
+                <tr>
+                    <td class="text-center">@item.NumeroProcessoJudicial</td>
+                    <td>@item.TipoProcessoValorID.Descricao()</td>
+                    <td>@string.Format("{0} - {1}", item.CpfCnpjInteressado.FormatarIeCpfCnpj(), item.NomeInteressado)</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>@item.SituacaoPagamentoValorID.Descricao()</td>
+                    <td class="text-center">@item.DataDistribuicao.DateToStr()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN, Model.PermissoesPagina, EOperacao.VISUALIZAR, "DividaAtivaExecutiva", new { id = item.DividaAtivaCobrancaExecucaoFiscalID }, new { @class = "btn btn-default", title = "Visualizar", data_toggle = "tooltip", data_placement = "top" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaCobrancaJudicialPaginacao", "DividaAtivaExecutiva", new
+            {
+                Model.CpfCnpjInteressado,
+                Model.NomeInteressado,
+                Model.NumeroProcessoJudicial,
+                Model.TipoProcessoValorID,
+                Model.DataFim,
+                Model.DataInicio,
+                Model.SituacaoPagamentoValorID,
+                Model.SituacaoValorID,
+                paginaAtual = _
+            }), "", "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <strong> Não existem Processos para esta consulta!</strong>
+    <br />
+}

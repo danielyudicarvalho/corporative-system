@@ -1,0 +1,148 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@model Application.ViewModel.Financeiro.TitulosReceber.ConsultaTituloAReceberViewModel
+@{
+    Layout = null;
+}
+
+<style>
+    td > .accordionfiltro {
+        margin-bottom: 0 !important;
+    }
+</style>
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <div class="form-group">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Tipo Critério Cobrança</th>
+                    <th>Valor</th>
+                    <th>Saldo</th>
+                    <th>Vencimento</th>
+                    <th>Situação</th>
+                    <th></th>
+                    <td></td>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tituloFinanceiro in Model.Titulos)
+                {
+                    <tr>
+                        <td class="text-center">@tituloFinanceiro.TituloID</td>
+                        <td>@tituloFinanceiro.Cliente</td>
+                        <td>@tituloFinanceiro.TipoCriterioCobrancaID.Descricao()</td>
+                        <td class="text-right">@tituloFinanceiro.Valor.ToString("C")</td>
+                        <td class="text-right">@tituloFinanceiro.Saldo.ToString("C")</td>
+                        <td class="text-center">@tituloFinanceiro.DataVencimento.DateToStr()</td>
+                        <td>@tituloFinanceiro.SituacaoValorID.Descricao()</td>
+                        <td class="text-center" width="15%;">
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = tituloFinanceiro.TituloID })
+                            @if (tituloFinanceiro.PermiteCancelamento)
+                            {
+                                var msg = "Deseja realmente cancelar o Título?";
+
+                                if (tituloFinanceiro.Boletos.Any(x => !x.GeradoManual))
+                                {
+                                    msg += tituloFinanceiro.Boletos.Count > 1 ? " Os boletos vinculados não foram gerados manualmente!" : " O boleto vinculado não foi gerado manualmente!";
+                                }
+
+                                @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.CANCELAR, new { id = tituloFinanceiro.TituloID, Model.CpfCnpj, Model.Nome, Model.NumeroRegistroVisto, Model.SituacaoValorID, Model.TipoCriterioCobrancaID, Model.TaxaID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = msg })
+                            }
+
+                            @if (tituloFinanceiro.PermiteAtivar)
+                            {
+                                @Ajax.PermissaoAjaxActionLink(Model.PermissoesPagina, EOperacao.ATIVAR, new { id = tituloFinanceiro.TituloID, Model.CpfCnpj, Model.Nome, Model.NumeroRegistroVisto, Model.SituacaoValorID, Model.TipoCriterioCobrancaID, Model.TaxaID, Model.PaginaAtual }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", Confirm = "Deseja realmente ativar o Título?" })
+                            }
+
+                            @if (tituloFinanceiro.PermiteBaixaManual)
+                            {
+                                @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), Model.PermissoesPagina, EOperacao.BAIXAR, new { id = tituloFinanceiro.TituloID }, null)
+                            }
+                        </td>
+                        <td class="text-center">
+                            @using (Html.BeginFiltro("Detalhar", "primary", false, true))
+                            {
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Grupo Particionamento</th>
+                                            <th>Total Parcelas</th>
+                                            <th>Serviço</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>@tituloFinanceiro.GrupoParticionamento</td>
+                                            <td>@tituloFinanceiro.TotalParcelas</td>
+                                            <td>@tituloFinanceiro.Servico</td>
+                                        </tr>
+
+                                        @if (tituloFinanceiro.Boletos.Any())
+                                        {
+                                            <tr>
+                                                <th colspan="3">Boletos</th>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3">
+                                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                        <thead>
+                                                        <tr>
+                                                            <th>Tipo</th>
+                                                            <th>Nosso Número</th>
+                                                            <th>Data Vencimento</th>
+                                                            <th>Valor</th>
+                                                        </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var boleto in tituloFinanceiro.Boletos.OrderBy(b => b.DataVencimento))
+                                                            {
+                                                                <tr>
+                                                                    <td class="text-center">@(boleto.GeradoManual ?"Manual" : "Automático")</td>
+                                                                    <td class="text-left">@boleto.NossoNumero</td>
+                                                                    <td class="text-center">@boleto.DataVencimento.DateToStr()</td>
+                                                                    <td class="text-right">@boleto.Valor</td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @Html.HiddenFor(x => x.PaginaAtual)
+        @Html.Raw(Model.MensagemQuantidadeRegistro)
+        <nav>
+            <ul class="pagination">
+                @Html.Paginacao(Model.Paginacao, _ => Url.Action("Filtrar", "TitulosReceber", new { Model.CpfCnpj, Model.Nome, Model.NumeroRegistroVisto, Model.SituacaoValorID, Model.TipoCriterioCobrancaID, Model.TipoBaixaValorID, Model.TaxaID, Model.DataInicial, Model.DataFinal, paginaAtual = _ }), "", "Post")
+            </ul>
+        </nav>
+    </div>
+    <script type="text/javascript">
+        $("td>.accordionfiltro>.panel>.collapsefiltro").collapse("hide");
+    </script>
+}
+else
+{
+    <p>
+        <strong>Nenhum registro encontrado!</strong>
+    </p>
+}
+
+<script>
+    $('#modalBodyBaixasTitulo').empty();
+    $('#modalBaixasTitulo').modal('hide');
+</script>

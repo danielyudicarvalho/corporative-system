@@ -1,0 +1,51 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model Application.ViewModel.Ouvidoria.Manifesto.Manutencao.ConsultaManifestoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Manifestos.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Anônima</th>
+                <th>Sigilosa</th>
+                <th>Origem</th>
+                <th>Assunto</th>
+                <th>Data Manifesto</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var manifesto in Model.Manifestos)
+            {
+                <tr>
+                    <td class="text-center" width="10%">@manifesto.NumeroProtocoloFormatado</td>
+                    <td class="text-center">@manifesto.Anonimo.SimNao()</td>
+                    <td class="text-center">@manifesto.Sigiloso.SimNao()</td>
+                    <td>@manifesto.OrigemManifestoValorID.Descricao()</td>
+                    <td>@manifesto.ServicoAssunto</td>
+                    <td class="text-center">@manifesto.DataCadastro.ToShortDateString()</td>
+                    <td>@manifesto.SituacaoValorID.Descricao()</td>
+                    <td class="text-center" width="10%">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "VisualizarInteressado", new { id = manifesto.ManifestoID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Visualizar" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaManifestoInteressadoPaginacao", "Manifesto", new { Model.NumeroProtocolo, Model.DataInicial, Model.DataFinal, Model.Anonima, Model.Sigilosa, Model.OrigemManifestoValorID, Model.AssuntoID, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

@@ -1,0 +1,67 @@
+﻿@model Application.ViewModel.DividaAtiva.TermoConfissao.Novo.DividaAtivaTermoConfissaoNovoViewModel
+<div class="col-md-12 form-group">
+    @Html.Action("ApresentarMensagem", "Home")
+    @if (Model.Parcelas.Any())
+    {
+        var possuiDesconto = Model.Parcelas.Any(x => x.ValorDesconto.HasValue);
+
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Valor</th>
+                    @if (possuiDesconto)
+                    {
+                        <th>Desconto</th>
+                    }
+                    @if (possuiDesconto)
+                    {
+                        <th>Valor atualizado</th>
+                    }
+
+                    <th>Data do Vencimento</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Parcelas.OrderBy(u => u.Numero).ToList())
+                {
+                    <tr>
+                        <td width="5%" class="text-center">@item.Numero</td>
+                        <td class="text-right">@item.Valor.ToString("C")</td>
+                        @if (possuiDesconto)
+                        {
+                            <td class="text-right">@(item.ValorDesconto.HasValue ? item.ValorDesconto.Value.ToString("C") : null)</td>
+                        }
+                        @if (possuiDesconto)
+                        {
+                            <td class="text-right">@item.ValorAtualizado.ToString("C")</td>
+                        }
+
+                        <td class="text-center">@item.DataVencimento.ToShortDateString()</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th width="5%" class="text-center">Total</th>
+                    <th class="text-right">@Model.Parcelas.Sum(x => x.Valor).ToString("C")</th>
+                    @if (possuiDesconto)
+                    {
+                        <th class="text-right">@Model.Parcelas.Sum(x => x.ValorDesconto ?? 0).ToString("C")</th>
+                    }
+                    <th class="text-right">
+                        
+                        @if (possuiDesconto)
+                        {
+                            @Model.Parcelas.Sum(x =>x.ValorAtualizado).ToString("C")
+                        }
+
+                    </th>
+                    <th>
+
+                    </th>
+                </tr>
+            </tfoot>
+        </table>
+    }
+</div>

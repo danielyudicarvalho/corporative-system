@@ -1,0 +1,90 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Fiscalizacao
+@using MVC.Helpers;
+@model Application.ViewModel.Fiscalizacao.Cadastro.MotivoFiscalizacao.MotivoFiscalizacaoViewModel
+<div class="page-header">
+    <h3>@(Model.MotivoFiscalizacaoID > 0 ? "Editar Motivo Defesa Fiscalização" : "Novo Motivo Defesa Fiscalização")</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row-fluid">
+        @Html.HiddenFor(x => x.MotivoFiscalizacaoID)
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.TipoMotivoFiscalizacaoValorID, model => model.TipoMotivoFiscalizacaoValorID, new { @for = "TipoMotivoFiscalizacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.TipoMotivoFiscalizacaoValorID, model => model.TipoMotivoFiscalizacaoValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoMotivoFiscalizacaoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.Descricao, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="dvMapa" class="row @(Model.TipoMotivoFiscalizacaoValorID == ETipoMotivoFiscalizacao.Local_Obra_Serviço_Fiscalização ? "" : "hidden")">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.TipoRestricaoValorID, model => model.TipoRestricaoValorID, new { @for = "TipoRestricaoValorID" })
+                    <div class="controls">
+                        @Html.DropDownListFor(model => model.TipoRestricaoValorID,Model.TiposRestricoes , EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.TipoRestricaoValorID, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.PermiteVisualizarMapa, model => model.PermiteVisualizarMapa, new { @for = "TipoMotivoFiscalizacaoValorID" })
+                    <div class="controls">
+                        @Html.CheckBoxFor(model => model.PermiteVisualizarMapa, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.PermiteVisualizarMapa, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <br />
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "MotivoFiscalizacao", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+
+        $("#PermiteVisualizarMapa").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+
+        $('#TipoMotivoFiscalizacaoValorID').on("change",
+            function() {
+                var selected = $(this).val();
+
+                if (verificaValor(selected) &&
+                    selected === '@((int) ETipoMotivoFiscalizacao.Local_Obra_Serviço_Fiscalização)') {
+                    $("#dvMapa").removeClass("hidden");
+                } else {
+                    $("#dvMapa").addClass("hidden");
+                    $("#PermiteVisualizarMapa").bootstrapSwitch('state', false, true);
+                    $("#TipoRestricaoValorID").select2("val", "");
+
+                }
+            });
+
+
+    </script>
+}

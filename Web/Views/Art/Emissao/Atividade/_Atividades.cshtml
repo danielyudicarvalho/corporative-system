@@ -1,0 +1,84 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Art;
+@using MVC.Helpers;
+@model Application.ViewModel.Art.Emissao.AtividadeTecnica.NovaAtividadeTecnicaArtViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="form-group col-md-12">
+    @if (Model.AtividadesTecnicas != null && Model.AtividadesTecnicas.Any())
+    {
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    @if (Model.TipoArtValorID != ETipoArt.CARGO__FUNÇÃO)
+                    {
+                        <th>Nível</th>
+                    }
+
+                    <th>Atividade - Obra/Serviço</th>
+
+                    @if (Model.AtividadesTecnicas.Any(x => x.Quantidade.HasValue))
+                    {
+                        <th>Quantidade</th>
+                    }
+
+                    <th>Unidade Medida</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var atividade in Model.AtividadesTecnicas)
+                {
+                    <tr>
+                        @if (Model.TipoArtValorID != ETipoArt.CARGO__FUNÇÃO)
+                        {
+                            <th>
+                                @if (string.IsNullOrWhiteSpace(atividade.NivelOperacaoArt))
+                                {
+                                    <div class="alert alert-danger">
+                                        Edite esta atividade técnica para informar o nível!
+                                    </div>
+                                }
+                                else
+                                {
+                                    @atividade.NivelOperacaoArt
+                                }
+                            </th>
+                        }
+
+                        <th>@atividade.DescricaoObraServico</th>
+
+                        @if (Model.AtividadesTecnicas.Any(x => x.Quantidade.HasValue))
+                        {
+                            <td class="text-right">@atividade.Quantidade.Value.ToString("N4")</td>
+                        }
+
+                        <td>@Html.Raw(string.Format("{0}{1}", atividade.UnidadeMedidaAtividadeArt, !string.IsNullOrWhiteSpace(atividade.SiglaUnidadeMedidaAtividadeArt) ? string.Format(" <b>({0})</b>", atividade.SiglaUnidadeMedidaAtividadeArt) : string.Empty))</td>
+                        <td class="text-center">
+                            @if (atividade.AtividadeTecnicaArtID > 0)
+                            {
+                                <button type="button" class="btn btn-default editarAtividade" data-toggle="tooltip" data-placement="top" data-id="@atividade.ArtID" data-atividade="@atividade.AtividadeTecnicaArtID" title="Editar atividade técnica"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone()) </button>
+                            }
+
+                            @Ajax.RawAjaxActionLink(Html.Raw(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone()).ToString(), "RemoverAtividade", "Art", new {id = atividade.AtividadeTecnicaArtID, artID = atividade.ArtID}, new AjaxOptions
+                            {
+                                HttpMethod = "Get",
+                                InsertionMode = InsertionMode.Replace,
+                                OnBegin = "iniciarRequisicaoAjax",
+                                OnComplete = "finalizarRequisicaoAjax",
+                                UpdateTargetId = "dvResultado",
+                                Confirm = "Deseja remover a atividade técnica?"
+                            }, new {@class = "btn btn-default", title = "Excluir"})
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p><strong>Nenhuma atividade adicionada!</strong></p>
+    }
+</div>

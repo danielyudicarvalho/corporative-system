@@ -1,0 +1,130 @@
+﻿@model Application.ViewModel.Cadastro.Enquete.RespostaEnqueteViewModel
+@{
+    ViewBag.Title = "Enquete";
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+}
+
+<div class="page-header">
+    <h1>Enquete</h1>
+</div>
+<div class="alert alert-warning" role="alert">Participe da enquete do CREA-MS</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row-fluid">
+        @Html.HiddenFor(x=>x.Enquete.EnqueteID)
+        @Html.HiddenFor(x=>x.EhMultiplaEscolha)
+        
+            <div class="panel panel-default">
+                <!-- Default panel contents -->
+                <div class="panel-heading">Responda</div>
+                <div class="panel-body">
+                    <p>@Model.Enquete.Pergunta.Descricao</p>
+                </div>
+                <!-- Table -->
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var index = 0;
+                            foreach (var resposta in Model.Enquete.Pergunta.Respostas)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="form-group col-md-12">
+                                            <label>
+                                                @if (Model.Enquete.Pergunta.EhMultiplaEscolha)
+                                                {
+                                                    @Html.HiddenFor(x => x.Respostas[index].RespostaID)
+                                                    <div class="btn-group" data-toggle="buttons">
+                                                        <label class="btn btn-default btn-xs">
+                                                            @Html.CheckBoxFor(x => x.Respostas[index].Selecionado, new { @class = "checkbox" })
+                                                            <span class="glyphicon glyphicon-ok"></span>
+                                                        </label>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    @Html.RadioButton("Respostas[0].RespostaID", resposta.RespostaID, new { id = "Respostas[" + index + "].RespostaID"})
+                                                }
+                                                @Html.Raw(index + 1))
+                                                @resposta.Descricao
+                                                </label>
+                                                @if (resposta.EhDiscursiva)
+                                                {
+                                                    string css = Model.Respostas.Any(x => x.RespostaID == resposta.RespostaID && x.Selecionado) ? "form-control" : "form-control hide";
+
+                                                    <br />
+                                                    <div class="controls">
+                                                        @if (Model.Enquete.Pergunta.EhMultiplaEscolha)
+                                                        {
+                                                            @Html.TextBoxFor(x => x.Respostas[index].RespostaDiscursiva, new {@class = css, maxlength = 500})
+                                                        }
+                                                        else
+                                                        {
+                                                            @Html.TextBoxFor(x => x.Respostas[0].RespostaDiscursiva, new {@class = css, maxlength = 500, data_id = resposta.RespostaID})
+                                                        }
+                                                    </div>
+                                                }
+                                        </div>
+                                    </td>
+                                </tr>
+                                index++;
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        <hr />
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar e sair" class="btn btn-primary"/>
+            </div>
+        </div>
+    </div>
+                            }
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    
+    <script type="text/javascript">
+        $(document).ready(function() {
+
+            $(".checkbox").change(function() {
+                var str = this.name.replace("Selecionado", "RespostaDiscursiva");
+                var x = document.getElementsByName(str);
+                if (x != null && x.length) {
+                    $(x).val("");
+                    if (this.checked)
+                        $(x).removeClass('hide');
+                    else {
+                        $(x).addClass('hide');
+
+                    }
+                }
+            });
+
+            $('input:radio[name="Respostas[0].RespostaID"]:radio').change(function() {
+
+                var x = document.getElementsByName("Respostas[0].RespostaDiscursiva");
+                if (x != null && x.length) {
+                    $(x).val("");
+                    if ($(this).is(':checked') && ($(x).attr("data-id") === $(this).val()))
+                        $(x).removeClass('hide');
+                    else {
+                        $(x).addClass('hide');
+
+                    }
+                }
+            });
+
+        })
+
+    </script>
+}

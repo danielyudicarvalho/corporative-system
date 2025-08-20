@@ -1,0 +1,72 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Art.ArtSubstituicao.ConsultaArtSubstituicaoViewModel
+@{
+    Layout = null;
+}
+@Html.Action("ApresentarMensagem", "Home")
+
+@if (Model.Substituicoes != null && Model.Substituicoes.Any())
+{
+    <div id="gerarRelatorio">
+    </div>
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                {
+                    <th>Cpf</th>
+                    <th>Nome</th>
+                }
+                <th>Tipo da ART</th>
+                <th>Número ART Origem</th>
+                <th>Situação ART Origem</th>
+                <th>Número ART Substituída</th>
+                <th>Situação ART Substituída</th>
+                <th>Situação Análise</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (var item in Model.Substituicoes)
+            {
+                <tr>
+                    @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+                    {
+                        <td>@item.UsuarioCadastro.Cpf.FormatarCPF()</td>
+                        <td>@item.UsuarioCadastro.Nome</td>
+                    }
+                    <td>@item.Art.TipoArtValorID.Descricao()</td>
+                    <td>@item.Art.ArtSubstituida.Numero</td>
+                    <td>@item.Art.ArtSubstituida.SituacaoValorID.Descricao()</td>
+                    <td>@item.Art.NumeroArtFormatado</td>
+                    <td>@item.Art.SituacaoValorID.Descricao()</td>
+                    <td>@item.SituacaoAnaliseValorID.Descricao()</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "Visualizar", new { id = item.ArtSubstituicaoID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Visualizar" })
+                        @if (Model.UsuarioLogado.EhFuncionarioDoCrea && item.PodeDeferirIndeferir)
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "AnalisarSubstituicao", new { id = item.ArtSubstituicaoID }, new { data_toggle = "tooltip", data_placement = "top", @class = "btn btn-default", title = "Deferir/Indeferir Substituição ART" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaSubstituicaoPaginacao", "ArtSubstituicao", new { Model.NumeroArtOrigem, Model.NumeroArtSubstituta, Model.SituacaoAnaliseValorID, Model.TipoArtValorID, Model.CpfProfissional, Model.NomeProfissional, paginaAtual = _ }), "", "POST")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

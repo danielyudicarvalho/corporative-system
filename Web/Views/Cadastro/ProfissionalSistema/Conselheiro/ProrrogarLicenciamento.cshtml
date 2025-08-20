@@ -1,0 +1,94 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Conselheiro.EncerrarLicenciarRenunciarMandatoConselheiroViewModel
+
+<div class="page-header">
+    <h3>Prorrogar Licenciamento Mandato</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("ProrrogarLicenciamento", "Conselheiro", FormMethod.Post))
+{
+    @Html.HiddenFor(model => model.ProfissionalSistemaConselheiroID)
+    @Html.HiddenFor(model => model.ProfissionalSistemaConselheiroEfetivoID)
+    @Html.HiddenFor(model => model.CpfConselheiro)
+    @Html.HiddenFor(model => model.NomeConselheiro)
+    @Html.HiddenFor(model => model.DataInicioLicenciamentoValido)
+    @Html.HiddenFor(model => model.DataFinalLicenciamentoValido)
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @using (Html.BeginFiltro("Conselheiro", "primary", false, true))
+                {
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.CpfConselheiro)
+                            <div class="controls">
+                                @Model.CpfConselheiro.FormatarCPF()
+                            </div>
+                        </div>
+                        <div class="form-group col-md-8">
+                            @Html.LabelFor(model => model.NomeConselheiro)
+                            <div class="controls">
+                                @Model.NomeConselheiro
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.DataInicioLicenciamentoValido)
+                            <div class="controls">
+                                @Model.DataInicioLicenciamentoValido.DateToStr()
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.DataFinalLicenciamentoValido)
+                            <div class="controls">
+                                @Model.DataFinalLicenciamentoValido.DateToStr()
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.DataFinalLicenciamento, model => model.DataFinalLicenciamento, new { @for = "DataFinalLicenciamento" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.DataFinalLicenciamento, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.DataFinalLicenciamento, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-8 form-group">
+                @Html.LabelFor(model => model.MotivoID, model => model.MotivoID, new { @for = "MotivoID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.MotivoID, Model.Motivos, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.MotivoID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-12 form-group">
+                @Html.LabelFor(model => model.Justificativa, model => model.Justificativa, new { @for = "Justificativa" })
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Justificativa, new { @class = "form-control", rows = 4, cols = 4 })
+                    @Html.ValidationMessageFor(model => model.Justificativa, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <input id="btnSalvar" type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Visualizar", "Conselheiro", new { id = Model.ProfissionalSistemaConselheiroID }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("DataFinalLicenciamento", Url)
+}

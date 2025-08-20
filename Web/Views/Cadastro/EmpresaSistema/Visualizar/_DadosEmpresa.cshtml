@@ -1,0 +1,139 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.EmpresaSistema.Visualizar.VisualizarEmpresaSistemaViewModel
+
+<div class="row">
+    <div class="form-group col-md-12">
+        @using (Html.BeginFiltro("Empresa", "primary", false, true))
+        {
+            <div class="row-fluid">
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.CpfCnpj)
+                        <div class="controls">
+                            @Model.CpfCnpj.FormatarCNPJ()
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.Nome)
+                        <div class="controls">
+                            @Model.Nome
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.RazaoSocial)
+                        <div class="controls">
+                            @Model.RazaoSocial
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.Email)
+                        <div class="controls">
+                            @Model.Email
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.SituacaoEmpresaSistemaValorID)
+                        <div class="controls">
+                            @Html.Raw(string.Format("{0}{1}", Model.SituacaoEmpresaSistemaValorID, Model.MotivoSituacaoValorID.HasValue ? string.Format(" (Motivo: <b>{0}</b>)", Model.MotivoSituacaoValorID.Value.Descricao()) : string.Empty))
+                        </div>
+                    </div>
+                    <div class="form-group col-md-2">
+                        @Html.LabelFor(model => model.NumeroRegistro)
+                        <div class="controls">
+                            @if (string.IsNullOrEmpty(Model.NumeroRegistro) && !string.IsNullOrEmpty(Model.NumeroRegistroOrigem))
+                            {
+                                @Model.UFRegistroOrigemID.Descricao()
+                                @Model.NumeroRegistroOrigem
+                            }
+                            else
+                            {
+                                @Model.NumeroRegistro
+                            }
+                        </div>
+                    </div>
+                    <div class="form-group col-md-2">
+                        @Html.LabelFor(model => model.DataRegistro)
+                        <div class="controls">
+                            @Model.DataRegistro.DateToStr()
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.TipoEmpresaSistemaValorID.HasValue && new[] { ETipoEmpresaSistema.VISTO_LICITAÇÃO, ETipoEmpresaSistema.VISTO_OBRA__SERVIÇO }.Contains(Model.TipoEmpresaSistemaValorID.Value))
+                {
+                    <div class="row">
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.NumeroVisto)
+                            <div class="controls">
+                                @Model.NumeroVisto
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.DataEmissaoVisto)
+                            <div class="controls">
+                                @Model.DataEmissaoVisto.DateToStr()
+                            </div>
+                        </div>
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.DataValidadeVisto)
+                            <div class="controls">
+                                @Model.DataValidadeVisto.DateToStr()
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.TipoEmpresaSistemaValorID, model => model.TipoEmpresaSistemaValorID)
+                        <div class="controls">
+                            @Model.TipoEmpresaSistemaValorID.Descricao()
+                        </div>
+                    </div>
+
+                    @if (Model.TipoEmpresaSistemaValorID.HasValue && ETipoEmpresaSistema.REGISTRO_ESPECIAL == Model.TipoEmpresaSistemaValorID.Value)
+                    {
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.DataValidadeVisto)
+                            <div class="controls">
+                                @Model.DataValidadeVisto.DateToStr()
+                            </div>
+                        </div>
+                    }
+
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.Pontuacao)
+                        <div class="controls">
+                            @Model.Pontuacao
+                        </div>
+                    </div>
+
+                    @if (Model.TemDesconto50PorCento)
+                    {
+                        <div class="form-group col-md-4">
+                            @Html.LabelFor(model => model.TipoDesconto50PorCento)
+                            <div class="controls">
+                                @Model.TipoDesconto50PorCento.Descricao()
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Restricao))
+                {
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            @Html.LabelFor(model => model.Restricao)
+                            <div class="controls">
+                                @Html.Raw(Model.Restricao)
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

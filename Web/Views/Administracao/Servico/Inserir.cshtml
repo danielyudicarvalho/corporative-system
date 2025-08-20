@@ -1,0 +1,168 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@using Commons.Util;
+@model Application.ViewModel.Administracao.Servico.ServicoViewModel
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Serviço</h3>
+        </div>
+    </div>
+    @Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+    <div class="row-fluid">
+        @Html.HiddenFor(x => x.ServicoID)
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.EhTarefa, model => model.EhTarefa, new { @for = "AprovacaoGerente" })
+                <div class="controls">
+                    @Html.CheckBoxFor(x => x.EhTarefa)
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.AreaID, x => x.AreaID, htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.AreaID, Model.Areas, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.AreaID, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.Descricao, model => model.Descricao, new { @for = "Descricao" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.Descricao, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Descricao, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.HoraPrevistaAtendimento, model => model.HoraPrevistaAtendimento, new { @for = "HoraPrevistaAtendimento" })
+                <div class="controls">
+                    @Html.TextBoxFor(model => model.HoraPrevistaAtendimento, new { @class = "form-control", maxlength = "9" })
+                    @Html.ValidationMessageFor(model => model.HoraPrevistaAtendimento, string.Empty, new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.EhAutomatico, model => model.EhAutomatico, new { @for = "EhAutomatico" })
+                <div class="controls">
+                    @Html.CheckBoxFor(x => x.EhAutomatico)
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.AnexoObrigatorio, model => model.AnexoObrigatorio, new { @for = "AnexoObrigatorio" })
+                <div class="controls">
+                    @Html.CheckBoxFor(x => x.AnexoObrigatorio)
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.EhServicoInterno, model => model.EhServicoInterno, new { @for = "EhServicoInterno" })
+                <div class="controls">
+                    @Html.CheckBoxFor(x => x.EhServicoInterno)
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.EhServicoExterno, model => model.EhServicoExterno, new { @for = "EhServicoExterno" })
+                <div class="controls">
+                    @Html.CheckBoxFor(x => x.EhServicoExterno)
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.EhProfissionalEmpresa, model => model.EhProfissionalEmpresa, new { @for = "EhProfissionalEmpresa" })
+                <div class="controls">
+                    @Html.CheckBoxFor(x => x.EhProfissionalEmpresa)
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.EhProcessoAdministrativo, model => model.EhProcessoAdministrativo, new { @for = "EhProcessoAdministrativo" })
+                <div class="controls">
+                    @Html.CheckBoxFor(x => x.EhProcessoAdministrativo)
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TemMotivo, model => model.TemMotivo, new { @for = "TemMotivo" })
+                <div class="controls">
+                    @Html.CheckBoxFor(x => x.TemMotivo)
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.ExigeEntregaDocumento, model => model.ExigeEntregaDocumento, new { @for = "ExigeEntregaDocumento" })
+                <div class="controls">
+                    @Html.CheckBoxFor(x => x.ExigeEntregaDocumento)
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(model => model.TipoPessoaValorID, model => model.TipoPessoaValorID, new { @for = "TipoPessoaValorID" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(x => x.TipoPessoaValorID, x => x.TipoPessoaValorID, EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 form-group form-group-lg">
+                @Html.LabelFor(model => model.AreasPermitidas, model => model.AreasPermitidas, new { @for = "AreasPermitidas" })
+                <div class="controls">
+                    @Html.ListBoxFor(x => x.AreasPermitidas, Model.Areas, new { @class = "form-control input-lg" })
+                </div>
+            </div>
+            <div class="col-md-12 form-group form-group-lg">
+                @Html.LabelFor(model => model.UsuariosPermitidos, model => model.UsuariosPermitidos, new { @for = "UsuariosPermitidos" })
+                <div class="controls">
+                    @Html.ListBoxFor(x => x.UsuariosPermitidos, Model.Usuarios ?? Enumerable.Empty<SelectListItem>(), new { @class = "form-control input-lg" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Index", "Servico", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        $("#AreaID").on("change", function () {
+            $(this).valid();
+        });
+        $("#HoraPrevistaAtendimento").keypress(somenteNumeros);
+        $("#AreasPermitidas").select2({ language: "pt-BR", multiple: true, theme: "bootstrap" });
+        $("input[type='checkbox']").bootstrapSwitch({ size: "mini", onText: "SIM", offText: "NÃO" });
+
+        $("#UsuariosPermitidos").select2({
+            language: "pt-BR",
+            typeaheadNoMatchesText: "Usuário não encontrado",
+            allowClear: true,
+            multiple: true,
+            minimumInputLength: 3,
+            ajax: {
+                url: '@Url.Action("AutoCompleteUsuario", "Usuario")',
+                dataType: 'json',
+                delay: 500,
+                data: function (params) {
+                    return { nome: params.term };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data
+                    };
+                },
+                initSelection: function (element, callback) {
+                    callback({ text: "Selecione" });
+                },
+                cache: true
+            }
+        });
+    </script>
+}

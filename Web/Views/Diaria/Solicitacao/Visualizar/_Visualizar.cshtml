@@ -1,0 +1,334 @@
+﻿@using Application.ViewModel.Diaria.Solicitacao.Visualizar;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Diaria;
+@using MVC.Helpers;
+@model Application.ViewModel.Diaria.Solicitacao.Visualizar.VisualizarDiariaSolicitacaoViewModel
+
+@Html.HiddenFor(model => model.Id)
+@Html.HiddenFor(model => model.DiariaSolicitacaoID)
+@Html.HiddenFor(model => model.ProtocoloFormatado)
+@Html.Hidden("DiariaSituacaoValorID", (int)Model.SituacaoValorID)
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.ProcessoAdministrativoID.HasValue)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_BOOK.MontarIcone(), Model.PermissoesPagina, "Visualizar", "ProcessoAdministrativo", new { id = Model.ProcessoAdministrativoID }, new { @class = "btn btn-info btnTooltip", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Processo Administrativo", target = "_blank" })
+        }
+
+        @if (Model.SituacaoPermiteCopia && Model.TemPermissao("Copiar"))
+        {
+            var mensagem = "Deseja realmente copiar a Solicitação Nº " + Model.ProtocoloFormatado + " do beneficiário " + Model.PessoaFisica + "!";
+
+            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_DUPLICATE.MontarIcone(), "Copiar", "DiariaSolicitacao", new { id = Model.DiariaSolicitacaoID }, new { @class = "btn btn-info copiar", title = "Copiar", data_mensagem = mensagem, data_toggle = "tooltip", data_placement = "top" })
+        }
+
+        @if (Model.DiariaSolicitacaoPaiGuid.HasValue)
+        {
+            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ARROW_DOWN.MontarIcone(), "Visualizar", "DiariaSolicitacao", new { id = Model.DiariaSolicitacaoPaiGuid }, new { @class = "btn btn-info", title = "Visualizar Solicitação Substituida", data_toggle = "tooltip", data_placement = "top" })
+        }
+
+        @if (Model.DiariaSolicitacaoSubstitutaGuid.HasValue)
+        {
+            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_ARROW_UP.MontarIcone(), "Visualizar", "DiariaSolicitacao", new { id = Model.DiariaSolicitacaoSubstitutaGuid }, new { @class = "btn btn-info", title = "Visualizar Solicitação Substituta", data_toggle = "tooltip", data_placement = "top" })
+        }
+
+        @if (Model.TemPermissao("AlterarSituacao", "DiariaSolicitacao"))
+        {
+            <button id="btnAlterarSituacao" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeAlterarSituacao ? string.Empty : "disabled")" title="Alterar Situação Diária" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_REFRESH.MontarIcone())
+            </button>
+        }
+
+        @if (Model.TemPermissao("Cancelar", "DiariaSolicitacao"))
+        {
+            <button type="button" id="btnCancelar" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeCancelarSolicitacao ? string.Empty : "disabled")" title="Cancelar Solicitação Diária" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+            </button>
+        }
+
+        @if (Model.TemPermissao("InformarPagamento", "DiariaSolicitacao"))
+        {
+            <button id="btnInformarPagamento" type="button" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeInformarPagamento ? string.Empty : "disabled")" title="Informar Pagamento" data-toggle="tooltip" data-placement="top">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+            </button>
+        }
+
+        @{
+            var cls = Model.SituacaoValorID == ESituacaoDiariaSolicitacao.AGUARDANDO_EMPENHO ? "btn btn-info btnTooltip" : "btn btn-info btnTooltip disabled";
+
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_CIRCLE_ARROW_UP, Model.PermissoesPagina, "InformarEmpenho", "DiariaSolicitacao", new { id = Model.DiariaSolicitacaoID }, new { @class = cls, title = "Informar empenho", data_toggle = "tooltip", data_placement = "top" })
+            @Html.Raw("&nbsp;")
+
+            cls = Model.SituacaoValorID == ESituacaoDiariaSolicitacao.AGUARDANDO_AUTORIZAÇÃO_PARA_PAGAMENTO ? "btn btn-info btnTooltip" : "btn btn-info btnTooltip disabled";
+
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_UP, Model.PermissoesPagina, "InformarAutorizacaoPagamento", "DiariaSolicitacao", new { id = Model.DiariaSolicitacaoID }, new { @class = cls, title = "Informar autorização para pagamento", data_toggle = "tooltip", data_placement = "top" })
+        }
+
+        @if (Model.SituacaoValorID == ESituacaoDiariaSolicitacao.AGUARDANDO_DISPONIBILIDADE_ORÇAMENTÁRIA && Model.TemPermissao("EnviarDisponibilidadeOrcamentaria", "DiariaSolicitacao"))
+        {
+            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_RIGHT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone(), "EnviarDisponibilidadeOrcamentaria", "DiariaSolicitacao", new { id = Model.DiariaSolicitacaoID }, new { @class = "btn btn-info", title = "Enviar Disponibilidade Orçamentária", data_toggle = "tooltip", data_placement = "top" })
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @using (Html.BeginFiltro("Solicitação", "primary", false, true))
+        {
+            <div class="row">
+                @if (!string.IsNullOrEmpty(Model.ProtocoloFormatado))
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.ProtocoloFormatado)
+                        <div class="controls">
+                            @Model.ProtocoloFormatado
+                        </div>
+                    </div>
+                }
+
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.SituacaoValorID)
+                    <div class="controls">
+                        @Model.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Motivo))
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.Motivo)
+                        <div class="controls">
+                            @Model.Motivo
+                        </div>
+                    </div>
+                }
+
+                @if (Model.DataConclusao.HasValue)
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DataConclusao)
+                        <div class="controls">
+                            @Model.DataConclusao
+                        </div>
+                    </div>
+                }
+
+                @if (Model.DataPagamento.HasValue)
+                {
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.DataPagamento)
+                        <div class="controls">
+                            @Model.DataPagamento
+                        </div>
+                    </div>
+                }
+            </div>
+
+            using (Html.BeginFiltro("Beneficiário", "primary", false, true))
+            {
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.TipoBeneficiarioValorID)
+                        <div class="controls">
+                            @Model.TipoBeneficiarioValorID.Descricao()
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.PessoaFisica)
+                        <div class="controls">
+                            @Model.PessoaFisica
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(model => model.TipoParticipacaoValorID)
+                        <div class="controls">
+                            @Model.TipoParticipacaoValorID.Descricao()
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.ContaBancaria))
+                    {
+                        <div class="col-md-@string.Format("{0}", string.IsNullOrWhiteSpace(Model.ChavePix) ? "8" : "4") form-group">
+                            @Html.LabelFor(model => model.ContaBancaria)
+                            <div class="controls">
+                                @Model.ContaBancaria
+                            </div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.ChavePix))
+                    {
+                        <div class="col-md-@string.Format("{0}", string.IsNullOrWhiteSpace(Model.ContaBancaria) ? "8" : "4") form-group">
+                            @Html.LabelFor(model => model.ChavePix)
+                            <div class="controls">
+                                @Model.ChavePix
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            if (Model.TipoParticipacaoValorID != ETipoParticipacao.Serviços_de_interesse_do_Sistema_CONFEA__CREA)
+            {
+                using (Html.BeginFiltro("Participação", "primary", false, true))
+                {
+                    switch (Model.TipoParticipacaoValorID)
+                    {
+                        case ETipoParticipacao.Evento:
+                            <div class="row">
+                                <div class="col-md-2 form-group">
+                                    @Html.LabelFor(model => model.DataInicioEvento)
+                                    <div class="controls">
+                                        @Model.DataInicioEvento
+                                    </div>
+                                </div>
+                                <div class="col-md-2 form-group">
+                                    @Html.LabelFor(model => model.DataFimEvento)
+                                    <div class="controls">
+                                        @Model.DataFimEvento
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 form-group">
+                                    @Html.LabelFor(model => model.ValorEventoPagoCrea)
+                                    <div class="controls">
+                                        @Model.ValorEventoPagoCrea.SimNao()
+                                    </div>
+                                </div>
+
+                                @if (Model.ValorEvento.HasValue)
+                                {
+                                    <div class="col-md-4 form-group">
+                                        @Html.LabelFor(model => model.ValorEvento)
+                                        <div class="controls">
+                                            @Model.ValorEvento.Value.ToString("C")
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            break;
+                        case ETipoParticipacao.Serviços_de_interesse_do_Sistema_CONFEA__CREA:
+                            break;
+                        case ETipoParticipacao.Sessão_plenária:
+                        case ETipoParticipacao.Câmara_especializada:
+                        case ETipoParticipacao.Comissões:
+                        case ETipoParticipacao.Diretoria:
+                            <div class="row">
+                                <div class="col-md-12 form-group">
+                                    @Html.LabelFor(model => model.AgendaReuniao)
+                                    <div class="controls">
+                                        @Model.AgendaReuniao
+                                    </div>
+                                </div>
+                            </div>
+                            break;
+                    }
+                }
+            }
+        }
+    </div>
+    <div class="col-md-12 form-group">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Histórico)"><a href="#historico" aria-controls="historico" role="tab" data-toggle="tab">Histórico</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Roteiro)"><a href="#roteiros" aria-controls="roteiros" role="tab" data-toggle="tab">Roteiro</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Complemento)"><a href="#complemento" aria-controls="complemento" role="tab" data-toggle="tab">Complemento</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Anexo)"><a href="#anexo" aria-controls="anexo" role="tab" data-toggle="tab">Anexo</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Alçada_de_Aprovação)"><a href="#alcada" aria-controls="alcada" role="tab" data-toggle="tab">Alçada de Aprovação</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Demonstrativo_de_Despesa)"><a href="#demonstrativo" aria-controls="demonstrativo" role="tab" data-toggle="tab">Demonstrativo de Despesa</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Cotação)"><a href="#cotacoes" aria-controls="cotacoes" role="tab" data-toggle="tab">Cotação</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Prestação_de_Contas)"><a href="#prestacaoconta" aria-controls="prestacaoconta" role="tab" data-toggle="tab">Prestação de Contas</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Reembolso)"><a href="#reembolso" aria-controls="reembolso" role="tab" data-toggle="tab">Reembolso</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Devolução_De_Valor)"><a href="#devolucaovalor" aria-controls="devolucaovalor" role="tab" data-toggle="tab">Devolução de Valor</a></li>
+            <li role="presentation" class="@Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Bloqueio)"><a href="#bloqueios" aria-controls="bloqueios" role="tab" data-toggle="tab">Bloqueio</a></li>
+        </ul>
+        <div class="tab-content">
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Histórico)" id="historico">
+                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/Historico/_Historicos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Roteiro)" id="roteiros">
+                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/_Roteiros.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Complemento)" id="complemento">
+                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/_Complemento.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Anexo)" id="anexo">
+                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/_Anexo.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Alçada_de_Aprovação)" id="alcada">
+                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/_AlcadaAprovacao.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Demonstrativo_de_Despesa)" id="demonstrativo">
+                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/_DemonstrativoDespesa.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Cotação)" id="cotacoes">
+                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/_Cotacoes.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Prestação_de_Contas)" id="prestacaoconta">
+                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/PrestacaoConta/_Prestacoes.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Reembolso)" id="reembolso">
+                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/Reembolso/_Reembolsos.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Devolução_De_Valor)" id="devolucaovalor">
+                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/DevolucaoValor/_Devolucoes.cshtml", Model)
+            </div>
+            <div role="tabpanel" class="tab-pane @Model.AbaPainelVisualizacaoEhAtiva(EAbaPainelVisualizacaoDiaria.Bloqueio)" id="bloqueios">
+                @Html.Partial("~/Views/Diaria/Solicitacao/Visualizar/_Bloqueios.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioCadastro, new { @class = "control-label" })
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro, new { @class = "control-label" })
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.UsuarioAtualizacao, new { @class = "control-label" })
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao, new { @class = "control-label" })
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

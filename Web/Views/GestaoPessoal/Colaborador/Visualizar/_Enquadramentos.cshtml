@@ -1,0 +1,38 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.GestaoPessoal.Colaborador.Visualizar.VisualizarColaboradorViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    @if (Model != null && Model.Enquadramentos.Any())
+    {
+        <div class="col-md-12 form-group">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                <tr>
+                    <th>Cargo</th>
+                    <th>Data Início</th>
+                    <th>Data Fim</th>
+                    <th>Situação</th>
+                    <th>
+                        Usuário
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var historico in Model.Enquadramentos.OrderByDescending(l => l.DataInicio))
+                {
+                    <tr>
+                        <td>@historico.Cargo</td>
+                        <td>@historico.DataInicio.ToShortDateString()</td>
+                        <td>@historico.DataFinal.DateToStr()</td>
+                        <td>@historico.SituacaoValorID.Descricao()</td>
+                        <td>
+                            @historico.UsuarioCadastro 
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,58 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Atendimento.Certidao.PJ.ConsultaCertidaoPJViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens != 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Nº do Processo</th>
+                <th>Nº da Certidão</th>
+                <th>Empresa</th>
+                <th>Tipo da Certidão</th>
+                <th>Data Cadastro</th>
+                <th>Data Validade</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var certidao in Model.Certidoes)
+            {
+                <tr>
+                    <td class="text-center">@certidao.NumeroProtocolo</td>
+                    <td class="text-center">@certidao.CertidaoPessoaJuridicaID</td>
+                    <td>@string.Format("{0} - {1}", certidao.Cnpj.FormatarCNPJ(), certidao.RazaoSocial)</td>
+                    <td>@certidao.TipoCertidaoPJValorID.Descricao()</td>
+                    <td class="text-center">@certidao.DataCadastro.DateToStr()</td>
+                    <td class="text-center">@certidao.DataValidade.DateToStr()</td>
+                    <td>@certidao.SituacaoValorID.Descricao()</td>
+                    <td class="text-center">
+                        @if (certidao.PodeImprimir)
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), Model.PermissoesPagina, "Imprimir", new { numero = certidao.Numero, tipo = certidao.TipoCertidaoPJValorID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Certidão" })
+                        }
+                        else if (certidao.FuncionarioCreaPodeImprimir(Model.UsuarioLogado.EhFuncionarioDoCrea))
+                        {
+                            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), Model.PermissoesPagina, "ImprimirDesatualizadaOuVencida", new { numero = certidao.Numero, tipo = certidao.TipoCertidaoPJValorID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir Certidão" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.HiddenFor(x => x.PaginaAtual)
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("PesquisarCertidao", "CertidaoPJ", new { Model.RazaoSocial, Model.CpfCnpj, Model.TipoCertidaoPJValorID, Model.EmpresaPessoaID, Model.DataInicio, Model.DataFinal, Model.CertidaoPessoaJuridicaID, Model.SituacaoValorID, paginaAtual = _ }), "", "Post")
+        </ul>
+    </nav>
+}
+else
+{
+    <p><strong>Nenhum registro encontrado!</strong></p>
+}

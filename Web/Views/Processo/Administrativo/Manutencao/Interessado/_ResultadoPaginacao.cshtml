@@ -1,0 +1,75 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Processo.Administrativo
+@using MVC.Helpers;
+@model  Application.ViewModel.Processo.Administrativo.Manutencao.ConsultaProcessoAdministrativoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Natureza</th>
+                <th>Serviço</th>
+                <th>Área Atual</th>
+                <th>Assunto</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Processos)
+            {
+                <tr>
+                    <td>@item.NumeroProtocoloFormatado</td>
+                    <td>@item.NaturezaProcesso</td>
+                    <td>@item.Servico</td>
+                    <td>@item.AreaAtual</td>
+                    <td>@item.ObterAssunto()</td>
+                    <td>
+                        @item.SituacaoValorID.Descricao()
+                        @if (!string.IsNullOrEmpty(item.NumeroProtocoloAnexado))
+                        {
+                            <span> ao processo nº @item.NumeroProtocoloAnexado</span>
+                        }
+                    </td>
+                    <td class="text-center">
+
+                        @if (item.UsuarioPodeVisualizarProcesso(Model.UsuarioLogado))
+                        {
+                            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), Model.PermissoesPagina, "VisualizarInteressado", "ProcessoAdministrativo", new { id = item.Id }, new { @class = "btn btn-default", title = "Visualizar", data_toggle = "tooltip", data_placement = "top" })
+
+                        }
+                        else
+                        {
+                            <strong>O processo está restrito, não permitindo a sua impressão quando o interessado não está no nível de acesso!</strong>
+                        }
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    if (Model.QtdItens > (int)ELimite.MAXIMO_POR_PAGINA)
+    {
+        <nav>
+            <ul class="pagination">
+                @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaProcessoInteressadoPaginacao", "ProcessoAdministrativo", new
+                {
+                    paginaAtual = _
+                }), "", "POST", "finalizarRequisicaoAjax")
+            </ul>
+        </nav>
+    }
+    @*<script type="text/javascript">
+            inicializarComponentes();
+        </script>*@
+}
+else
+{
+    <strong> Não existem processos para o interessado!</strong>
+    <br />
+}

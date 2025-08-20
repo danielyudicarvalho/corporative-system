@@ -1,0 +1,163 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using Domain.Logic.ConstantTypes.Processo.Administrativo;
+@using MVC.Helpers;
+@model  Application.ViewModel.Processo.Administrativo.Manutencao.ConsultaProcessoAdministrativoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Natureza</th>
+                <th>Serviço</th>
+                <th>Área Origem</th>
+                <th>Área Atual</th>
+                <th>Interessado(s)</th>
+                <th>Assunto</th>
+                <th>Nível Acesso</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Processos)
+            {
+
+                var multiplosinterresados = item.InteressadosComSituacao(ESituacao.ATIVO).Count() > 1;
+
+                <tr>
+                    <td>@item.NumeroProtocoloFormatado</td>
+                    <td>@item.NaturezaProcesso</td>
+                    <td>@item.Servico</td>
+                    <td>@item.AreaOrigem</td>
+                    <td>@item.AreaAtual</td>
+                    <td>
+                        @if (item.NivelAcessoValorID != ENivelAcessoProcessoAdministrativo.Restrito)
+                        {
+                            <ul>
+                                @if (multiplosinterresados)
+                                {
+                                    <li>Múltiplos</li>
+                                }
+                                else
+                                {
+                                    foreach (var interessado in item.InteressadosComSituacao(ESituacao.ATIVO))
+                                    {
+                                        <li>@interessado.InteressadoFormatado</li>
+                                    }
+                                }
+                            </ul>
+                        }
+                    </td>
+                    <td>@item.ObterAssunto()</td>
+                    <td>@item.NivelAcessoValorID.Descricao()</td>
+                    <td>
+                        @item.SituacaoValorID.Descricao()
+                        @if (!string.IsNullOrEmpty(item.NumeroProtocoloAnexado))
+                        {
+                            <span> ao processo nº @item.NumeroProtocoloAnexado</span>
+                        }
+                    </td>
+
+                    <td>
+                        @if (item.UsuarioPodeVisualizarProcesso(Model.UsuarioLogado))
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.ProcessoAdministrativoID })
+                        }
+                        <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", item.ProcessoAdministrativoID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", item.ProcessoAdministrativoID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trInformacao{0}", item.ProcessoAdministrativoID)">
+                    <td colspan="10">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    @if (item.NivelAcessoValorID != ENivelAcessoProcessoAdministrativo.Restrito && multiplosinterresados)
+                                    {
+                                        <th>Interessados</th>
+                                    }
+
+                                    @if (item.NivelAcessoValorID == ENivelAcessoProcessoAdministrativo.Restrito)
+                                    {
+                                        <th>Acesso</th>
+                                    }
+
+                                    <th>Atribuído ao Usuário</th>
+                                    <th>Classificação</th>
+                                    <th>Data Cadastro</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    @if (item.NivelAcessoValorID != ENivelAcessoProcessoAdministrativo.Restrito && multiplosinterresados)
+                                    {
+                                        <td>
+                                            @foreach (var interessado in item.InteressadosComSituacao(ESituacao.ATIVO))
+                                            {
+                                                <li>@interessado.InteressadoFormatado</li>
+                                            }
+                                        </td>
+                                    }
+
+                                    @if (item.NivelAcessoValorID == ENivelAcessoProcessoAdministrativo.Restrito)
+                                    {
+                                        <td>
+                                            <ul>
+                                                @foreach (var acesso in item.NivelAcessosComSituacao(ESituacao.ATIVO))
+                                                {
+                                                    <li>@acesso.Usuario.Nome</li>
+                                                }
+                                            </ul>
+                                        </td>
+                                }
+                                    <td>@item.NomeUsuarioAtribuicao</td>
+                                    <td>@item.ClassificacaoDescricao</td>
+                                    <td>@item.DataCadastro</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaProcessoPaginacao", "ProcessoAdministrativo", new
+            {
+                Model.CpfCnpjInteressado,
+                Model.NomeInteressado,
+                Model.NaturezaProcesso,
+                Model.NivelAcessoValorID,
+                Model.AreaOrigemID,
+                Model.AreaAtualID,
+                Model.AreaInteressadaID,
+                Model.SituacaoProcesso,
+                Model.NumeroProtocolo,
+                Model.ServicoID,
+                Model.UsuarioAtribuicaoID,
+                Model.Assunto,
+                Model.ClassificacaoProcessoAdmID,
+                Model.AguardandoRecebimento,
+                Model.DataInicio,
+                Model.DataFim,
+                paginaAtual = _
+            }), "", "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem Processos para esta consulta!</strong>
+    <br />
+}

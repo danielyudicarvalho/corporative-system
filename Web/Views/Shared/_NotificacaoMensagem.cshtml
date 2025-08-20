@@ -1,0 +1,32 @@
+﻿@using Commons.Util
+@model Domain.Architecture.Notificacao
+@if (Model != null)
+{
+    <li class="download">
+        <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+            @if (Model.QtdNotificacoesMensagemNovas > 0)
+            {
+                <span class="label label-danger">@Model.QtdNotificacoesMensagemNovas</span>
+            }
+            <i class="glyphicon glyphicon-envelope"></i><span class="caret"></span>
+        </a>
+        <ul class="dropdown-menu">
+            <li>
+                <a href="@Url.Action("Entrada", "Notificacao")" title="Caixa de Entrada">
+                    <i class="glyphicon glyphicon-list-alt"></i> Caixa de Entrada <span class="badge"> @Model.Notificacoes.Count() </span>
+                </a>
+            </li>
+
+            @if (Model.QtdNotificacoesMensagemNovas > 0)
+            {
+                <li class="divider"></li>
+
+                foreach (var item in Model.NotificacoesNaoLidas.OrderByDescending(x => x.DataCadastro).Take(20))
+                {
+                    <li><a title="@item.Resumo.RemoveTagHtml()" tabindex="-1" href="@Url.Action("Entrada", "Notificacao", new { id = item.NotificacaoID })">@item.Titulo - @item.DataCadastro.ToShortDateString()</a></li>
+                }
+            }
+        </ul>
+    </li>
+}
+

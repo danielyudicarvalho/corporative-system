@@ -1,0 +1,74 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@model  Application.ViewModel.Cadastro.Pessoa.Simplificada.PF.PessoaFisicaSimplificadaViewModel
+
+@{
+    Layout = "~/Views/Shared/_LayoutExterno.cshtml";
+
+    var ehCadastroGovBr = Model.Cpf != null && Model.Nome != null && Model.Email != null;
+}
+
+
+<div class="page-header">
+    <h3>Nova Pessoa Física</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("InserirPF", "PessoaFisicaExterno", FormMethod.Post, new { role = "formManual", id = "formInserirSimplificada" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Cpf)
+
+    <div class="row-fluid">
+        <div class="row">
+        </div>
+        <div class="row">
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.Cpf, x => x.Cpf, new { @class = "control-label", @for = "Cpf" })
+                <div class="controls">
+                    @Model.Cpf.FormatarCPF()
+                </div>
+            </div>
+
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.Nome, x => x.Nome)
+                <div class="controls">
+                    @Html.TextBoxFor(x => x.Nome, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.Nome, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                @Html.LabelFor(x => x.Email, x => x.Email, new { @class = "control-label", @for = "Email" })
+                <div class="controls">
+                    @Html.TextBoxFor(x => x.Email, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(x => x.Email, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+        </div>
+        @Html.Partial("~/Views/Cadastro/Pessoa/PessoaFisicaCadExterno/Telefone/_Telefone.cshtml", Model)
+
+        @Html.Partial("~/Views/Cadastro/Pessoa/PessoaFisicaCadExterno/Endereco/_Endereco.cshtml", Model)
+        
+        <div class="row">
+            <div class="col-md-4 form-group">
+                <div class="controls">
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    @Html.ActionLink("Cancelar", "Index", "Home", false, new { @class = "btn btn-default" })
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Cadastro/PessoaFisicaExterno/InserirPF.js"))
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $("#GerarUsuario").bootstrapSwitch();
+        }(window.jQuery, window, document));
+    </script>
+}

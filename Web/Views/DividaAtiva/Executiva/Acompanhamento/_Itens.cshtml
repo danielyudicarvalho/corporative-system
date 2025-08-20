@@ -1,0 +1,50 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Cadastro.Arquivo;
+@model Application.ViewModel.DividaAtiva.Executiva.Acompanhamento.AcompanhamentoExecucaoFiscalViewModel
+@{
+    var index = 0;
+    var itens = Model.Itens.OrderBy(x => x.TipoMetaDadoValorID.Descricao()).ToList();
+}
+
+@foreach (var item in itens)
+{
+    if (item.Tipo != null)
+    {
+        @Html.HiddenFor(x => itens[index].ExecucaoFiscalAcompanhamentoTipoID)
+        @Html.HiddenFor(x => itens[index].TipoMetaDadoValorID)
+        var classe = item.Tipo.EhObrigatorio ? "form-control" : "form-control opcional";
+
+        switch (item.Tipo.TipoMetadadoValorID)
+        {
+            case ETipoMetadado.Data:
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(x => itens[index].Data, x => itens[index].Data, new { @for = string.Format("Itens_{0}__Data", index) })
+                    <div class="controls">
+                        @Html.TextBoxFor(x => itens[index].Data, new { @class = classe + " calendario" })
+                        @Html.ValidationMessageFor(x => itens[index].Data, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                break;
+            case ETipoMetadado.Decimal:
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(x => itens[index].Decimal, x => itens[index].Decimal, new { @for = string.Format("Itens_{0}__Decimal", index) })
+                    <div class="controls">
+                        @Html.TextBoxFor(x => itens[index].Decimal, new { @class = classe + " decimal" })
+                        @Html.ValidationMessageFor(x => itens[index].Decimal, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                break;
+            case ETipoMetadado.Texto:
+                <div class="col-md-12 form-group">
+                    @Html.LabelFor(x => itens[index].Texto, x => itens[index].Texto, new { @for = string.Format("Itens_{0}__Texto", index) })
+                    <div class="controls">
+                        @Html.TextAreaFor(x => itens[index].Texto, new { @class = classe,rows =6 })
+                        @Html.ValidationMessageFor(x => itens[index].Texto, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+                break;
+        }
+    }
+
+    index++;
+}

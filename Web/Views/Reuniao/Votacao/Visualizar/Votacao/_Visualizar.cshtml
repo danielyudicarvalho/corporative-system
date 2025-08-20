@@ -1,0 +1,214 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Votacao.GerenciarVotacaoViewModel
+
+@Html.HiddenFor(model => model.Codigo)
+@Html.HiddenFor(x=>x.ReuniaoVotacaoID)
+
+@Html.Action("ApresentarMensagem", "Home")
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model.TemPermissao("IniciarVotacao", "Reuniao"))
+        {
+            var iconeIniciarVotacao = EIcone.GLYPHICON__GLYPHICON_THUMBS_UP.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone();
+
+            if (Model.PodeIniciarVotacao)
+            {
+                @Ajax.RawAjaxActionLink(iconeIniciarVotacao, "IniciarVotacao", "Reuniao", new { id = Model.Codigo }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "dvInfoReuniaoVotacao", Confirm = "Deseja realmente iniciar a votação?" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Iniciar Votação" })
+            }
+            else
+            {
+                <button type="button" class="btn btn-info disabled btnTooltip" title="Iniciar Votação" data-toggle="tooltip" data-placement="top">
+                    @Html.Raw(iconeIniciarVotacao)
+                </button>
+            }
+        }
+
+        @if (Model.SituacaoValorID != ESituacaoReuniaoVotacao.CANCELADA)
+        {
+            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone(), Model.PermissoesPagina, "CancelarVotacao", "Reuniao", new { id = Model.Codigo, reuniaoVotacaoID = Model.ReuniaoVotacaoID }, new AjaxOptions { HttpMethod = "Get", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvInfoReuniaoVotacao", OnSuccess = "inicializarComponentes", Confirm = "Tem certeza que deseja cancelar a votação?" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Cancelar Votação" })
+        }
+
+        @if (Model.SituacaoValorID == ESituacaoReuniaoVotacao.EM_VOTAÇÃO)
+        {
+            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_SAVED.MontarIcone(), Model.PermissoesPagina, "EncerrarVotacao", "Reuniao", new { id = Model.Codigo }, new AjaxOptions { HttpMethod = "Get", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "dvInfoReuniaoVotacao", OnSuccess = "inicializarComponentes", Confirm = "Tem certeza que deseja encerrar a votação?" }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Encerrar Votação" })
+        }
+    </div>
+</div>
+
+@using (Html.BeginFiltro("Votação", "primary", false, true))
+{
+    <div class="row">
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.TipoVotacaoValorID)
+            <div class="controls">
+                @Model.TipoVotacaoValorID.Descricao()
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.DataInicio)
+            <div class="controls">
+                @Model.DataInicio
+            </div>
+        </div>
+        <div class="form-group col-md-4">
+            @Html.LabelFor(x => x.DataFinal)
+            <div class="controls">
+                @Model.DataFinal
+            </div>
+        </div>
+    </div>
+
+    if (!Model.TipoVotacaoEhPorOpcao)
+    {
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.QtdFavoravel)
+                <div class="controls">
+                    @Model.QtdFavoravel
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.QtdContrario)
+                <div class="controls">
+                    @Model.QtdContrario
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.QtdAbstencao)
+                <div class="controls">
+                    @Model.QtdAbstencao
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.QtdNaoParticipou)
+                <div class="controls">
+                    @Model.QtdNaoParticipou
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.ResultadoVotacaoValorID)
+                <div class="controls">
+                    @Model.ResultadoVotacaoValorID.Descricao()
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.ResultadoFinalVotacaoValorID)
+                <div class="controls">
+                    @Model.ResultadoFinalVotacaoValorID.Descricao()
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.SituacaoValorID)
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.DescricaoOpcaoMaisVotada)
+                <div class="controls">
+                    @Model.DescricaoOpcaoMaisVotada
+                </div>
+            </div>
+            <div class="form-group col-md-4">
+                @Html.LabelFor(x => x.SituacaoValorID)
+                <div class="controls">
+                    @Model.SituacaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row">
+    <div class="col-md-12 form-group">
+        <ul class="nav nav-tabs" role="tablist">
+            
+            <li role="presentation" class="@string.Format("{0}", Model.TipoVotacaoEhPorOpcao ? string.Empty : "active")" ><a href="#participantes" aria-controls="participantes" role="tab" data-toggle="tab">Participante</a></li>
+
+            @if (Model.TipoVotacaoEhPorOpcao)
+            {
+                <li role="presentation" class="active"><a href="#opcoes" aria-controls="opcoes" role="tab" data-toggle="tab">Opção Voto</a></li>
+            }
+
+            <li role="presentation"><a href="#itens" aria-controls="itens" role="tab" data-toggle="tab">Item</a></li>
+            
+        </ul>
+        <div class="tab-content">
+
+            <div role="tabpanel" class="tab-pane @string.Format("{0}", Model.TipoVotacaoEhPorOpcao ? string.Empty : "active")" id="participantes">
+                @Html.Partial("~/Views/Reuniao/Votacao/Visualizar/Votacao/_Participantes.cshtml", Model)
+            </div>
+
+            @if (Model.TipoVotacaoEhPorOpcao)
+            {
+                <div role="tabpanel" class="tab-pane active" id="opcoes">
+                    @Html.Partial("~/Views/Reuniao/Votacao/Visualizar/Votacao/_Opcoes.cshtml", Model)
+                </div>
+            }
+
+            <div role="tabpanel" class="tab-pane" id="itens">
+                <div id="dvItensVotacao"></div>
+                @*@Html.Partial("~/Views/Reuniao/Votacao/Visualizar/Votacao/_Itens.cshtml", Model)*@
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.UsuarioCadastro)
+                    <div class="controls">
+                        @Model.UsuarioCadastro
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    @Html.LabelFor(model => model.DataCadastro)
+                    <div class="controls">
+                        @Model.DataCadastro
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.UsuarioAtualizacao)
+                        <div class="controls">
+                            @Model.UsuarioAtualizacao
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataAtualizacao)
+                        <div class="controls">
+                            @Model.DataAtualizacao
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

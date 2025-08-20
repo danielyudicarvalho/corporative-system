@@ -1,0 +1,43 @@
+﻿@using MVC.Helpers;
+@model  Application.ViewModel.GestaoPessoal.Ramal.Manutencao.ConsultaRamalGestaoPessoalViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Área Lotação Principal</th>
+                <th>Área Lotação</th>
+                <th>Colaborador</th>
+                <th>E-mail</th>
+                <th>Ramal</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ramal in Model.Ramais)
+            {
+                <tr>
+                    <td>@ramal.AreaPai</td>
+                    <td>@ramal.Area</td>
+                    <td>@ramal.NomeColaborador</td>
+                    <td>@ramal.Email</td>
+                    <td>@ramal.Ramal</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaRamalPaginacao", "RamalGestaoPessoal", new { Model.Nome, Model.AreaPaiID, Model.AreaID, Model.Ramal, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem ramais para esta consulta!</strong>
+}

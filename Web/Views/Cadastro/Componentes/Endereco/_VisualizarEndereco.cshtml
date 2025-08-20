@@ -1,0 +1,46 @@
+﻿@using Commons.Util;
+@model List<Application.ViewModel.Cadastro.Componentes.Endereco.VisualizarEnderecoViewModel>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @if (Model != null && Model.Any())
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>CEP</th>
+                        <th>Logradouro</th>
+                        <th>Bairro</th>
+                        <th>Número</th>
+                        <th>Município</th>
+                        <th>Complemento</th>
+                        <th>Caixa Postal</th><!--Ao gerar boleto de AI, caso a PF/PJ não possua endereço, cadastra o endereço do AI-->
+                        <th>Usuário Cadastro</th>
+                        <th>Dt. Cadastro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var endereco in Model)
+                    {
+                    <tr>
+                        <td>@endereco.TipoEnderecoValorID.ToString().FormatarNomeEnum()</td>
+                        <td>@endereco.Cep.FormatarCep()</td>
+                        <td>@endereco.Logradouro</td>
+                        <td>@endereco.Bairro</td>
+                        <td>@endereco.Numero</td>
+                        <td>@string.Format("{0}/{1}", endereco.MunicipioNome, endereco.UnidadeFederativaID.Descricao())</td>
+                        <td>@endereco.Complemento</td>
+                        <td>@endereco.CaixaPostal</td>
+                        <td>@endereco.UsuarioCadastro</td>
+                        <td>@endereco.DataCadastro</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p><strong>Nenhum endereço cadastrado!</strong></p>
+        }
+    </div>
+</div>

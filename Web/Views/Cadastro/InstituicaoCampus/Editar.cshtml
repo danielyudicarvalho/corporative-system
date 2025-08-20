@@ -1,0 +1,30 @@
+﻿@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.InstituicaoCampus.InstituicaoCampusViewModel
+
+<div class="page-header">
+    <h3>Editar Instituição</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm("Editar", "InstituicaoCampus", FormMethod.Post, new { }))
+{
+    @Html.HiddenFor(model => model.InstituicaoCampusID)
+    Html.RenderPartial("~/Views/Cadastro/InstituicaoCampus/_EditarOuInserir.cshtml", Model);
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="form-group col-md-12">
+                <div class="controls">
+                    <input type="submit" class="btn btn-primary" value="Salvar" />
+                    <input type="button" class="btn btn-default" value="Cancelar" onclick="window.location = '/InstituicaoCampus'; return false;" />
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@{ Html.RenderPartial("~/Views/Cadastro/InstituicaoCampus/_Modals.cshtml", Model); }
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Cadastro/InstituicaoCampus/EditarOuInserir.js"))
+}

@@ -1,0 +1,117 @@
+﻿@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Receituario.BlocoReceitaAgronomica.ConsultaBlocoReceitaAgronomicaViewModel
+
+<div class="page-header">
+    <h3>Manutenção de Bloco de Receita</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultaBlocoReceitaAgronomicaPaginacao", "BlocoReceitaAgronomica", new { paginaAtual = 1 }, new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, LoadingElementId = "progress", UpdateTargetId = "resultadoPesquisa", OnComplete = "finalizarRequisicaoAjax", OnSuccess = "inicializarComponentes" }))
+    {
+        <div class="row-fluid">
+            @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+            {
+                <div class="row">
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.CpfProfissional, model => model.CpfProfissional, new { @for = "CpfProfissional" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.CpfProfissional, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.CpfProfissional)
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.NumeroRegistroVisto, model => model.NumeroRegistroVisto, new { @for = "NumeroRegistroVisto" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.NumeroRegistroVisto, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.NumeroRegistroVisto)
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.LabelFor(model => model.NomeProfissional, model => model.NomeProfissional, new { @for = "NomeProfissional" })
+                        <div class="controls">
+                            @Html.TextBoxFor(model => model.NomeProfissional, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.NomeProfissional)
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NumeroArt, model => model.NumeroArt, new { @for = "NumeroArt" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroArt, new { @class = "form-control " })
+                        @Html.ValidationMessageFor(model => model.NumeroArt)
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.NumeroReceita, model => model.NumeroReceita, new { @for = "NumeroReceita" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NumeroReceita, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NumeroReceita)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        @Html.Label("Período de Emissão:", new { @for = "PeriodoEmissaoInicial" })
+                        <div class="controls">
+                            <div class="col-md-5" style="padding-left: 0">
+                                @Html.TextBoxFor(model => model.PeriodoEmissaoInicial, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.PeriodoEmissaoInicial, string.Empty, new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-2">
+                                <span>até</span>
+                            </div>
+                            <div class="col-md-5">
+                                @Html.TextBoxFor(model => model.PeriodoEmissaoFinal, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.PeriodoEmissaoFinal, string.Empty, new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    @Html.LabelFor(model => model.SituacaoValorID, model => model.SituacaoValorID, new { @for = "SituacaoValorID" })
+                    <div class="controls">
+                        @Html.EnumDropDownListFor(model => model.SituacaoValorID, model => model.SituacaoValorID, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.SituacaoValorID, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-12">
+                    <button type="submit" class="btn btn-primary">Pesquisar</button>
+                    <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<p>@Html.PermissaoActionLink("Gerar Numeração de Receitas", Model.PermissoesPagina, EOperacao.INCLUIR, null, new { @class = "btn btn-info" })</p>
+<div class="row">
+    <div class="col-lg-12 table-responsive" id="resultadoPesquisa"></div>
+    <div id="gerarRelatorio"></div>
+</div>
+
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    @Scripts.Render("~/bundles/datepicker")
+
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    @Content.Calendario("PeriodoEmissaoInicial", Url)
+    @Content.Calendario("PeriodoEmissaoFinal", Url)
+
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            $("#NumeroReceita").mask("9999/9999/999999");
+            $("#CpfProfissional").mask("999.999.999-99");
+            $("#NumeroArt").mask("?9999999999999");
+        });
+    </script>
+}

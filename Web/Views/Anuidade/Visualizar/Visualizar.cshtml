@@ -1,0 +1,114 @@
+﻿@using Commons.Util;
+@using MVC.Helpers;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Cadastro;
+@using Application.ViewModel.Anuidade;
+@model VisualizarAnuidadeViewModel
+
+<div class="page-header">
+    <h3>Visualização de Anuidades</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @if (Model.SituacaoProfissionalValorID.HasValue && Model.TemPermissao("Visualizar", "ProfissionalSistema"))
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USER.MontarIcone(), "Visualizar", "ProfissionalSistema", new { id = Model.PessoaID }, new { @class = "btn btn-info", title = "Visualizar Profissional Sistema", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+            }
+            else if (Model.TemPermissao("Visualizar", "EmpresaSistema"))
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone() + " " + EIcone.fa__fa_building.MontarIcone(), "Visualizar", "EmpresaSistema", new { id = Model.PessoaID }, new { @class = "btn btn-info", title = "Visualizar Empresa Sistema", data_toggle = "tooltip", data_placement = "top", target = "_blank" })
+            }
+
+            @if (Model.TemPermissao("GerarDivida"))
+            {
+                <button class="btn btn-info btnTooltip" data-placement="top" title="Informar Nova Dívida" data-toggle="modal" data-target="#divida-modal">
+                    @Html.Raw(EIcone.GLYPHICON__GLYPHICON_PLUS.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_USD.MontarIcone())
+                </button>
+            }
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">@string.Format("{0}", Model.SituacaoProfissionalValorID.HasValue ? "CPF" : "CNPJ")</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.CpfCnpj.FormatarIeCpfCnpj()
+                </div>
+            </div>
+        </div>
+        <div class="form-group col-md-8">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">@string.Format("{0}", Model.SituacaoProfissionalValorID.HasValue ? "Nome" : "Razão Social")</h3>
+                </div>
+                <div class="panel-body">
+                    @Model.NomeOuRazaoSocial
+                </div>
+            </div>
+        </div>
+        <div class="form-group col-md-2">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Situação</h3>
+                </div>
+                <div class="panel-body">
+                    @string.Format("{0}", Model.SituacaoEmpresaSistemaValorID.HasValue ? Model.SituacaoEmpresaSistemaValorID.Descricao() : Model.SituacaoProfissionalValorID.Descricao())
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Anuidades</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-12">
+                            <div>
+                                <ul class="nav nav-tabs" role="tablist">
+                                    <li role="presentation" class="active"><a href="#anuidadesemaberto" aria-controls="anuidadesemaberto" role="tab" data-toggle="tab">Em Aberto</a></li>
+                                    <li role="presentation"><a href="#anuidadespagas" aria-controls="anuidadespagas" role="tab" data-toggle="tab">Pagas</a></li>
+                                </ul>
+                                <div class="tab-content">
+                                    <div role="tabpanel" class="tab-pane fade in active" id="anuidadesemaberto">
+                                        @Html.Partial("~/Views/Anuidade/Visualizar/_AnuidadesEmABerto.cshtml", Model)
+                                    </div>
+                                    <div role="tabpanel" class="tab-pane fade in" id="anuidadespagas">
+                                        @Html.Partial("~/Views/Anuidade/Visualizar/_AnuidadesPagas.cshtml", Model)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="form-group col-md-6">
+            @if (Model.UsuarioLogado.EhFuncionarioDoCrea)
+            {
+                <a class="btn btn-default" href="@Url.Action("Visualizar", "Anuidade")">Voltar</a>
+            }
+            else
+            {
+                <a class="btn btn-default" href="@Url.Action("Index", "Home")">Voltar</a>
+            }
+        </div>
+    </div>
+</div>
+
+@Html.Partial("~/Views/Anuidade/Visualizar/_DividaModal.cshtml", new GerarDividaAnuidadeViewModel { PessoaID = Model.PessoaID, TipoPessoa = Model.SituacaoProfissionalValorID.HasValue ? ETipoPessoa.FÍSICA : ETipoPessoa.JURÍDICA })
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anuidade/Visualizar.js"))
+}

@@ -1,0 +1,59 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Processo.AutoInfracao.Manutencao.ConsultaProcessoAutoInfracaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Dt da Emissão AI</th>
+                <th>Autuado</th>
+                <th>Nível Instância</th>
+                <th>Instância Julgadora</th>
+                <th>Irregularidade</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.ProcessosAutoInfracao)
+            {
+                <tr>
+                    <td class="text-center">@item.NumeroProtocoloFormatado</td>
+                    <td>@item.DataAutuacao.DateToStr()</td>
+                    <td width="30%">
+                        <ul>
+                            @foreach (var interessado in item.Interessados)
+                            {
+                                <li>@interessado.InteressadoFormatado</li>
+                            }
+                        </ul>
+                    </td>
+                    <td>@item.NivelInstanciaDescricao</td>
+                    <td class="text-center">@item.SiglaArea</td>
+                    <td width="30%">@item.IrregularidadeFiscalizadaNome</td>
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.ProcessoAutoInfracaoID })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaProcessoAguardandoInstrucaoTecnicaPaginacao", "ProcessoAutoInfracao", new { Model.TipoProcessoValorID, Model.IrregularidadeFiscalizadaID, Model.NivelInstancia, Model.ProcessoInstanciaID, Model.CpfCnpjAutuado, Model.NomeAutuado, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem Processos para esta consulta!</strong>
+    <br />
+}

@@ -1,0 +1,194 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model  Domain.Logic.Entities.Cadastro.InstituicaoCampus
+
+<div class="page-header">
+    <h3>Visualizar Instituição</h3>
+</div>
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Instituição</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-4" style="padding-left: 0;">
+                        @Html.Label("CNPJ:")
+                        <div class="controls">
+                            @Model.Instituicao.CpfCnpj.FormatarCNPJ()
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.Label("Nome:")
+                        <div class="controls">
+                            @Model.Instituicao.Nome
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.Label("E-mail:")
+                        <div class="controls">
+                            @Model.Instituicao.Email
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Campus</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-4" style="padding-left: 0;">
+                        @Html.Label("Nome:")
+                        <div class="controls">
+                            @Model.Nome
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4" style="padding-left: 0;">
+                        @Html.Label("E-mail:")
+                        <div class="controls">
+                            @Model.Email
+                        </div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        @Html.Label("Município:")
+                        <div class="controls">
+                            @string.Format("{0} / {1}", Model.Municipio.Nome, Model.Municipio.UnidadeFederativa.UF)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Cursos</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-12" style="padding-left: 0;">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Curso</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.CursosCampus.Where(ic => ic.SituacaoValorID == ESituacao.ATIVO))
+                                {
+                                    <tr>
+                                        <td>@item.Curso.Nome</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Endereços</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-12" style="padding-left: 0;">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Tipo Endereço</th>
+                                    <th>Logradouro</th>
+                                    <th>Número</th>
+                                    <th>Cep</th>
+                                    <th>Bairro</th>
+                                    <th>Estado</th>
+                                    <th>Município</th>
+                                    <th>Complemento</th>
+                                </tr>
+                            </thead>
+                            <tbody class="tbodyendereco" id="tbodyenderecoinstituicao">
+                                @foreach (var item in Model.Enderecos.Where(ic => ic.SituacaoValorID == ESituacaoEndereco.ATIVO))
+                                {
+                                    <tr>
+                                        <td>@item.TipoEnderecoValorID.Descricao()</td>
+                                        <td>@item.Logradouro</td>
+                                        <td>@item.Numero</td>
+                                        <td>@item.Cep.FormatarCep()</td>
+                                        <td>@item.Bairro</td>
+                                        <td>@item.Municipio.UnidadeFederativa.UF</td>
+                                        <td>@item.Municipio.Nome</td>
+                                        <td>@item.Complemento</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Telefones</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="form-group col-md-12" style="padding-left: 0;">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Tipo Telefone</th>
+                                    <th>Operadora</th>
+                                    <th>DDD</th>
+                                    <th>Número</th>
+                                    <th>Contato</th>
+                                </tr>
+                            </thead>
+                            <tbody class="tbodytelefone" id="tbodytelefoneinstituicao">
+                                @foreach (var item in Model.Telefones)
+                                {
+                                    <tr>
+                                        <td>@item.TipoTelefoneValorID.Descricao()</td>
+                                        <td>@item.OperadoraValorID.Descricao()</td>
+                                        <td>@item.DDD</td>
+                                        <td>@item.Numero</td>
+                                        <td>@item.Contato</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row-fluid">
+    <div class="row">
+        <div class="form-group col-md-12">
+            <button type="button" class="btn btn-default" onclick="window.location = contentRoot + 'InstituicaoCampus'; return false;"><i class="glyphicon glyphicon-arrow-left" title="Voltar" data-toggle="tooltip" data-placement="top"></i> Voltar</button>
+        </div>
+    </div>
+</div>
+@section scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+    
+}
+

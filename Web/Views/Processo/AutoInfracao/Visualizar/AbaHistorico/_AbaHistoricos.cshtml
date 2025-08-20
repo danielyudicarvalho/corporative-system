@@ -1,0 +1,67 @@
+﻿@using System.Web.Mvc.Html;
+@using Application.ViewModel.Processo.AutoInfracao.Visualizar;
+@using Commons.Util;
+@model VisualizarProcessoAutoInfracaoViewModel
+
+@if (!Model.AbaAtual.HasValue || Model.AbaAtual == EAbaVisualizarProcessoAutoInfracao.Histórico)
+{
+    @Html.Action("ApresentarMensagem", "Home")
+}
+
+<br />
+@if (Model != null && Model.Historicos.Any())
+{
+    <div class="row">
+        <div class="col-lg-12 table-responsive">
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Ação</th>
+                        <th>Data</th>
+
+                        @if (Model.ExibirNomeUsuarioAcao)
+                        {
+                            <th>Usuário</th>
+                        }
+
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var historico in Model.Historicos.OrderByDescending(x => x.DataCadastro))
+                    {
+                        historico.ExibirNomeUsuarioAcaoBotoesVisualizar = Model.ExibirNomeUsuarioAcao;
+
+                        <tr>
+                            <td>@historico.AcaoValorID.Descricao()</td>
+                            <td class="text-center">@historico.DataCadastro</td>
+
+                            @if (Model.ExibirNomeUsuarioAcao)
+                            {
+                                <td>@historico.NomeUsuarioCadastro</td>
+                            }
+
+                            <td>
+                                @if (historico.AcaoPodeSerDetalhada)
+                                {
+                                    using (Html.BeginFiltro("Detalhar", "primary", false, true))
+                                    {
+                                        @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/AbaHistorico/_DetalharHistorico.cshtml", historico)
+                                    }
+                                }
+                                else
+                                {
+                                    @Html.Partial("~/Views/Processo/AutoInfracao/Visualizar/AbaHistorico/_DetalharHistorico.cshtml", historico)
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <p><strong>Nenhum histórico cadastrado!</strong></p>
+}

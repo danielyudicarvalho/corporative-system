@@ -1,0 +1,335 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Anexo;
+@using MVC.Helpers;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.Administrativo.Postagem.VisualizarProcessoAdmPostagemViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row">
+    <div class="form-group col-md-12">
+        @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_HAND_UP.MontarIcone(), Model.PermissoesPagina, "InformarPublicacaoDiarioOficial", new { id = Model.ProcessoAdmPostagemID }, new { @class = "btn btn-info", title = "Informar Publicação em Diário Oficial", data_toggle = "tooltip", data_placement = "top" })
+
+        @if (Model.SituacaoPostagemPermiteInformarNumeroAR)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_TAG.MontarIcone(), Model.PermissoesPagina, "InformarNumeroAR", new { id = Model.ProcessoAdmPostagemID }, new { @class = "btn btn-info", title = "Informar Número AR", data_toggle = "tooltip", data_placement = "top" })
+        }
+
+        @if (Model.SituacaoPostagemValorID == ESituacaoPostagem.ENVIADO_AOS_CORREIOS)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_SAVE_FILE.MontarIcone(), Model.PermissoesPagina, "ReceberAR", new { id = Model.ProcessoAdmPostagemID }, new { @class = "btn btn-info", title = "Receber AR", data_toggle = "tooltip", data_placement = "top" })
+        }
+
+        @if (Model.SituacaoPostagemPermiteCancelarAR)
+        {
+            @Ajax.PermissaoAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_TAGS.MontarIcone(), Model.PermissoesPagina, "CancelarNumeroAR", new { id = Model.ProcessoAdmPostagemID }, new AjaxOptions
+            {
+                HttpMethod = "POST",
+                InsertionMode = InsertionMode.Replace,
+                OnBegin = "iniciarRequisicaoAjax",
+                OnComplete = "finalizarRequisicaoAjax",
+                UpdateTargetId = "divpostagem",
+                Confirm = string.Format("Deseja realmente cancelar o {0}?", Model.NumeroARComMascara)
+            }, new { @class = "btn btn-info", title = "Cancelar Número AR", data_toggle = "tooltip", data_placement = "top" })
+        }
+
+        @if (Model.SituacaoPostagemValorID == ESituacaoPostagem.RECEBIDO_AR)
+        {
+            @Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_SAVE_FILE.MontarIcone(), Model.PermissoesPagina, "InformarDevolucaoARRecebido", new { id = Model.ProcessoAdmPostagemID }, new { @class = "btn btn-info", title = "Informar Devolução AR Recebido", data_toggle = "tooltip", data_placement = "top" })
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-4">
+        @Html.Label("Interessado:")
+        <div class="controls">
+            @Model.PessoaNome
+        </div>
+    </div>
+    <div class="form-group col-md-4">
+        @Html.Label("Área:")
+        <div class="controls">
+            @Model.AreaCadastro
+        </div>
+    </div>
+    <div class="form-group col-md-2">
+        @Html.Label("Situação:")
+        <div class="controls">
+            @Model.SituacaoValorID.Descricao()
+        </div>
+    </div>
+    <div class="form-group col-md-2">
+        @Html.Label("Situação Postagem:")
+        <div class="controls">
+            @Model.SituacaoPostagemValorID.Descricao()
+        </div>
+    </div>
+</div>
+
+@if (Model.TipoPublicacaoDiarioOficialValorID.HasValue)
+{
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Diário Oficial</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Data Publicação</th>
+                                    <th>Edição</th>
+                                    <th>Seção</th>
+                                    <th>Página</th>
+                                    <th>Link</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>@Model.TipoPublicacaoDiarioOficialValorID.Descricao()</td>
+                                    <td class="text-center">@Model.DataPublicacao.DateToStr()</td>
+                                    <td class="text-center">@Model.Edicao</td>
+                                    <td class="text-center">@Model.Secao</td>
+                                    <td class="text-center">@Model.Pagina</td>
+                                    <td>@Model.Link</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Model.Postagens.Any())
+{
+    var ultimaPostagem = Model.Postagens.FirstOrDefault(p => p.ControlePostagemID == Model.UltimoControlePostagemID);
+
+    <div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Postagens</h3>
+                </div>
+                <div class="panel-body">
+                    @if (ultimaPostagem != null)
+                    {
+                        using (Html.BeginFiltro("Última Postagem", "info", false, true))
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Numero AR</th>
+                                            <th>Endereço</th>
+                                            <th>Data Cadastro</th>
+                                            <th>Usuário Cadastro</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center">@ultimaPostagem.NumeroARComMascara</td>
+                                            <td>@ultimaPostagem.EnderecoCompleto</td>
+                                            <td class="text-center">@ultimaPostagem.DataCadastroAR.ToShortDateString()</td>
+                                            <td>@ultimaPostagem.UsuarioCadastroAR</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4">
+                                                @using (Html.BeginFiltro("Detalhar", "primary", false, true))
+                                                {
+                                                    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Mão própria?</th>
+                                                                <th>Dt Postagem</th>
+                                                                <th>Usuário Postagem</th>
+                                                                <th>Dt Recebimento</th>
+                                                                <th>Usuário Recebimento</th>
+                                                                <th>Dt Devolução</th>
+                                                                <th>Usuário Devolução</th>
+                                                                <th>Motivos</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="text-center">@ultimaPostagem.MaoPropria.SimNao()</td>
+                                                                <td class="text-center">@ultimaPostagem.DataPostagem.DateToStr()</td>
+                                                                <td>@ultimaPostagem.UsuarioPostagem</td>
+                                                                <td class="text-center">@ultimaPostagem.DataRecebimento.DateToStr()</td>
+                                                                <td>@ultimaPostagem.UsuarioRecebimento</td>
+                                                                <td class="text-center">@ultimaPostagem.DataDevolucao.DateToStr()</td>
+                                                                <td>@ultimaPostagem.UsuarioDevolucao</td>
+                                                                <td>
+                                                                    @if (ultimaPostagem.MotivosDevolucao != null)
+                                                                    {
+                                                                        <ul>
+                                                                            @foreach (var motivoDevolucao in ultimaPostagem.MotivosDevolucao)
+                                                                            {
+                                                                                <li>@motivoDevolucao</li>
+                                                                            }
+                                                                        </ul>
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+
+                                                    if (ultimaPostagem.Anexos.Any())
+                                                    {
+                                                        var anexoViewModel = new AnexoViewModel { Anexos = ultimaPostagem.Anexos, TituloAnexo = "Anexos" };
+                                                        @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+                                                    }
+                                                }
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p><strong>Não existe controle de postagem ativo!</strong></p>
+                    }
+
+                    @if (Model.Postagens.Where(p => p.ControlePostagemID != Model.UltimoControlePostagemID).Any())
+                    {
+                        using (Html.BeginFiltro("Histórico", "info", false, true))
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Numero AR</th>
+                                            <th>Endereço</th>
+                                            <th>Dt Cadastro</th>
+                                            <th>Usuário Cadastro</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var postagem in Model.Postagens.Where(p => p.ControlePostagemID != Model.UltimoControlePostagemID).OrderByDescending(x => x.DataCadastroAR))
+                                        {
+                                            <tr>
+                                                <td class="text-center">@postagem.NumeroARComMascara</td>
+                                                <td>@postagem.EnderecoCompleto</td>
+                                                <td class="text-center">@postagem.DataCadastroAR.ToShortDateString()</td>
+                                                <td>@postagem.UsuarioCadastroAR</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="4">
+                                                    @using (Html.BeginFiltro("Detalhar", "primary", false, true))
+                                                    {
+                                                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Mão própria?</th>
+                                                                    <th>Dt Postagem</th>
+                                                                    <th>Usuário Postagem</th>
+                                                                    <th>Dt Recebimento</th>
+                                                                    <th>Usuário Recebimento</th>
+                                                                    <th>Dt Devolução</th>
+                                                                    <th>Usuário Devolução</th>
+                                                                    <th>Motivos</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td class="text-center">@postagem.MaoPropria.SimNao()</td>
+                                                                    <td class="text-center">@postagem.DataPostagem.DateToStr()</td>
+                                                                    <td>@postagem.UsuarioPostagem</td>
+                                                                    <td class="text-center">@postagem.DataRecebimento.DateToStr()</td>
+                                                                    <td>@postagem.UsuarioRecebimento</td>
+                                                                    <td class="text-center">@postagem.DataDevolucao.DateToStr()</td>
+                                                                    <td>@postagem.UsuarioDevolucao</td>
+                                                                    <td>
+                                                                        @if (postagem.MotivosDevolucao != null)
+                                                                        {
+                                                                            <ul>
+                                                                                @foreach (var motivoDevolucao in postagem.MotivosDevolucao)
+                                                                                {
+                                                                                    <li>@motivoDevolucao</li>
+                                                                                }
+                                                                            </ul>
+                                                                        }
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+
+                                                        if (postagem.Anexos.Any())
+                                                        {
+                                                            var anexoViewModel = new AnexoViewModel { Anexos = postagem.Anexos, TituloAnexo = "Anexos" };
+                                                            @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+                                                        }
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div class="row">
+    <div class="form-group col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Cadastro</h3>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        @Html.Label("Usuário Cadastro:")
+                        <div class="controls">
+                            @Model.UsuarioCadastro
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        @Html.LabelFor(model => model.DataCadastro)
+                        <div class="controls">
+                            @Model.DataCadastro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (Model.DataAtualizacao.HasValue)
+    {
+        <div class="form-group col-md-6">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Atualização</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            @Html.Label("Usuário Atualização:")
+                            <div class="controls">
+                                @Model.UsuarioAtualizacao
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            @Html.LabelFor(model => model.DataAtualizacao)
+                            <div class="controls">
+                                @Model.DataAtualizacao
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<script type="text/javascript">
+    aplicarConfiguracaoCss();
+</script>

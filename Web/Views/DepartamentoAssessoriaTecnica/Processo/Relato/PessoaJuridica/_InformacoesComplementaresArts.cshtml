@@ -1,0 +1,90 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using MVC.Helpers;
+@model Application.ViewModel.DepartamentoAssessoriaTecnica.Processo.ProcessoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.ProcessoPessoaJuridica.Arts.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+            <thead>
+                <tr>
+                    <th>ART ID</th>
+                    <th>Número</th>
+                    <th>Tipo</th>
+                    <th>Contratante</th>
+                    <th>Situação</th>
+                    <th>Situação ART</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.ProcessoPessoaJuridica.Arts)
+                {
+                    <tr>
+                        <td class="text-center">@item.ArtID</td>
+                        <td class="text-center">@item.ObterNumeroParaSerExibido()</td>
+                        <td>@item.TipoArt</td>
+                        <td width="60%">@item.Contratante</td>
+                        <td>@item.SituacaoValorID.Descricao()</td>
+                        <td>@string.Format("{0}", item.Art != null ? item.Art.SituacaoValorID.Descricao() : item.ArtSistemaLegado != null ? item.ArtSistemaLegado.SituacaoValorID.Descricao() : string.Empty)</td>
+                        <td class="text-center" width="10%">
+                            @if (item.SituacaoValorID == ESituacaoArtProcessoPessoaJuridica.ATIVA && (Model.PodeRelatar || Model.TemPermissao("ResponderDiligencia") && Model.Usuario.EhFuncionarioDoCrea && Model.ExisteRelatoAguardandoRespostaDiligencia))
+                            {
+                                if (!item.SolicitacaoItemArtID.HasValue)
+                                {
+                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRASH.MontarIcone(), "ExcluirArt", "Processo", new { id = Model.Solicitacao.SolicitacaoID, numero = item.NumeroArt }, new AjaxOptions
+                                    {
+                                        HttpMethod = "POST",
+                                        InsertionMode = InsertionMode.Replace,
+                                        OnBegin = "iniciarRequisicaoAjax",
+                                        OnComplete = "finalizarRequisicaoAjax",
+                                        UpdateTargetId = "divInformacoesComplementaresArts",
+                                        OnSuccess = "onSucessExcluirArt",
+                                        Confirm = string.Format("Deseja remover a art n° {0}?", item.NumeroArt)
+                                    }, new { @class = "btn btn-default", title = "Excluir" })
+                                }
+
+                               
+                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_TRANSFER.MontarIcone(), "SubstituirArt", "Processo", new { id = Model.Solicitacao.SolicitacaoID, numero = item.NumeroArt }, new AjaxOptions
+                                    {
+                                        HttpMethod = "POST",
+                                        InsertionMode = InsertionMode.Replace,
+                                        OnBegin = "iniciarRequisicaoAjax",
+                                        OnComplete = "finalizarRequisicaoAjax",
+                                        UpdateTargetId = "divInformacoesComplementaresArts",
+                                        OnSuccess = "onSucessExcluirArt",
+                                        Confirm = string.Format("Deseja substituir a art n° {0}?", item.NumeroArt)
+                                    }, new { @class = "btn btn-default", title = "Substituir" })
+                                
+                            }
+
+                            @if (item.ArtID.HasValue)
+                            {
+                                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "Art", new { id = item.ArtID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar ART", target = "_blank" })
+                                @Html.Raw("&nbsp;")
+                                if (Model.UsuarioLogado.EhFuncionarioDoCrea && item.ArtPodeSerImpressa)
+                                {
+                                    @Ajax.RawAjaxActionLink(EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone(), "Imprimir", "Art", new { id = item.ArtID }, new AjaxOptions
+                                    {
+                                        HttpMethod = "GET",
+                                        InsertionMode = InsertionMode.Replace,
+                                        OnBegin = "iniciarRequisicaoAjax",
+                                        OnComplete = "finalizarRequisicaoAjax",
+                                        UpdateTargetId = "dvImpArt"
+                                    }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Imprimir ART" })
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p><strong>Nenhuma art cadastrada!</strong> </p>
+}

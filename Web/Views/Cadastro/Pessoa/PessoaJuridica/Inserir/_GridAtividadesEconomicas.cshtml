@@ -1,0 +1,36 @@
+﻿@using Application.ViewModel.Cadastro.Pessoa;
+@model Application.ViewModel.Cadastro.Pessoa.PessoaJuridicaViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.AtividadesEconomicas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Atividade Econômica</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var atividadeEconomicaPessoaJuridica in Model.AtividadesEconomicas.OrderBy(x => !x.AtividadePrimaria))
+            {
+                var indice = Model.AtividadesEconomicas.FindIndex(x => x.CnaeID == atividadeEconomicaPessoaJuridica.CnaeID);
+
+                <tr>
+                    <td>@string.Format("{0}", atividadeEconomicaPessoaJuridica.AtividadePrimaria ? ETipoAtividadeEconomica.Primária : ETipoAtividadeEconomica.Secundária)</td>
+                    <td>@atividadeEconomicaPessoaJuridica.CnaeNome</td>
+                    <td>
+                        @Html.Hidden("AtividadesEconomicas[" + indice + "].CnaeID", atividadeEconomicaPessoaJuridica.CnaeID)
+                        @Html.Hidden("AtividadesEconomicas[" + indice + "].CnaeNome", atividadeEconomicaPessoaJuridica.CnaeNome)
+                        @Html.Hidden("AtividadesEconomicas[" + indice + "].AtividadePrimaria", atividadeEconomicaPessoaJuridica.AtividadePrimaria)
+                        @Html.Hidden("AtividadesEconomicas[" + indice + "].AtividadeEconomicaPessoaJuridicaID", atividadeEconomicaPessoaJuridica.AtividadeEconomicaPessoaJuridicaID)
+                        @Html.Hidden("AtividadeGrid", string.Empty, new { atividadeEconomicaPessoaJuridica.AtividadeEconomicaPessoaJuridicaID, atividadeEconomicaPessoaJuridica.CnaeID, atividadeEconomicaPessoaJuridica.CnaeNome, TipoAtividadeEconomicaID = atividadeEconomicaPessoaJuridica.AtividadePrimaria ? (int)ETipoAtividadeEconomica.Primária : (int)ETipoAtividadeEconomica.Secundária })
+
+                        <button data-cnaeid="@atividadeEconomicaPessoaJuridica.CnaeID" data-cnaenome="@atividadeEconomicaPessoaJuridica.CnaeNome" class="btn btn-danger excluirAtividadeEconomica btnTooltip" type="button" title="Excluir"><i class="glyphicon glyphicon-trash"></i></button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

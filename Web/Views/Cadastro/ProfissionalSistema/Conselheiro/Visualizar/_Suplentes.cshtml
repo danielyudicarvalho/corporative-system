@@ -1,0 +1,238 @@
+﻿@using Application.ViewModel.Cadastro.ProfissionalSistema.Conselheiro.Visualizar;
+@using Domain.Logic.ConstantTypes;
+@using Commons.Util;
+@using MVC.Helpers;
+@model VisualizarConselheiroViewModel
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.TemPermissao("Inserir", "Conselheiro"))
+        {
+            <button type="button" id="btnInserirSuplente" class="btn btn-info btnTooltip @string.Format("{0}", Model.PodeCadastrarSuplente ? string.Empty: "disabled")" data-placement="top" title="Cadastrar Suplente">
+                @Html.Raw(EIcone.GLYPHICON__GLYPHICON_NEW_WINDOW.MontarIcone())
+            </button>
+        }
+
+        @if (Model.Suplentes.Any())
+        {
+            var suplenteAtual = Model.Suplentes.LastOrDefault(s => s.SituacaoValorID != ESituacaoProfissionalSistemaConselheiro.CANCELADO);
+
+            if (suplenteAtual != null)
+            {
+                @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "Visualizar", "ProfissionalSistema", new { id = suplenteAtual.ProfissionalSistemaID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Visualizar Profissional Sistema", target = "_blank" })
+
+                if (Model.TemPermissao("Cancelar", "Conselheiro"))
+                {
+                    <button type="button" class="btn btn-info btnTooltip btnCancelarConselheiroOuSuplente @string.Format("{0}", suplenteAtual.PodeSerCancelado ? string.Empty: "disabled")" data-placement="top" title="Cancelar Suplente" data-mensagemconfirmacao="@string.Format("Deseja relamente cancelar o suplente <strong>{0}</strong>?", suplenteAtual.NomeConselheiro)" data-profissionalsistemacnselheiroid="@suplenteAtual.ProfissionalSistemaConselheiroID">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_THUMBS_DOWN.MontarIcone())
+                    </button>
+                }
+                if (Model.TemPermissao("EncerrarLicenciarRenunciarMandato", "Conselheiro"))
+                {
+                    if (Model.PodeEncerrarOuLicenciarOuRenunciar)
+                    {
+                        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_HOURGLASS.MontarIcone(), "EncerrarLicenciarRenunciarMandato", "Conselheiro", new { id = suplenteAtual.ProfissionalSistemaConselheiroID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Encerrar/Licenciar/Renunciar Mandato" })
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-info btnTooltip disabled" data-placement="top" title="Encerrar/Licenciar/Renunciar Mandato">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_HOURGLASS.MontarIcone())
+                        </button>
+                    }
+                }
+                if (Model.TemPermissao("ProrrogarLicenciamento", "Conselheiro"))
+                {
+                    @Html.Raw("&nbsp")
+                    if (suplenteAtual.PodeProrrogarOuRetornarLicenciamento)
+                    {
+                        @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_RETWEET.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_HOURGLASS.MontarIcone(), "ProrrogarLicenciamento", "Conselheiro", new { id = suplenteAtual.ProfissionalSistemaConselheiroID }, new { @class = "btn btn-info", data_toggle = "tooltip", data_placement = "top", title = "Prorrogar Licenciamento" })
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-info btnTooltip disabled" data-placement="top" title="Prorrogar Licenciamento">
+                            @Html.Raw(EIcone.GLYPHICON__GLYPHICON_RETWEET.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_HOURGLASS.MontarIcone())
+                        </button>
+                    }
+                }
+
+                if (Model.TemPermissao("RetornarLicenciamento", "Conselheiro"))
+                {
+                    <button type="button" id="btnRetornarLicenciamento" class="btn btn-info btnTooltip @string.Format("{0}", suplenteAtual.PodeProrrogarOuRetornarLicenciamento ? string.Empty: "disabled")" data-placement="top" data-profissionalsistemacnselheiroid="@suplenteAtual.ProfissionalSistemaConselheiroID" title="Retornar do Licenciamento">
+                        @Html.Raw(EIcone.GLYPHICON__GLYPHICON_HAND_LEFT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_HOURGLASS.MontarIcone())
+                    </button>
+                }
+
+            }
+        }
+    </div>
+</div>
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.Suplentes.Any())
+        {
+            var suplenteAtual = Model.Suplentes.LastOrDefault(s => s.SituacaoValorID != ESituacaoProfissionalSistemaConselheiro.CANCELADO);
+            var suplentesAnteriores = Model.Suplentes.Where(s => s.SituacaoValorID != ESituacaoProfissionalSistemaConselheiro.ATIVO && (suplenteAtual == null || suplenteAtual.ProfissionalSistemaConselheiroID != s.ProfissionalSistemaConselheiroID)).ToList();
+
+            if (suplenteAtual != null)
+            {
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        @using (Html.BeginFiltro("Atual", string.Format("{0}", suplenteAtual.SituacaoValorID == ESituacaoProfissionalSistemaConselheiro.ATIVO ? "primary" : "danger"), false, true))
+                        {
+                            <div class="row">
+                                <div class="form-group col-md-3">
+                                    @Html.Label("CPF:")
+                                    <div class="controls">
+                                        @suplenteAtual.CpfConselheiro.FormatarCPF()
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    @Html.Label("Nome:")
+                                    <div class="controls">
+                                        @suplenteAtual.NomeConselheiro
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-3">
+                                    @Html.Label("Situação:")
+                                    <div class="controls">
+                                        @suplenteAtual.SituacaoValorID.Descricao()
+                                    </div>
+                                </div>
+                            </div>
+
+                            if (!string.IsNullOrWhiteSpace(suplenteAtual.Motivo))
+                            {
+                                <div class="row">
+                                    <div class="form-group col-md-12">
+                                        @Html.Label("Motivo:")
+                                        <div class="controls">
+                                            @suplenteAtual.Motivo
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-12">
+                                        @Html.Label("Justificativa:")
+                                        <div class="controls">
+                                            @Html.Raw(suplenteAtual.Justificativa)
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="row">
+                                <div class="form-group col-md-3">
+                                    @Html.Label("Usuário Cadastro:")
+                                    <div class="controls">
+                                        @suplenteAtual.UsuarioCadastro
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-3">
+                                    @Html.Label("Data Cadastro:")
+                                    <div class="controls">
+                                        @suplenteAtual.DataCadastro
+                                    </div>
+                                </div>
+
+                                @if (suplenteAtual.DataAtualizacao.HasValue)
+                                {
+                                    <div class="form-group col-md-3">
+                                        @Html.Label("Usuário Atualização:")
+                                        <div class="controls">
+                                            @suplenteAtual.UsuarioAtualizacao
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        @Html.Label("Data Atualização:")
+                                        <div class="controls">
+                                            @suplenteAtual.DataAtualizacao
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+
+                            if (suplenteAtual.Licenciamentos.Any())
+                            {
+
+                                <ul class="nav nav-tabs" role="tablist">
+                                    <li role="presentation" class="active"><a href="#licenciamentosSuplente" aria-controls="licenciamentosSuplente" role="tab" data-toggle="tab">Licenciamento</a></li>
+                                </ul>
+
+                                <div class="tab-content">
+                                    <div role="tabpanel" class="tab-pane active" id="licenciamentosSuplente">
+
+                                        @Html.Partial("~/Views/Cadastro/ProfissionalSistema/Conselheiro/Visualizar/_GridLicenciamentos.cshtml", suplenteAtual.Licenciamentos)
+                                    </div>
+                                </div>
+                            }
+
+
+                        }
+                    </div>
+                </div>
+
+
+            }
+
+            if (suplentesAnteriores.Any())
+            {
+                <div class="row">
+                    <div class="form-group col-md-12">
+                        @using (Html.BeginFiltro("Anteriores", "danger", false, false))
+                        {
+                            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Suplente</th>
+                                        <th>Situação</th>
+                                        <th>Data Cadastro</th>
+                                        <th>Usuário Cadastro</th>
+                                        <th>Data Atualização</th>
+                                        <th>Usuário Atualização</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var suplente in suplentesAnteriores.OrderByDescending(s => s.DataCadastro))
+                                    {
+                                        <tr>
+                                            <td>@string.Format("{0} - {1}", suplente.CpfConselheiro.FormatarCPF(), suplente.NomeConselheiro)</td>
+                                            <td>@suplente.SituacaoValorID.Descricao()</td>
+                                            <td>@suplente.DataCadastro</td>
+                                            <td>@suplente.UsuarioCadastro</td>
+                                            <td class="text-center">@suplente.DataAtualizacao</td>
+                                            <td>@suplente.UsuarioAtualizacao</td>
+                                            <td>
+                                                @using (Html.BeginFiltro("Detalhar", "primary", false, false))
+                                                {
+                                                    <div class="row">
+                                                        <div class="form-group col-md-6">
+                                                            @Html.Label("Motivo:")
+                                                            <div class="controls">
+                                                                @suplente.Motivo
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group col-md-6">
+                                                            @Html.Label("Justificativa:")
+                                                            <div class="controls">
+                                                                @Html.Raw(suplente.Justificativa)
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <strong>Nenhum suplente informado!</strong>
+        }
+    </div>
+</div>

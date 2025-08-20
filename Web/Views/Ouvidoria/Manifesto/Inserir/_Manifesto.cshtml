@@ -1,0 +1,82 @@
+﻿@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Ouvidoria.Manifesto.ManifestoViewModel
+
+@using (Html.BeginFiltro("<strong>Atenção não compete ao CREA-MS:</strong>", "default", false, true))
+{
+    <p>
+        Denúncias de trabalhadores sem equipamentos de segurança (EPI – Equipamento de Proteção Individual) ou falta de proteções em obras. Deverá procurar o MTE - Ministério do Trabalho e Emprego.
+    </p>
+    <p>
+        Riscos de desabamento e de segurança em edificações. Deverá procurar a Defesa Civil.
+    </p>
+    <p>
+        Deliberar sobre recuos de obras, invasão de terrenos vizinhos e entregas de alvarás de construção e de habite-se. Deverá procurar a Prefeitura.
+    </p>
+    <p>
+        Questões financeiras, comerciais, perdas e danos. Deverá procurar a Justiça Comum, Juizados Especiais Cíveis.
+    </p>
+    <p>
+        Avaliar riscos relacionados às edificações (fissuras, trincas, rachaduras, fendas, corrosão, deformações, contenção de encostas, impermeabilização e outros). Deverá contratar um profissional habilitado no CREA-MS para confecção de um Laudo Técnico com a ART – Anotação de Responsabilidade Técnica.
+    </p>
+}
+
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Anonimo, model => model.Anonimo, new { @class = "control-label", @for = "Anonimo" })
+        <div class="controls">
+            @Html.CheckBoxFor(model => model.Anonimo, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Anonimo, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group" id="divSigiloso" style="@(Model.Anonimo ? "display:none;" : "")">
+        @Html.LabelFor(model => model.Sigiloso, model => model.Sigiloso, new { @class = "control-label", @for = "Sigiloso" })
+        <div class="controls">
+            @Html.CheckBoxFor(model => model.Sigiloso, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Sigiloso, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row" id="divMensagemSigiloso" style="@(Model.Sigiloso ? "" : "display:none;")">
+    <div class="form-group col-md-12">
+        <div class="alert alert-info" role="alert">
+            O acompanhamento da <strong>Manifestação Sigilosa</strong> pode ser feita por meio da consulta pública. As informações como nome, CPF/CNPJ e e-mail serão mantidas em sigilo.
+        </div>
+    </div>
+</div>
+<div class="row" id="divMensagemAnonimo" style="@(Model.Anonimo ? "" : "display:none;")">
+    <div class="form-group col-md-12">
+        <div class="alert alert-info" role="alert">
+            O acompanhamento da <strong>Manifestação Anônima</strong> não pode ser feito por meio da consulta pública. Guarde o número do protocolo que será gerado e entre em contato com a Ouvidoria.
+            <br />
+            A Ouvidoria funciona na sede do Crea-MS de segunda a sexta-feira das 12h às 18h. O contato também pode ser realizado pelo telefone (67) 3368-1056.
+        </div>
+    </div>
+</div>
+
+@Html.Partial("~/Views/Ouvidoria/Manifesto/Inserir/_Manifestante.cshtml", Model)
+
+<br />
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.ServicoIDAssunto, model => model.ServicoIDAssunto, new { @class = "control-label", @for = "ServicoIDAssunto" })
+        <div class="controls">
+            @Html.DropDownListFor(model => model.ServicoIDAssunto, Model.Assuntos, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+            @Html.ValidationMessageFor(x => x.ServicoIDAssunto, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.DataPrevisaoResposta, model => model.DataPrevisaoResposta, new { @class = "control-label", @for = "DataPrevisaoResposta" })
+        <div class="controls" id="divDataPrevisaoResposta">
+            &nbsp;
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.LabelFor(model => model.DescricaoManifesto, model => model.DescricaoManifesto, new { @class = "control-label", @for = "DescricaoManifesto" })
+        <div class="controls">
+            @Html.TextAreaFor(model => model.DescricaoManifesto, new { @class = "form-control", rows = 8 })
+            @Html.ValidationMessageFor(x => x.DescricaoManifesto, string.Empty, new { @class = "text-danger" })
+        </div>
+    </div>
+</div>

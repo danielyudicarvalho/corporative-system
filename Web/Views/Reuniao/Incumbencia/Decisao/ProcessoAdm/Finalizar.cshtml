@@ -1,0 +1,141 @@
+﻿@using Commons.Util
+@using Domain.Logic.ConstantTypes
+@using MVC.Helpers;
+@model Application.ViewModel.Reuniao.Incubencia.Decisao.FinalizarDecisaoReuniaoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Finalizar decisões de Processos Administrativos</h3>
+    </div>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+
+<div class="row-fluid" id="dvInfoReuniao">
+    @Html.Partial("~/Views/Reuniao/Incumbencia/Decisao/_Visualizar.cshtml", Model)
+</div>
+
+@{
+    var checadoTodas = string.Empty;
+    var activeTodas = string.Empty;
+    if (Model.Decisoes.Any() && Model.Decisoes.All(s => s.Selecionado))
+    {
+        checadoTodas = "checked";
+        activeTodas = "active";
+    }
+}
+
+@using (Html.BeginForm("FinalizarDecisaoProcessoAdm", "Reuniao", FormMethod.Post))
+{
+    @Html.HiddenFor(x => x.Codigo)<div class="row">
+        <div class="form-group col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Decisões</h3>
+                </div>
+                <div class="panel-body">
+
+                    @if (Model.Decisoes.Any())
+                    {
+
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">
+                                        Marcar todas?
+                                        <div class="btn-group" data-toggle="buttons">
+                                            <label class="btn btn-default btn-xs @activeTodas">
+                                                <input type="checkbox" name="todasDecisoes" @checadoTodas>
+                                                <span class="glyphicon glyphicon-ok"></span>
+                                            </label>
+                                        </div>
+                                    </th>
+                                    <th>Número</th>
+                                    <th>Item votação</th>
+                                    <th>Data</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var historico in Model.Decisoes.OrderBy(x => x.Numero))
+                                {
+                                    var index = Model.Decisoes.IndexOf(historico);
+
+                                    <tr>
+                                        <td width="8%" class="text-center">
+                                            <div class="btn-group" data-toggle="buttons">
+                                                <label class="btn btn-default btn-xs">
+                                                    <input class="cbDecisao" type="checkbox" value="@historico.ReuniaoDecisaoItemID" name="DecisoesSelecionadas">
+                                                    <span class="glyphicon glyphicon-ok"></span>
+                                                </label>
+                                            </div>
+                                            @Html.HiddenFor(x => x.Decisoes[index].ReuniaoDecisaoItemID)
+                                        </td>
+                                        <td class="text-center">@historico.Numero</td>
+                                        <td> @Html.Raw(historico.Resumo)</td>
+                                        <td> @historico.DataCadastro.ToShortDateString()</td>
+                                        <td class="text-center">
+                                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EDIT.MontarIcone(), "EditarDecisao", "Reuniao", new { id = Model.Codigo, historico.ReuniaoDecisaoItemID }, new { @class = "btn btn-default btnTooltip", title = "Editar" })
+
+                                            <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trInformacao{0}", historico.ReuniaoDecisaoItemID)" title="Expandir" aria-expanded="false" aria-controls="@string.Format("trInformacao{0}", historico.ReuniaoDecisaoItemID)">
+                                                <i class="glyphicon glyphicon-th-list"></i>
+                                            </button>
+
+                                        </td>
+                                    </tr>
+                                    <tr class="collapse" id="@string.Format("trInformacao{0}", historico.ReuniaoDecisaoItemID)">
+                                        <td colspan="5">
+
+                                            @Html.Raw(historico.Texto)
+
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p>Não foram encontradas decisões para serem finalizadas!</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div><div class="row">
+        <div class="col-md-12">
+
+            @if (Model.Decisoes.Any())
+            {
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+            }
+            @Html.ActionLink("Voltar", "GestaoIncumbencia", "Reuniao", new { id = Model.Codigo }, new { @class = "btn btn-default" })
+        </div>
+    </div>
+
+}
+
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+
+
+        $(document).on("change", "input[name='todasDecisoes']", function () {
+            selecionarTodas($(this).is(":checked"), "cbDecisao");
+        });
+
+        function selecionarTodas(selecionarTodos, nome) {
+            $("." + nome).each(function (index, element) {
+                if (selecionarTodos)
+                    $(element).parent().addClass("active");
+                else
+                    $(element).parent().removeClass("active");
+
+                $(element).prop("checked", selecionarTodos);
+            });
+        }
+
+
+    </script>
+
+}

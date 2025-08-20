@@ -1,0 +1,83 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Autenticacao;
+@using MVC.Helpers;
+@model  Application.ViewModel.Processo.AutoInfracao.Distribuir.Lote.ConsultaDistribuicaoLoteProcessoAIViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Nível Instância</th>
+                <th>Situação</th>
+                <th>Usuário</th>
+                <th>Data</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Distribuicoes)
+            {
+                <tr>
+                    <td>@item.TipoDistribuicaoValorID.Descricao()</td>
+                    <td>@item.NivelInstanciaValorID.Descricao()</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>@item.UsuarioCadastro</td>
+                    <td class="text-center">@item.DataCadastro.DateToStr()</td>
+                    <td class="text-center">
+                        @if (item.SituacaoValorID == ESituacaoProcessoAIDistribuicaoLote.AGUARDANDO_PROCESSAMENTO)
+                        {
+                            @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.ALTERAR, new { id = item.ProcessoAIDistribuicaoLoteID })
+                            @*@Html.PermissaoActionLink(EIcone.GLYPHICON__GLYPHICON_REFRESH,Model.PermissoesPagina,"Processar", "DistribuicaoLoteProcessoAI", new { id = item.ProcessoAIDistribuicaoLoteID },new{@class="btn btn-default"})*@
+                        }
+
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = item.ProcessoAIDistribuicaoLoteID })
+
+                        <button class="btn btn-default" type="button" data-toggle="collapse" data-target="@string.Format("#trDetalharLote{0}", item.ProcessoAIDistribuicaoLoteID)" title="Detalhar" aria-expanded="false" aria-controls="@string.Format("trDetalharLote{0}", item.ProcessoAIDistribuicaoLoteID)">
+                            <i class="glyphicon glyphicon-th-list"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="@string.Format("trDetalharLote{0}", item.ProcessoAIDistribuicaoLoteID)">
+                    <td colspan="6">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Instância Julgadora</th>
+                                    <th>Situação Processo AI</th>
+                                    <th>Tipo Processo AI</th>
+                                    <th>Conselheiro/Analista técnico</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>@item.InstanciaJulgadora</td>
+                                    <td>@item.SituacaoProcessoAIValorID.Descricao()</td>
+                                    <td>@item.TipoProcessoProcessoAIValorID.Descricao()</td>
+                                    <td>@item.ProfissionalSistema</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaPaginacao", "DistribuicaoLoteProcessoAI", new { Model.NivelInstanciaValorID, Model.ProcessoAIInstanciaJulgadoraID, Model.ConselheiroPessoaID, Model.SituacaoProcessoAIValorID, Model.TipoProcessoProcessoAIValorID, Model.SituacaoValorID, Model.TipoDistribuicaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem distribuições para esta consulta!</strong>
+    <br />
+}

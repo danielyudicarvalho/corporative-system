@@ -1,0 +1,57 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes
+@using Domain.Logic.ConstantTypes.Autenticacao
+@using MVC.Helpers;
+@model  Application.ViewModel.Cadastro.Estrutura.Manutencao.ConsultaEstruturaBasicaViewModel
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.Estruturas.Any())
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Área</th>
+                <th>Calendário</th>
+                <th>Integrantes</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var estrutura in Model.Estruturas)
+            {
+                <tr>
+                    <td>@estrutura.Area</td>
+                    <td>@estrutura.Calendario</td>
+                    <td>
+                        <ul>
+                            @foreach (var i in estrutura.Integrantes)
+                            {
+                                <li>@i</li>
+                            }
+                        </ul>
+
+                    </td>
+                    <td>@estrutura.SituacaoValorID.Descricao()</td>
+
+                    <td class="text-center">
+                        @Html.PermissaoActionLink(Model.PermissoesPagina, EOperacao.VISUALIZAR, new { id = estrutura.EstruturaBasicaID })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaPaginacao", "EstruturaBasica", new { Model.AreaID, Model.DataInicio, Model.DataFim, Model.CPF, Model.Nome, Model.SituacaoValorID, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existe estrutura básica para esta consulta!</strong>
+    <br />
+}

@@ -1,0 +1,74 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Fiscalizacao.Auto.EnderecoAutoViewModel
+@{
+    Layout = null;
+}
+
+@Html.HiddenFor(x => x.Cep)
+@Html.HiddenFor(x => x.Indice)
+<br />
+<div class="row">
+    <div class="col-md-9 form-group">
+        @Html.LabelFor(model => model.Logradouro, model => model.Logradouro)
+        <div class="controls">
+            @Html.TextBoxFor(model => model.Logradouro, string.IsNullOrEmpty(Model.Logradouro) ? (object)new { id = "Logradouro", @class = "form-control" } : new { id = "Logradouro", @class = "form-control", @readonly = "readonly" })
+            @Html.ValidationMessageFor(model => model.Logradouro, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-3 form-group">
+        @Html.LabelFor(model => model.Numero, model => model.Numero)
+        <div class="controls">
+            @Html.TextBoxFor(model => model.Numero, new { id = "Numero", @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.Numero, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.Bairro, model => model.Bairro)
+        @Html.TextBoxFor(model => model.Bairro, string.IsNullOrEmpty(Model.Bairro) ? (object)new { id = "Bairro", @class = "form-control" } : new { id = "Bairro", @class = "form-control", @readonly = "readonly" })
+        <div class="controls">
+            @Html.ValidationMessageFor(model => model.Bairro, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.UnidadeFederativaID, model => model.UnidadeFederativaID)
+        <div class="controls">
+            @if (Model.UnidadeFederativaID != null)
+            {
+                @Model.UnidadeFederativaID.ToString().FormatarNomeEnum()
+                @Html.HiddenFor(x => x.UnidadeFederativaID, new { id = "UnidadeFederativaID" })
+            }
+            else
+            {
+                @Html.EnumDropDownListFor(model => model.UnidadeFederativaID, EItemSelecionado.SELECIONE.ToString(), new { id = "UnidadeFederativaID", @class = "form-control" })
+            }
+            @Html.ValidationMessageFor(model => model.UnidadeFederativaID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="col-md-4 form-group">
+        @Html.LabelFor(model => model.MunicipioID, model => model.MunicipioID)
+        <div class="controls">
+            @if (Model.MunicipioID != null)
+            {
+                @Model.Municipios.First(x => x.MunicipioID == Model.MunicipioID).Nome
+                @Html.HiddenFor(x => x.MunicipioID, new { id = "MunicipioID" })
+            }
+            else
+            {
+                @Html.DropDownListFor(model => model.MunicipioID, Model.Municipios != null ? new SelectList(Model.Municipios, "MunicipioID", "Nome") : Enumerable.Empty<SelectListItem>(), EItemSelecionado.SELECIONE.ToString(), new { id = "MunicipioID", @class = "form-control" })
+            }
+            @Html.ValidationMessageFor(model => model.MunicipioID, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 form-group">
+        @Html.LabelFor(model => model.Complemento, model => model.Complemento)
+        <div class="controls">
+            @Html.TextBoxFor(model => model.Complemento, new { id = "Complemento", @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.Complemento, "", new { @class = "text-danger" })
+        </div>
+    </div>
+</div>

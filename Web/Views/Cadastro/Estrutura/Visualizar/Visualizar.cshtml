@@ -1,0 +1,27 @@
+﻿@using Application.ViewModel.Cadastro.Estrutura;
+@model Application.ViewModel.Cadastro.Estrutura.Visualizar.VisualizarEstruturaBasicaViewModel
+
+<div class="row-fluid">
+    <div class="row">
+        <div class="col-lg-12">
+            <h3 class="page-header">Visualizar Estrutura Básica</h3>
+        </div>
+    </div>
+    <div id="dvVisualizarEstrutura">
+        @Html.Partial("~/Views/Cadastro/Estrutura/Visualizar/_Visualizar.cshtml", Model)
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            @Html.ActionLink("Cancelar", "Index", "EstruturaBasica", false, new { @class = "btn btn-default" })
+        </div>
+    </div>
+</div>
+
+@Html.Partial("~/Views/Cadastro/Estrutura/Visualizar/_IntegranteModal.cshtml", new IntegranteEstruturaBasicaViewModel())
+@Html.Partial("~/Views/Cadastro/Estrutura/Visualizar/_SuplenteModal.cshtml", new IntegranteEstruturaBasicaViewModel())
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/Cadastro/Estrutura/Visualizar.js")" type="text/javascript"></script>
+}

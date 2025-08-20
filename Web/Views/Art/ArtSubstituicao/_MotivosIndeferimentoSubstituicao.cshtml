@@ -1,0 +1,37 @@
+﻿@using Application.ViewModel.Art.ArtSubstituicao;
+@model AnaliseArtSubstituicaoViewModel
+@{
+    Layout = null;
+}
+
+@if (Model != null && Model.Motivos.Any())
+{
+    <div class="col-md-12 form-group">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Motivos</h3>
+            </div>
+            <div class="panel-body">
+                @foreach (var item in Model.Motivos)
+                {
+                    var checado = string.Empty;
+                    var active = string.Empty;
+                    if (Model.MotivosIndeferimento.Any(met => met == item.ArtMotivoIndeferimentoSubstituicaoID))
+                    {
+                        checado = "checked";
+                        active = "active";
+                    }
+
+                    <div class="form-group col-md-4">
+                        <div class="btn-group" data-toggle="buttons">
+                            <label class="btn btn-default btn-xs @active">
+                                <input type="checkbox" name="MotivosIndeferimento" value="@item.ArtMotivoIndeferimentoSubstituicaoID" @checado>
+                                <span class="glyphicon glyphicon-ok"></span>
+                            </label>&nbsp;@item.Descricao
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

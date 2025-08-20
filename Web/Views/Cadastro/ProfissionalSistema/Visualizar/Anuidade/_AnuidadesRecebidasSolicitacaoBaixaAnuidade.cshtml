@@ -1,0 +1,78 @@
+﻿@using System.Linq;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Cadastro.ProfissionalSistema.Visualizar.VisualizarProfissionalSistemaViewModel
+
+<br />
+<div class="row">
+    <div class="form-group col-md-12">
+        @if (Model.AnuidadesProfissionalRecebidas.Any(ap => ap.SituacaoEnvioRecebimentoValorID == ESituacaoEnvioRecebimento.Recebida_por_Solicitação_de_Baixa_de_Anuidade))
+        {
+            <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th>Exercício</th>
+                        <th>Crea</th>
+                        <th>Nível</th>
+                        <th>Tipo</th>
+                        <th>Dt. Último Pagamento</th>
+                        <th>Situação do Pagamento</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.AnuidadesProfissionalRecebidas.Where(ap => ap.SituacaoEnvioRecebimentoValorID == ESituacaoEnvioRecebimento.Recebida_por_Solicitação_de_Baixa_de_Anuidade).OrderByDescending(x => x.Ano).GroupBy(ap => ap.SolicitacaoBaixaAnuidadeID))
+                    {
+                        var anuidadeProfissional = item.OrderBy(x => x.Ano).Last();
+                        var exercicios = string.Join(", ", item.Select(x => x.Ano).OrderBy(x => x));
+
+                        <tr>
+                            <td class="text-center">@exercicios</td>
+                            <td class="text-center">@anuidadeProfissional.CodigoCreaPagamento.Descricao()</td>
+                            <td>@anuidadeProfissional.TipoCriterioCobrancaID.Descricao().Replace("Anuidade PF - Nível ", string.Empty)</td>
+                            <td>@anuidadeProfissional.TipoAnuidadeValorID.Descricao()</td>
+                            <td class="text-center">@anuidadeProfissional.DataPagamento.DateToStr()</td>
+                            <td>@anuidadeProfissional.SituacaoPagamentoValorID.Descricao()</td>
+                            <td class="text-center">
+                                <button class="btn btn-default btnTooltip" type="button" data-toggle="collapse" data-target="@string.Format("#trParcelasAnuidadeEcrea{0}", item.Key)" title="Expandir Parcelas" aria-expanded="false" aria-controls="@string.Format("trParcelasAnuidadeEcrea{0}", item.Key)">
+                                    <i class="glyphicon glyphicon-th-list"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr class="collapse" id="@string.Format("trParcelasAnuidadeEcrea{0}", item.Key)">
+                            <td colspan="7">
+                                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Nº Parcela</th>
+                                            <th>Data do Vencimento</th>
+                                            <th>Data do Pagamento</th>
+                                            <th>Valor Pago</th>
+                                            <th>Tipo Baixa</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var parcela in anuidadeProfissional.Parcelas.OrderBy(p => p.NumeroParcela))
+                                        {
+                                            <tr>
+                                                <td class="text-center">@parcela.NumeroParcela</td>
+                                                <td class="text-center">@parcela.DataVencimento.ToShortDateString()</td>
+                                                <td class="text-center">@parcela.DataPagamento.DateToStr()</td>
+                                                <td class="text-right">@parcela.ValorPago.ToString("C")</td>
+                                                <td>@Html.Raw(parcela.SituacaoBaixa())</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <strong>Não existe anuidade recebida do Confea!</strong>
+        }
+    </div>
+</div>

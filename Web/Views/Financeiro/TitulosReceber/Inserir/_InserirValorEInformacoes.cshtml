@@ -1,0 +1,72 @@
+﻿@using Commons.Util
+@using MVC.Helpers
+@using Domain.Logic.ConstantTypes;
+
+@model Application.ViewModel.Financeiro.TitulosReceber.TituloManualViewModel
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="form-group">
+            @if (Model.ValorMutavel)
+            {
+                @Html.LabelFor(model => model.Valor, model => model.Valor, htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Html.TextBoxFor(x => x.Valor, new { @class = "form-control decimal" })
+                    @Html.ValidationMessageFor(model => model.Valor, "", new { @class = "text-danger" })
+                </div>
+            }
+            else if (Model.Faixas.Any())
+            {
+
+                @Html.LabelFor(model => model.FaixaCriterioCobrancaID, model => model.FaixaCriterioCobrancaID, new { @for = "FaixaCriterioCobrancaID" })
+                <div class="controls">
+                    @Html.DropDownListFor(model => model.FaixaCriterioCobrancaID, Model.Faixas,EItemSelecionado.SELECIONE.Descricao(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.FaixaCriterioCobrancaID, "", new { @class = "text-danger" })
+                </div>
+
+            }
+            else
+            {
+                @Html.LabelFor(model => model.Valor, model => model.Valor, htmlAttributes: new { @class = "label-form" })
+                <div class="controls">
+                    @Model.Valor
+                    @Html.HiddenFor(x => x.Valor)
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4">
+        <div class="form-group">
+            <div class="controls">
+
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Qtd. máx. parcelamento p/ o critério selecionado</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.QuantidadeMaximaParcelasDoCriterio
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="form-group">
+            <div class="controls">
+
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Sugestão de Data de Vencimento</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.DataVencimentoSugestao.ToShortDateString()
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

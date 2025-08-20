@@ -1,0 +1,51 @@
+﻿@model  Application.ViewModel.Financeiro.Boleto.WbsBancos.ConsultaBoletoTransmitidoBancoViewModel
+
+<div class="page-header">
+    <h3>Consulta Boleto Caixa Econômica/Banco do Brasil</h3>
+</div>
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginFiltro())
+{
+    using (Ajax.BeginForm("ConsultarBoletoTransmitido", "Boleto", new { paginaAtual = 1 }, new AjaxOptions
+    {
+        HttpMethod = "POST",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "progress",
+        UpdateTargetId = "resultadoPesquisa",
+        OnComplete = "finalizarRequisicaoAjax",
+        OnFailure = "erroConsultarBoletoTransmitido"
+    }))
+    {
+        <div class="row-fluid">
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    @Html.LabelFor(model => model.NossoNumero, model => model.NossoNumero, new { @for = "NossoNumero" })
+                    <div class="controls">
+                        @Html.TextBoxFor(model => model.NossoNumero, new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.NossoNumero, string.Empty, new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit" name="Pesquisar">Pesquisar</button>
+        <input class="btn btn-default" type="reset" value="Limpar Pesquisa" />
+    }
+}
+
+<div class="row-fluid" id="resultadoPesquisa">
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/jquery.maskedinput.min.js")" typ type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/jquery.json-editor.min.js")" typ type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $("#NossoNumero").mask("99999999999999999?999");
+
+        function erroConsultarBoletoTransmitido(erro) {
+            error(erro);
+            $("#resultadoPesquisa").empty();
+        }
+    </script>
+}

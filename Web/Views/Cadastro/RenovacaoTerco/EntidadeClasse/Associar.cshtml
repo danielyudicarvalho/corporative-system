@@ -1,0 +1,133 @@
+﻿@using Commons.Util;
+@model  Application.ViewModel.Cadastro.RenovacaoTerco.EntidadeClasse.EntidadeClasseCalendarioRenovacaoTercoViewModel
+
+<style>
+    .btn-xs, .btn-group-xs > .btn {
+        padding: 0.5px 2px !important;
+        font-size: 8px !important;
+    }
+</style>
+<div class="page-header">
+    <h3> Associar Entidade de Classe ao Calendário</h3>
+</div>
+
+@Html.Action("ApresentarMensagem", "Home")
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="row-fluid">
+        @Html.HiddenFor(x => x.CalendarioRenovacaoTercoID)
+        @Html.HiddenFor(x => x.DataInicio)
+        @Html.HiddenFor(x => x.DataFim)
+        @Html.HiddenFor(x => x.TipoOpcaoValorID)
+
+        <div class="row">
+            <div class="col-md-3 form-group">
+                @Html.LabelFor(model => model.DataInicio)
+                <div class="controls">
+                    @Model.DataInicio.DateToStr()
+                </div>
+            </div>
+            <div class="col-md-3 form-group">
+                @Html.LabelFor(model => model.DataFim)
+                <div class="controls">
+                    @Model.DataFim.DateToStr()
+                </div>
+            </div>
+            <div class="col-md-6 form-group">
+                @Html.LabelFor(model => model.TipoOpcaoValorID)
+                <div class="controls">
+                    @Model.TipoOpcaoValorID.Descricao()
+                </div>
+            </div>
+        </div>
+
+        @if (Model.EntidadesRenovacaoTercos != null && Model.EntidadesRenovacaoTercos.Any())
+        {
+            var entidades = Model.EntidadesRenovacaoTercos.OrderBy(x => x.EntidadeClasse.RazaoSocial).ToList();
+            var checadoTodasEntidades = string.Empty;
+            var activeTodasEntidades = string.Empty;
+            if (entidades.Any() && entidades.All(e => Model.EntidadesSelecionadas.Any(ent => ent == e.EntidadeClassePessoaID)))
+            {
+                checadoTodasEntidades = "checked";
+                activeTodasEntidades = "active";
+            }
+
+            <div class="row">
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th class="text-center">
+                                Marcar Todas?
+                                <div class="btn-group" data-toggle="buttons">
+                                    <label class="btn btn-default btn-xs @activeTodasEntidades">
+                                        <input type="checkbox" name="TodasEntidades" @checadoTodasEntidades>
+                                        <span class="glyphicon glyphicon-ok"></span>
+                                    </label>
+                                </div>
+                            </th>
+                            <th>CNPJ</th>
+                            <th>Nome</th>
+                            <th>Razão Social</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in entidades)
+                        {
+                            var checado = string.Empty;
+                            var active = string.Empty;
+                            if (Model.EntidadesSelecionadas.Any(x => x == item.EntidadeClassePessoaID))
+                            {
+                                checado = "checked";
+                                active = "active";
+                            }
+
+                            <tr>
+                                <td width="2%" class="text-center">
+                                    <div class="btn-group" data-toggle="buttons">
+                                        <label class="btn btn-default btn-xs @active">
+                                            <input type="checkbox" name="EntidadesSelecionadas" @checado value="@item.EntidadeClassePessoaID" />
+                                            <span class="glyphicon glyphicon-ok"></span>
+                                        </label>
+                                    </div>
+                                </td>
+                                <td width="13%" class="text-center">@item.EntidadeClasse.CpfCnpj.FormatarCNPJ()</td>
+                                <td>@item.EntidadeClasse.Nome</td>
+                                <td>@item.EntidadeClasse.RazaoSocial</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "Visualizar", "CalendarioRenovacaoTerco", new { id = Model.CalendarioRenovacaoTercoID }, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">
+        (function ($, window, document) {
+            $(document).on("change", "input[name='TodasEntidades']", function () {
+                var selecionarTodas = $(this).is(":checked");
+
+                $("input[name='EntidadesSelecionadas']").each(function (index, element) {
+                    if (selecionarTodas)
+                        $(element).parent().addClass("active");
+                    else
+                        $(element).parent().removeClass("active");
+
+                    $(element).prop("checked", selecionarTodas);
+                });
+            });
+        }(window.jQuery, window, document));
+    </script>
+}

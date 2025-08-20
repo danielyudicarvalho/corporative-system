@@ -1,0 +1,170 @@
+﻿@using Commons.Util
+@using Domain.Architecture;
+@using Domain.Logic.ConstantTypes
+@{
+    var emissorRelatorio = Context.Session["EmissorDeRelatorio"] as EmissorDeRelatorio;
+    var imprimirImagem = Context.Session["ImagemDaSessao"] as FileContentResult;
+    var imprimirPdf = Context.Session["PdfDaSessao"] as FileContentResult;
+    var imagemDaSessaoArquivoID = Context.Session["ImagemDaSessaoArquivoID"] ?? Guid.Empty;
+    var ehImpressaoBoleto = ViewBag.LinkID != null;
+    var boletoFoiTransmitido = ViewBag.BoletoFoiTransmitido ?? false;
+    var linhaDigitavel = ViewBag.LinhaDigitavel;
+}
+
+<div id="documento-modal" class="modal modal-ImprimirRelatorio fade in" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-ImprimirRelatorio" role="document">
+        <div class="modal-content modal-content-ImprimirRelatorio">
+            <div style="height: 100% !important; width: 100%;" align="center">
+                @if (ehImpressaoBoleto)
+                {
+
+                    if (!string.IsNullOrEmpty(linhaDigitavel))
+                    {
+
+                        <div class="modal-header visible-xs">
+                            <a href="@Url.Action("Imprimir", "Boleto")/@ViewBag.LinkID" class="btn btn-default pull-right" title="Download" data-toggle="tooltip" data-placement="left"> @Html.Raw(EIcone.GLYPHICON__GLYPHICON_DOWNLOAD_ALT.MontarIcone())</a>
+                        </div>
+
+
+                        <div class="row">
+                            <div class="input-group">
+                                <input id="txtLinhaDigitavel" type="text" class="form-control" value="@linhaDigitavel" disabled="disabled">
+                                <div class="input-group-btn">
+                                    <button id="btnCopiar" type="button" onclick="copiarParaAreTransferencia('@linhaDigitavel','msgCopia')" class="btn btn-default" title="Copiar @linhaDigitavel">@Html.Raw(EIcone.fa__fa_copy.MontarIcone()) Copiar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" id="msgCopia"></div>
+                    }
+
+                    if (new[] { "internetexplorer", "ie" }.Contains(Request.Browser.Browser.ToLower()))
+                    {
+                        <iframe id="pdfObjeto" style="width: 100%;" src="@Url.Action("Imprimir", "Boleto")/@ViewBag.LinkID" type="application/pdf"></iframe>
+                    }
+                    else
+                    {
+                        <embed id="pdfObjeto" style="width: 100%;" src="@Url.Action("Imprimir", "Boleto")/@ViewBag.LinkID" type="application/pdf" />
+                    }
+                }
+                else if (imprimirImagem != null)
+                {
+                    <button id="btnRotacionar" class="btn btn-default"> <i class="glyphicon glyphicon-repeat" title="Rotacionar"></i> </button>
+                    if (imagemDaSessaoArquivoID != null)
+                    {
+                        <button id="btnImgSalvar" type="button" class="btn btn-default hide"> <i class="glyphicon glyphicon-floppy-save" title="Salvar"></i> </button>
+                    }
+
+                    <div style="height: 92% !important; width: 100%; overflow: auto" align="center">
+                        <img id="imgModal" class="img-responsive" src="@Url.Action("ImprimirImagem", "Shared")?@(DateTime.Now)" alt="Erro ao carregar imagem!">
+                    </div>
+                }
+                else if (imprimirPdf != null)
+                {
+                    <embed id="pdfObjeto" style="width: 100%;" src="@Url.Action("ImprimirPdf", "Shared")?@(DateTime.Now)" type="application/pdf" />
+                }
+                else if (emissorRelatorio != null)
+                {
+                    if (new[] { "internetexplorer", "ie" }.Contains(Request.Browser.Browser.ToLower()))
+                    {
+                        <iframe id="pdfObjeto" style="width: 100%;" src="@Url.Action("ImprimirRelatorio", "Shared")?@(DateTime.Now)" type="application/pdf"></iframe>
+                    }
+                    else
+                    {
+                        <embed id="pdfObjeto" style="width: 100%;" src="@Url.Action("ImprimirRelatorio", "Shared")?@(DateTime.Now)" type="application/pdf" />
+
+                    }
+                }
+            </div>
+            <div class="modal-footer modal-footer-ImprimirRelatorio">
+                <span class="text-right">Aguarde o carregamento do documento! </span>
+                <button type="button" class="btn btn-primary" data-dismiss="modal" style="float: right;">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="dvTeste"></div>
+<script type="text/javascript">
+    var rotacionar = 0;
+    $.blockUI();
+    $("#pdfObjeto").height($(window).height() - 65);
+
+    @if (ehImpressaoBoleto && !boletoFoiTransmitido)
+    {
+        <text>bootbox.alert("É necessário aguardar o registro deste boleto na instituição financeira, este tempo leva em média uns <b>30 min</b>.?", function() { $("#documento-modal").modal("show"); });</text>
+    }
+    else
+    {
+        <text>$("#documento-modal").modal("show");</text>
+    }
+
+    $(window).resize(function () {
+        if ($("#pdfObjeto") != null) $("#pdfObjeto").height($(window).height() - 65);
+    });
+    $("#btnRotacionar").on("click", function () {
+        rotacionar += 90;
+        if (rotacionar === 360){
+            rotacionar = 0;
+            $("#btnImgSalvar").addClass("hide");
+        }
+        else
+            $("#btnImgSalvar").removeClass("hide");
+
+        $("#imgModal").rotate(rotacionar);
+    });
+    $(document).on("click", "#btnImgSalvar", function () {
+        $("#dvTeste").load(window.contentRoot + "Anexo/RotacionarImagem", { id: "@imagemDaSessaoArquivoID", graus: rotacionar }, function () {
+            rotacionar = 0;
+            $("#btnImgSalvar").addClass("hide");
+        });
+    });
+
+</script>
+<style>
+    .modal-ImprimirRelatorio {
+        padding-right: 0 !important;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        overflow: hidden;
+        z-index: 1060 !important;
+    }
+
+    .modal-dialog-ImprimirRelatorio {
+        position: fixed;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+    }
+
+    .modal-content-ImprimirRelatorio {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    /*.modal-header-ImprimirRelatorio {
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        height: 50px;
+        padding: 10px;
+        border: 0;
+    }*/
+
+    .modal-footer-ImprimirRelatorio {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 60px;
+        padding: 10px;
+    }
+</style>

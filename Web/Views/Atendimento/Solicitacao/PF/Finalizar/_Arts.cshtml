@@ -1,0 +1,63 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@model Application.ViewModel.Atendimento.Solicitacao.PF.FinalizarSolicitacaoViewModel
+@{
+    Layout = null;
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">ART's</h3>
+            </div>
+            <div class="panel-body">
+                @if (new[] { EServicoPF.Baixa_de_ART, EServicoPF.Registro_de_Atestado, EServicoPF.Registro_de_ART_a_Posteriori }.Contains((EServicoPF)Model.Solicitacao.ServicoID))
+                {
+                    if (EServicoPF.Registro_de_ART_a_Posteriori == (EServicoPF)Model.ServicoPessoaFisicaValorID)
+                    {
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                @Html.Label("Com Baixa de ART:")
+                                <div class="controls">
+                                    @Model.Solicitacao.ComBaixaArt.SimNao()
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label("Com Registro de Atestado:")
+                            <div class="controls">
+                                @Model.Solicitacao.ComRegistroAtestado.SimNao()
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Tipo</th>
+                            <th>Contratante</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Solicitacao.Arts)
+                        {
+                            var numeroArtFormatado = item.Art != null ? item.Art.NumeroArtFormatado : item.NumeroArt;
+
+                            <tr>
+                                <td class="text-center">@numeroArtFormatado</td>
+                                <td>@item.TipoArt</td>
+                                <td>@item.Contratante</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

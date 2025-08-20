@@ -1,0 +1,137 @@
+﻿@using MVC.Helpers
+@using Domain.Logic.ConstantTypes;
+@model Application.ViewModel.Processo.Atendimento.AutorizarRejeitarRelatoViewModel
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Autorizar/Rejeitar Relato</h3>
+    </div>
+</div>
+@using (Html.BeginForm("AutorizarRelato", "Processo"))
+{
+
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(x => Model.HistoricoRelatoID)
+    @Html.HiddenFor(x => Model.ProcessoID)
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.Action("ApresentarMensagem", "Home")
+
+    <div class="row">
+        <div class="col-md-12 form-group">
+            @using (Html.BeginFiltro("Solicitação", "primary", false, true))
+            {
+
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        @Html.LabelFor(x => x.NumeroProtocoloFormatado)
+                        <div class="controls">
+                            @Model.NumeroProtocoloFormatado
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label("Solicitante:")
+                            <div class="controls">
+                                @Model.Pessoa
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            @Html.Label("Serviço:")
+                            <div class="controls">
+                                @Model.Servico
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.Label("Responsável pela Solicitação:")
+                    <div class="controls">
+                        @Model.UsuarioCadastro
+                    </div>
+                </div>
+                <div class="col-md-4 form-group">
+                    @Html.Label("Data de Cadastro")
+                    <div class="controls">
+                        @Model.DataCadastro.ToShortDateString()
+                    </div>
+                </div>
+
+            }
+        </div>
+    </div>
+
+    @Ajax.RawAjaxActionLink("Visualizar Relato", "VisualizarRelato", "Processo", new { id = Model.HistoricoRelatoID }, new AjaxOptions
+    {
+        HttpMethod = "GET",
+        InsertionMode = InsertionMode.Replace,
+        OnBegin = "iniciarRequisicaoAjax",
+        OnComplete = "finalizarRequisicaoAjax",
+        UpdateTargetId = "modal",
+        OnFailure = "error"
+    }, new { @class = "btn btn-info", title = "Visualizar Relato" })
+    <br />
+    <br />
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.SituacaoAutorizacao, model => model.SituacaoAutorizacao, new { @for = "SituacaoAutorizacao" })
+                <div class="controls">
+                    @Html.EnumDropDownListFor(model => model.SituacaoAutorizacao, model => model.SituacaoAutorizacao, EItemSelecionado.SELECIONE.ToString(), new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.SituacaoAutorizacao, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row" style="@(Model.SituacaoAutorizacao == ESituacaoAutorizacaoRelato.Rejeitado ? string.Empty : "display: none;")" id="divMotivo">
+        <div class="col-md-12">
+            <div class="form-group">
+                @Html.LabelFor(model => model.Motivo, model => model.Motivo, htmlAttributes: new { @for = "Motivo" })<span style="display: inline-block; font-size: 0.8em" id="AprovacaoAdReferendumMotivoCounter">(<i>500</i> caracteres restantes)</span>
+                <div class="controls">
+                    @Html.TextAreaFor(model => model.Motivo, new { @class = "form-control", maxlength = 500, rows = 4, cols = 4, onkeypress = "window.Contador(this)", onkeyup = "window.Contador(this)" })
+                    @Html.ValidationMessageFor(model => model.Motivo, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                @Html.ActionLink("Cancelar", "IndexAguardandoValidacao", "Processo", null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+    <div id="modal"></div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="@Url.Content("~/Scripts/json2.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/json2.min.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/ckeditor.js")" type="text/javascript"></script>
+    <script src="@Url.Content("~/Scripts/ckeditor/adapters/jquery.js")" type="text/javascript"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function() {
+            $("#Motivo").ckeditor();
+        });
+
+        $("#SituacaoAutorizacao").on("change",
+            function() {
+                var selected = $(this).val();
+
+                if (selected == null || selected == '') {
+                    $('#divMotivo').hide();
+                    $('#Motivo').val('');
+                    return;
+                } else if (selected == '@((int)ESituacaoAutorizacaoRelato.Rejeitado)') {
+                    $('#divMotivo').show();
+                }
+
+
+            });
+    </script>
+}

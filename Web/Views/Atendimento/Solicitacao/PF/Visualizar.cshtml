@@ -1,0 +1,310 @@
+﻿@using Application.ViewModel.Cadastro.Arquivo.Anexo;
+@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using Domain.Logic.ConstantTypes.Atendimento;
+@using MVC.Helpers;
+@model Application.ViewModel.Atendimento.Solicitacao.PF.FinalizarSolicitacaoViewModel
+@{
+    var numeroProtocolo = Model != null && Model.Solicitacao.ProtocoloID.HasValue ? Model.Solicitacao.Protocolo.ProtocoloFormatado : string.Empty;
+    var texto = " <span class=\"glyphicon glyphicon-print\" aria-hidden=\"true\"> Imprimir RP <span class=\"glyphicon glyphicon-education\" aria-hidden=\"true\">";
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        <h3 class="page-header">Visualizar Solicitação de Serviço Pessoa Física <strong>@numeroProtocolo</strong></h3>
+    </div>
+</div>
+
+@Html.ValidationSummary(true, string.Empty, new { @class = "text-danger" })
+@Html.AntiForgeryToken()
+
+@if (Model != null)
+{
+    @Html.HiddenFor(x => x.Solicitacao.SolicitacaoID)
+    @Html.Partial("~/Views/Atendimento/Solicitacao/PF/_Solicitante.cshtml", Model)
+
+    <div class="row-fluid">
+        <div class="row">
+            <div class="col-md-8 form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Serviço</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.Solicitacao.Servico.Descricao
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Situação</h3>
+                    </div>
+                    <div class="panel-body">
+                        @Model.Solicitacao.SituacaoValorID.Descricao()
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.Solicitacao.TipoEntregaDocumentoValorID.HasValue)
+            {
+                <div class="col-md-12 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Validação da documentação exigida</h3>
+                        </div>
+                        <div class="panel-body">
+                            @Model.Solicitacao.TipoEntregaDocumentoValorID.Descricao()
+                            @if (Model.Solicitacao.TipoEntregaDocumentoValorID == ETipoEntregaDocumento.Apresentar_todos_documentos_originais_em_uma_unidade_do_CREA___MS)
+                            {
+                                @Model.Solicitacao.Municipio.Nome
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (Model.Solicitacao.SolicitacaoMotivo != null)
+            {
+                <div class="col-md-12 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Motivo</h3>
+                        </div>
+                        <div class="panel-body">
+                            @Model.Solicitacao.SolicitacaoMotivo.Motivo
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (Model.Solicitacao.ServicoID == (int)EServicoPF.Excepcionalidade)
+        {
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Empresa</h3>
+                        </div>
+                        <div class="panel-body">
+                            @string.Format("{0} - {1}", Model.Solicitacao.PessoaJuridicaExcepcionalidade.CpfCnpj.FormatarCNPJ(), Model.Solicitacao.PessoaJuridicaExcepcionalidade.Nome)
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Justificativa</h3>
+                        </div>
+                        <div class="panel-body">
+                            @Model.Solicitacao.JustificativaExcepcionalidade
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Model.Solicitacao.Registros.Any(x => x.SituacaoValorID == ESituacao.ATIVO))
+        {
+            @Html.Partial("~/Views/Atendimento/Solicitacao/PF/Finalizar/_Registros.cshtml", Model)
+        }
+
+        @if (Model.Solicitacao.Arts.Any())
+        {
+            @Html.Partial("~/Views/Atendimento/Solicitacao/PF/Finalizar/_Arts.cshtml", Model)
+        }
+
+        @if (Model.Solicitacao.ResponsabilidadesTecnicasExclusao.Any(x => x.SituacaoValorID == ESituacaoSolicitacaoPFExclusaoResponsabilidade.ATIVO))
+        {
+            @Html.Partial("~/Views/Atendimento/Solicitacao/PF/Finalizar/_ResponsabilidadesExclusao.cshtml", Model)
+        }
+
+        <div class="row">
+            <div class="col-md-12 form-group">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Situações</h3>
+                    </div>
+                    <div class="panel-body">
+                        <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Situação</th>
+                                    <th>Data</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Solicitacao.Situacoes)
+                                {
+                                    <tr>
+                                        <td>@item.SituacaoValorID.Descricao()</td>
+                                        <td class="text-center">@item.DataCadastro</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            @if (!new[] { ESituacaoSolicitacao.CANCELADO, ESituacaoSolicitacao.PENDENTE }.Contains(Model.Solicitacao.SituacaoValorID))
+            {
+                <div class="col-md-6 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Documentos</h3>
+                        </div>
+                        <div class="panel-body">
+                            <ul class="list-group">
+                                <li class="list-group-item">
+                                    @Ajax.RawAjaxActionLink(texto, "ImprimirRP", "SolicitacaoPF", new { id = Model.Solicitacao.SolicitacaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-success btn-lg btn-block" })
+                                </li>
+
+                                @if (Model.Solicitacao.TipoEntregaDocumentoValorID == ETipoEntregaDocumento.Enviar_por_AR_cópia_autenticada_em_cartório_de_todos_os_documentos)
+                                {
+                                    texto = " <span class=\"glyphicon glyphicon-print\" aria-hidden=\"true\"> Imprimir Etiqueta  <span class=\"glyphicon glyphicon-tag\" aria-hidden=\"true\">";
+
+                                    <li class="list-group-item">
+                                        @Ajax.RawAjaxActionLink(texto, "ImprimirEtiqueta", "SolicitacaoPF", new { id = Model.Solicitacao.SolicitacaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-success btn-lg btn-block" })
+                                    </li>
+                                }
+
+                                @*@if (Model.Solicitacao.ServicoID == (int)EServicoPF.Interrupção_de_Registro)
+                                    { Tarefa 96349
+                                        texto = " <span class=\"glyphicon glyphicon-print\" aria-hidden=\"true\">  <span class=\"glyphicon glyphicon-list-alt\" aria-hidden=\"true\">";
+
+                                        <li class="list-group-item">
+                                            @Ajax.RawAjaxActionLink(texto, "ImprimirSIRP", "SolicitacaoPF", new { id = Model.Solicitacao.SolicitacaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-success btn-lg btn-block" })
+                                            Imprimir Solicitação de Interrupção
+                                        </li>
+                                    }*@
+
+                                @if (Model.Solicitacao.ServicoID == (int)EServicoPF.Excepcionalidade)
+                                {
+                                    texto = EIcone.GLYPHICON__GLYPHICON_PRINT.MontarIcone() + " " + EIcone.GLYPHICON__GLYPHICON_LIST_ALT.MontarIcone();
+
+                                    <li class="list-group-item">
+                                        @Ajax.RawAjaxActionLink(texto, "ImprimirRequerimentoExcepcionalidade", "SolicitacaoPF", new { id = Model.Solicitacao.SolicitacaoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-success btn-lg btn-block" })
+                                        Imprimir Requerimento de Excepcionalidade
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (new[] { ESituacaoSolicitacao.AGUARDANDO_PAGAMENTO, ESituacaoSolicitacao.DOCUMENTO_CONFIRMADO }.Contains(Model.Solicitacao.SituacaoValorID) && Model.Solicitacao.Titulos.Any(u => u.SituacaoValorID == ESituacaoTitulo.ATIVO && u.Saldo > 0 && u.PossuiGuiasComASituacao(ESituacaoGuia.ATIVO) && u.GuiasComSituacao(ESituacaoGuia.ATIVO).Any(g => g.BoletoID != null && g.Boleto.SituacaoValorID == ESituacaoBoleto.PENDENTE)))
+            {
+                <div class="col-md-6 form-group">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Boletos</h3>
+                        </div>
+                        <div class="panel-body">
+                            <ul class="list-group">
+                                @foreach (var item in Model.Solicitacao.Titulos.Where(u => u.SituacaoValorID == ESituacaoTitulo.ATIVO && u.Saldo > 0 && u.PossuiGuiasComASituacao(ESituacaoGuia.ATIVO) && u.GuiasComSituacao(ESituacaoGuia.ATIVO).Any(g => g.Boleto.SituacaoValorID == ESituacaoBoleto.PENDENTE)))
+                                {
+                                    texto = "<span class=\"glyphicon glyphicon-print\" aria-hidden=\"true\"> <span class=\"glyphicon glyphicon-barcode\" aria-hidden=\"true\">";
+
+                                    <li class="list-group-item">
+                                        @Ajax.RawAjaxActionLink(texto, "ImprimirBoleto", "Boleto", new { id = item.GuiasComSituacao(ESituacaoGuia.ATIVO).First(x => x.Boleto.SituacaoValorID == ESituacaoBoleto.PENDENTE).BoletoID }, new AjaxOptions { HttpMethod = "GET", InsertionMode = InsertionMode.Replace, OnBegin = "iniciarRequisicaoAjax", OnComplete = "finalizarRequisicaoAjax", UpdateTargetId = "gerarRelatorio" }, new { @class = "btn btn-success btn-lg btn-block" })
+                                        <ul>
+                                            @foreach (var guia in item.GuiasComSituacao(ESituacaoGuia.ATIVO).Where(x => x.SaldoGuia > 0))
+                                            {
+                                                <li>@guia.CriterioCobranca.TipoCriterioCobranca.Descricao</li>
+                                            }
+                                        </ul>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (Model.Solicitacao.Servico.AnexosAtivos.Any())
+        {
+            var anexos = Model.Solicitacao.ItensConferencia.Where(i => !i.AnexoItem).Select(i => i.Anexo).ToList();
+
+            if (anexos.Any())
+            {
+                var anexoViewModel = new AnexoViewModel { Anexos = anexos, TituloAnexo = "Anexos Pessoa Física" };
+                @Html.Partial("~/Views/Cadastro/Componentes/Anexo/_Anexos.cshtml", anexoViewModel)
+            }
+        }
+
+        <div class="row">
+            <div class="form-group col-md-6">
+                <div class="panel panel-primary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Cadastro</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="form-group col-md-6">
+                                @Html.Label("Usuário:")
+                                <div class="controls">
+                                    @Model.Solicitacao.UsuarioCadastro.Nome
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                @Html.Label("Data:")
+                                <div class="controls">
+                                    @Model.Solicitacao.DataCadastro
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.Solicitacao.DataAtualizacao.HasValue)
+            {
+                <div class="form-group col-md-6">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">Atualização</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    @Html.Label("Usuário:")
+                                    <div class="controls">
+                                        @Model.Solicitacao.UsuarioAtualizacao.Nome
+                                    </div>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    @Html.Label("Data:")
+                                    <div class="controls">
+                                        @Model.Solicitacao.DataAtualizacao
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                @Html.ActionLink("Voltar", "Index", "SolicitacaoPF", null, new { @class = "btn btn-default", title = "Voltar", data_toggle = "tooltip", data_placement = "top" })
+            </div>
+        </div>
+        <div id="gerarRelatorio"></div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    @Html.IncludeVersionedJs(Url.Content("~/Scripts/Anexo/Anexo.js"))
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".btn").tooltip();
+        });
+    </script>
+}

@@ -1,0 +1,66 @@
+﻿@using Commons.Util;
+@using Domain.Logic.ConstantTypes;
+@using MVC.Helpers;
+@model  Application.ViewModel.Processo.AutoInfracao.Manutencao.ConsultaProcessoAutoInfracaoViewModel
+
+@Html.Action("ApresentarMensagem", "Home")
+@if (Model.QtdItens > 0)
+{
+    <table class="table table-bordered table-condensed table-hover table-responsive table-striped">
+        <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Dt da Emissão AI</th>
+                <th>Autuado</th>
+                <th>Nível Instância</th>
+                <th>Instância Julgadora</th>
+                <th>Irregularidade</th>
+                <th>Situação</th>
+                <th>Situação Postagem</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.ProcessosAutoInfracao)
+            {
+                <tr>
+                    <td class="text-center">@item.NumeroProtocoloFormatado</td>
+                    <td class="text-center">@item.DataAutuacao.DateToStr()</td>
+                    <td width="30%">
+                        <ul>
+                            @foreach (var interessado in item.Interessados)
+                            {
+                                <li>@interessado.InteressadoFormatado</li>
+                            }
+                        </ul>
+                    </td>
+                    <td>@item.NivelInstanciaDescricao</td>
+                    <td class="text-center">@item.SiglaArea</td>
+                    <td width="30%">@item.IrregularidadeFiscalizadaNome</td>
+                    <td>@item.SituacaoValorID.Descricao()</td>
+                    <td>@item.SituacaoPostagemValorID.Descricao()</td>
+                    <td class="text-center">
+                        @if (Model.TemPermissao("VisualizarAutuado"))
+                        {
+                            @Html.RawActionLink(EIcone.GLYPHICON__GLYPHICON_EYE_OPEN.MontarIcone(), "VisualizarAutuado", "ProcessoAutoInfracao", new { id = item.ProcessoAutoInfracaoID }, new { @class = "btn btn-default", data_toggle = "tooltip", data_placement = "top", title = "Visualizar" })
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @Html.Raw(Model.MensagemQuantidadeRegistro)
+    <nav>
+        <ul class="pagination">
+            @Html.Paginacao(Model.Paginacao, _ => Url.Action("ConsultaProcessoPaginacaoAutuado", "ProcessoAutoInfracao", new { Model.NumeroProtocolo, Model.DataFinal, Model.DataInicial, Model.SituacaoProcesso, paginaAtual = _ }), string.Empty, "POST", "finalizarRequisicaoAjax")
+        </ul>
+    </nav>
+    <script type="text/javascript">
+        inicializarComponentes();
+    </script>
+}
+else
+{
+    <strong> Não existem Processos para esta consulta!</strong>
+    <br />
+}
